@@ -32,11 +32,12 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 
 ### 26. Playtest, then work on the findings
 
-- **Asked:** a game tester tries the whole game and keeps all observations in `tester-observations.md`. When that is finished, a game developer works on them, and an art director on those that concern the look. Later: "feel free to spawn 5 more agents to work on this until 20:10" (23 December 2026), then "keep 5 agents working constantly until 20:09" and "push it to 10 agents until 20:09".
+- **Asked:** a game tester tries the whole game and keeps all observations in `tester-observations.md`. When that is finished, a game developer works on them, and an art director on those that concern the look. Later: "feel free to spawn 5 more agents to work on this until 20:10" (23 December 2026), then "keep 5 agents working constantly until 20:09" and "push it to 10 agents until 20:09". After that: "orchestrate 2 agents and continue the work on this until the game-tester is satisfied".
 - **Tested:** 38 findings from three testers, some of them overlapping.
 - **Live:** all fixes for the camera, phones, map, tram stop, texts, story, cliffs, beach, plants, stop sign, film and saves (O1 to O6, O8, O9, O11 to O20, O22, O24 to O28, P1 to P7, W1, W2).
 - **Built, not merged yet:** playing with a gamepad (O10) and solid rowing boats (W3), on the branch `worktree-agent-a8e1c280bb35b1be0`. Handover: `tools/out/handover/gamepad-boats.md`.
-- **Left:** the title that touches the hat on a phone held sideways (O21, patch and directions in `tools/out/art-director`), the first view after the ending (O23), and the reload during the ride (O7, comes with item 28). New and small, from the test of the live page: L1 to L4 in `tools/out/tester-live/notes.md`. The frame time has to be measured again.
+- **Left:** the title that touches the hat on a phone held sideways (O21, patch and directions in `tools/out/art-director`), the first view after the ending (O23), and the reload during the ride (O7, comes with item 28). New and small, from the test of the live page: L1 to L4 in `tools/out/tester-live/notes.md`. The frame time is as before, at most 12.2 ms.
+- **Now:** one developer combines the gamepad, the boats, the country houses and the small leftovers, another finishes the tram ride (item 28). A game tester checks both before they go live.
 - **Handovers:** one for each topic in `tools/out/handover`, on the user's machine only.
 - **Questions for the user:**
   - Should Sr. Alberto sell the ticket to somebody who has not learned a single word?
