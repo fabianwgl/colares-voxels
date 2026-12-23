@@ -1,0 +1,5 @@
+// A reload in the middle of the ride: "Carry on" puts the player back into the tram at the same place, and an old save without that place gets the ticket back.
+export default async ({ js, zz, shot, say }) => {
+  const load = async (story, ride) => { await js(`const k = 'colares-voxels-1', s = JSON.stringify({ day: 1, playing: true, ${ride === undefined ? '' : `ride: ${ride},`} story: { step: ${story}, seen: true, known: [], heard: [], met: [] } }); addEventListener('pagehide', () => localStorage.setItem(k, s)); localStorage.setItem(k, s); setTimeout(() => location.reload(), 50)`); await zz(1500); for (let i = 0; i < 60; i++) { await zz(400); if (await js('return !!window.colares').catch(() => 0)) break; } await js("document.getElementById('go').click()"); await zz(3000); return js("const T = colares.g.actors.tram; return JSON.stringify({ mode: colares.S.mode, step: colares.story.step, s: Math.round(T.s), v: +T.v.toFixed(1), goal: document.getElementById('goal').textContent, saved: colares.state().ride })"); };
+  say('on the way', await load(7, 2000)); await shot('resumed'); say('old save', await load(7)); say('after the end', await load(7, 0));
+};
