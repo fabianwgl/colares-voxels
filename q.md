@@ -69,7 +69,13 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 
 ## Open
 
-Nothing at the moment.
+### 31. Detail along the tram line should appear smoothly
+
+- **Asked:** "Whenever I move, it's loading other parts of the map in a higher quality. This process is good, but when I'm on the tram, I can see it happen. If I look forward, I see very choppy how it's generating the higher quality things. Let's make this a bit smoother, perhaps render a bit further away, but you can find other options as well."
+- **Wanted:** looking ahead from the moving tram, nothing visibly jumps from coarse to fine.
+- **Options to compare:** fine detail from further away, more of it in the direction of travel, a soft change from coarse to fine instead of a jump, changing small pieces at different moments, and preparing the next stretch earlier.
+- **Limit:** 16.7 ms per frame at 2560 x 1440, and phones.
+- **When:** after item 30, by the developer of the ride.
 
 ## Done
 
