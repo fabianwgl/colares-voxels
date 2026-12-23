@@ -23,7 +23,16 @@ export function plantAll(c) {
   const norfolk = (x, z, h) => { g.norfolk(foot(x, z), h * 4, x * 31 + z); done(M.NORFOLK); };
   const palm = (x, z, h) => { g.palm(foot(x, z), h * 4, x * 17 + z * 5); done(M.PALM, M.PALMTRUNK); };
   const shrub = (x, y, z, rx, ry, rz, T, o, m = M.BUSH2) => { g.shrub(x * 4 + 2, y * 4, z * 4 + 2, rx * 4, ry * 4, rz * 4, Math.round(x * 911 + z * 3571), T, o); done(m); };
-  const agave = (x, z, spike) => { const y = topOf(x, z); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + .2, L = 3 + (k % 3); for (let s = 0; s <= L; s += .5) set(Math.round(x + Math.cos(a) * s), Math.round(y + s * .95 - (s * s) * .09), Math.round(z + Math.sin(a) * s), M.AGAVE); } if (spike) { col(x, z, y, y + 24, M.CANE); for (let v = 13; v < 25; v += 3) { const r = Math.round(4.5 - Math.abs(v - 19) * .35); for (const s of [1, -1]) { for (let u = 1; u <= r; u++) { if (v % 2) set(x + u * s, y + v, z, M.CANE); else set(x, y + v, z + u * s, M.CANE); } const e = v % 2 ? [x + r * s, z] : [x, z + r * s]; set(e[0], y + v + 1, e[1], M.FYELLOW); set(e[0], y + v + 2, e[1], M.TUFT); } } } };
+  // Agave in small voxels: a rosette of stiff blades, wide at the base, pointed, upright in the middle, the outer ones bent out. A few send up a flower mast.
+  const agave = (x, z, spike) => {
+    const [cx, cy, cz] = foot(x, z), put = (X, Y, Z, m) => { X = Math.round(X); Y = Math.round(Y); Z = Math.round(Z); if (Y <= cy + 1 && get(X >> 2, Y >> 2, Z >> 2)) return; fine.set(X, Y, Z, m); const k = ((Z >> 2) * W + (X >> 2)) * 256 + (Y >> 2), e = cells.get(k); if (e) e.n++; else cells.set(k, { n: 1, w: 0 }); };
+    for (const [n, L, el, bend, o] of [[9, 20, .42, .5, 0], [8, 21, .85, .28, .35], [6, 19, 1.2, .1, .1]]) for (let k = 0; k < n; k++) {
+      const a = k / n * 6.283 + o + h2(x + k, z) * .3, l = L * (.85 + h2(z, x + k * 3) * .3), ca = Math.cos(a), sa = Math.sin(a); let r = 1.5, y = 0;
+      for (let s = 0; s <= l; s += .5) { const f = s / l, e = el - bend * f * f * 1.6, w = f < .55 ? 1.6 : 1.6 * (1 - f) / .45; r += Math.cos(e) * .5; y += Math.sin(e) * .5; for (let u = -w; u <= w; u += .5) put(cx + ca * r - sa * u, cy + 1 + y, cz + sa * r + ca * u, f > .94 ? M.ROCKLO : Math.abs(u) > w - .6 && f > .1 ? M.AGAVEHI : f < .3 ? M.AGAVELO : M.AGAVE); }
+    }
+    if (spike) { const H = 88; for (let y = 0; y < H; y++) for (let u = 0; u < (y < 60 ? 2 : 1); u++) for (let v = 0; v < (y < 60 ? 2 : 1); v++) put(cx + u, cy + y, cz + v, y > 56 ? M.LEAFGO : M.CANE); for (let k = 0; k < 11; k++) { const y = 50 + k * 3.6, a = k * 2.4, R1 = 11 * (1 - k / 15); for (let s = 0; s < R1; s += .5) put(cx + Math.cos(a) * s, cy + y + s * s * .02, cz + Math.sin(a) * s, M.CANE); const tx = cx + Math.cos(a) * R1, tz = cz + Math.sin(a) * R1, ty = cy + y + R1 * R1 * .02 + 1; for (let p = -2; p <= 2; p++) for (let q = -2; q <= 2; q++) for (let v = 0; v < 2; v++) if (p * p + q * q < 5 && h2(p * 7 + k, q * 5 + v) > .2) put(tx + p, ty + v, tz + q, v ? M.AGFLOW : M.TUFT); } }
+    done(M.AGAVE);
+  };
   const free = (x, z, r = 0) => { if (!inb(x - r, z - r) || !inb(x + r, z + r)) return false; for (let b = -r; b <= r; b += Math.max(1, r)) for (let a = -r; a <= r; a += Math.max(1, r)) if (lock[I(x + a, z + b)] || sd[I(x + a, z + b)] > -2) return false; return true; };
 
   norfolk(330, 166, 46); norfolk(212, 120, 32); // the tall one marks the skyline in the photo

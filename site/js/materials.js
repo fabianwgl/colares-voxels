@@ -22,7 +22,7 @@ const list = [
   ['BUSH3', '#677a38', .28, P.LEAF, 0, 0, 'p'], ['NORFOLK', '#2c5136', .26, P.LEAF, 0, 0, 'p'],
   ['UMBRELLA', '#3f6b32', .28, P.LEAF, 0, 0, 'p'], ['PALM', '#5b8436', .24, P.LEAF, .1, 0, 'p'],
   ['TRUNK', '#6e4f35', .16, P.PLAIN, 0, 0, 's'], ['PALMTRUNK', '#8b6b47', .2, P.PLAIN, 0, 0, 's'],
-  ['BOUGAIN', '#c23a80', .2, P.LEAF, 0, 0, 'p'], ['AGAVE', '#6f9a83', .14, P.PLAIN, .1, 0, 's'],
+  ['BOUGAIN', '#c23a80', .2, P.LEAF, 0, 0, 'p'], ['AGAVE', '#5f8068', .14, P.PLAIN, .1, 0, 's'],
   ['CANE', '#8f8b58', .2, P.LEAF, 0, 0, 'p'], ['VINE', '#4d7a26', .26, P.LEAF, 0, 0, 'p'],
   // masonry and streets
   ['STONE', '#a48a63', .24, P.MASONRY, .03, 0, 's'], ['STONE2', '#8b7860', .24, P.MASONRY, .03, 0, 's'],
@@ -70,7 +70,7 @@ const list = [
   ['CURTAIN', '#e8e3d8', .04, P.GLASS, .6, .55, 's'], ['ZINC', '#a4adb0', .06, P.PLAIN, .3, 0, 's'], ['BRASS', '#d8a93e', .04, P.PLAIN, .6, 0, 's'], ['SHUTD', '#2a66a8', .05, P.PLAIN, .08, 0, 's'], ['SHUTGD', '#2a5d44', .05, P.PLAIN, .08, 0, 's'], ['DREDD', '#742518', .05, P.PLAIN, .08, 0, 's'],
   ['SKIND', '#cb8259', .02, 0, 0, 0, 's'], ['SKIN2D', '#95593a', .02, 0, 0, 0, 's'], ['LIP', '#a8493a', .02, 0, 0, 0, 's'], ['HAIR2', '#5d3c27', .06, 0, .05, 0, 's'], ['STRAWL', '#f0d592', .06, 0, 0, 0, 's'], ['STRAWD', '#c79a4c', .08, 0, 0, 0, 's'], ['CLOTHRD', '#a93226', .04, 0, 0, 0, 's'], ['SHORTSD', '#a54328', .04, 0, 0, 0, 's'], ['LEATHERD', '#6b4022', .08, 0, .12, 0, 's'], ['NAVYD', '#1b2e52', .04, 0, 0, 0, 's'],
   ['TRAMR', '#b3211f', .03, 0, .35, 0, 's'], ['TRAMRD', '#7d1614', .04, 0, .2, 0, 's'], ['TRAMC', '#f3e6c4', .025, 0, .25, 0, 's'], ['TRAMW', '#5c2a20', .07, 0, .15, 0, 's'], ['RAIL', '#a9adb1', .05, 0, .6, 0, 's'],
-  ['ROCKHI', '#ddcfb0', .1, P.PLAIN, .04, 0, 's'], ['ROCKLO', '#4a3f35', .16, P.PLAIN, .02, 0, 's'], ['BOULHI', '#beb098', .12, P.PLAIN, .06, 0, 's'], ['SAGE', '#a8bfa2', .04, P.LIME, .04, 0, 's'],
+  ['ROCKHI', '#ddcfb0', .1, P.PLAIN, .04, 0, 's'], ['REED', '#a58f5e', .16, P.PLAIN, 0, 0, 's'], ['AGAVEHI', '#a3b48c', .1, P.PLAIN, .05, 0, 's'], ['AGAVELO', '#3f5c4a', .12, P.PLAIN, .05, 0, 's'], ['AGFLOW', '#c9b23f', .15, P.PLAIN, 0, 0, 's'], ['ROCKLO', '#4a3f35', .16, P.PLAIN, .02, 0, 's'], ['BOULHI', '#beb098', .12, P.PLAIN, .06, 0, 's'], ['SAGE', '#a8bfa2', .04, P.LIME, .04, 0, 's'],
   ['WOOL', '#eadfc8', .05, 0, 0, 0, 's'], ['WOOLD', '#cbbb98', .05, 0, 0, 0, 's'], ['DENIM', '#44608a', .08, 0, 0, 0, 's'], ['TEALD', '#1f6b69', .04, 0, 0, 0, 's'], ['PLUMD', '#5d365b', .04, 0, 0, 0, 's'], ['OCHRED', '#dba238', .04, 0, 0, 0, 's'], ['FUR1D', '#a86f35', .08, 0, 0, 0, 's'], ['CATGD', '#4b4a52', .08, 0, 0, 0, 's'], ['CATOD', '#b5661f', .08, 0, 0, 0, 's'], ['EYEG', '#b9cf4a', .02, 0, .5, 0, 's'], ['GREYL', '#b4bcc2', .04, 0, 0, 0, 's'],
   // water that sits in the voxel grid (the open sea is its own mesh)
   ['WTIDE', '#1f9fa6', 0, P.WATER, 1, 0, 'w'], ['WPOOL', '#25b7e6', 0, P.WATER, 1, 0, 'w'],
