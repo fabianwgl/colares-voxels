@@ -54,6 +54,12 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Next:** merge `main` into the ride, finish the boarding flight and the phone view, then build and measure the first stretch along the coast. Handovers: `tram-ride.md`, `ride-sound.md` and `art-direction.md` in `tools/out/handover`, look guide in `tools/out/art-director/route.md`.
 - **Question for the user:** should the ride end at today's Estefânia stop, as the art director advises?
 
+### 29. People to talk to during the tram ride, in slow motion through the window
+
+- **Asked:** "There will be random people walking around or random people in the tram we can talk to and learn some other words. If we look out of the window and talk to someone outside, the speed of everything slows, and we can chat with this person while the tram moves very slowly. If not, it just keeps going at normal speed. Sort of like a dramatic, slow speed conversation to learn, with some hints that it needs to happen relatively fast. If the tram ends up moving farther away, the conversation ends."
+- **Meant:** people on board and along the line, different on each ride, who teach new words. A talk through the window slows the world down, shows that time is short, and ends by itself when the tram is too far away.
+- **Now:** the developer of the tram ride (item 28) builds it as part of the ride.
+
 ## Open
 
 Nothing at the moment.
