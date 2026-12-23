@@ -26,8 +26,11 @@ export function layTrack(world) {
   const pos = t => { t = clamp(t, 0, n - 1.001); const i = floor(t), k = t - i; return [lerp(p[i][0], p[i + 1][0], k), lerp(s[i], s[i + 1], k), lerp(p[i][1], p[i + 1][1], k)]; };
   const far = inside + AWAY; // where an empty tram waits out of sight
   const near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < far; i++) { const d = (p[i][0] - x) ** 2 + (p[i][1] - z) ** 2; if (d < b) { b = d; k = i; } } const a = pos(k), c = pos(min(n - 2, k + 1)), dx = c[0] - a[0], dz = c[2] - a[2], l = hypot(dx, dz) || 1; return { s: k, d: ((x - a[0]) * dz - (z - a[2]) * dx) / l, x: a[0], z: a[2], nx: dz / l, nz: -dx / l }; };
+  // the same on a 16-voxel raster for the whole way, so the hills open into a valley for the line
+  const wx = -100, wz = 500, wn = 310, wm = 170, wD = new Float32Array(wn * wm).fill(999), wY = new Float32Array(wn * wm); for (let i = inside + 420; i < n; i += 6) { const [x, z] = p[i], a = floor((x - wx) / 16), b = floor((z - wz) / 16); for (let v = -21; v <= 21; v++) for (let u = -21; u <= 21; u++) { const A = a + u, B = b + v; if (A < 0 || B < 0 || A >= wn || B >= wm) continue; const d = hypot(wx + A * 16 + 8 - x, wz + B * 16 + 8 - z), k = B * wn + A; if (d < wD[k]) { wD[k] = d; wY[k] = s[i]; } } }
+  const valley = (x, z) => { const A = floor((x - wx) / 16), B = floor((z - wz) / 16); return A < 0 || B < 0 || A >= wn || B >= wm ? null : [wD[B * wn + A], wY[B * wn + A]]; };
   let stop = 0; while (p[stop][0] < STOP[0]) stop++;
-  return { n, far, stops, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
+  return { n, far, stops, valley, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
 }
 
 // Rails, ballast, masts and the overhead wire. `put(name, matrix, outside)` and `wire(a, b)` place them.
@@ -118,7 +121,7 @@ export class Tram {
   drive(dt, ev) {
     const k = this.k, l = k.stops, last = l[l.length - 1]; let i = 1; while (i < l.length - 1 && (l[i].s <= this.s + .3 || !l[i].wait)) i++; const next = l[i], left = next.s - this.s; this.next = next; this.at = null; for (const q of l) if (abs(q.s - this.s) < 40) this.at = q;
     if (this.t > 0 && this.v === 0) { this.t -= dt; if (this.t <= 0) ev.push(['ding', this]); } else if (this.s < last.s - .05) {
-      const a = k.pos(this.s + 6), b = k.pos(this.s + 20), c = k.pos(this.s + 34), h = atan2(c[0] - b[0], c[2] - b[2]) - atan2(b[0] - a[0], b[2] - a[2]), bend = min(1, abs(atan2(sin(h), cos(h))) / .22), top = min(lerp(PACE.speed, PACE.curve, bend), sqrt(max(0, 2 * PACE.brake * (left - .02)))); this.v = this.v < top ? min(top, this.v + PACE.start * dt) : max(top, this.v - 5 * dt); if (left < 1.2) this.v = max(this.v, .25); this.s = min(next.s, this.s + this.v * dt); this.roll += this.v * dt;
+      const a = k.pos(this.s + 6), b = k.pos(this.s + 20), c = k.pos(this.s + 34), h = atan2(c[0] - b[0], c[2] - b[2]) - atan2(b[0] - a[0], b[2] - a[2]), bend = min(1, abs(atan2(sin(h), cos(h))) / .22), top = min(lerp(PACE.speed, PACE.curve, bend), sqrt(max(0, 2 * PACE.brake * (left - .02)))); this.v = this.v < top ? min(top, this.v + PACE.start * dt) : max(top, this.v - 5 * dt); if (left < 1.2) this.v = max(this.v, .7); this.s = min(next.s, this.s + this.v * dt); this.roll += this.v * dt;
       if (next.s - this.s < .03) { this.s = next.s; this.v = 0; this.t = next.wait; ev.push(['ding', this]); if (next === last) this.done = true; }
     } this.dir = 1; this.pose(); if (floor(this.roll / 9) !== this.clk) { this.clk = floor(this.roll / 9); if (this.v > 1) ev.push(['clack', this]); }
   }
