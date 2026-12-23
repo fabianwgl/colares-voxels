@@ -11,7 +11,7 @@ export function free(x, z, folk = []) {
   for (const b of BOX) { const dx = x - clamp(x, b[0], b[2]), dz = z - clamp(z, b[1], b[3]); if (dx * dx + dz * dz < R * R) return false; } for (const [px, pz, r] of folk) if (hypot(x - px, z - pz) < r + R) return false; return true;
 }
 export class Cabin {
-  constructor(x = -1.2, z = -10.4, look = 0) { this.x = x; this.z = z; this.vx = this.vz = 0; this.look = look; this.tilt = -.04; this.step = 0; } // look 0 faces the +z end of the car
+  constructor(x = 0, z = -10.4, look = 0) { this.x = x; this.z = z; this.vx = this.vz = 0; this.look = look; this.tilt = -.04; this.step = 0; } // look 0 faces the +z end of the car
   // `inp` is what Input.read(PI - look) gives. Small steps keep the walker from passing through a bench at a low frame rate.
   update(dt, inp, folk) {
     this.look -= inp.look[0]; this.tilt = clamp(this.tilt + inp.look[1], -1.2, 1.1); const sp = inp.run ? 8.5 : 5.6; this.vx = damp(this.vx, inp.x * sp, 12, dt); this.vz = damp(this.vz, inp.z * sp, 12, dt);

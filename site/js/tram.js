@@ -120,7 +120,7 @@ export class Tram {
   // With the player on board: from stop to stop, slower in bends, and it stays at the last one.
   drive(dt, ev) {
     const k = this.k, l = k.stops, last = l[l.length - 1]; let i = 1; while (i < l.length - 1 && (l[i].s <= this.s + .3 || !l[i].wait)) i++; const next = l[i], left = next.s - this.s; this.next = next; this.at = null; for (const q of l) if (abs(q.s - this.s) < 40) this.at = q;
-    if (this.t > 0 && this.v === 0) { this.t -= dt; if (this.t <= 0) ev.push(['ding', this]); } else if (this.s < last.s - .05) {
+    if (this.t > 0 && this.v === 0) { this.t -= dt; if (this.t <= 0) ev.push(['ding', this]); } else if (!this.done) {
       const a = k.pos(this.s + 6), b = k.pos(this.s + 20), c = k.pos(this.s + 34), h = atan2(c[0] - b[0], c[2] - b[2]) - atan2(b[0] - a[0], b[2] - a[2]), bend = min(1, abs(atan2(sin(h), cos(h))) / .22), top = min(lerp(PACE.speed, PACE.curve, bend), sqrt(max(0, 2 * PACE.brake * (left - .02)))); this.v = this.v < top ? min(top, this.v + PACE.start * dt) : max(top, this.v - 5 * dt); if (left < 1.2) this.v = max(this.v, .7); this.s = min(next.s, this.s + this.v * dt); this.roll += this.v * dt;
       if (next.s - this.s < .03) { this.s = next.s; this.v = 0; this.t = next.wait; ev.push(['ding', this]); if (next === last) this.done = true; }
     } this.dir = 1; this.pose(); if (floor(this.roll / 9) !== this.clk) { this.clk = floor(this.roll / 9); if (this.v > 1) ev.push(['clack', this]); }
