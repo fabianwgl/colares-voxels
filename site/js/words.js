@@ -11,11 +11,11 @@ export const WORDS = {
 
 // {Boa tarde|boa tarde} turns into "Bom dia" or "Boa noite" when it is time, see `now`; those two are not taught. A line may be a pair: by day, and at night.
 export const FOLK = [
-  { name: 'Sr. Joaquim', id: 'man', x: 190, z: 401, yaw: -.7, teaches: ['areia', 'gato'], say: ['O {mar} hoje está calmo.', 'Vi um {azulejo} na borda da piscina.'] },
+  { name: 'Sr. Joaquim', id: 'man', x: 190, z: 401, yaw: -.7, teaches: ['areia', 'gato'], say: ['O {mar} hoje está calmo.', 'Vi um {azulejo} na borda da piscina.', '{Por favor|por favor}, não corra ao pé da piscina!'] },
   { name: 'Dona Amélia', id: 'lady', road: 'terrace lane', y: 79, teaches: ['escola', 'elétrico'], say: ['{Cuidado|cuidado} com os {degraus}!', 'O vento levou doze {azulejos|azulejo}.'] },
   { name: 'Inês', id: 'girl', x: 374, z: 165, yaw: .5, teaches: ['boa tarde', 'escola'], say: ['Do coreto vê-se o {mar}.', 'Há um {azulejo} em frente à capela.'] },
   { name: 'Duarte', id: 'surfer', x: 233, z: 484, yaw: -1.4, teaches: ['elétrico', 'mar'], say: ['Hoje o {mar} tem boas ondas!', 'Mais a sul, na {areia}, brilha um {azulejo}.'] },
-  { name: 'Sr. Manuel', id: 'man', x: 440, z: 120, y: 117, yaw: -2.2, teaches: ['sol', 'bilhete'], say: ['Estas vinhas crescem na {areia}.', 'Do trilho vê-se o {mar} todo.'] },
+  { name: 'Sr. Manuel', id: 'man', x: 440, z: 120, y: 117, yaw: -2.2, teaches: ['sol', 'paragem'], say: ['Estas vinhas crescem na {areia}.', 'Do trilho vê-se o {mar} todo.', '{Obrigado|obrigado} pela visita! Já provou o vinho?'] },
   { name: 'Dona Rosa', id: 'lady', x: 260, z: 374, yaw: .2, teaches: ['azulejo', 'por favor'], say: ['{Boa tarde|boa tarde}! Esta é a azenha.', 'Há um {azulejo} junto às mós.'] },
   { name: 'Leonor', id: 'girl', road: 'valley road', y: 77, teaches: ['bilhete', 'obrigado'], say: ['Corre comigo até ao {mar}!', 'Ao pé da {escola} há um {azulejo}.'] },
   { name: 'Sr. Tomás', id: 'man', road: 'plateau street', y: 114, teaches: ['degraus', 'onde'], say: [['{Boa tarde|boa tarde}! Que {sol}!', '{Boa tarde|boa tarde}! Amanhã há mais {sol}.'], 'Na ponta, o pôr do {sol} é outra coisa.'] },
@@ -28,7 +28,7 @@ export const LINES = {
   lisbon: ['Para Lisboa? Só de {elétrico}, até Sintra.', 'Lisboa? Ui, é longe! Primeiro, o {elétrico} para Sintra.'],
   stop: ['A {paragem} é ao pé da {escola}.', 'O {elétrico} passa lá em cima, junto à {escola}.'],
   where: '{Boa tarde|boa tarde}! Para {onde} vai?',
-  ticket: 'Aqui está. O {elétrico} já vem!', coming: 'O {elétrico} já vem. {Cuidado|cuidado}!', here: 'O {elétrico} já chegou. Boa viagem!',
+  ticket: 'Aqui está, {obrigado}. O {elétrico} já vem!', coming: 'O {elétrico} já vem. {Cuidado|cuidado}!', here: 'O {elétrico} já chegou. Boa viagem!',
   cat: 'Um {gato}? Os {gatos|gato} não pagam {bilhete}!', sea: 'Pois está. Mas para {onde} vai?',
 };
 // What the player can answer the tram man. Only one of them buys a ticket.
