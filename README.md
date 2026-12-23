@@ -47,7 +47,22 @@ On the way you can walk the streets, stairs, promenade, beach and chapel square,
 | C | Postcard view |
 | H | Hide the buttons |
 | Touch | Left thumb walks, right thumb looks, pinch to zoom |
-| Gamepad | Sticks to walk and look, A to jump, trigger to run |
+| Gamepad | Sticks to walk and look, A to jump, trigger to run, and the buttons below |
+
+The whole game works with a gamepad alone. The signs on the screen name its buttons while you use it, on PlayStation and Nintendo controllers with their own names.
+
+| Gamepad button | Action |
+| --- | --- |
+| A | Start, skip the film, jump, pick the marked answer |
+| X | Talk to someone, or get on the tram |
+| D-pad up and down | Move between the answers |
+| B | Close a conversation, a sheet or the postcard view |
+| Y | Look closely at a cat nearby, or step back |
+| LB, RB | Notebook, lost tiles |
+| View | Map. The D-pad goes from place to place, A travels there |
+| Menu | Controls |
+| D-pad left and right | Camera distance |
+| D-pad up, down | Postcard view, time of day |
 
 While developing, a red restart icon in the top bar (key R) takes you back to the title with an empty save. It shows only on your own machine or home network, or with `?dev` in the address.
 
@@ -57,7 +72,7 @@ Every push to `main` publishes the `site` folder to GitHub Pages. On the way, `t
 
 ## Test it
 
-`node tools/play.mjs <step>` plays the game in a hidden, muted browser and saves pictures in `tools/out`. Without a step it lists them, for example `mission`, `alberto`, `phone`, `people`, `pools`, `upright`, `sideways`, `bars` and `speed`. `CLIPS=tram node tools/play.mjs clips` films the clips above again. `node tools/water.mjs` walks out of every pool without a browser. `people` also fails when a text on the screen translates what somebody says.
+`node tools/play.mjs <step>` plays the game in a hidden, muted browser and saves pictures in `tools/out`. Without a step it lists them, for example `mission`, `gamepad`, `alberto`, `phone`, `people`, `pools`, `upright`, `sideways`, `bars` and `speed`. `CLIPS=tram node tools/play.mjs clips` films the clips above again. `node tools/water.mjs` walks out of every pool without a browser. `people` also fails when a text on the screen translates what somebody says.
 
 Three agents for [Claude Code](https://claude.com/claude-code) know the project: a game developer, a game tester and an art director (`.claude/agents`).
 
@@ -76,7 +91,7 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 | `fine.js`, `detail.js`, `facade.js`, `extras.js`, `landmarks.js`, `pieces.js` | Cut the 7.5 cm detail |
 | `land.js` | The country around the village |
 | `gpu.js`, `march.js`, `shaders.js`, `mesh.js` | The WebGPU renderer |
-| `player.js`, `cam.js`, `input.js` | Walking, camera and controls |
+| `player.js`, `cam.js`, `input.js`, `pad.js` | Walking, camera and controls |
 | `actors.js`, `people.js`, `cats.js`, `models.js` | The walker, villagers, cats, gulls and boats |
 | `tram.js` | The tram, its track and its stop |
 | `words.js`, `story.js`, `film.js` | The Portuguese, the mission and the opening film |
