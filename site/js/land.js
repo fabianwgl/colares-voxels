@@ -13,8 +13,11 @@ function hills(x, z) {
   const e = x - coastX(z), bay = Math.exp(-(((z - 1040) / 170) ** 2)), roll = (fbm(x * .0021 + 5, z * .0021, 4) - .5) * 190, serra = 900 * Math.exp(-(((x - 2500) / 1050) ** 2 + ((z - 2350) / 700) ** 2)) * (.62 + .6 * fbm(x * .0017, z * .0017 + 8, 4)) + 420 * Math.exp(-(((x - 900) / 900) ** 2 + ((z - 2900) / 520) ** 2));
   return Math.max(16, (118 + roll + Math.max(0, e) * .022 + serra) * (1 - bay * .8 * (1 - ss(0, 1500, e))));
 }
+// The cliff steps back in ledges instead of standing as one wall.
+const scarp = (h, x, z) => { const e = x - coastX(z) + (n2(x * .09, z * .09) - .5) * 10, w = 12 + 26 * n2(z * .013, 4.2), f = Math.min(1, Math.max(0, e / w)), st = 5 + 4 * n2(z * .03, 9.1); if (f >= 1) return h; const v = 15 + (h - 15) * Math.pow(f, .62); return Math.min(h, Math.floor(v / st) * st + (v % st) * .25); };
 // Ground height at any point outside the village; near the border it follows the village's own ground.
-export function country({ W, D, gh }, x, z, near) { const cx = Math.min(W - 3, Math.max(2, x)), cz = Math.min(D - 3, Math.max(2, z)), d = Math.hypot(x - cx, z - cz); if (!(x > coastX(z) || (d < 60 && x > W / 2))) return 0; const far = hills(x, z); return near ? mix(gh[(cz | 0) * W + (cx | 0)], far, ss(10, 260, d)) : far; }
+export function country({ W, D, gh }, x, z, near) { const cx = Math.min(W - 3, Math.max(2, x)), cz = Math.min(D - 3, Math.max(2, z)), d = Math.hypot(x - cx, z - cz); if (!(x > coastX(z) || (d < 60 && x > W / 2))) return 0; const far = scarp(hills(x, z), x, z); return near ? mix(gh[(cz | 0) * W + (cx | 0)], far, ss(10, 260, d)) : far; }
+const LAY = []; for (let y = 0, k = 0; y < 1400; k++) { const n = 2 + Math.floor(h2(k, 7) * 5), r = h2(k, 13), soft = r < .3; for (let j = 0; j < n; j++) LAY[y++] = { soft, m: soft ? M.ROCK4 : r < .5 ? M.ROCK3 : r < .8 ? M.ROCK2 : M.ROCK1 }; } const clampi = v => Math.max(0, Math.min(1399, Math.round(v)));
 // One square ring of country. Heights are worked out first, so trees and houses may cross from one tile of the mesh to the next.
 const ring = (world, cell, x0, z0, nx, nz, hole, near, trees) => {
   const close = cell <= 4, out = [], P = 60, E = 9, T = new Int16Array(nx * nz), { round, hypot, max, min, abs, ceil, floor } = Math;
@@ -42,13 +45,13 @@ const ring = (world, cell, x0, z0, nx, nz, hole, near, trees) => {
   const homes = (X, Z, t, r) => { const x = x0 + X * cell, z = z0 + Z * cell; if (rail(x, z) < 26) return false; const town = n2(x * .0042 + 20, z * .0042) + (abs(z - 1060) < 330 && x < 900 ? .2 : 0); return r < (tiny ? .0032 : close ? .011 : .05) && town > (close ? .46 : .55) && t * cell < 250; };
   if (close) for (let Z = 0; Z < nz; Z++) for (let X = 0; X < nx; X++) { const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5); const far = past(x0 + X * cell, z0 + Z * cell); if (t && t * cell > 26 && r > .9 && far >= 40) plant(X, Z, t, r); else if (tiny && t * cell > 26 && far > 7 && far < 40 && r > .988) plant(X, Z, t, .9861 + (r - .988) * .16); }
   for (let pz = 0; pz < nz; pz += P) for (let px = 0; px < nx; px += P) {
-    const w = min(P, nx - px), d = min(P, nz - pz); let hi = 0, lo = 999; for (let k = -E; k < d + E; k++) for (let i = -E; i < w + E; i++) { const t = at(px + i, pz + k); if (t && i >= -1 && k >= -1 && i <= w && k <= d) { hi = max(hi, t); lo = min(lo, t); } }
+    const w = min(P, nx - px), d = min(P, nz - pz); let hi = 0, lo = 999; for (let k = -E; k < d + E; k++) for (let i = -E; i < w + E; i++) { const t = at(px + i, pz + k); if (i >= -1 && k >= -1 && i <= w && k <= d) { if (t) hi = max(hi, t); lo = min(lo, t); } }
     if (!hi) continue; const y0 = max(0, lo - 4), H2 = min(250, hi - y0 + (close ? 26 : 8));
     const q = meshModel(w, H2, d, (put, look) => {
       const set = (x, y, z, m) => put(x, y - y0, z, m), get = (x, y, z) => look(x, y - y0, z);
       for (let k = 0; k < d; k++) for (let i = 0; i < w; i++) {
         const t = at(px + i, pz + k); if (!t) continue; const X = px + i, Z = pz + k, x = x0 + X * cell, z = z0 + Z * cell, dry = fbm(x * .004, z * .004 + 3, 3), high = t * cell > 330, r = h2(X * 7 + 3, Z * 11);
-        for (let y = y0; y < t; y++) { const l = (floor((y * cell) / 6) + round(n2(x * .02, z * .02) * 3)) % 5; set(i, y, k, y > t - 1 - k1 ? M.GRASSDRY : [M.ROCK1, M.ROCK2, M.ROCK3, M.ROCK2, M.ROCK4][l]); }
+        const low = close ? min(at(X - 1, Z), at(X + 1, Z), at(X, Z - 1), at(X, Z + 1)) : t, dip = close ? n2(x * .02, z * .02) * 14 : n2(x * .004, z * .004) * 14; for (let y = y0; y < t; y++) { const L = LAY[clampi(y * cell + dip)]; if (close && y >= low && y < t - 2 && y * cell > 18 && L.soft) continue; set(i, y, k, y > t - 1 - k1 ? M.GRASSDRY : L.m); }
         const wood = n2(x * .012 + 9, z * .012), e = (r - .5) * .07; set(i, t - 1, k, t * cell < 24 ? M.SAND : high ? (wood + e > .34 ? (r > .6 ? M.BUSH2 : M.BUSH1) : n2(x * .02, z * .02 + 5) + e > .6 ? M.ROCK4 : M.BUSH3) : wood + e > .62 ? M.BUSH2 : dry + e > .56 ? (r > .8 ? M.PATHHI : M.GRASSDRY) : dry + e > .44 ? (r > .75 ? M.TUFT : M.GRASS) : r > .7 ? M.BUSH3 : M.GRASS); if (close && shade[Z * nx + X] && t * cell >= 24) set(i, t - 1, k, r > .6 ? M.BUSH1 : M.ICE1);
         if (tiny && !high && t * cell > 40 && past(x, z) > 30 && rail(x, z) > 8) { const p = n2(x * .011 + 60, z * .011 + 30); if (p > .66 && dry < .6 && Z % 4 === 0 && r > .16) { set(i, t, k, r > .5 ? M.VINE : M.BUSH2); if (r > .4) set(i, t + 1, k, r > .7 ? M.LEAFHI : M.VINE); } } // vines in rows
       }
