@@ -13,10 +13,10 @@ function hills(x, z) {
   const e = x - coastX(z), bay = Math.exp(-(((z - 1040) / 170) ** 2)), roll = (fbm(x * .0021 + 5, z * .0021, 4) - .5) * 190, serra = 900 * Math.exp(-(((x - 2500) / 1050) ** 2 + ((z - 2350) / 700) ** 2)) * (.62 + .6 * fbm(x * .0017, z * .0017 + 8, 4)) + 420 * Math.exp(-(((x - 900) / 900) ** 2 + ((z - 2900) / 520) ** 2));
   return Math.max(16, (118 + roll + Math.max(0, e) * .022 + serra) * (1 - bay * .8 * (1 - ss(0, 1500, e))));
 }
-// The cliff steps back in ledges instead of standing as one wall.
-const scarp = (h, x, z) => { const e = x - coastX(z) + (n2(x * .09, z * .09) - .5) * 10, w = 12 + 26 * n2(z * .013, 4.2), f = Math.min(1, Math.max(0, e / w)), st = 5 + 4 * n2(z * .03, 9.1); if (f >= 1) return h; const v = 15 + (h - 15) * Math.pow(f, .62); return Math.min(h, Math.floor(v / st) * st + (v % st) * .25); };
+// The cliff steps back in ledges instead of standing as one wall. Far away, where the blocks are large, over a wider strip, or every block becomes a pillar with a dark side.
+const scarp = (h, x, z, wide) => { const e = x - coastX(z) + (n2(x * .09, z * .09) - .5) * 10, w = (12 + 26 * n2(z * .013, 4.2)) * wide, f = Math.min(1, Math.max(0, e / w)), st = 5 + 4 * n2(z * .03, 9.1); if (f >= 1) return h; const v = 15 + (h - 15) * Math.pow(f, .62); return Math.min(h, Math.floor(v / st) * st + (v % st) * .25); };
 // Ground height at any point outside the village; near the border it follows the village's own ground.
-export function country({ W, D, gh }, x, z, near) { const cx = Math.min(W - 3, Math.max(2, x)), cz = Math.min(D - 3, Math.max(2, z)), d = Math.hypot(x - cx, z - cz); if (!(x > coastX(z) || (d < 60 && x > W / 2))) return 0; const far = scarp(hills(x, z), x, z); return near ? mix(gh[(cz | 0) * W + (cx | 0)], far, ss(10, 260, d)) : far; }
+export function country({ W, D, gh }, x, z, near) { const cx = Math.min(W - 3, Math.max(2, x)), cz = Math.min(D - 3, Math.max(2, z)), d = Math.hypot(x - cx, z - cz); if (!(x > coastX(z) || (d < 60 && x > W / 2))) return 0; const far = scarp(hills(x, z), x, z, near ? 1 : 4); return near ? mix(gh[(cz | 0) * W + (cx | 0)], far, ss(10, 260, d)) : far; }
 const LAY = []; for (let y = 0, k = 0; y < 1400; k++) { const n = 2 + Math.floor(h2(k, 7) * 5), r = h2(k, 13), soft = r < .3; for (let j = 0; j < n; j++) LAY[y++] = { soft, m: soft ? M.ROCK4 : r < .5 ? M.ROCK3 : r < .8 ? M.ROCK2 : M.ROCK1 }; } const clampi = v => Math.max(0, Math.min(1399, Math.round(v)));
 // One square ring of country. Heights are worked out first, so trees and houses may cross from one tile of the mesh to the next.
 const ring = (world, cell, x0, z0, nx, nz, hole, near, trees) => {
