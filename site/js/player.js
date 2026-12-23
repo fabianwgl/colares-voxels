@@ -43,6 +43,11 @@ export class Player {
     if (this.wet > 0) { this.leaned = true; if (this.lean > 14) for (let y = Math.floor(p[1]) + 1.001; y <= this.wet + 2.6; y++) if (!this.hit(p[0], y, p[2])) { p[1] = y; this.v[1] = 0; this.lean = 0; return true; } }
     p[a] = o; this.v[a] = 0; return false;
   }
+  // Boats at sea drift and turn, so they are no voxels: whoever touches a hull is put back beside it, on the nearest free side.
+  hulls() {
+    const p = this.p; for (const o of this.w.boats) { const a = Math.cos(o.yaw), b = Math.sin(o.yaw), dx = p[0] - o.px, dz = p[2] - o.z, u = dx * a - dz * b, w = dx * b + dz * a, X = 3.4 + this.r, Z = 8.6 + this.r; if (Math.abs(u) >= X || Math.abs(w) >= Z) continue;
+      for (const [q, s] of [[X, w], [-X, w], [u, Z], [u, -Z]].sort((m, n) => Math.hypot(m[0] - u, m[1] - w) - Math.hypot(n[0] - u, n[1] - w))) { const x = o.px + q * a + s * b, z = o.z - q * b + s * a; if (!this.hit(x, p[1], z)) { p[0] = x; p[2] = z; break; } } }
+  }
   step(dt, inp, waveH) {
     const p = this.p, v = this.v, m = Math.min(1, Math.hypot(inp.x, inp.z)), sf = this.surface(waveH), depth = sf < 0 ? 0 : sf - p[1]; this.water = depth > 2.6 ? 1 : 0; if (depth > .6) this.wet = sf; else if (this.ground) this.wet = -1; const wade = depth > .6 ? .72 : 1;
     const top = (this.water ? 9 : inp.run ? 22 : 13) * wade, k = 1 - Math.exp(-(this.ground ? 13 : this.water ? 5 : 4) * dt), l = m > .001 ? Math.hypot(inp.x, inp.z) : 1;
@@ -51,7 +56,7 @@ export class Player {
     if (inp.jump) this.jumpT = .13; else this.jumpT -= dt; this.coy = this.ground ? .1 : this.coy - dt; const was = this.ground;
     if (this.jumpT > 0 && (this.coy > 0 || (this.water && depth < 4.4))) { v[1] = this.water ? 19 : JUMP; this.ground = false; this.coy = 0; this.jumpT = 0; this.jumped = true; }
     if (this.water) { v[1] += ((depth - 3.5) * 26 - v[1] * 5) * dt; } else v[1] = Math.max(-72, v[1] - G * dt * (v[1] < 0 ? 1.15 : 1));
-    this.leaned = false; if (v[0]) this.move(0, v[0] * dt); if (v[2]) this.move(2, v[2] * dt); this.lean = this.leaned ? this.lean + 1 : 0;
+    this.leaned = false; if (v[0]) this.move(0, v[0] * dt); if (v[2]) this.move(2, v[2] * dt); if (this.w.boats && p[1] < this.w.SEA + 8) this.hulls(); this.lean = this.leaned ? this.lean + 1 : 0;
     const oy = p[1]; p[1] += v[1] * dt; this.ground = false;
     if (this.hit(p[0], p[1], p[2])) { if (v[1] <= 0) { p[1] = Math.floor(p[1]) + 1; if (this.hit(p[0], p[1], p[2])) p[1] = oy; if (!was && v[1] < -14) this.landed = Math.min(1, -v[1] / 50); this.ground = true; this.jumped = false; } else p[1] = oy; v[1] = 0; }
     else if (was && !this.jumped && v[1] <= 0 && this.hit(p[0], p[1] - 1.05, p[2])) { p[1] = Math.floor(p[1] - 1.05) + 1; if (this.hit(p[0], p[1], p[2])) p[1] = oy; else { this.ground = true; v[1] = 0; } }

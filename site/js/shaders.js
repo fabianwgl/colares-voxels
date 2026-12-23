@@ -266,7 +266,8 @@ fn shadeModel(i: VO, w: vec3f) -> vec4f {
   let land = i.t.w < 0.0; let off = select(vec3f(0.0), i.t.xyz, land); /* pieces of land carry their place, so the pattern runs on from one to the next */
   var s: Surf; s.m = m; s.n = i.n; s.p = i.wp + vec3f(0.0, select(0.0, 1.15, land && paved(m)), 0.0); s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p + off)), d, 1.0 - smoothstep(0.5, 2.0, px)) * select(i.t.rgb, vec3f(1.0), land) * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
   let B = mats[m * 2u + 1u]; if (land) { s.alb = turf(s.alb, u32(B.x + 0.5), (i.lp + off) * -i.t.w, d, px * -i.t.w); }
-  s.amb = tramLight(ambient(i.wp, i.n), i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * (f.gnd.w * 9.0 + f.org.w * step(L, 14.0) * 2.2), u32(B.x + 0.5) == 12u); // the lamps in the tram burn all day
+  s.amb = tramLight(ambient(i.wp, i.n), i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let pt = u32(B.x + 0.5); var em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * (f.gnd.w * 9.0 + f.org.w * step(L, 14.0) * 2.2), pt == 12u); if (pt == 8u && B.z > 0.5) { em = vec3f(1.0, 0.62, 0.26) * f.gnd.w * 0.55; } /* the lamps in the tram burn all day, lit windows are as warm as in the village */
+
   return vec4f(haze(lit(s) + em, i.wp), L);
 }
 `;
