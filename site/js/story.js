@@ -18,19 +18,18 @@ export class Story {
 
   // ---------- text with words that open up as they are learned ----------
   text(box, line) { box.replaceChildren(); for (const [t, k] of parse(line)) { if (!k) box.append(t); else if (this.known.has(k)) { const r = el('ruby', 'w on', t); r.append(el('rt', '', WORDS[k][1])); box.append(r); } else box.append(el('i', 'w', t)); } return box; }
-  open(line) { const k = parse(line).map(q => q[1]).filter(Boolean); return k.length > 0 && k.every(k => this.known.has(k)); }
   speech(f) { // fills the bubble, returns a key that changes with its content
-    const L = f.saying || f.say[f.line], key = `${f.i}:${L[0]}:${this.known.size}`; if (key === this.sayKey) return; this.sayKey = key; const [b, s] = $('say').children;
-    if (L.word) { b.textContent = WORDS[L.word][0]; s.textContent = WORDS[L.word][1]; if (WORDS[L.word][2]) s.append(el('small', '', WORDS[L.word][2])); $('say').classList.add('teach'); return; } $('say').classList.remove('teach'); this.text(b, L[0]); const ks = parse(L[0]).map(q => q[1]).filter(Boolean); for (const k of ks) if (!this.heard.has(k)) { this.heard.add(k); this.keep(); } s.textContent = this.open(L[0]) ? L[1] : '';
+    const L = f.saying || f.say[f.line], key = `${f.i}:${L.word || L}:${this.known.size}`; if (key === this.sayKey) return; this.sayKey = key; const [b, s] = $('say').children;
+    if (L.word) { b.textContent = WORDS[L.word][0]; s.textContent = WORDS[L.word][1]; if (WORDS[L.word][2]) s.append(el('small', '', WORDS[L.word][2])); $('say').classList.add('teach'); return; } $('say').classList.remove('teach'); this.text(b, L); const ks = parse(L).map(q => q[1]).filter(Boolean); for (const k of ks) if (!this.heard.has(k)) { this.heard.add(k); this.keep(); } s.textContent = '';
   }
 
   // ---------- the goal ----------
   goal() {
-    const q = k => this.known.has(k), t = ['Find a way back to Lisbon. Ask someone.', 'Lisbon is reached by “elétrico”. Find someone who can teach you that word.', 'An elétrico is a tram. Ask where it stops.', 'The tram stops by the “escola”. Find someone who can teach you that word.', 'Go to the tram stop at the school, on the main road.', 'Answer the tram man in Portuguese.', 'You have a ticket. Wait at the stop for the tram.', ''][this.step];
+    const q = k => this.known.has(k), t = ['Find a way back to Lisbon. Ask someone.', 'What is an “elétrico”? Find someone who can teach you that word.', 'An elétrico is a tram. Ask where it stops.', 'What is an “escola”? Find someone who can teach you that word.', 'Find the tram stop, next to the school.', 'Answer the tram man in Portuguese.', 'You have a ticket. Wait at the stop for the tram.', ''][this.step];
     const here = this.step === 6 && this.g.actors.tram.here ? 'The tram is here. Get on!' : t; if (here === this.goalKey) return; this.goalKey = here; const e = $('goal'); e.hidden = !here; e.textContent = here; e.classList.remove('new'); void e.offsetWidth; e.classList.add('new');
   }
   to(n) { if (n <= this.step) return; this.step = n; if (n === 6) this.g.actors.tram.call(); this.goal(); this.keep(); if (this.snd.ctx && this.snd.on) this.snd.chime(n); }
-  learn(k, f) { const fresh = !this.known.has(k); this.known.add(k); this.heard.add(k); f.met = true; f.saying = Object.assign([k, ''], { word: k }); this.sayKey = ''; this.speech(f); if (fresh && this.snd.ctx && this.snd.on) this.snd.chime(this.known.size % 7); if (this.step === 1 && k === 'elétrico') this.to(2); if (this.step === 3 && k === 'escola') this.to(4); this.count(); this.goal(); this.keep(); }
+  learn(k, f) { const fresh = !this.known.has(k); this.known.add(k); this.heard.add(k); f.met = true; f.saying = { word: k }; this.sayKey = ''; this.speech(f); if (fresh && this.snd.ctx && this.snd.on) this.snd.chime(this.known.size % 7); if (this.step === 1 && k === 'elétrico') this.to(2); if (this.step === 3 && k === 'escola') this.to(4); this.count(); this.goal(); this.keep(); }
   count() { $('bookN').textContent = this.known.size || ''; }
 
   // ---------- conversation ----------

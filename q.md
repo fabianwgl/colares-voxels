@@ -4,9 +4,17 @@ What the user has asked for, mostly by voice. New requests go in here as they co
 
 **For agents:** take the first open item, work out what is meant, and start. Ask if something is unclear and the answer would change what you build. Update the status here when you start and when you finish. Ideas that are not to be built yet live in `IDEAS.md`.
 
-Status: `open`, `working`, `done`. Commit and push only when the user asks for it. The repository is public, so keep private details out of it.
+Status: `open`, `working`, `done`. Push finished work to `main` right away, because the user tests on the live page. The repository is public, so keep private details out of it. See "Publishing" in `CLAUDE.md`.
 
 ## Working
+
+### 20. Three agents for this project
+
+- **Asked:** a game developer, a game tester (QA) and an art director, "just these 3".
+
+### 25. Film clips in the README
+
+- **Asked:** "Add some cinematic GIFs on the GitHub README."
 
 ### 3. Reach the level of the voxel art reference
 
@@ -35,6 +43,44 @@ Nothing at the moment.
 
 ## Done
 
+### 24. Push everything, safely
+
+- **Asked:** "All the tests will be done directly on GitHub Pages, so make sure that we push everything there constantly." The repository is the source of truth, and everything is checked for private things before it goes out.
+- **How:** the rules are in `CLAUDE.md`. `tools/safe-check.sh` runs before each push and stops it if it finds something private.
+
+### 23. A bar that says there is an update
+
+- **Asked:** a banner on top of the game, with an X to close it, for people who are still playing an older version. "This should show that there is an update and please reload the game."
+- **How:** an open game asks once a minute, and when its tab comes back to the front, whether a newer version is online (`site/js/update.js`). The bar has a **Reload** button, and the progress is kept. After the X it stays away until the next update.
+
+### 22. One row of controls on phones
+
+- **Asked:** "On mobile, fix it so the controls at the top are all aligned and not using 2 lines with empty space."
+- **Cause:** on phones up to 390 px wide the six buttons did not fit next to the tile counter and dropped to a second row.
+- **How:** the buttons now share the width that is left. The number of learned words is a small mark on the notebook.
+- **Added later:** "The restart button cannot be bottom left in the horizontal mode or any mode of mobile. Let's just put it in the top. Also, let's make the top a bit smaller." Restart is now a small red icon in the top bar, and the bar is lower. Checked from 320 to 1280 px wide.
+
+### 21. Stuck in the pool and in the pond before the beach
+
+- **Asked:** "When you go to the pool, sometimes you get stuck and you cannot leave." The same happens in the small place before the beach that the water falls into.
+- **Cause:** the edges were higher than the player could step from the water. From the swimming pool there was no way out at all, not even by jumping.
+- **How:** walk against the edge for a moment and the player climbs out, up to 80 cm above the water. Checked from 60 places in each pool, in 16 directions.
+
+### 18. People are solid
+
+- **Asked:** in a screenshot from a phone, the player and Sr. Joaquim looked like they were kissing. "Let's make it so the characters cannot cross the boundaries of another character. It's like they are hard figures, persons."
+- **How:** nobody gets closer than 1.3 m, from middle to middle. People step aside or walk ahead in narrow lanes, and cats go around people.
+
+### 19. No translations
+
+- **Asked:** remove the references to other kinds of Portuguese, and "make sure that none of the other texts are translated", such as the answer on how to get to Lisbon.
+- **How:** people's lines are Portuguese only. A learned word still shows its meaning above it. The goals at the top no longer retell what somebody said.
+
+### 17. Car stuck in a house by the tram stop
+
+- **Asked:** "There's a car bugged in a house next to the paragem, fix it."
+- **Cause:** the yellow car was parked with its nose inside the wall of the school. It now stands on level grass across the road.
+
 ### 16. Play it on GitHub Pages
 
 - **Asked:** "Push to the repo, make it public and apply GitHub Pages to it."
@@ -48,7 +94,7 @@ Nothing at the moment.
 ### 14. Restart button while developing
 
 - **Asked:** "Give me an option to restart the game so I can test stuff, this only for now in development mode."
-- **How:** a red **Restart** button and the **R** key, shown only when the game runs on the own machine or home network, or with `?dev` in the address. It goes back to the title with nothing found, learned or met.
+- **How:** a red restart icon in the top bar and the **R** key, shown only when the game runs on the own machine or home network, or with `?dev` in the address. It goes back to the title with nothing found, learned or met.
 
 ### 13. Shorter, satirical opening
 
@@ -105,7 +151,7 @@ Nothing at the moment.
 - **Fits with item 4:** the villagers can give the directions to the tram in Portuguese, so the words matter.
 - **Added later:** "Player presses F to interact with the people and asks them to teach him any word."
   - **F** opens the conversation with whoever is close. On a phone there is a button for it.
-  - **Portuguese from Portugal:** "Make sure this is to learn Portuguese from Portugal." All lines are European Portuguese, with a short note where Brazil uses another word. The rule is in `CLAUDE.md`.
+  - **Portuguese from Portugal:** "Make sure this is to learn Portuguese from Portugal." All lines are European Portuguese. The rule is in `CLAUDE.md`.
   - **No robotic voices:** "Do not add robotic voices, let's just use text." Nobody reads lines aloud.
   - **One or two words per person:** "One person can only teach 1 or 2 words, make it so it's words another person will say." This replaces the earlier idea of asking anybody for any word.
 

@@ -19,7 +19,7 @@ export function slope(w, x, y, z) {
   return Math.max(-.7, Math.min(.7, (q(X, Z) * (1 - u) + q(X + 1, Z) * u) * (1 - v) + (q(X, Z + 1) * (1 - u) + q(X + 1, Z + 1) * u) * v - y));
 }
 export class Player {
-  constructor(world, x, y, z) { this.w = world; this.p = [x, y, z]; this.v = [0, 0, 0]; this.r = .82; this.h = 5.5; this.ground = false; this.coy = 0; this.yaw = 0; this.vy = y; this.water = 0; this.speed = 0; this.stride = 0; this.safe = [x, y, z]; this.safeT = 0; this.jumpT = 0; this.acc = 0; this.air = 0; this.landed = 0; }
+  constructor(world, x, y, z) { this.w = world; this.p = [x, y, z]; this.v = [0, 0, 0]; this.r = .82; this.h = 5.5; this.ground = false; this.coy = 0; this.yaw = 0; this.vy = y; this.water = 0; this.speed = 0; this.stride = 0; this.safe = [x, y, z]; this.safeT = 0; this.jumpT = 0; this.acc = 0; this.air = 0; this.landed = 0; this.wet = -1; this.lean = 0; }
   cell(x, y, z) { const { W, H, D, vox } = this.w; if (y < 0) return M.ROCK1; if (x < 5 || z < 5 || x >= W - 5 || z >= D - 5) return BLOCK; return y >= H ? 0 : vox[((z | 0) * W + (x | 0)) * H + (y | 0)]; }
   hit(x, y, z) { const r = this.r, x1 = Math.floor(x + r), z1 = Math.floor(z + r), y1 = Math.floor(y + this.h); for (let k = Math.floor(z - r); k <= z1; k++) for (let i = Math.floor(x - r); i <= x1; i++) for (let j = Math.floor(y); j <= y1; j++) if (SOLID[this.cell(i, j, k)]) return true; return false; }
   // Height of the water surface here, or -1
@@ -29,17 +29,19 @@ export class Player {
   move(a, d) {
     const p = this.p, o = p[a]; p[a] += d; if (!this.hit(p[0], p[1], p[2])) return true;
     if (this.ground || this.coy > 0 || this.water) for (const u of this.water ? [1.001, 2.001, 3.001] : [1.001]) if (!this.hit(p[0], p[1] + u, p[2])) { p[1] += u; return true; }
+    // Out of the water over an edge: push against it for a moment and climb, up to 2.6 voxels above the surface.
+    if (this.wet > 0) { this.leaned = true; if (this.lean > 14) for (let y = Math.floor(p[1]) + 1.001; y <= this.wet + 2.6; y++) if (!this.hit(p[0], y, p[2])) { p[1] = y; this.v[1] = 0; this.lean = 0; return true; } }
     p[a] = o; this.v[a] = 0; return false;
   }
   step(dt, inp, waveH) {
-    const p = this.p, v = this.v, m = Math.min(1, Math.hypot(inp.x, inp.z)), sf = this.surface(waveH), depth = sf < 0 ? 0 : sf - p[1]; this.water = depth > 2.6 ? 1 : 0; const wade = depth > .6 ? .72 : 1;
+    const p = this.p, v = this.v, m = Math.min(1, Math.hypot(inp.x, inp.z)), sf = this.surface(waveH), depth = sf < 0 ? 0 : sf - p[1]; this.water = depth > 2.6 ? 1 : 0; if (depth > .6) this.wet = sf; else if (this.ground) this.wet = -1; const wade = depth > .6 ? .72 : 1;
     const top = (this.water ? 9 : inp.run ? 22 : 13) * wade, k = 1 - Math.exp(-(this.ground ? 13 : this.water ? 5 : 4) * dt), l = m > .001 ? Math.hypot(inp.x, inp.z) : 1;
     v[0] += (inp.x / l * m * top - v[0]) * k; v[2] += (inp.z / l * m * top - v[2]) * k; this.speed = Math.hypot(v[0], v[2]);
     if (m > .05) { const t = Math.atan2(inp.x, inp.z); let d = t - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-14 * dt)); }
     if (inp.jump) this.jumpT = .13; else this.jumpT -= dt; this.coy = this.ground ? .1 : this.coy - dt; const was = this.ground;
     if (this.jumpT > 0 && (this.coy > 0 || (this.water && depth < 4.4))) { v[1] = this.water ? 19 : JUMP; this.ground = false; this.coy = 0; this.jumpT = 0; this.jumped = true; }
     if (this.water) { v[1] += ((depth - 3.5) * 26 - v[1] * 5) * dt; } else v[1] = Math.max(-72, v[1] - G * dt * (v[1] < 0 ? 1.15 : 1));
-    if (v[0]) this.move(0, v[0] * dt); if (v[2]) this.move(2, v[2] * dt);
+    this.leaned = false; if (v[0]) this.move(0, v[0] * dt); if (v[2]) this.move(2, v[2] * dt); this.lean = this.leaned ? this.lean + 1 : 0;
     const oy = p[1]; p[1] += v[1] * dt; this.ground = false;
     if (this.hit(p[0], p[1], p[2])) { if (v[1] <= 0) { p[1] = Math.floor(p[1]) + 1; if (this.hit(p[0], p[1], p[2])) p[1] = oy; if (!was && v[1] < -14) this.landed = Math.min(1, -v[1] / 50); this.ground = true; this.jumped = false; } else p[1] = oy; v[1] = 0; }
     else if (was && !this.jumped && v[1] <= 0 && this.hit(p[0], p[1] - 1.05, p[2])) { p[1] = Math.floor(p[1] - 1.05) + 1; if (this.hit(p[0], p[1], p[2])) p[1] = oy; else { this.ground = true; v[1] = 0; } }

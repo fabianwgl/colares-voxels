@@ -20,7 +20,8 @@ The game models real places, so always look for photos of the real place before 
 
 ## Portuguese
 
-- **Portugal, not Brazil.** The game teaches European Portuguese: words, spelling, grammar and forms of address as people use them in Portugal (`elétrico`, `paragem`, `ao pé de`, `vê-se`, `até ao mar`). Strangers are addressed formally, children say `tu`.
+- **European Portuguese.** The game teaches Portuguese as it is spoken in Portugal: words, spelling, grammar and forms of address as people use them in Portugal (`elétrico`, `paragem`, `ao pé de`, `vê-se`, `até ao mar`). Strangers are addressed formally, children say `tu`.
+- **No translations.** People speak Portuguese only, and nothing else on the screen gives their lines away. The only English meanings are those of single words that somebody has taught the player.
 - Words and lines are in `site/js/words.js`. Each person teaches at most two words, and always words that somebody else says.
 - Text only, no spoken voices.
 
@@ -28,3 +29,11 @@ The game models real places, so always look for photos of the real place before 
 
 - **Always mute it.** When an agent runs the game in the background, the user must not hear the music. Start the test browser with `--mute-audio`, or mute the tab before pressing Start.
 - Close every test browser when the check is done.
+
+## Publishing
+
+- **The repository is the source of truth.** The user tests on the live page, https://fabianwgl.github.io/colares-voxels/, so commit and push to `main` as soon as a piece of work is finished and tested. Do not let finished work sit on this machine.
+- **The repository is public.** Nothing private goes in: no names, mail addresses, home folders, server addresses, keys, chat logs or other people's pictures. This also holds for `q.md`, commit messages and file names.
+- `tools/safe-check.sh` looks for all of that, and runs by itself before every push. Read what it says, fix the cause, and never push around it with `--no-verify`. In a new clone, switch it on with `ln -s ../../tools/safe-check.sh .git/hooks/pre-push`.
+- Commit with the GitHub noreply address of the account, never with a personal or work address.
+- Afterwards, wait for the Pages run and check that the live `version.json` has changed. Players who still have the old version open see a bar that asks them to reload.

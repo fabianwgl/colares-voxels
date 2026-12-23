@@ -15,6 +15,7 @@ import { Camera } from './cam.js';
 import { Input } from './input.js';
 import { Sound } from './audio.js';
 import { Sea } from './waves.js';
+import { watchUpdates } from './update.js';
 import { $, TIME_ICON, panel, toast, found, sheet, shut, sheetOpen, mapSheet, panelSheet, helpSheet } from './ui.js';
 
 const KEY = 'colares-voxels-1', clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => k * k * (3 - 2 * k), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,6 +87,7 @@ async function start({ world, models, gpu, light, sea, save, view }) {
   const reset = () => { actors.tiles.forEach(t => t.got = false); marks(); keep(); };
   // Development only, on this machine or with ?dev in the address: back to the title with nothing found, learned or met.
   const dev = /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.(localhost|local|test)$/.test(location.hostname) || /[?&]dev\b/.test(location.search), again = () => { film = null; S.over = false; g.ride = false; shut(); cam.fly = null; veil.style.opacity = 0; reset(); story.restart(); story.count(); S.day = 1; S.k = 1; $('iTime').innerHTML = TIME_ICON[DAY[1][0]]; actors.newTram(); move(...SPAWN); $('go').textContent = 'Start'; mode('title'); keep(); };
+  watchUpdates(keep);
   if (dev) { $('dev').hidden = false; $('dev').onclick = () => { again(); $('dev').blur(); }; }
   const open = f => () => { snd.start(); input.clear(); f(); };
   const act = { map: open(() => mapSheet(world, pl.p, Math.PI - pl.yaw, actors.tiles, travel)), panel: open(() => panelSheet(got, count(), reset)), help: open(() => helpSheet(document.body.classList.contains('touch'), 'Drawn with WebGPU. Every pixel follows a ray through voxels of 7.5 cm.')), time: () => { snd.start(); setDay((S.day + 1) % 4); }, sound: () => { snd.start(); snd.mute(snd.on); $('bSound').setAttribute('aria-pressed', snd.on); keep(); } }; $('bSound').setAttribute('aria-pressed', snd.on);

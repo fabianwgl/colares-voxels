@@ -45,7 +45,11 @@ On the way you can walk the streets, stairs, promenade, beach and chapel square,
 | Touch | Left thumb walks, right thumb looks, pinch to zoom |
 | Gamepad | Sticks to walk and look, A to jump, trigger to run |
 
-While developing, a **Restart** button (key R) takes you back to the title with an empty save. It shows only on your own machine or home network, or with `?dev` in the address.
+While developing, a red restart icon in the top bar (key R) takes you back to the title with an empty save. It shows only on your own machine or home network, or with `?dev` in the address.
+
+## Publishing
+
+Every push to `main` publishes the `site` folder to GitHub Pages. On the way, `tools/stamp.mjs` writes a version into the page, and games that are still open on an older one ask the player to reload. `tools/safe-check.sh` runs before each push and stops it when something private is in the changes.
 
 ## How it works
 
@@ -68,6 +72,7 @@ While developing, a **Restart** button (key R) takes you back to the title with 
 | `words.js`, `story.js`, `film.js` | The Portuguese, the mission and the opening film |
 | `stage.js`, `waves.js`, `materials.js`, `noise.js` | Light presets, swell, material table and blue noise |
 | `audio.js`, `ui.js`, `main.js` | Sound, page interface and game loop |
+| `update.js` | The bar that says a newer version is online |
 
 ## Credits
 

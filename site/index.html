@@ -5,6 +5,7 @@
 <title>Colares in voxels</title>
 <meta name="claude:search" content="A playable voxel art model of Azenhas do Mar, the white village on the cliff in Colares, Portugal. Walk the streets, stairs, tidal pool, beach and chapel square, ask the locals for the way to the old tram and learn Portuguese on the way, change the time of day and find twelve lost tiles. Runs on WebGPU with keyboard, touch or gamepad.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="version" content="dev">
 <meta name="theme-color" content="#1f4fa3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,6 +32,7 @@
 <div id="hud">
   <button id="count" aria-label="Lost tiles found"><span class="panel mini" id="miniPanel" aria-hidden="true"></span><b id="countText">0 / 12</b></button>
   <p id="goal" role="status" hidden></p>
+  <button id="dev" title="Restart (R)" aria-label="Restart the game" hidden><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M17.5 3.2v4.2h-4.2"/></svg></button>
   <nav aria-label="View">
     <button id="bBook" aria-label="Notebook with the words you know"><svg viewBox="0 0 24 24"><path d="M12 6.4C10.2 5 7.4 4.5 4 4.7v13.4c3.400-.2 6.200.3 8 1.700 1.800-1.400 4.600-1.900 8-1.700V4.700c-3.400-.2-6.200.3-8 1.700zM12 6.400v13.400"/></svg><b id="bookN"></b></button>
     <button id="bTime" aria-label="Change the time of day"><svg viewBox="0 0 24 24"><g id="iTime"></g></svg></button>
@@ -47,7 +49,6 @@
 <p id="think" hidden></p>
 <div id="talk" role="dialog" aria-label="Conversation" hidden></div>
 <div id="acts"><button id="look" hidden></button><button id="act" hidden></button></div>
-<button id="dev" hidden>Restart (R)</button>
 <div id="film" aria-live="polite"><p></p><button id="skip">Skip</button></div>
 
 <div id="stick" aria-hidden="true"><i></i></div>
@@ -60,6 +61,7 @@
     <div id="sheetBody"></div>
   </div>
 </div>
+<div id="news" role="status" hidden><span>The game has been updated. Please reload it.</span><button id="newsGo">Reload</button><button id="newsX" aria-label="Close this message"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <div id="fail" role="alert" hidden></div>
 <noscript>This model needs JavaScript.</noscript>
 <script type="module" src="js/main.js"></script>

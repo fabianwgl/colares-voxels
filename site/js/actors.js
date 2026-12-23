@@ -18,6 +18,7 @@ function person(b, id, q) {
   const al = q.armL || [sw * .85, -.1 - amp * .08], ar = q.armR || [-sw * .85, .1 + amp * .08]; put(id + 'Arm', mul(torso, mk(-1.3, 1.62, 0, 0, 1, al[0], al[1]))); const hand = mul(torso, mk(1.3, 1.62, 0, 0, 1, ar[0], ar[1])); put(id + 'Arm', hand); if (q.phone) put(q.phone > 1 ? 'phoneOff' : 'phoneOn', mul(hand, mk(-.1, -2.1, .25, 0, 1, 1.35)));
 }
 
+const ROOM = 4.4; // from the middle of one person to the middle of the next, so that heads and hat brims stay apart
 export class Actors {
   constructor(world, sea, opt = {}) {
     this.w = world; this.sea = sea; this.small = !!opt.mobile; const R = this.R = rng(77), { W, D, top, seaOk, SEA } = world; this.parts = []; this.cap = this.small ? 160 : 900; this.t = 0; this.ev = [];
@@ -40,6 +41,18 @@ export class Actors {
     this.clouds = []; const cl = (a, d, el, v, s) => this.clouds.push({ a, d, y: Math.tan(el) * d, v: 'cloud' + v, s, r: R() * 6.28 }); for (const q of [[-2.02, 5600, .05, 2, 25], [-1.72, 6400, .035, 0, 22], [-1.2, 4300, .082, 1, 15], [-.96, 5200, .05, 4, 24], [-2.46, 4700, .075, 3, 18], [3.02, 6100, .04, 4, 27], [2.72, 5000, .075, 0, 18], [-2.86, 5600, .06, 1, 22]]) cl(...q); for (let k = this.clouds.length, n = this.small ? 14 : 24; k < n; k++) cl(-.6 + (k - 8) / (n - 8) * 3.1 + R() * .12, 3600 + R() * 2800, .045 + R() * R() * .2, k % 5, 14 + R() * 12);
     this.tiles = world.spots.map((s, i) => ({ ...s, i, got: false, r: i * 1.3 }));
   }
+  // People are solid: the walker stops at talking distance and slides round them, and never ends up inside anyone.
+  apart(pl) {
+    for (const f of this.folk) {
+      const o = f.path ? 0 : .5, gap = () => hypot(pl.p[0] - f.x - o, pl.p[2] - f.z - o); let d = gap(); if (d >= ROOM || pl.p[1] - f.y > 7.4 || f.y - pl.p[1] > 5.5) continue;
+      const nx = d > .01 ? (pl.p[0] - f.x - o) / d : sin(f.yaw), nz = d > .01 ? (pl.p[2] - f.z - o) / d : cos(f.yaw), e = ROOM - d, was = [...pl.p], into = pl.v[0] * nx + pl.v[2] * nz; if (into < 0) { pl.v[0] -= nx * into; pl.v[2] -= nz * into; }
+      pl.move(0, nx * e); pl.move(2, nz * e); d = gap();
+      if (d < ROOM - .05) { let best = [...pl.p], bd = d; for (const s of [1, -1]) { pl.p = [...was]; pl.move(0, -nz * s * e); pl.move(2, nx * s * e); if (gap() > bd) { bd = gap(); best = [...pl.p]; } } pl.p = best; if (bd < ROOM - .4 && this.free) { const q = hypot(this.free[0] - f.x - o, this.free[2] - f.z - o); if (q > bd && q < ROOM + 3) pl.p = [...this.free]; } }
+    }
+    this.free = [...pl.p];
+  }
+  // How far the ground stays walkable to one side of a lane.
+  side(x, z, y, nx, nz) { let r = 0; for (; r < 9; r += .5) { const h = this.floor(x + nx * (r + .5), z + nz * (r + .5), round(y)); if (h === null || abs(h - y) > 1.6) break; } return r; }
   newTram() { this.tram = new Tram(this.w.track); }
   solid(x, y, z) { const { W, H, D, vox } = this.w; x = floor(x); y = floor(y); z = floor(z); return x < 0 || z < 0 || x >= W || z >= D || y < 0 || y >= H ? 0 : SOLID[vox[(z * W + x) * H + y]]; }
   floor(x, z, y) { for (let k = 0; k < 9; k++) { for (const s of [k, -k]) { const v = y + s; if (this.solid(x, v - 1, z) && !this.solid(x, v, z) && !this.solid(x, v + 2, z)) return floor(v); } } return null; }
@@ -59,12 +72,18 @@ export class Actors {
 
     // --- villagers ---
     let best = null, bd = 9; for (const f of this.folk) {
-      const dx = pl.p[0] - f.x, dz = pl.p[2] - f.z, q = hypot(dx, dz, (pl.p[1] - f.y) * 1.4), close = q < 8.5; if (f.path && !close) { const sp = 4.4; f.k += f.dir * sp * dt; if (f.k <= 0 || f.k >= f.path.length - 2) { f.dir *= -1; f.k = clamp(f.k, 0, f.path.length - 2); } const i = floor(f.k), a = f.path[i], b = f.path[i + 1], x = lerp(a[0], b[0], f.k - i), z = lerp(a[1], b[1], f.k - i), y = this.floor(x, z, round(f.y)); f.yaw = turn(f.yaw, atan2(x - f.x, z - f.z), 7, dt); f.x = x; f.z = z; if (y !== null) f.y = damp(f.y, y, 14, dt); f.ph += sp * dt * 1.05; f.amp = damp(f.amp, .5, 6, dt); } else f.amp = damp(f.amp, 0, 9, dt);
+      const dx = pl.p[0] - f.x, dz = pl.p[2] - f.z, q = hypot(dx, dz, (pl.p[1] - f.y) * 1.4), close = q < 8.5; if (f.path && !close) { const sp = 4.4; f.k += f.dir * sp * dt; if (f.k <= 0 || f.k >= f.path.length - 2) { f.dir *= -1; f.k = clamp(f.k, 0, f.path.length - 2); } const i = floor(f.k), a = f.path[i], b = f.path[i + 1], x = lerp(a[0], b[0], f.k - i), z = lerp(a[1], b[1], f.k - i), y = this.floor(x, z, round(f.y)); f.yaw = turn(f.yaw, atan2(x - f.x, z - f.z), 7, dt); const off = f.off = damp(f.off || 0, 0, 1.2, dt); f.x = x + cos(atan2(b[0] - a[0], b[1] - a[1])) * off; f.z = z - sin(atan2(b[0] - a[0], b[1] - a[1])) * off; if (y !== null) f.y = damp(f.y, y, 14, dt); f.ph += sp * dt * 1.05; f.amp = damp(f.amp, .5, 6, dt); } else {
+        let step = 0; if (f.path && !still && q < 5.8 && inp.m > .2) { // in a narrow lane they step aside to let the walker through
+          const i = floor(f.k), a = f.path[i], b = f.path[i + 1], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, cx = lerp(a[0], b[0], f.k - i), cz = lerp(a[1], b[1], f.k - i), s = (pl.p[0] - cx) * nx + (pl.p[2] - cz) * nz >= (f.off || 0) ? 1 : -1, mine = this.side(cx, cz, f.y, -nx * s, -nz * s), yours = this.side(cx, cz, f.y, nx * s, nz * s);
+          const need = ROOM + 1.1 - yours, want = -s * clamp(max(need, ROOM + .4 - s * ((pl.p[0] - cx) * nx + (pl.p[2] - cz) * nz)), 0, max(0, mine - 1)), was = f.off || 0, off = damp(was, want, 5, dt); let k = f.k, X = cx + nx * off, Z = cz + nz * off;
+          if (need > mine - .9) { k = clamp(f.k + (dx * (b[0] - a[0]) + dz * (b[1] - a[1]) > 0 ? -1 : 1) * 8 * dt, 0, f.path.length - 2.01); const j = floor(k), c = f.path[j], d = f.path[j + 1]; X += lerp(c[0], d[0], k - j) - cx; Z += lerp(c[1], d[1], k - j) - cz; } // no room at all: they walk ahead to a wider place
+          const now = hypot(pl.p[0] - X, pl.p[2] - Z); if (now >= min(ROOM, hypot(dx, dz))) { step = hypot(X - f.x, Z - f.z); f.off = off; f.k = k; f.x = X; f.z = Z; const y = this.floor(X, Z, round(f.y)); if (y !== null) f.y = damp(f.y, y, 14, dt); } }
+        f.ph += step * 1.2; f.amp = damp(f.amp, step > .01 ? .4 : 0, 9, dt); }
       if (close) { if (!f.near) { f.near = 1; f.zoom = !f.met; f.wave = 1.7; f.line = (f.line + 1) % f.say.length; this.ev.push(['hello', f.id]); } f.hy = damp(f.hy, clamp(wrap(atan2(dx, dz) - f.yaw), -1.1, 1.1), 7, dt); f.yaw = turn(f.yaw, atan2(dx, dz), 4, dt); if (q < bd) { bd = q; best = f; } } else { if (q > 13) { f.near = 0; f.saying = null; } f.hy = damp(f.hy, f.path ? 0 : sin(t * .4 + f.i) * .5, 3, dt); if (!f.path) f.yaw = turn(f.yaw, FOLK[f.i].yaw, 2, dt); } f.wave = max(0, f.wave - dt);
     } this.talk = best; this.meet = best?.zoom ? best : null; // the camera only comes close until this person's word is learned
 
     // --- animals ---
-    this.tram.update(dt, still ? null : pl, this.ev); this.cats.update(dt, pl, this.ev, this.tram);
+    this.tram.update(dt, still ? null : pl, this.ev); this.cats.update(dt, pl, this.ev, this.tram, this.folk); if (!still) this.apart(pl); else this.free = null;
     for (const p of this.perch) { const q = hypot(pl.p[0] - p.x, pl.p[2] - p.z, (pl.p[1] - p.y) * .6); if (!p.up && q < 11) { p.up = 1; p.k = 0; p.a = atan2(p.x - pl.p[0], p.z - pl.p[2]); this.ev.push(['gull', p]); } if (p.up) { p.k += dt / 13; if (p.k >= 1) { if (q > 24) { p.up = 0; } else p.k = 1; } } }
 
     // --- spray where swell meets rock ---
