@@ -1,5 +1,5 @@
 // The way back to Lisbon: talking to people, learning words, and the steps that lead to the tram.
-import { WORDS, FOLK, GUARD, LINES, REPLIES, THOUGHTS, parse } from './words.js';
+import { WORDS, FOLK, GUARD, LINES, REPLIES, THOUGHTS, parse, now } from './words.js';
 import { $, toast, sheet, shut, sheetOpen } from './ui.js';
 import { STOP } from './tram.js';
 
@@ -19,7 +19,7 @@ export class Story {
   // ---------- text with words that open up as they are learned ----------
   text(box, line) { box.replaceChildren(); for (const [t, k] of parse(line)) { if (!k) box.append(t); else if (this.known.has(k)) { const r = el('ruby', 'w on', t); r.append(el('rt', '', WORDS[k][1])); box.append(r); } else box.append(el('i', 'w', t)); } return box; }
   speech(f) { // fills the bubble, returns a key that changes with its content
-    const L = f.saying || f.say[f.line], key = `${f.i}:${L.word || L}:${this.known.size}`; if (key === this.sayKey) return; this.sayKey = key; const [b, s] = $('say').children;
+    const L = now(f.saying || f.say[f.line], this.S.day), key = `${f.i}:${L.word || L}:${this.known.size}`; if (key === this.sayKey) return; this.sayKey = key; const [b, s] = $('say').children;
     if (L.word) { b.textContent = WORDS[L.word][0]; s.textContent = WORDS[L.word][1]; if (WORDS[L.word][2]) s.append(el('small', '', WORDS[L.word][2])); $('say').classList.add('teach'); return; } $('say').classList.remove('teach'); this.text(b, L); const ks = parse(L).map(q => q[1]).filter(Boolean); for (const k of ks) if (!this.heard.has(k)) { this.heard.add(k); this.keep(); } s.textContent = '';
   }
 
