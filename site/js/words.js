@@ -28,7 +28,7 @@ export const LINES = {
   lisbon: ['Para Lisboa? Só de {elétrico}, até Sintra.', 'Lisboa? Ui, é longe! Primeiro, o {elétrico} para Sintra.'],
   stop: ['A {paragem} é ao pé da {escola}.', 'O {elétrico} passa lá em cima, junto à {escola}.'],
   where: '{Boa tarde|boa tarde}! Para {onde} vai?',
-  ticket: 'Aqui está. O {elétrico} já vem!', coming: 'O {elétrico} já vem. {Cuidado|cuidado}!',
+  ticket: 'Aqui está. O {elétrico} já vem!', coming: 'O {elétrico} já vem. {Cuidado|cuidado}!', here: 'O {elétrico} já chegou. Boa viagem!',
   cat: 'Um {gato}? Os {gatos|gato} não pagam {bilhete}!', sea: 'Pois está. Mas para {onde} vai?',
 };
 // What the player can answer the tram man. Only one of them buys a ticket.
