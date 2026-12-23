@@ -170,8 +170,10 @@ body.touch #stick.on { opacity: 1; }
 @media (max-width: 350px) { .keys { grid-template-columns: minmax(0, 2fr) 3fr; column-gap: 12px; } #hud .mini { display: none; } #hud #count { padding: 0 9px; } }
 @media (max-height: 460px) { #title h1 { font-size: clamp(50px, 8vw, 72px); } #place { top: calc(56px + var(--t)); } #hud { --h: 36px; } }
 /* phones on their side */
+@media (max-height: 460px) and (orientation: landscape) { #talk .opts button:last-child:nth-child(n + 5) { position: absolute; top: 7px; right: 12px; min-height: 36px; } #talk:has(.opts button:nth-child(n + 5)) { padding-top: 8px; padding-bottom: 8px; } #talk:has(.opts button:nth-child(n + 5)) strong { line-height: 34px; margin-bottom: 4px; } }
+@media (max-height: 460px) and (min-width: 561px) and (max-width: 720px) { #talk { width: min(370px, 52vw); } #talk .opts button { font-size: 14px; padding-left: 8px; padding-right: 8px; gap: 8px; } }
 @media (max-height: 460px) {
-  #talk { max-height: calc(100% - 64px - var(--t) - var(--b)); overflow: auto; } #talk strong { margin-bottom: 6px; } #talk .opts { gap: 4px; } #talk .opts button { min-height: 36px; padding-top: 3px; padding-bottom: 3px; line-height: 1.25; }
+  #talk { max-height: calc(100% - 58px - var(--t) - var(--b)); overflow: auto; } #talk strong { margin-bottom: 6px; } #talk .opts { gap: 4px; } #talk .opts button { min-height: 36px; padding-top: 3px; padding-bottom: 3px; line-height: 1.25; }
   body.touch #acts { bottom: calc(14px + var(--b)); }
   #sheet { padding: calc(8px + var(--t)) calc(8px + var(--r)) calc(8px + var(--b)) calc(8px + var(--l)); } .card { position: relative; } .card header { padding: 8px 8px 4px 18px; } .card h2 { font-size: 24px; } #sheetBody { padding: 0 18px 12px; }
   .card:has(.map) header { position: absolute; top: 0; right: 0; left: calc((100vh - 32px) * .8 + 10px); z-index: 1; }
