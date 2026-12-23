@@ -62,9 +62,20 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Live, first version:** 14 people along the line and 6 to 9 on board, different on each ride. A talk through the window lasts about 20 seconds in slow motion, a line in the bubble shows the time that is left, and the talk ends by itself when the tram is too far away.
 - **Next:** the same checks as for item 28.
 
+### 30. The tram trembles during the ride
+
+- **Asked:** "The tram is always trembling, like the colors are always moving. It feels very weird. When the tram stops, the shivering stops. Don't make it shiver, please. Just make it a smooth ride."
+- **Now:** the developer of the ride works on this before anything else.
+
 ## Open
 
-Nothing at the moment.
+### 31. Detail along the tram line should appear smoothly
+
+- **Asked:** "Whenever I move, it's loading other parts of the map in a higher quality. This process is good, but when I'm on the tram, I can see it happen. If I look forward, I see very choppy how it's generating the higher quality things. Let's make this a bit smoother, perhaps render a bit further away, but you can find other options as well."
+- **Wanted:** looking ahead from the moving tram, nothing visibly jumps from coarse to fine.
+- **Options to compare:** fine detail from further away, more of it in the direction of travel, a soft change from coarse to fine instead of a jump, changing small pieces at different moments, and preparing the next stretch earlier.
+- **Limit:** 16.7 ms per frame at 2560 x 1440, and phones.
+- **When:** after item 30, by the developer of the ride.
 
 ## Done
 
