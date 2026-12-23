@@ -12,7 +12,7 @@ const HOUSES = [
   // Azenhas do Mar: a small house with two gables in the fields, farms further away
   ['gabled', 0, 262, -30], ['casa2', 0, 150, -62, .3], ['casa5', 0, 356, -96, -.4], ['casa0', 0, 470, -58, .2], ['villa1', 0, 560, -120, .5], ['casa3', 0, 640, -46],
   // Praia das Maçãs: houses on the left, the beach on the right
-  ['praiaHip', 1, -196, -37], ['casa1', 1, -156, -36], ['chapel', 1, -112, -33], ['praiaFlat', 1, -72, -36], ['cafe', 1, -30, -35], ['praiaBlue', 1, 26, -36], ['praiaTall', 1, 68, -37], ['casa3', 1, 102, -36], ['villa0', 1, 142, -38], ['casa4', 1, 180, -40],
+  ['praiaHip', 1, -196, -37], ['casa1', 1, -157, -36], ['chapel', 1, -112, -33], ['praiaTall', 1, -73, -37], ['cafe', 1, -30, -35], ['praiaBlue', 1, 26, -36], ['praiaTall', 1, 68, -37], ['casa3', 1, 102, -36], ['villa0', 1, 142, -38], ['casa4', 1, 180, -40],
   ['praiaFlat', 1, -130, -86, .1], ['praiaTall', 1, -50, -88], ['villa2', 1, 8, -92], ['praiaHip', 1, 60, -90], ['villa3', 1, 120, -92, -.1], ['villa1', 1, -184, -92], ['casa5', 1, 330, -40, .2], ['casa0', 1, 372, 44],
   // Pinhal da Nazaré: garden houses under the pines
   ['villa2', 2, -120, -38], ['casa1', 2, -40, 46], ['villa0', 2, 44, -44], ['casa4', 2, 120, 48], ['villa3', 2, 206, -40], ['casa2', 2, 270, 46],
@@ -21,15 +21,15 @@ const HOUSES = [
   // the avenue with the Adega Regional
   ['adega', 4, -232, -34], ['casa2', 4, -186, 20], ['casa3', 4, -150, -36], ['rose', 4, -330, 22], ['casa5', 4, -290, 24],
   // Colares
-  ['salmon', 4, -108, 22], ['tilehouse', 4, -70, -34], ['casa1', 4, -62, 20], ['colares', 4, -4, -11, 0], ['casa0', 4, 40, -36], ['villa0', 4, 74, -38], ['casa3', 4, 34, 22], ['villa2', 4, 78, 26], ['casa5', 4, 118, 22], ['tilehouse', 4, 126, -36], ['casa4', 4, 162, -36], ['villa3', 4, -30, 58], ['villa1', 4, 14, 74], ['casa1', 4, 60, 88], ['casa2', 4, 104, 76], ['villa0', 4, -84, 70], ['casa4', 4, 150, 64],
+  ['salmon', 4, -112, 20], ['tilehouse', 4, -92, -34], ['casa1', 4, -74, 20], ['casa3', 4, -132, -36], ['colares', 4, 0, 11, 0], ['casa0', 4, 46, -20], ['villa0', 4, 84, -21], ['casa4', 4, 126, -20], ['casa3', 4, 166, -21], ['casa3', 4, 62, 47], ['villa2', 4, 98, 47], ['casa5', 4, 138, 47], ['casa1', 4, 172, 47], ['villa3', 4, 20, 50], ['villa1', 4, -20, 78], ['casa1', 4, 44, 92], ['casa2', 4, 88, 88], ['villa0', 4, -84, 66], ['casa4', 4, 134, 86], ['casa0', 4, -30, -40],
   // orchards on the way to Galamares
   ['casa5', 4, 300, -46], ['casa2', 4, 420, 44], ['villa1', 4, 520, -60, .2], ['casa3', 4, 660, 50], ['casa0', 4, 790, -52], ['casa1', 5, -470, 46], ['villa3', 5, -330, 46],
   ['galamares', 5, 2, -9, 0], ['villa1', 5, -72, 38], ['casa3', 5, -30, 38], ['villa0', 5, 46, 40], ['casa1', 5, 96, 38], ['villa2', 5, 70, -44], ['casa4', 5, 142, 38], ['casa5', 5, 300, -40, .1], ['villa3', 5, 420, 42], ['casa2', 6, 160, -42], ['casa3', 6, 330, -40],
   // Ribeira de Sintra: the old depot
-  ['depotWall', 7, -106, 15], ['depotWall', 7, -46, 15], ['depot', 7, 20, 22], ['blackarch', 7, -58, -39], ['casa4', 7, -112, -40], ['villa1', 7, 70, -40], ['casa1', 7, 118, -38], ['casa5', 7, -4, -62], ['shed', 7, 90, 20], ['villa2', 7, 150, 34],
+  ['depotWall', 7, -106, 15], ['depotWall', 7, -46, 15], ['depot', 7, 20, 22], ['blackarch', 7, -58, -39], ['casa4', 7, -112, -40], ['villa1', 7, 70, -40], ['casa1', 7, 126, -38], ['casa5', 7, -4, -62], ['shed', 7, 90, 20], ['villa2', 7, 150, 34],
   ['villa3', 8, -110, -40], ['casa2', 8, 40, -40], ['villa0', 8, 150, -42], ['villa2', 8, -20, -44],
   // Sintra
-  ['station', 9, 2, 11, 0], ['flats0', 9, -6, -36], ['flats1', 9, -66, -36], ['flats1', 9, 48, -36], ['villa2', 9, -120, -38], ['rose', 9, -160, -38], ['villa0', 9, -210, -38], ['villa3', 9, -70, 24], ['salmon', 9, -112, 24], ['tilehouse', 9, -156, 24], ['flats0', 9, 58, 26],
+  ['station', 9, 2, 11, 0], ['flats0', 9, -6, -36], ['flats1', 9, -66, -36], ['flats1', 9, 52, -36], ['villa2', 9, -122, -38], ['rose', 9, -162, -38], ['villa0', 9, -204, -40], ['villa3', 9, -70, 24], ['salmon', 9, -112, 24], ['casa3', 9, -150, 24], ['flats0', 9, 58, 26],
 ];
 // Rows along the track: [stop, from, stop, to, distance, models, share of it that is there, gap in voxels]
 const ROWS = [
@@ -37,14 +37,14 @@ const ROWS = [
   [1, -330, 1, -210, -11, ['white0', 'white0', 'white1']], [1, -262, 1, 80, 9.2, ['kerbY']], [1, -210, 1, 190, -9.6, ['kerb']], [1, -196, 1, 40, 35.5, ['low0']], [1, 90, 1, 200, 9.4, ['kerb']],
   [1, 330, 1, 470, -10.5, ['white0', 'field1', 'white0', 'canes0']], [1, 380, 1, 520, 34.5, ['field0', 'field1']], [2, -100, 2, 60, -10.5, ['hedge1', 'white0', 'white0', 'field0']], [2, 90, 2, 310, 10, ['white0', 'white2', 'hedge0', 'field1']], [2, 110, 2, 240, -34.5, ['white0', 'hedge1']],
   [2, 380, 2, 470, -34.5, ['field0', 'field1']], [2, 520, 2, 640, 10, ['field2', 'field0', 'canes1']], [3, -190, 3, -60, 9.4, ['white2', 'white0', 'hedge0']], [3, -190, 3, 150, -10, ['kerb']],
-  [3, 180, 4, -340, 10.5, ['white0', 'field0', 'hedge0']], [4, -170, 4, -80, 9, ['field0', 'field1', 'high1']], [4, -170, 4, -94, -34.5, ['field1', 'white0']], [4, 20, 4, 200, 9.2, ['hedge1', 'white0', 'hedge1', 'field1']], [4, 10, 4, 60, -11, ['kerb']],
+  [3, 180, 4, -340, 10.5, ['white0', 'field0', 'hedge0']], [4, -170, 4, -80, 9, ['field0', 'field1', 'high1']], [4, -170, 4, -94, -34.5, ['field1', 'white0']], [4, 14, 4, 204, -9.4, ['hedge1', 'white0', 'hedge1', 'field1']], [4, 20, 4, 120, 9.4, ['kerb']], [4, -20, 4, 14, -9.4, ['kerb']],
   [4, 215, 4, 470, -9.6, ['field3', 'field1', 'field0', 'field3', 'hedge0']], [4, 280, 4, 560, 34.5, ['field1', 'field3', 'field0']], [4, 600, 4, 820, -10, ['field0', 'field1', 'canes0']], [5, -380, 5, -250, 34.5, ['field3', 'field1']], [5, -96, 5, -24, 35, ['white0', 'hedge0']], [5, 30, 5, 180, -9.4, ['field3', 'field1']], [5, 60, 5, 200, 35, ['field1', 'white0', 'hedge0']],
   [5, 230, 5, 420, -10, ['field0', 'field1']], [6, 60, 6, 190, 8.8, ['field3', 'field1']], [6, 230, 6, 400, -34.5, ['field1', 'field0']], [7, -170, 7, 60, -10.4, ['kerb']], [7, 120, 7, 190, 9.4, ['high0', 'high1']], [8, -300, 8, 60, -34.5, ['field1', 'field3']], [8, 90, 9, -290, -34.5, ['field1', 'field0', 'field3']],
   [9, -262, 9, 40, 9.4, ['hedge2']], [9, -262, 9, 40, -10.4, ['kerb']],
 ];
 // Trees in rows: [stop, from, stop, to, distance, spacing, models]
 const AVENUES = [
-  [3, 176, 4, -176, -10.6, 23, ['plane0', 'plane1']], [3, 188, 4, -176, 11.4, 24, ['plane0', 'plane0', 'plane1']], [3, -30, 3, 150, -34.4, 26, ['plane1']], [4, -26, 4, 4, -30.5, 15, ['plane0']], [4, 60, 4, 200, -10.6, 27, ['plane1']],
+  [3, 176, 4, -176, -10.6, 23, ['plane0', 'plane1']], [3, 188, 4, -176, 11.4, 24, ['plane0', 'plane0', 'plane1']], [3, -30, 3, 150, -34.4, 26, ['plane1']], [4, -12, 4, 6, 21.4, 11, ['plane1']], [4, 40, 4, 200, 10.6, 27, ['plane1']],
   [4, 330, 4, 900, 10.4, 25, ['plane1', 'plane1', 'plane0']], [5, -380, 5, -20, 10.4, 21, ['plane1']], [5, 26, 5, 420, 10.4, 26, ['plane1', 'plane0']], [6, 150, 7, -180, -10.6, 24, ['plane1', 'plane0']], [7, 200, 9, -280, -10.4, 9.4, ['plane2']], [9, -262, 9, 44, -11, 21, ['plane0', 'plane1']], [9, -250, 9, -20, 12.6, 24, ['plane1']],
 ];
 // Single things: [name, stop, offset, distance, turn, height over the ground]
@@ -54,7 +54,7 @@ const THINGS = [
   ['bathing', 1, -52, 62, PI], ['bathing', 1, -98, 64, PI], ['palm', 1, -140, -28], ['palm', 1, 92, -28], ['norfolk', 1, -86, -62],
   ['heap', 2, -20, 17], ['gate0', 2, -120, -34], ['gate1', 2, 44, -34.4], ['gate2', 2, 206, -34.4],
   ['board:BANZÃO', 3, -6, -9.2], ['bin', 3, 14, -11.8], ['signAdega', 3, 40, -11.6], ['heap', 3, -96, 16], ['crates', 3, 24, 12], ['crates', 3, 27, 13, .4], ['palm', 3, -100, -32], ['cross', 3, 158, 9.6],
-  ['signAdega', 4, -196, -11.6], ['cross', 4, -166, -11.4], ['norfolk', 4, 34, -58], ['palm', 4, 56, -32], ['potR', 4, -18, -9.8], ['potL', 4, 12, -9.8], ['potB', 4, 16, -9.8], ['potR', 4, 22, 9.4], ['potL', 4, -12, 9.4], ['bench', 4, 22, -12.8], ['board:COLARES', 4, 6, 8.8], ['carW', 4, -46, -29], ['cypress', 4, 92, 16], ['cypress', 4, 100, 17],
+  ['signAdega', 4, -196, -11.6], ['cross', 4, -166, -11.4], ['norfolk', 4, 22, -44], ['palm', 4, 62, -44], ['potR', 4, -14, -9.6], ['potL', 4, 8, -9.8], ['potB', 4, -5, -9.8], ['potR', 4, 24, 10], ['potL', 4, 28, 10], ['bench', 4, -20, 12.8], ['board:COLARES', 4, 16, 8.9], ['carW', 4, -4, 28, PI / 2], ['cypress', 4, 104, -13], ['cypress', 4, 146, -13],
   ['signGala', 5, -34, -9.4], ['board:GALAMARES', 5, 22, -8.8], ['bin', 5, -14, -9.6], ['cross', 5, 182, 9.4], ['bench', 5, 22, 12.4, PI],
   ['board:RIBEIRA DE SINTRA', 7, 10, -9.2], ['bin', 7, -20, -9.6], ['bench', 7, -30, 12.6], ['agave0', 7, -72, 13], ['bloom', 7, -100, -36], ['bloom', 7, 44, -36], ['heap', 7, 64, 14], ['board:MONTE SANTOS', 8, 0, -8.6], ['bench', 8, 10, -13],
   ['board:SINTRA', 9, 34, 9.2], ['signSintra', 9, -240, -11.6], ['bench', 9, -20, 12.4], ['bench', 9, -34, 12.4], ['bin', 9, -27, 12.2], ['potR', 9, 16, 12], ['potL', 9, -12, 12], ['bench', 9, -8, -13.4], ['bin', 9, 6, -12.4],
@@ -83,7 +83,7 @@ export function places(sv, size, small) {
   const village = (x, z) => x > -2 && x < 516 && z > -2 && z < 642;
   const face = (p, d, turn = 0) => atan2(p.tz * sign(d), -p.tx * sign(d)) + turn; // the front looks at the track
   // houses, with their ground taken
-  for (const [name, k, off, d, turn = 0] of HOUSES) { const [w, dep, r] = size[name], i = sv.stops[k].s + off, D = d + sign(d) * (dep - 1.5), p = spot(i, D); if (village(p.x, p.z)) continue; const yaw = face(p, d, turn), c = Math.cos(yaw), s = Math.sin(yaw); let hit = false; const cells = []; for (let b = -dep; b <= dep; b += 3) for (let a = -w; a <= w; a += 3) { const x = p.x + a * c + b * s, z = p.z - a * s + b * c, o = sv.near(x, z); cells.push(key(x, z)); if (taken.has(key(x, z)) || o.a < 8) hit = true; } if (hit) { (sv.lost ||= []).push(name + ' ' + k + ' ' + off); continue; } for (const q of cells) taken.set(q, 1); const f = spot(i, d); add(name, i, p.x, ground(f.x, f.z), p.z, yaw); }
+  for (const [name, k, off, d, turn = 0] of HOUSES) { const [w, dep, r] = size[name], i = sv.stops[k].s + off, D = d + sign(d) * (dep - 1.5), p = spot(i, D); if (village(p.x, p.z)) continue; const yaw = face(p, d, turn), c = Math.cos(yaw), s = Math.sin(yaw); let hit = false; const cells = []; for (let b = -dep + 3; b <= dep - 3; b += 3) for (let a = -w + 3.5; a <= w - 3.5; a += 3) { const x = p.x + a * c + b * s, z = p.z - a * s + b * c, o = sv.near(x, z); cells.push(key(x, z)); if (taken.has(key(x, z)) || o.a < 8) hit = true; } if (hit) { (sv.lost ||= []).push(name + ' ' + k + ' ' + off); continue; } for (const q of cells) taken.set(q, 1); const f = spot(i, d); add(name, i, p.x, ground(f.x, f.z), p.z, yaw); }
   const thing = (name, k, off, d, turn = 0, up = 0, sc = 1) => { const i = sv.stops[k].s + off, p = spot(i, d); if (village(p.x, p.z)) return; add(name, i, p.x, ground(p.x, p.z) + up, p.z, face(p, d, turn), 0, sc); const r = min(6, size[name][0]); for (let b = -r; b <= r; b += 3) for (let a = -r; a <= r; a += 3) taken.set(key(p.x + a, p.z + b), 1); };
   for (const t of THINGS) thing(...t);
   // pieces of a wall or kerb, end to end along a line beside the track
@@ -102,8 +102,8 @@ export function places(sv, size, small) {
   // a second row of wooden poles with its cables, on the other side
   let pole = null; for (let i = first + 60, k = 0; i < n - 60; i += 52, k++) { const e = -right(i), rc = sv.roadC[round(i)], D = e * (sign(rc) === e && abs(rc) < 30 ? 33.6 : 12.6), p = spot(i, D), zn = sv.zone(round(i)).g; if (!free(p.x, p.z, 0) || village(p.x, p.z) || sv.water(round(i), 9) && abs(i - sv.water(round(i), 9).s) < 26) { pole = null; continue; } const y = ground(p.x, p.z); add((zn === 'wood' || zn === 'field') && hash(k, 8) > .45 ? 'poleC' : 'poleW', i, p.x, y, p.z, atan2(p.tx, p.tz)); taken.set(key(p.x, p.z), 1); if (pole && pole.e === D) for (const q of [-1.9, 1.9]) { const a = [pole.x - p.tz * q, pole.y + 25, pole.z + p.tx * q], b = [p.x - p.tz * q, y + 25, p.z + p.tx * q], parts = 6; for (let s = 0; s < parts; s++) { const w = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * PI) * 2.4, a[2] + (b[2] - a[2]) * t], u = w(s / parts), v = w((s + 1) / parts), l = hypot(v[0] - u[0], v[1] - u[1], v[2] - u[2]); add('wire', i - 26, (u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2, atan2(v[0] - u[0], v[2] - u[2]), -asin((v[1] - u[1]) / l), l / 9.5 * 1.02); } } pole = { x: p.x, y, z: p.z, e: D }; }
   // road furniture: lamps, cars at the kerb, posts at Ribeira, sunshades on the beach
-  for (const [k0, a, b, d, gap] of [[1, -200, 200, 34, 44], [3, -180, 160, -34, 46], [4, -160, 200, -33.6, 48], [5, -60, 120, 34, 46], [7, -160, 160, -34, 44], [9, -260, 60, -34, 42]]) for (let o = a; o < b; o += gap) { const p = spot(sv.stops[k0].s + o, d); if (free(p.x, p.z, 1)) thing('lamp', k0, o, d); }
-  const cars = ['carR', 'carB', 'carW', 'carY', 'carW']; for (const [k0, a, b, d] of [[1, -180, 190, 29], [1, -190, 170, -27], [2, -80, 200, -29], [3, -150, 150, -29], [4, -160, 180, -29], [5, -60, 160, 29], [7, -140, 150, -29], [9, -250, 60, -29]]) for (let o = a, k = 0; o < b; o += 17, k++) if (hash(k, k0, d) > .55) thing(cars[hash(k, d, 9) * 5 | 0], k0, o, d, PI / 2 + (hash(k, 6) > .5 ? PI : 0));
+  for (const [k0, a, b, d, gap] of [[1, -200, 200, 34, 44], [3, -180, 160, -34, 46], [4, -160, -84, -33.6, 38], [4, 20, 200, 45.6, 46], [5, -60, 120, 34, 46], [7, -160, 160, -34, 44], [9, -260, 60, -34, 42]]) for (let o = a; o < b; o += gap) { const p = spot(sv.stops[k0].s + o, d); if (free(p.x, p.z, 1)) thing('lamp', k0, o, d); }
+  const cars = ['carR', 'carB', 'carW', 'carY', 'carW']; for (const [k0, a, b, d] of [[1, -180, 190, 29], [1, -190, 170, -27], [3, -150, 150, -29], [4, -160, -84, -29], [4, 0, 180, 42], [5, -60, 160, 29], [7, -140, 150, -29], [9, -250, 60, -29]]) for (let o = a, k = 0; o < b; o += 17, k++) if (hash(k, k0, d) > .55) thing(cars[hash(k, d, 9) * 5 | 0], k0, o, d, PI / 2 + (hash(k, 6) > .5 ? PI : 0));
   for (let o = -118; o < 40; o += 6) thing('post', 7, o, -9.4);
   for (let k = 0; k < 90; k++) { const o = -150 + hash(k, 1, 7) * 210, d = 50 + hash(k, 2, 7) * 34, p = spot(sv.stops[1].s + o, d), y = ground(p.x, p.z); if (y < 16 || y > 27 || !free(p.x, p.z, 3)) continue; thing(k % 3 ? 'shadeY' : k % 2 ? 'shadeB' : 'shadeR', 1, o, d, hash(k, 4) * 6); const q = spot(sv.stops[1].s + o + 3, d); add('lounger', sv.stops[1].s + o, q.x, ground(q.x, q.z), q.z, face(q, -1, hash(k, 9) * .6)); }
   // rows of vines on the open fields

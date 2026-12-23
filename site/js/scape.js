@@ -18,7 +18,7 @@ export const ZONES = [
   { n: 'vines', from: [2, 330], g: 'vine', rough: 3, L: [[6, -1], [34, -1], [50, -1], [120, 2]], R: [[6, -1], [12, -.8], [40, 0], [120, 3]] },
   { n: 'banzao', from: [3, -190], g: 'town', rough: 1, L: [[6, -1], [34, -1], [90, 1], [180, 5]], R: [[6, -1], [40, -1], [90, 1], [180, 6]] },
   { n: 'avenue', from: [3, 170], g: 'town', rough: 2, L: [[6, -1], [34, -1], [50, -2], [120, -6]], R: [[6, -1], [40, -1], [90, 3], [180, 14]] },
-  { n: 'colares', from: [4, -170], g: 'town', rough: 2, L: [[6, -1], [34, -1], [60, -4], [140, -8]], R: [[6, -1], [34, -1], [60, 5], [140, 26], [240, 60]] },
+  { n: 'colares', from: [4, -170], g: 'town', rough: 2, L: [[6, -1], [34, -1], [60, -4], [140, -8]], R: [[6, -1], [47, -1], [64, 4], [140, 26], [240, 60]] },
   { n: 'orchard', from: [4, 210], g: 'field', rough: 3, L: [[6, -1], [12, -1.4], [50, -3], [140, -3]], R: [[6, -1], [34, -1], [44, 1], [100, 10], [200, 40]] },
   { n: 'wood', from: [5, -390], g: 'wood', rough: 6, L: [[6, -1], [9, 1], [14, 4], [40, 12], [140, 24]], R: [[6, -1], [34, -1], [42, -4], [100, -8], [200, 10]] },
   { n: 'galamares', from: [5, -110], g: 'town', rough: 2, L: [[6, -1], [12, -1], [18, 0], [24, 4], [60, 12], [160, 24]], R: [[6, -1], [36, -1], [60, -2], [140, 6]] },
@@ -30,7 +30,7 @@ export const ZONES = [
   { n: 'sintra', from: [9, -270], g: 'town', rough: 1, L: [[6, -1], [36, -1], [70, 3], [160, 10]], R: [[6, -1], [34, -1], [60, 6], [160, 30]] },
 ];
 // The road beside the line: middle of its 20 voxels at a distance from the track, from [stop, voxels after it] on. It crosses the rails where the sign changes.
-const ROAD = [[0, 0, -210], [1, -470, -120], [1, -330, -22], [1, -290, -22], [1, -240, 22], [2, 250, 22], [2, 330, -22], [4, -230, -22], [4, -150, -23], [4, 190, -22], [4, 250, 22], [6, -210, 22], [6, -130, -22], [9, -40, -22], [9, 200, -22]];
+const ROAD = [[0, 0, -210], [1, -470, -120], [1, -330, -22], [1, -290, -22], [1, -240, 22], [2, 250, 22], [2, 330, -22], [4, -230, -22], [4, -78, -23], [4, -24, 35], [4, 190, 35], [4, 250, 22], [6, -210, 22], [6, -130, -22], [9, -40, -22], [9, 200, -22]];
 export const ROADW = 10;
 // Streams under the line: [stop, voxels after it, depth, half width of the water]
 export const STREAMS = [[1, 262, 11, 5], [6, 0, 17, 6]];
@@ -102,6 +102,6 @@ export function tile(sv, levels, t) {
   // the four sides of every step: the first block in the colour of its top, rock or earth below, darker at the foot
   for (const [dir, dx, dz] of [[0, 1, 0], [1, -1, 0], [4, 0, 1], [5, 0, -1]]) for (let a = 0; a < P; a++) for (let b = 0; b < P;) {
     const at = q => dx ? (q + 1) * N + a + 1 : (a + 1) * N + q + 1, k = at(b), y1 = H[k], y0 = H[k + dx + dz * N]; if (!own[k] || y0 >= y1) { b++; continue; } let w = 1; while (b + w < P && own[at(b + w)] && H[at(b + w)] === y1 && H[at(b + w) + dx + dz * N] === y0 && T[at(b + w)] === T[k]) w++;
-    const face = (v, n, m, ao) => { const [X, Z] = dx ? [a, b] : [b, a]; out.push(X | v - lo << 9 | Z << 17 | dir << 27, w - 1 | n - 1 << 6 | m << 12 | ao << 20); }, low = 1 | 1 << 2 | 3 << 4 | 3 << 6, m1 = T[k], soil = S[k] ? (m1 === M.ASPHALT || m1 === M.CURB || m1 === M.LINE ? M.CURB : m1 === M.BANK1 || m1 === M.BANK2 ? M.BANK2 : M.EARTH) : 0; let v = max(y0, lo); if (y1 - v === 1) face(v, 1, soil && soil !== M.EARTH ? soil : m1, low); else { const ly = v; for (; v < y1 - 1;) { const L = LAY[clamp(round(v * c), 0, 1399)]; let n = 1; if (v > ly) while (v + n < y1 - 1 && n < 60 && LAY[clamp(round((v + n) * c), 0, 1399)].m === L.m) n++; face(v, n, soil && y1 - v < 9 ? soil : L.m, v === ly ? low : 255); v += n; } face(v, 1, m1, 255); } b += w; }
+    const face = (v, n, m, ao) => { const [X, Z] = dx ? [a, b] : [b, a]; out.push(X | v - lo << 9 | Z << 17 | dir << 27, w - 1 | n - 1 << 6 | m << 12 | ao << 20); }, low = 1 | 1 << 2 | 3 << 4 | 3 << 6, m1 = T[k], soil = S[k] ? (m1 === M.ASPHALT || m1 === M.LINE ? M.ASPHALT : m1 === M.CURB || m1 === M.COBBLE || m1 === M.COBBLEG || m1 === M.COBBLEW ? M.CURB : m1 === M.BANK1 || m1 === M.BANK2 ? M.BANK2 : M.EARTH) : 0; let v = max(y0, lo); if (c > 2 && (y1 - v) <= 2) face(v, y1 - v, m1, low); else if (y1 - v === 1) face(v, 1, soil && soil !== M.EARTH ? soil : m1, low); else { const ly = v; for (; v < y1 - 1;) { const L = LAY[clamp(round(v * c), 0, 1399)]; let n = 1; if (v > ly) while (v + n < y1 - 1 && n < 60 && LAY[clamp(round((v + n) * c), 0, 1399)].m === L.m) n++; face(v, n, soil && y1 - v < 9 ? soil : L.m, v === ly ? low : 255); v += n; } face(v, 1, m1, 255); } b += w; }
   return { q: out.d.slice(0, out.n), c, x: t.X * c, y: lo * c, z: t.Z * c, box: [t.X * c, lo * c, t.Z * c, (t.X + P) * c, (hi + 1) * c, (t.Z + P) * c], s: t.s };
 }

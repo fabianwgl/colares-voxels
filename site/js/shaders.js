@@ -238,7 +238,7 @@ struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) 
 fn tramLight(a: vec3f, p: vec3f, n: vec3f) -> vec3f {
   if (f.org.w < 0.5) { return a; } let v = vec4f(p - f.org.xyz, 1.0); let c = vec3f(dot(f.car[0], v), dot(f.car[1], v), dot(f.car[2], v)); let m = vec3f(dot(f.car[0].xyz, n), dot(f.car[1].xyz, n), dot(f.car[2].xyz, n)); let lamp = f.gnd.w * vec3f(1.0, 0.6, 0.28);
   let q = vec3f(abs(c.x), c.y, abs(c.z)); let into = c.x * m.x < 0.0 || q.x < 3.0; if (q.x < 3.34 && q.y > 2.6 && q.y < 10.15 && q.z < 12.9 && into && (m.z * c.z < 0.0 || q.z < 12.0)) {
-    let w = smoothstep(0.4, 3.2, q.x + max(q.z - 8.7, 0.0) * 0.8); let up = smoothstep(2.7, 7.0, c.y); let row = 0.72 + 0.28 * cos(c.z * 1.2566) * up; return a * mix(0.2, 0.46, w) * mix(0.7, 1.15, up) * vec3f(1.06, 0.97, 0.86) + f.sunc.rgb * vec3f(0.042, 0.027, 0.015) * mix(0.7, 1.0, up) + lamp * (0.55 + 0.75 * up) * row; }
+    let w = smoothstep(0.4, 3.2, q.x + max(q.z - 8.7, 0.0) * 0.8); let up = smoothstep(2.7, 7.0, c.y); let row = 0.72 + 0.28 * cos(c.z * 1.2566) * up; return a * mix(0.46, 0.82, w) * mix(0.8, 1.15, up) * vec3f(1.05, 0.97, 0.88) + f.sunc.rgb * vec3f(0.12, 0.086, 0.056) * mix(0.8, 1.1, up) + lamp * (0.55 + 0.75 * up) * row; }
   let side = max(vec2f(q.x - 3.4, q.z - 13.0), vec2f(0.0)); let d = length(side); let to = normalize(vec3f(clamp(c.x, -3.0, 3.0), 7.5, clamp(c.z, -12.0, 12.0)) - c); var o = a + lamp * 0.62 * exp(-d * 0.085) * (max(dot(to, m), 0.0) * 0.8 + 0.12) * step(0.1, d);
   let b = c - vec3f(0.0, 4.2, 13.2); let L = length(b); let cone = smoothstep(0.84, 0.985, b.z / max(L, 0.1)); return o + f.gnd.w * vec3f(1.0, 0.82, 0.55) * cone * 520.0 / (L * L + 420.0) * (max(dot(-b / max(L, 0.1), m), 0.0) + 0.05) * step(0.2, b.z);
 }
@@ -261,7 +261,7 @@ fn shadeModel(i: VO, w: vec3f) -> vec4f {
   let land = i.t.w < 0.0; let off = select(vec3f(0.0), i.t.xyz, land); /* pieces of land carry their place, so the pattern runs on from one to the next */
   var s: Surf; s.m = m; s.n = i.n; s.p = i.wp; s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p + off)), d, 1.0 - smoothstep(0.5, 2.0, px)) * select(i.t.rgb, vec3f(1.0), land) * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
   let B = mats[m * 2u + 1u]; if (land) { s.alb = turf(s.alb, u32(B.x + 0.5), (i.lp + off) * -i.t.w, d, px * -i.t.w); }
-  s.amb = tramLight(ambient(i.wp, i.n), i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0, u32(B.x + 0.5) == 12u);
+  s.amb = tramLight(ambient(i.wp, i.n), i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * (f.gnd.w * 9.0 + f.org.w * step(L, 14.0) * 2.2), u32(B.x + 0.5) == 12u); // the lamps in the tram burn all day
   return vec4f(haze(lit(s) + em, i.wp), L);
 }
 `;

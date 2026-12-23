@@ -109,6 +109,7 @@ body.film #film { opacity: 1; visibility: visible; }
 #stick i { position: absolute; left: 34px; top: 34px; width: 52px; height: 52px; border-radius: 50%; background: rgba(248, 246, 240, .95); box-shadow: inset 0 0 0 3px rgba(248, 246, 240, 1), inset 0 0 0 5px var(--cobalt); }
 #stick.run { border-color: var(--gold); }
 #jump { position: absolute; right: calc(20px + var(--r)); bottom: calc(26px + var(--b)); width: 76px; height: 76px; border-radius: 50%; display: none; place-items: center; color: var(--cobalt); background: rgba(248, 246, 240, .9); box-shadow: inset 0 0 0 3px rgba(248, 246, 240, 1), inset 0 0 0 5px rgba(31, 79, 163, .6), 0 4px 16px rgba(8, 26, 60, .3); touch-action: none; }
+body.ride #jump, body.ride #count, body.ride #bMap, body.ride #bCard { display: none !important; } /* there is nothing to jump over in the tram */
 #jump svg { width: 32px; height: 32px; }
 #jump:active { background: var(--cobalt); color: #fff; }
 body.touch #stick, body.touch #jump { display: grid; }

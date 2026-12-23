@@ -51,18 +51,20 @@ export function buildTram(add) {
     for (let z = 0; z < 108; z++) for (let x = 0; x < 64; x++) {
       const q = x + .5 - C, a = abs(q); if (!inside(q, z)) { if (inside(q, z, -1) && !(z > 70 && z < 86 && a > 20)) for (const y of [47, 48]) set(x, y, z, CRM); // moulding under the windows
         if (z > 88 && z + 1 <= zf(q) + 4 && a < 25) for (let y = 12; y < 19; y++) set(x, y, z, y === 18 || y === 12 ? M.IRON : M.SLATE); continue; } // bumper
-      const shell = !inside(q, z, 2), side = a + 2 > hw(z), face = shell && !side, door = side && z >= 72 && z < 85; for (let y = 19; y < 22; y++) set(x, y, z, shell ? REDD : M.WOOD);
-      for (let y = 80; y < 82; y++) set(x, y, z, M.EAVE); if (!shell) { if (z >= 68 && z < 70) for (let y = 22; y < 80; y++) { const gap = a < 8 ? y < 72 : a > 10.5 && a < 22 && y > 49 && y < 73; if (!gap) set(x, y, z, y < 48 ? M.WOODD : M.WOOD); } continue; }
+      const shell = !inside(q, z, 2), side = a + 2 > hw(z), face = shell && !side, door = side && z >= 72 && z < 85; for (let y = 19; y < 22; y++) set(x, y, z, shell ? REDD : y < 21 ? M.SLAT2 : x % 3 ? M.SLAT1 : 0); // slats along the car
+      const cove = 79 - floor((a / 25) ** 4 * 6), rib = z % 40 > 17 && z % 40 < 20, beam = a > 11 && a < 14.5; for (let y = 80; y < 82; y++) set(x, y, z, M.EAVE); for (let y = cove; y < 80; y++) set(x, y, z, M.CEIL); if (!shell && z < 68) { if (rib) set(x, cove - 1, z, M.VARN2); if (beam) for (let y = cove - 2; y < cove; y++) set(x, y, z, M.VARN2); if (a < 1 && z % 40 < 1) for (let y = 74; y < cove; y++) set(x, y, z, M.RAIL); if (a < 1) set(x, 73, z, M.RAIL); }
+      if (!shell) { if (z >= 68 && z < 70) for (let y = 22; y < 79; y++) { const door = a < 8 && y < 71, p = a - 16, pane = abs(p) <= 5.5 && y > 49 && y <= arch(p, 6.5, 71), trim = (a >= 8 && a < 9.5) || (y > 70 && a < 9.5) || (abs(p) <= 6.8 && y > 47 && y <= arch(p, 7.5, 73)) || y === 47 || y === 22 || (y < 46 && y > 25 && (abs(abs(p) - 5) < .6 && y < 44 && y > 27 || abs(p) < 5.5 && (y === 28 || y === 43))); if (!door && !pane) set(x, y, z, trim ? M.VARN3 : y > 73 ? M.VARN2 : M.VARN1); } continue; }
+      const inner = inside(q, z, 1);
       for (let y = 22; y < 80; y++) {
         if (door && y < 75) continue; let m = y < 47 ? RED : CRM;
         if (y >= 49 && y < 75) { // window openings with a dark red frame, arched at the top
           let u = 99, w = 1; if (face) { const p = a < 10 ? q : a - 17; w = a < 10 ? 8 : 5.5; u = p; } else if (z < 67) { const k = floor((z + .5 + 13.2) / 26.4); u = z + .5 - k * 26.4; w = 10.6; if (k > 2) u = 99; } else if (z >= 87) { u = z - 89.5; w = 1.5; }
-          if (abs(u) <= w + 1) { const top = arch(u, w + 1, 74); if (y <= top) { if (abs(u) <= w && y > 49 && y < top) continue; m = FR; } }
-          if (side && z < 67 && y === 66 && m === CRM) m = CRM;
+          if (abs(u) <= w + 1) { const top = arch(u, w + 1, 74); if (y <= top) { if (abs(u) <= w && y > 49 && y < top) { if (inner && y === 65) set(x, y, z, M.VARN2); continue; } m = FR; } }
         }
         if (y < 47) { // gold lines on the red panels
           if (side && z < 66) { if (y === 45 || y === 35 || y === 23) m = y === 23 ? REDD : M.STRAW; else if (y < 35 && z % 13 === 6) m = REDD; } if (face && a < 22.5 && ((y === 44 || y === 25) || (a > 21 && y > 25 && y < 44))) m = M.STRAW; }
-        set(x, y, z, m);
+        if (inner) m = z < 70 ? (m === FR ? M.VARN3 : y > 74 || y === 47 || y === 48 ? M.VARN2 : y < 46 && y > 24 && z % 13 === 6 ? M.VARN3 : M.VARN1) : m === FR ? M.VARN2 : y < 45 ? REDD : CRM; // varnished wood inside, paint on the platforms
+        if (y < 79) set(x, y, z, m);
       }
     }
     // steps under the doors, brass rails, bumper board and lifeguard slats
@@ -79,9 +81,15 @@ export function buildTram(add) {
     // headlight, numbers, seats, lamps and the driver's stand
     const skin = (x, y, m, out = 0) => { for (let z = 108; z > 60; z--) if (get(x, y, z)) { set(x, y, z + out, m); return z; } }; for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const r = hypot(x, y); if (r > 5.2) continue; for (let k = 1; k < (r > 3.6 ? 4 : 3); k++) set(C + x, 33 + y, 103 + k, r > 3.6 ? M.BRASS : M.LAMP); }
     for (const q of [-18, 14]) words('3', (x, y) => skin(C + q + x, 35 + y, M.CLOTHW)); for (const [x, y] of [[-20, 15], [19, 15]]) box(C + x - 1, y - 1, 96, C + x + 2, y + 2, 98, M.CLOTHR);
-    for (const z of [3, 21, 39, 57]) for (const s of [-1, 1]) { const x0 = s < 0 ? C - 24 : C + 9; box(x0, 28, z, x0 + 15, 30, z + 8, M.WOOD); box(x0, 30, z + 7, x0 + 15, 43, z + 9, M.WOODD); for (let y = 32; y < 42; y += 3) box(x0 + 1, y, z + 7, x0 + 14, y + 2, z + 8, M.WOOD); box(x0 + 1, 22, z + 3, x0 + 3, 28, z + 5, M.IRON); box(x0 + 12, 22, z + 3, x0 + 14, 28, z + 5, M.IRON); }
-    for (const z of [12, 48, 82]) { box(C - 2, 77, z - 2, C + 2, 80, z + 2, M.LAMP); box(C - 3, 79, z - 3, C + 3, 80, z + 3, M.BRASS); } box(C + 4, 22, 93, C + 11, 42, 98, M.SLATE); box(C + 3, 42, 92, C + 12, 44, 99, M.BRASS); box(C + 6, 44, 90, C + 8, 46, 96, M.BRASS); box(C - 12, 22, 95, C - 11, 44, 96, M.BRASS); box(C - 16, 44, 94, C - 7, 45, 97, M.IRON);
+    // lamps under flat white shades on both beams, the controller with its crank, the hand wheel of the brake
+    for (const z of [0, 40]) for (const s of [-1, 1]) { const x0 = C + s * 12.75; for (let c = -5; c <= 5; c++) for (let a = -5; a <= 5; a++) { const r = hypot(a, c); if (z + c < 0 || r > 5.2) continue; set(x0 + a, r > 2.6 ? 72 : 73, z + c, M.CAP); if (r < 2.7) set(x0 + a, 72, z + c, M.LAMP); if (r < 1.7) for (let y = 74; y < 77; y++) set(x0 + a, y, z + c, M.BRASS); } }
+    for (let z = -4; z <= 4; z++) for (let x = -5; x <= 5; x++) if (hypot(x, z * 1.15) < 5.2) for (let y = 22; y < 44; y++) set(C + 8 + x, y, 95 + z, y > 41 ? M.BRASS : y === 41 || y === 24 ? M.IRON : M.SLATE); box(C + 7, 44, 94, C + 9, 47, 96, M.IRON); box(C + 2, 46, 94, C + 9, 48, 96, M.BRASS); box(C + 2, 48, 94, C + 4, 51, 96, M.VARN2);
+    for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const r = hypot(x, y); if ((r < 8.3 && r > 6.4) || (r < 6.6 && (abs(x) < 1 || abs(y - x * .4) < .9)) || r < 2) set(C - 8 + x, 39 + y, 92 + round(y * -.25), M.RAIL); } box(C - 9, 36, 93, C - 7, 40, 100, M.IRON); box(C - 9, 22, 97, C - 7, 38, 99, M.SLATE);
   });
+  // a leather bench for two, facing forward, with its chrome handle at the aisle; the other side of the aisle uses it mirrored by `seatR`
+  for (const [name, hand] of [['seatL', 13], ['seatR', 1]]) add(name, [15, 30, 10], [0, 0, 0], U, (set, get, box) => { box(0, 6, 2, 15, 9, 10, M.SEAT1); box(1, 9, 2, 14, 10, 9, M.SEAT1); box(0, 6, 9, 15, 7, 10, M.VARN3); box(0, 7, 0, 15, 24, 2, M.SEAT1); box(1, 24, 0, 14, 25, 2, M.SEAT2); for (let y = 9; y < 24; y++) { set(0, y, 1, M.SEAT2); set(14, y, 1, M.SEAT2); } for (let x = 0; x < 15; x++) { set(x, 8, 9, M.SEAT2); set(x, 9, 2, M.SEAT2); } box(2, 10, 0, 13, 22, 1, M.SEAT2); for (const x of [2, 12]) { box(x, 0, 2, x + 1, 6, 4, M.IRON); box(x, 0, 7, x + 1, 6, 9, M.IRON); } box(hand - 1, 25, 0, hand, 28, 1, M.RAIL); box(hand + 1, 25, 0, hand + 2, 28, 1, M.RAIL); box(hand - 1, 27, 0, hand + 2, 28, 1, M.RAIL); });
+  add('tramChain', [1, 6, 13], [0, 0, 0], U, set => { for (let z = 0; z < 13; z++) set(0, 3 - round(sin((z + .5) / 13 * PI) * 3), z, M.IRON); }); // across a door while the car moves
+  for (const [name, t] of [['tramSeats', '24 LUGARES'], ['tramNo', 'N.º 3']]) { const w = wide(t); add(name, [w, 11, 1], [w / 2, 0, 0], .042, set => words(t, (x, y) => set(x, y, 0, M.STRAW))); }
   const text = 'ELÉTRICO DE SINTRA', tw = wide(text); add('tramName', [tw, 10, 1], [tw / 2, 0, 0], U, set => words(text, (x, y) => set(x, y, 0, M.STRAW)));
   add('rails', [32, 5, 33], [16, 4, 16], U, (set, get, box) => { for (const x of [2, 28]) { box(x, 0, 0, x + 2, 4, 33, M.TRAMW); box(x, 4, 0, x + 2, 5, 33, M.RAIL); } });
   const bed = stones => (set, get, box) => { for (let z = 0; z < 17; z++) for (let x = 0; x < 36; x++) { const a = abs(x + .5 - 18), t = 12 - max(0, ceil3(a - 11)), r = h2(x * 3 + 1, (z % 16) * 7 + 2); for (let y = 0; y < t + (stones && r > .72 ? 1 : 0); y++) set(x, y, z, !stones ? M.PEB1 : r > .55 ? M.PEB1 : r > .25 ? M.CAP : M.PEB2); } for (const z of [2, 10]) box(8, 11, z, 28, 13, z + 3, M.WOODD); }; const ceil3 = v => Math.ceil(v * .9);
@@ -93,12 +101,14 @@ export function buildTram(add) {
 }
 
 // ---------- the car on the line ----------
-const HALF = 13.2, SIDE = 4.5;
+const HALF = 13.2, SIDE = 4.5; export const ROWS = [3, 27, 51].map(v => v / 8);
 export class Tram {
-  constructor(track) { this.k = track; this.s = track.far; this.v = 0; this.st = 'away'; this.t = 6; this.dir = -1; this.ding = 0; this.roll = 0; this.keep = false; this.rider = false; this.pose(); }
+  constructor(track) { this.k = track; this.s = track.far; this.v = 0; this.st = 'away'; this.t = 6; this.dir = -1; this.ding = 0; this.roll = 0; this.keep = false; this.rider = false; this.acc = this.bend = 0; this.pose(); }
   // Bring it here soon, and hold it at the stop until someone gets on.
   call() { this.keep = true; if (this.st === 'away') this.t = 0; }
   leave() { this.keep = false; this.st = 'out'; this.dir = 1; this.t = 0; this.ding = 0; this.rang = 0; }
+  // Where the car stands, or would stand with its middle at `s`.
+  put(s) { this.s = s; this.pose(); return this; }
   pose() { const a = this.k.pos(this.s - 5), b = this.k.pos(this.s + 5), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; this.x = (a[0] + b[0]) / 2; this.y = (a[1] + b[1]) / 2 + .06; this.z = (a[2] + b[2]) / 2; this.yaw = atan2(dx, dz); this.pitch = -atan2(dy, hypot(dx, dz)); }
   get here() { return this.st === 'stop'; }
   get gone() { return this.st === 'away'; }
@@ -117,15 +127,15 @@ export class Tram {
   }
   // With the player on board: from stop to stop, slower in bends, and it stays at the last one.
   drive(dt, ev) {
-    const k = this.k, l = k.stops, last = l[l.length - 1]; let i = 1; while (i < l.length - 1 && (l[i].s <= this.s + .3 || !l[i].wait)) i++; const next = l[i], left = next.s - this.s; this.next = next; this.at = null; for (const q of l) if (abs(q.s - this.s) < 40) this.at = q;
-    if (this.t > 0 && this.v === 0) { this.t -= dt; if (this.t <= 0) ev.push(['ding', this]); } else if (!this.done) {
-      const a = k.pos(this.s + 6), b = k.pos(this.s + 20), c = k.pos(this.s + 34), h = atan2(c[0] - b[0], c[2] - b[2]) - atan2(b[0] - a[0], b[2] - a[2]), bend = min(1, abs(atan2(sin(h), cos(h))) / .22), top = min(lerp(PACE.speed, PACE.curve, bend), sqrt(max(0, 2 * PACE.brake * (left - .02)))); this.v = this.v < top ? min(top, this.v + PACE.start * dt) : max(top, this.v - 5 * dt); if (left < 1.2) this.v = max(this.v, .7); this.s = min(next.s, this.s + this.v * dt); this.roll += this.v * dt;
-      if (next.s - this.s < .03) { this.s = next.s; this.v = 0; this.t = next.wait; ev.push(['ding', this]); if (next === last) this.done = true; }
-    } this.dir = 1; this.pose(); if (floor(this.roll / 9) !== this.clk) { this.clk = floor(this.roll / 9); if (this.v > 1) ev.push(['clack', this]); }
+    const k = this.k, l = k.stops, last = l[l.length - 1]; let i = 1; while (i < l.length - 1 && (l[i].s <= this.s + .01 || !l[i].wait)) i++; const next = l[i], left = next.s - this.s; this.next = next; this.at = null; for (const q of l) if (abs(q.s - this.s) < 40) this.at = q;
+    const v0 = this.v; if (this.t > 0 && this.v === 0) { this.t = this.hold ? max(this.t, .9) : this.t - dt; if (this.t <= 0) ev.push(['ding', this]); } else if (!this.done) {
+      const a = k.pos(this.s + 6), b = k.pos(this.s + 20), c = k.pos(this.s + 34), h = atan2(c[0] - b[0], c[2] - b[2]) - atan2(b[0] - a[0], b[2] - a[2]), turn = atan2(sin(h), cos(h)), bend = min(1, abs(turn) / .22), top = min(lerp(PACE.speed, PACE.curve, bend), sqrt(max(0, 2 * PACE.brake * (left - .02)))); this.v = this.v < top ? min(top, this.v + PACE.start * dt) : max(top, this.v - 5 * dt); if (left < 1.2) this.v = max(this.v, .7); this.s = min(next.s, this.s + this.v * dt); this.roll += this.v * dt;
+      if (next.s - this.s < .03) { this.s = next.s; this.v = 0; this.t = next.wait; ev.push(['ding', this]); if (next === last) this.done = true; } this.bend = turn / 14;
+    } this.acc = (this.v - v0) / max(dt, .001); this.dir = 1; this.pose(); if (floor(this.roll / 9) !== this.clk) { this.clk = floor(this.roll / 9); if (this.v > 1) ev.push(['clack', this]); }
   }
   root() { return mk(this.x, this.y, this.z, this.yaw, 1, this.pitch + sin(this.roll * .35) * .002 * min(1, this.v / 10), sin(this.roll * .22) * .006 * min(1, this.v / 14)); }
   draw(b) {
-    if (this.st === 'away') return; const r = this.root(), back = -this.dir; b.put('tram', r); b.put('tram', mul(r, mk(0, 0, 0, PI))); for (const s of [-1, 1]) b.put('tramName', mul(r, mk(s * 3.375, 36.5 * .125, 0, s * PI / 2)));
+    if (this.st === 'away') return; const r = this.root(), back = -this.dir; b.put('tram', r); b.put('tram', mul(r, mk(0, 0, 0, PI))); for (const z of ROWS) for (const q of [z, -z - 1.25]) { b.put('seatL', mul(r, mk(-3, 2.75, q))); b.put('seatR', mul(r, mk(1.125, 2.75, q))); } for (const e of [0, PI]) { const o = mul(r, mk(0, 0, 0, e)); b.put('tramSeats', mul(o, mk(2.1, 9.32, 8.48, PI)), null, 0, false); b.put('tramNo', mul(o, mk(-2, 9.32, 8.48, PI)), null, 0, false); if (this.v > .5) for (const x of [-3.12, 3]) b.put('tramChain', mul(o, mk(x, 4.9, 9)), null, 0, false); } for (const s of [-1, 1]) b.put('tramName', mul(r, mk(s * 3.375, 36.5 * .125, 0, s * PI / 2)));
     const y0 = 11.7, y1 = WIRE - .1, l = 8.5, a = atan2(y1 - y0, l), len = hypot(l, y1 - y0); b.put('wire', mul(r, mk(0, (y0 + y1) / 2, back * (1 + l / 2), 0, .2, -a * back, 0, .2, len))); b.put('cube', mul(r, mk(0, y0, back, 0, .9, 0, 0, .5, 1.6)), [.12, .12, .13]); b.put('cube', mul(r, mk(0, y1, back * (1 + l), 0, .34, 0, 0, .4, .5)), [.6, .45, .2]);
   }
 }

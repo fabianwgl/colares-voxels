@@ -7,6 +7,8 @@
 export const WORDS = {
   'elétrico': ['o elétrico', 'tram'], paragem: ['a paragem', 'stop'], escola: ['a escola', 'school'], bilhete: ['o bilhete', 'ticket'], 'por favor': ['por favor', 'please'], obrigado: ['obrigado', 'thank you', 'A man says “obrigado”, a woman says “obrigada”.'], onde: ['onde', 'where'], 'boa tarde': ['boa tarde', 'good afternoon', 'From lunch until it gets dark.'],
   mar: ['o mar', 'sea'], areia: ['a areia', 'sand'], sol: ['o sol', 'sun'], azulejo: ['o azulejo', 'tile', 'The painted, glazed kind you see on walls all over Portugal.'], degraus: ['os degraus', 'steps'], cuidado: ['cuidado', 'careful'], gato: ['o gato', 'cat'],
+  // on the tram to Sintra
+  janela: ['a janela', 'window'], praia: ['a praia', 'beach'], ponte: ['a ponte', 'bridge'], rio: ['o rio', 'river'], vinho: ['o vinho', 'wine'], serra: ['a serra', 'mountains', 'Here it means the green Serra de Sintra.'], comboio: ['o comboio', 'train'], 'próxima': ['a próxima', 'next one'],
 };
 
 // {Boa tarde|boa tarde} turns into "Bom dia" or "Boa noite" when it is time, see `now`; those two are not taught. A line may be a pair: by day, and at night.
@@ -23,6 +25,20 @@ export const FOLK = [
 ];
 export const GUARD = 8;
 
+// People on the tram to Sintra. `on` and `off` are stops of the line (LEGS in line.js, 0 is Azenhas do Mar), `seat` is [bench from the back, side], side 1 is the left.
+// A line may be tied to a stretch: [from stop, to stop, line]. `goes` answers the question where they are going. Friends of the family say `tu`, strangers do not.
+export const RIDERS = [
+  { name: 'Sr. Vítor', id: 'cobrador', on: 0, off: 9, job: 1, teaches: ['próxima', 'janela'], goes: 'Eu? Vou e venho no {elétrico}, todos os dias.', say: ['Segure-se bem nas curvas. {Cuidado|cuidado}!', 'Ao pé da {janela} vê-se melhor.', [8, 9, 'Para o {comboio}, desça a rua até ao fim.']] },
+  { name: 'Marta', id: 'marta', on: 0, off: 1, seat: [3, -1], teaches: ['praia', 'mar'], goes: 'Vou à {praia}. Saio já na {próxima}!', say: ['Olhe o {mar}! Que azul!', 'Vou à {praia}. Saio já na {próxima}!'], night: ['Ouve o {mar}? É bonito à noite.', 'Moro ao pé da {praia}. Saio já na {próxima}.'] },
+  { name: 'Tiago', id: 'tiago', on: 0, off: 5, seat: [4, 1], teaches: ['ponte', 'rio'], goes: 'Vou com a minha avó. É a {próxima} depois de Colares!', say: [[0, 1, 'Olha, da {janela} vê-se a {praia}!'], 'A minha avó tem medo da {ponte}. Eu não!', 'Quando for grande, conduzo o {elétrico}.'] },
+  { name: 'Dona Lurdes', id: 'lurdes', on: 0, off: 5, seat: [3, 1], teaches: ['janela', 'obrigado'], goes: 'Vamos para Galamares, eu e o meu neto.', say: ['Este {elétrico} tem mais de cem anos.', 'Sente-se, {por favor}. Há lugar à {janela}.', 'A nossa {paragem} é Galamares, antes da {ponte}.'] },
+  { name: 'Sr. Nunes', id: 'nunes', on: 0, off: 9, seat: [1, -1], teaches: ['sol', 'comboio'], goes: 'Até Sintra. Depois, apanho o {comboio}.', say: ['Com este {sol}, adormeço sempre.', 'Se eu adormecer, acorde-me em Sintra, {por favor}.', [4, 9, 'Já se sente o fresco da {serra}.']], night: ['A esta hora, adormeço sempre no {elétrico}.', 'Se eu adormecer, acorde-me em Sintra, {por favor}.'] },
+  { name: 'Sr. Armando', id: 'armando', on: 3, off: 7, seat: [5, -1], teaches: ['vinho', 'serra'], goes: 'Vou à Ribeira de Sintra, visitar o meu irmão.', say: [[3, 4, 'Ali é a Adega. Cheira a {vinho}, não cheira?'], 'As vinhas de Colares crescem na {areia}.', [5, 7, 'O {rio} corre ali em baixo, entre as árvores.']] },
+  { name: 'Dona Graça', id: 'graca', on: 4, off: 9, seat: [1, 1], teaches: ['comboio', 'serra'], goes: 'Vou a Sintra apanhar o {comboio} para Lisboa.', say: ['Levo {vinho} de Colares para a família.', 'Vai para Lisboa? De Sintra há {comboio}.', [7, 9, 'Agora é sempre a subir. É a {serra}!']] },
+  { name: 'Rui', id: 'rui', on: 7, off: 9, seat: [4, -1], teaches: ['rio', 'próxima'], goes: 'Vou para Sintra. Estudo lá.', say: ['Este {rio} vai daqui até à {praia}.', 'Da {janela}, só se veem árvores. É a {serra}!', [8, 9, 'A {próxima} é Sintra.']] },
+];
+export const PEOPLE = [...FOLK, ...RIDERS]; // everybody has one number, in the village and on the tram
+
 export const LINES = {
   lost: '{Boa tarde|boa tarde}! Precisa de ajuda?',
   lisbon: ['Para Lisboa? Só de {elétrico}, até Sintra.', 'Lisboa? Ui, é longe! Primeiro, o {elétrico} para Sintra.'],
@@ -30,9 +46,12 @@ export const LINES = {
   where: '{Boa tarde|boa tarde}! Para {onde} vai?',
   ticket: 'Aqui está, {obrigado}. O {elétrico} já vem!', coming: 'O {elétrico} já vem. {Cuidado|cuidado}!', here: 'O {elétrico} já chegou. Boa viagem!',
   cat: 'Um {gato}? Os {gatos|gato} não pagam {bilhete}!', sea: 'Pois está. Mas para {onde} vai?',
+  check: '{Boa tarde|boa tarde}! O seu {bilhete}, {por favor}.', shown: 'Muito {obrigado}. Boa viagem!', trip: 'Igualmente! Mas o seu {bilhete}, {por favor}?', next: '{Próxima|próxima} {paragem}: ', end: 'Sintra! É a última {paragem}. {Cuidado|cuidado} com o degrau.',
 };
 // What the player can answer the tram man. Only one of them buys a ticket.
 export const REPLIES = [['Um {gato} para Sintra, {obrigado}.', 'cat'], ['Um {bilhete} para Sintra, {por favor}.', 'ticket'], ['O {mar} hoje está calmo.', 'sea']];
+// And what to say when Sr. Vítor comes round on the tram.
+export const SHOW = [['Boa viagem!', 'trip'], ['Aqui está o {bilhete}.', 'shown'], ['Aqui está o {gato}.', 'cat']];
 
 // Thoughts for a walk without company. Each is a text, or a function of what the player knows that may return nothing.
 export const THOUGHTS = [

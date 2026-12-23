@@ -4,22 +4,23 @@
 export const PACE = { speed: 22, curve: 16, start: 2.8, brake: 3.4 }; // top speed, speed in tight bends, how it pulls away and slows down
 // Every stretch leads to the next stop. `k` makes a stretch longer or shorter: the places after it move along.
 // `via` are the bends on the way, measured from the stop before. `y` is the height of the rails (the sea lies at 14).
+// `side` is where people get on and off: 1 is the left, -1 the right. Without `wait` the tram passes and nobody gets off, except at the last stop.
 export const LEGS = [
-  { to: 'Praia das Maçãs', y: 38, wait: 9, via: [[82, 1], [122, 23], [142, 67], [140, 129], [118, 213], [66, 303], [-20, 378], [-78, 443], [-92, 512], [-70, 583], [-28, 653], [20, 716]] },
+  { to: 'Praia das Maçãs', y: 38, wait: 9, side: 1, via: [[82, 1], [122, 23], [142, 67], [140, 129], [118, 213], [66, 303], [-20, 378], [-78, 443], [-92, 512], [-70, 583], [-28, 653], [20, 716]] },
   { to: 'Pinhal', y: 60, wait: 0, via: [[40, 72], [44, 150], [0, 240], [-46, 320], [-60, 410], [-46, 490], [-40, 540]] },
-  { to: 'Banzão', y: 46, wait: 8, via: [[20, 90], [80, 180], [180, 280], [290, 390], [380, 500], [450, 600], [500, 670]] },
-  { to: 'Colares', y: 50, wait: 9, k: 1.35, via: [[50, 60], [110, 104], [180, 140], [250, 190], [330, 240]] },
-  { to: 'Galamares', y: 64, wait: 7, k: 1.3, via: [[80, 44], [170, 60], [270, 40], [360, -20], [450, -100], [560, -160], [660, -170], [760, -130], [860, -60], [960, 0], [1020, 26]] },
+  { to: 'Banzão', y: 46, wait: 8, side: 1, via: [[20, 90], [80, 180], [180, 280], [290, 390], [380, 500], [450, 600], [500, 670]] },
+  { to: 'Colares', y: 50, wait: 9, side: -1, k: 1.35, via: [[50, 60], [110, 104], [180, 140], [250, 190], [330, 240]] },
+  { to: 'Galamares', y: 64, wait: 7, side: 1, k: 1.3, via: [[80, 44], [170, 60], [270, 40], [360, -20], [450, -100], [560, -160], [660, -170], [760, -130], [860, -60], [960, 0], [1020, 26]] },
   { to: 'Ponte Redonda', y: 76, wait: 0, via: [[80, 26], [170, 36], [270, 10], [390, -6], [500, 8], [600, -20], [690, -76], [725, -100]] },
-  { to: 'Ribeira de Sintra', y: 90, wait: 9, via: [[70, -36], [160, -72], [260, -76], [360, -46], [440, -8], [480, 10]] },
-  { to: 'Monte Santos', y: 122, wait: 6, via: [[80, 24], [150, 0], [180, -70], [162, -150], [182, -230], [250, -276], [340, -276], [382, -262]] },
-  { to: 'Sintra', y: 150, wait: 0, via: [[70, 42], [96, 120], [140, 180], [210, 190], [270, 160], [350, 156], [440, 170]] },
+  { to: 'Ribeira de Sintra', y: 90, wait: 9, side: 1, via: [[70, -36], [160, -72], [260, -76], [360, -46], [440, -8], [480, 10]] },
+  { to: 'Monte Santos', y: 122, wait: 6, side: 1, via: [[80, 24], [150, 0], [180, -70], [162, -150], [182, -230], [250, -276], [340, -276], [382, -262]] },
+  { to: 'Sintra', y: 150, wait: 0, side: -1, via: [[70, 42], [96, 120], [140, 180], [210, 190], [270, 160], [350, 156], [440, 170]] },
 ];
 const ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 // Bends as points on the map, and the stops they lead to. `at` is where people wait at the school.
 export function route(at) {
-  const path = [], stops = [{ name: 'Azenhas do Mar', x: at[0], z: at[2], y: at[1], wait: 0 }]; let [x, , z] = at;
-  for (const l of LEGS) { const k = l.k || 1; for (const [a, b] of l.via) path.push([x + a * k, z + b * k]); [x, z] = path[path.length - 1]; stops.push({ name: l.to, x, z, y: l.y, wait: l.wait }); }
+  const path = [], stops = [{ name: 'Azenhas do Mar', x: at[0], z: at[2], y: at[1], wait: 0, side: -1 }]; let [x, , z] = at;
+  for (const l of LEGS) { const k = l.k || 1; for (const [a, b] of l.via) path.push([x + a * k, z + b * k]); [x, z] = path[path.length - 1]; stops.push({ name: l.to, x, z, y: l.y, wait: l.wait, side: l.side || 1 }); }
   return { path, stops };
 }
 // Height of the rails at each point between two stops.

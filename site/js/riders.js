@@ -1,0 +1,66 @@
+// The people on the tram: they sit, look out, chat, get up at their stop and get off, while others get on. Sr. Vítor checks the ticket and calls out the stops.
+// Everything inside is measured in the car, like the walker in cabin.js: x across (left is +), z along (forward is +).
+import { mk, mul } from './models.js';
+import { person } from './actors.js';
+import { Tram, ROWS } from './tram.js';
+import { FLOOR } from './cabin.js';
+import { FOLK, RIDERS, LINES } from './words.js';
+
+const { hypot, sin, cos, min, max, abs, sign, atan2, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => atan2(sin(a), cos(a)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ss = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+export const BENCH = [...ROWS.map(z => -z - 1.25).reverse(), ...ROWS]; // where the benches begin, from the back
+const SIZE = { tiago: .56, lurdes: .68, cobrador: .8 }, big = r => SIZE[r.id] || .72, SEAT = .82, DOOR = 9.7, WALK = 5.4;
+// People who only stand at a stop and watch the tram: stop, place next to the car, looks.
+const EXTRA = [[1, 8.2, -13, 'girl'], [1, 9.4, 2, 'lady'], [3, 8, 4, 'man'], [4, -8.4, -14, 'lady'], [5, 8.4, -4, 'man'], [7, 8.4, 3, 'lady'], [8, 8, -5, 'man'], [9, -8.6, 3, 'surfer'], [9, -9.4, -6, 'lady']];
+
+export class Riders {
+  constructor(track) { this.k = track; this.l = RIDERS.map((r, k) => ({ ...r, i: FOLK.length + k, lines: r.say, say: [''], line: 0, hy: 0, ph: 0, amp: 0, wave: 0, sit: 1, yaw: 0, x: 0, z: 0, y: FLOOR })); this.boss = this.l.find(r => r.job); this.at = {}; this.talk = null; this.t = 0; }
+  // The car as it stands at a stop: whoever waits there is placed from it.
+  root(j) { return this.at[j] ||= Object.assign(Object.create(Tram.prototype), { k: this.k, roll: 0, v: 0 }).put(this.k.stops[j].s).root(); }
+  bench(r) { return [r.seat[1] * 1.85, BENCH[r.seat[0]] + SEAT]; }
+  // Everybody in place for a tram at `s`.
+  reset(s) {
+    this.stop = -1; this.said = -1; this.last2 = 0; this.shout = 0; this.talk = null; this.t = 0; this.shown = s > this.k.stops[1].s; const stops = this.k.stops;
+    for (const r of this.l) { r.way = null; r.saying = null; r.near = 0; r.amp = 0; r.sit = +!r.job; r.yaw = 0; r.y = FLOOR; r.end = 0; if (r.job) { r.st = 'job'; r.asked = 0; r.x = 0; r.z = 7.6; r.yaw = PI; r.sit = 0; continue; } r.st = s < stops[r.on].s - 1 ? 'wait' : s < stops[r.off].s - 1 ? 'seat' : 'gone'; if (r.st === 'seat') [r.x, r.z] = this.bench(r); else if (r.st === 'wait') this.place(r); }
+  }
+  place(r) { const q = this.k.stops[r.on].side; r.x = q * 7.4; r.z = -DOOR + 3 + (r.i % 3) * 2.4; r.y = -1; r.yaw = -q * PI / 2; r.sit = 0; r.j = r.on; }
+  get folk() { return this.l.filter(r => r.st === 'job' || r.way && abs(r.x) < 3.2).map(r => [r.x, r.z, .5]); }
+  taken(b, side) { return this.l.some(r => r.seat && r.seat[0] === b && r.seat[1] === side && (r.st === 'seat' || r.st === 'in' || r.st === 'out')); }
+  // Which end do they use? The one without the player, so that nobody has to squeeze past.
+  door(r, z, car, side) { if (side < 0 && this.boss.z > 8.5) return -1; return car.z > z ? -1 : 1; }
+  off(r, car, j, late) { const side = this.k.stops[j].side, e = this.door(r, r.z, car, side); r.st = 'out'; r.j = j; r.late = late; r.stuck = 0; r.way = [[0, BENCH[r.seat[0]] + 2.05], [0, e * DOOR], [side * 3.1, e * DOOR], [side * 7, e * DOOR], [side * (8.6 + r.i % 2), e * (DOOR - 2 - r.i % 3)]]; }
+  on(r, car, j, late) { const side = this.k.stops[j].side, [x, z] = this.bench(r), e = this.door(r, z, car, side); r.st = 'in'; r.late = late; r.stuck = 0; r.way = [[side * 7, e * DOOR], [side * 3.1, e * DOOR], [0, e * DOOR], [0, BENCH[r.seat[0]] + 2.05], [x, z]]; }
+  walk(r, dt, car) {
+    if ((r.late -= dt) > 0) return; r.sit = damp(r.sit, 0, 7, dt); if (r.sit > .35) return; const [tx, tz] = r.way[0], dx = tx - r.x, dz = tz - r.z, l = hypot(dx, dz), d = min(l, WALK * dt), nx = r.x + (l ? dx / l * d : 0), nz = r.z + (l ? dz / l * d : 0), gap = hypot(nx - car.x, nz - car.z);
+    if (abs(r.x) < 3.2 && r.stuck < 4 && gap < 1.25 && gap < hypot(r.x - car.x, r.z - car.z)) { r.stuck += dt; r.amp = damp(r.amp, 0, 9, dt); return; } // the player stands in the way: wait a little, then squeeze past
+    r.x = nx; r.z = nz; r.ph += d * 1.15; r.amp = damp(r.amp, .5, 9, dt); r.y = FLOOR - (FLOOR + 1) * ss((abs(r.x) - 3) / 2); if (l > .3) r.yaw += wrap(atan2(dx, dz) - r.yaw) * (1 - Math.exp(-9 * dt)); if (l < .12) { r.way.shift(); if (!r.way.length) { r.way = null; if (r.st === 'in') { r.st = 'seat'; } else { r.st = 'left'; r.end = 1; } } }
+  }
+  // Sr. Vítor: along the aisle first, then to the side.
+  go(r, x, z, dt) { const far = abs(z - r.z) > .3, tx = far ? 0 : x, dx = tx - r.x, dz = far && abs(r.x) > .25 ? 0 : z - r.z, l = hypot(dx, dz), d = min(l, 4.6 * dt); if (l < .05) { r.amp = damp(r.amp, 0, 9, dt); return true; } r.x += dx / l * d; r.z += dz / l * d; r.ph += d * 1.15; r.amp = damp(r.amp, .45, 9, dt); if (l > .2) r.yaw += wrap(atan2(dx, dz) - r.yaw) * (1 - Math.exp(-8 * dt)); return false; }
+  // One frame. `keep` is somebody in a conversation; `day` is 0 to 3.
+  update(dt, tram, car, day, keep, ev) {
+    this.t += dt; const { stops } = this.k, B = this.boss, stand = tram.v === 0 && tram.at && abs(tram.at.s - tram.s) < .1, j = stand ? stops.indexOf(tram.at) : -1; let leg = 0; while (leg < stops.length - 2 && stops[leg + 1].s <= tram.s + 1) leg++; this.leg = leg;
+    if (j > 0 && j !== this.stop) { this.stop = j; let late = .8; for (const r of this.l) if (r.st === 'seat' && r.off === j && r !== keep) { this.off(r, car, j, late); late += .9; } for (const r of this.l) if (r.st === 'wait' && r.on === j) { this.on(r, car, j, late); late += .9; } }
+    for (const r of this.l) { if (r.way) this.walk(r, dt, car); else { if (r.st === 'seat') { const [x, z] = this.bench(r); r.x = damp(r.x, x, 8, dt); r.z = damp(r.z, z, 8, dt); r.yaw += wrap(-r.yaw) * (1 - Math.exp(-8 * dt)); r.sit = damp(r.sit, 1, 5, dt); r.y = FLOOR; } if (!r.job) r.amp = damp(r.amp, 0, 8, dt); } r.wave = max(0, r.wave - dt); }
+    tram.hold = this.l.some(r => r.way && (r.st === 'in' || abs(r.x) < 6));
+    // the conductor: first the ticket, then his place on the platform of his side of the car
+    const want = !this.shown && tram.v > 3 && this.t > 5, front = B.z > car.z; if (keep === B) B.amp = damp(B.amp, 0, 9, dt); else if (want) { const z = clamp(car.z + (front ? 2.3 : -2.3), -9.6, 9.6); if (this.go(B, 0, z, dt) || abs(B.z - car.z) < 3) { if (!B.asked) { B.asked = 1; B.saying = LINES.check; this.shout = 7; } } } else { const home = car.z < -7.5 ? 10.2 : -10.2, shut = abs(car.x) < 1.2 && (car.z - B.z) * (home - car.z) > 0; this.go(B, -2.2, shut ? (front ? 10.2 : -10.2) : home, dt); } // his place is the platform where the player is not
+    if (tram.v > 6 && this.said !== leg && !(want && B.asked) && keep !== B) { this.said = leg; let n = leg + 1; while (n < stops.length - 1 && !stops[n].wait) n++; if (this.last2 !== n) { this.last2 = n; B.saying = n === stops.length - 1 ? '{Próxima|próxima} {paragem}: Sintra, a última.' : LINES.next + stops[n].name + '.'; this.shout = 6; } } if (tram.done && B.end !== 1) { B.end = 1; B.saying = LINES.end; this.shout = 8; }
+    // who is close, and in view
+    const L = car.look, near = r => { const dx = r.x - car.x, dz = r.z - car.z, d = hypot(dx, dz); return r === keep ? d - 3 : (r.st === 'seat' || r.st === 'job') && d < 3.4 && (dx * sin(L) + dz * cos(L)) / (d || 1) > .45 ? d : 99; }; let best = null, bd = 98; for (const r of this.l) { const d = near(r); if (d < bd) { bd = d; best = r; } }
+    for (const r of this.l) { const dx = car.x - r.x, dz = car.z - r.z, d = hypot(dx, dz), me = r === best; if (me) { if (!r.near) { r.near = 1; r.wave = r.st === 'job' ? 1.2 : 1.5; r.turn = 0; ev.push(['hello', FOLK[r.i % 5].id]); this.pick(r, leg, day); } else if ((r.turn += dt) > 8 && keep !== r && !r.saying) { r.turn = 0; this.pick(r, leg, day); } } else if (d > 5) { if (r.near && !r.job) r.saying = null; r.near = 0; }
+      const see = clamp(wrap(atan2(dx, dz) - r.yaw), -1.25, 1.25); r.hy = damp(r.hy, me || d < 2.4 && !r.way ? see : r.way ? 0 : r.seat ? r.seat[1] * (.45 + .5 * sin(this.t * .23 + r.i * 2)) : sin(this.t * .4) * .5, 4, dt); }
+    this.shout = max(0, this.shout - dt); if (this.shout <= 0 && B.saying && B.saying !== LINES.check && keep !== B) B.saying = null; if (!this.shown && this.shout <= 0 && B.asked && best === B) B.saying = LINES.check; this.talk = best && !(this.shout > 0 && best !== B && !keep) ? best : this.shout > 0 ? B : null; this.close = best;
+  }
+  pick(r, leg, day) { const pool = (day === 3 && r.night || r.lines).filter(q => typeof q === 'string' || leg >= q[0] && leg < q[1]).map(q => typeof q === 'string' ? q : q[2]); r.say = [pool[r.turns = ((r.turns ?? -1) + 1) % pool.length]]; }
+  // Head of somebody in the world, for the speech bubble.
+  head(r, root) { const y = r.y + (4.9 - .1 * r.sit) * big(r) + .5; return [0, 4, 8].map(k => root[k] * r.x + root[k + 1] * y + root[k + 2] * r.z + root[k + 3]); }
+  draw(b, tram, car) {
+    const t = this.t, { stops } = this.k, root = tram.root();
+    for (const r of this.l) {
+      const inside = r.st === 'seat' || r.st === 'job' || r.way; if (r.st === 'gone' || !inside && abs(stops[r.j].s - tram.s) > 330) continue; const s = big(r), k = ss(r.sit), nap = r.id === 'nunes' && !r.near ? k : 0, up = .02 * k;
+      const q = { root: mul(inside ? root : this.root(r.j), mk(r.x, r.y - (1.76 * s - 1.5) * k + up, r.z, r.yaw, s)), ph: r.ph, amp: r.amp * (1 - k), hy: r.hy * (1 - nap), hp: nap * (.42 + sin(t * 1.1) * .05), br: sin(t * 1.7 + r.i) * .03, lean: r.sit > .02 && r.sit < .98 ? sin(k * PI) * .5 : 0 };
+      if (k > .05) { q.legL = q.legR = -1.42 * k; q.armL = [-.62 * k, .12]; q.armR = [-.62 * k, -.12]; } if (r.wave > 0 && !r.way) q.armR = [0, 2.3 + sin(t * 12) * .35]; else if (r.job && r.amp < .1) q.armL = [-1.1, .5]; person(b, r.id, q);
+    }
+    for (const [j, x, z, id] of EXTRA) if (abs(stops[j].s - tram.s) < 330) { const c = this.root(j), yaw = atan2(-x, -z * .3); person(b, id, { root: mul(c, mk(x, -1, z, yaw)), hy: clamp((tram.s - stops[j].s) * -.012 * sign(x), -.9, .9), br: sin(t * 1.6 + z) * .03, armR: abs(stops[j].s - tram.s) < 60 && id !== 'man' ? [0, 2.4 + sin(t * 9 + z) * .35] : null }); }
+  }
+}

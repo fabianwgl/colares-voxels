@@ -10,7 +10,7 @@ const { sin, cos, PI, min, max, abs, floor, hypot, atan2 } = Math, clamp = (v, a
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turn = (a, b, k, dt) => a + wrap(b - a) * (1 - Math.exp(-k * dt)), ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
 // Draws one jointed person. Angles in radians, forward is +z.
-function person(b, id, q) {
+export function person(b, id, q) {
   const amp = q.amp || 0, sw = sin(q.ph || 0) * amp, bob = abs(cos(q.ph || 0)) * amp * .26 + (q.br || 0), cr = q.crouch || 0, hip = 1.76 - cr;
   const root = q.root || mk(q.x, q.y, q.z, q.yaw, q.s || 1, q.pitch || 0, q.roll || 0), put = q.sky ? (n, m) => b.put(n, m, q.tint, 0, false, 'sky' + n) : (n, m) => b.put(n, m), torso = mul(root, mk(0, hip + bob, 0, (q.twist || 0) - sw * .2, 1, q.lean || 0, 0, 1 - cr * .12, 1));
   put(id + 'Leg', mul(root, mk(-.45, hip + bob * .7, 0, 0, 1, q.legL ?? -sw, 0, hip / 1.76, 1))); put(id + 'Leg', mul(root, mk(.45, hip + bob * .7, 0, 0, 1, q.legR ?? sw, 0, hip / 1.76, 1)));
@@ -104,7 +104,7 @@ export class Actors {
     if (g.cast) { const c = g.cast; Object.assign(q, c, { hy: c.hy || 0, amp: 0, armR: c.armR && [c.armR[0] + sin(t * 1.7) * .03, c.armR[1]], hr: (c.hr || 0) + sin(t * .9) * .03 }); } // a scene of the opening
     if (g.poster) person(b, 'hero', { ...g.poster, sky: 1, sad: 1, phone: 2, hy: sin(t * .35) * .16, hp: .13, hr: .13 + sin(t * .5) * .04, br: sin(t * 1.4) * .04, armL: [-2.78 + sin(t * .8) * .05, .04], armR: [-1.5, -.34] });
     if (!g.poster && !g.ride && (cam.cur === undefined || cam.fly || g.cast || cam.cur > 3.4)) person(b, 'hero', q);
-    if (!this.tram.gone) person(b, 'guarda', { root: mul(this.tram.root(), mk(.6, 2.7, 10.4 * this.tram.dir, this.tram.dir > 0 ? 0 : PI)), armL: [-.9, .1], armR: [-1.1 + sin(t * .7) * .1, -.1] });
+    if (!this.tram.gone) person(b, 'guarda', { root: mul(this.tram.root(), mk(1.6 * this.tram.dir, 2.7, 10.3 * this.tram.dir, this.tram.dir > 0 ? 0 : PI, .84)), armL: [-.7, .1], armR: [-1.1 + sin(t * .7) * .1, -.25], hy: sin(t * .31) * .25 });
     if (!still) for (const f of this.folk) { const help = g.helps?.(f.i); if ((!f.met || help) && f !== this.talk && near(f.x, f.z, help ? 400 : 260)) { const x = f.x + (f.path ? 0 : .5), z = f.z + (f.path ? 0 : .5); b.put('mark', mk(x, f.y + 7.6 + sin(t * 2.2 + f.i) * .3, z, atan2(eye[0] - x, eye[2] - z), clamp(cam.span / 62, .8, 2.4) * (help ? 1.35 : 1)), help ? [1.25, .92, .3] : null, 1.4, false); } }
     if (g.mark && !still) b.put('here', mk(g.mark[0], g.mark[1] + 15 + sin(t * 2) * .8, g.mark[2], t * 1.4, 3), null, 1.4, false);
     for (const f of this.folk) if (near(f.x, f.z, 230)) person(b, f.id, { x: f.x + (f.path ? 0 : .5), y: f.y, z: f.z + (f.path ? 0 : .5), yaw: f.yaw, ph: f.ph, amp: f.amp, hy: f.hy, br: sin(t * 1.8 + f.i) * .03, armR: f.wave > 0 ? [0, 2.4 + sin(t * 12) * .4] : null });
@@ -117,10 +117,10 @@ export class Actors {
     for (const s of this.smoke) if (near(s.x, s.z, 420)) for (let k = 0; k < 14; k++) { const a = (t * .14 + k / 14 + s.r) % 1, w = 1 - ss(.6, 1, a), e = k * 2.4; b.put('smoke', mk(s.x + a * a * 9 + sin(a * 7 + s.r * 9) * .5 + cos(e) * a * 1.1, s.y + a * 11 + sin(e) * a * .6, s.z - a * 3 + sin(e * 1.7) * a, a * 3 + k, (.2 + a * .75) * w), null, 0, false); }
     if (this.wheel) b.put('wheel', mk(this.wheel.x, this.wheel.y, this.wheel.z, 0, 1, 0, -t * .7));
     for (const o of this.boats) { const y = this.w.SEA + this.sea.height(o.x, o.z, t), f = this.sea.height(o.x, o.z - 5, t) - this.sea.height(o.x, o.z + 5, t), s = this.sea.height(o.x + 3, o.z, t) - this.sea.height(o.x - 3, o.z, t); b.put('boat:' + o.c, mk(o.x + sin(t * .05 + o.r) * 6, y - .9, o.z, o.r + sin(t * .08 + o.r) * .4, 1, f * .06, s * .08)); }
-    for (const c of this.clouds) { const a = c.a + t * .00045, o = b.cat[c.v].o; b.put(c.v, mk(256 + cos(a) * c.d, c.y, 320 + sin(a) * c.d, c.r - a, c.s), [0, o[0], o[2]], 2, false); }
+    for (const c of this.clouds) { const a = c.a + t * .00045, o = b.cat[c.v].o; b.put(c.v, mk((g.org ? g.org[0] : 256) + cos(a) * c.d, c.y, (g.org ? g.org[2] : 320) + sin(a) * c.d, c.r - a, c.s), [0, o[0], o[2]], 2, false); }
     for (const p of this.parts) { const k = p.l / p.L, s = lerp(p.s, p.e, k * k); if (s > .02) b.put(p.m, mk(p.x, p.y, p.z, p.r, s, p.r * .7), p.c, p.em, false); }
     for (const s of this.tiles) if (!s.got && near(s.x, s.z, 260)) { b.put('tile', mk(s.x, s.y + 3 + sin(t * 1.8 + s.r) * .35, s.z, t * 1.5 + s.r, 1.2), null, 1.4); for (let k = 0; k < 5; k++) { const a = (t * .35 + k / 5) % 1, e = k * 2.4 + t * 1.2; b.put('gold', mk(s.x + cos(e) * 1.5, s.y + .5 + a * 11, s.z + sin(e) * 1.5, e, .22 * (1 - a)), null, 1.45, false); } }
-    return b.build();
+    g.riders?.draw(b, this.tram); return b.build();
   }
 }
 const round = Math.round;
