@@ -69,7 +69,7 @@ body:has(#talk:not([hidden])) #place { opacity: 0; transition-duration: .15s; }
 #say.teach span { font-size: 17px; font-weight: 600; }
 #say.teach small { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; }
 .w { font-style: normal; border-bottom: 2px dotted rgba(31, 79, 163, .6); }
-ruby.w { border: 0; color: var(--cobalt); ruby-position: over; }
+ruby.w { border: 0; color: var(--cobalt); ruby-position: over; ruby-align: center; }
 ruby.w rt { font-size: 12px; font-weight: 600; color: #9a6a08; line-height: 1.1; padding: 0 2px; }
 
 /* the goal, conversation, thoughts */

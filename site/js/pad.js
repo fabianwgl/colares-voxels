@@ -11,7 +11,7 @@ export class Pad {
   }
   use(on) { if (on === this.on) return; this.on = on; document.body.classList.toggle('pad', on); const h = $('hint'); if (on) { this.hint = h.textContent; h.textContent = `Left stick walks, right stick looks, ${this.name('X')} to talk.`; } else h.textContent = this.hint; }
   name(k) { return NAMES.find(n => n[0].test(this.id))?.[1][k] || k; }
-  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, get on the tram'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place.'], [n('Menu'), 'Controls'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
+  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place.'], [n('Menu'), 'Controls'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
 
   // Before the walking is read: a press that is used here does not make the walker jump as well.
   update(dt) {

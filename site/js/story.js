@@ -41,7 +41,7 @@ export class Story {
   menu() {
     const f = this.who, o = [], need = this.need(); if (f.i === GUARD && this.step === 5) for (const [pt, r] of REPLIES) o.push({ pt, f: () => this.reply(r) });
     for (const k of FOLK[f.i].teaches) if (!this.known.has(k)) o.push({ t: this.heard.has(k) ? `What does “${k}” mean?` : `How do you say “${WORDS[k][1]}”?`, hot: k === need, f: () => { this.learn(k, f); this.menu(); } });
-    if (f.i !== GUARD) { if (this.step < 2) o.push({ t: 'How do I get back to Lisbon?', hot: this.step === 0, f: () => this.ask('lisbon', 1) }); else if (this.step < 6) o.push({ t: 'Where does the tram stop?', hot: this.step === 2, f: () => this.ask('stop', 3) }); } else if (this.step === 6) o.push({ t: 'How long do I have to wait?', f: () => { f.saying = LINES.coming; this.sayKey = ''; } });
+    if (f.i !== GUARD) { if (this.step < 2) o.push({ t: 'How do I get back to Lisbon?', hot: this.step === 0, f: () => this.ask('lisbon', 1) }); else if (this.step < 6) o.push({ t: 'Where does the tram stop?', hot: this.step === 2, f: () => this.ask('stop', 3) }); } else if (this.step === 6 && !this.g.actors.tram.here) o.push({ t: 'How long do I have to wait?', f: () => { f.saying = LINES.coming; this.sayKey = ''; } });
     o.push({ t: 'Goodbye', f: () => this.close() }); this.panel(FOLK[f.i].name, o);
   }
   need() { return this.step === 1 ? 'elétrico' : this.step === 3 ? 'escola' : ''; }
@@ -64,7 +64,7 @@ export class Story {
     this.actFn = fn; if (label !== this.actKey) { this.actKey = label; const a = $('act'); a.hidden = !label; if (label) { a.replaceChildren(); if (!this.touch()) a.append(el('kbd', '', key)); a.append(el('span', '', label)); } }
     // cats
     let c = null, cd = this.peek ? 30 : 17; for (const q of A.cats.l) { const d = hypot(q.x - pl.p[0], q.z - pl.p[2]) + Math.abs(q.y - pl.p[1]); if (d < cd && (!this.peek || q === this.peek)) { cd = d; c = q; } } if (!live || f) c = null; this.cat = c; if (this.peek && !c) this.peek = null; const lk = c ? (this.peek ? 'Step back' : 'Look closer') : ''; if (lk !== this.lookKey) { this.lookKey = lk; const b = $('look'); b.hidden = !lk; if (lk) { b.replaceChildren(); if (!this.touch()) b.append(el('kbd', '', 'Z')); b.append(el('span', '', lk)); } }
-    if (this.step === 6) { const m = A.folk[GUARD]; if (T.here && (m.saying === LINES.ticket || m.saying === LINES.coming)) m.saying = LINES.here; this.goal(); } this.think(dt, live && !f && !this.peek, vis);
+    if (this.step === 6) { const m = A.folk[GUARD]; if (T.here && (m.saying === LINES.ticket || m.saying === LINES.coming)) m.saying = LINES.here; this.goal(); if (T.here !== this.stood) { this.stood = T.here; if (this.view && this.who === m) this.menu(); } } this.think(dt, live && !f && !this.peek, vis);
   }
   // Thoughts hang in the air where they were said, trail after the walker and fade.
   think(dt, live, vis) {
