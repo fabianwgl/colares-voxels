@@ -516,3 +516,97 @@ Commit 6b2e2f4, Chromium headless and muted, 1280 x 720, keyboard. Angles are wh
 - Collecting tiles in the game, cats, houses and props one by one, and people in narrow lanes.
 - The camera under water, and the camera while walking through lanes in the far view.
 - Phones, gamepad, other times of day and the live page.
+
+## Second round, commit fbc7ba9 (A1 to A13)
+
+Pictures are in `tools/out/acceptance`.
+
+- **Date:** 2026-12-23
+- **Commit tested:** fbc7ba9
+- **Verdict of this round:** not satisfied. A1 is high, A2 to A4 and A13 are medium.
+- **How:** hidden, muted Chrome on one Mac, real key, touch and simulated gamepad events, plus calculations with the game's own movement code. All phones were emulated. The machine was busy, so speed was not judged.
+- **Coordinates:** x, y, z in voxels. North is towards smaller z.
+- **Causes:** "checked" means I read the code and it explains what I saw. "Guess" means I did not confirm it.
+
+### High
+
+#### A1. The tram never arrives when the player waits by the tracks, as the goal says
+
+- **Type:** gameplay. **Owner:** game-developer.
+- **Where:** the school stop, for example (479, 87, 353.9) or (476.3, 87, 354.7), where the walk along the road ends.
+- **Steps:** buy the ticket coming from the road. The goal says "Wait next to Sr. Alberto, by the tracks." Close the talk and stand still.
+- **What happened:** the tram comes into view, stops about 17 voxels away and stays there. No "Climb aboard" appears, he keeps saying "O elétrico já vem!", and nothing explains it.
+- **Expected:** the tram always arrives while the player waits where the goal sends them, or the game tells or moves them clearly.
+- **How often:** desktop, 1 of 1 at the first place, from about second 24 to second 71 of game time, when I stopped. A step to (476.3, 87, 351.7) did not help. In a calculation 42 of 91 standing places within 7.5 voxels of him block it for good, and 2 of 6 natural walks ended on such a place. On a phone (390 x 844) the walk also ended on a blocking place; the tram came after moving to (467, 86, 357.8).
+- **Pictures:** `A1-wait60.png`, `A1-wait90.png`, `A1-wait120.png`, `A1-moved.png`
+- **Cause:** `update()` in `site/js/tram.js`, checked: it brakes for somebody within SIDE + .9 of the track and never gives up. The goal text is in `goal()` in `site/js/story.js`.
+- **Seen myself:** yes.
+
+### Medium
+
+#### A2. The beach stairs end in a rock pocket
+
+- **Type:** bug. **Owner:** game-developer.
+- **Where:** from the promenade (272, 25, 450) down to (243.8, 17, 481.3).
+- **Steps:** walk down the stairs to the beach.
+- **What happened:** they end at a rock wall. Pocket floor 17, tops of the rock 23 to 29, the beach (18) lies on the other side. Six jumps did not help. The player shows only as a few dots behind the rock. Duarte, the nearest person who teaches "elétrico", stands right behind it.
+- **Expected:** the stairs reach the sand.
+- **How often:** 1 of 1 with real keys. The way back up works, so nobody is trapped. The beach can be reached over the rim of the tidal pool, by jumping over the rocks at the top, or by the map.
+- **Pictures:** `A2-beach-stairs-down.png`, `A2-beach-stairs-end.png`
+- **Cause:** guess: `beach stairs` in ROADS, `site/js/world.js:62`, against the rocks placed there.
+- **Seen myself:** yes. Whether `main` has it too was not checked.
+
+#### A3. Several stairs cannot be walked up, only jumped
+
+- **Type:** gameplay. **Owner:** game-developer. Not new: the same numbers on 6b2e2f4 and on `main` (b30014e).
+- **Steps:** walk up without jumping. Calculated on 13 parallel lines per lane:
+  - east stairs up, the main way from the sea front to the school: 12 of 13 blocked, at x 326 to 329, y 54 to 58, z 359 to 365
+  - ledge stairs up: 13 of 13, at (250, 60, 349) and (249, 68, 339)
+  - mill stairs up: 12 of 13, at (237, 50, 366), a straight line is stuck even with jumping
+  - middle lane: 12 of 13 both ways, a lamp post stands in the lane at (263, 58, 353), also (246, 62, 352) and (320, 57, 359)
+  - lookout path back: 12 of 13, agaves on the path, x 282 to 287, z 594 to 606, a jump gets past
+  - upper stairs: 6 of 13 both ways. Main road back: 4 of 13, at (404, 79, 334). Sea stairs up: 3 of 13
+- **Confirmed with real keys:** stopped at (326.8, 56, 362.8), (250.5, 60, 349.8), (237.9, 50, 366.8) and (262.2, 58, 353.4).
+- **Expected:** every stair can be walked in both directions.
+- **Pictures:** `A3-*.png`
+- **Cause:** `move()` in `site/js/player.js`, checked: walking climbs 1 voxel, and these stairs have steps of 2.
+- **Seen myself:** yes.
+
+#### A4. The talk camera sits inside the tram while it stands at the stop
+
+- **Type:** visual. **Owner:** game-developer.
+- **Steps:** walk to Sr. Alberto from the porch, about (471, 86, 360.6), while the tram stands there, and talk to him.
+- **What happened:** the picture is taken from inside the tram, through its walls and seats, during the most important talk of the mission.
+- **Expected:** the camera stays outside the tram.
+- **How often:** 1 of 2 talks after a real walk (the one from the other side, (485, 86, 360.8), was clear), and in both other places I pictured. The tram stands there 16 s per round.
+- **Pictures:** `A4-walked-there.png`, `A4-side8.png`, `A4-side12.png`, clear: `A4-other-side-clear.png`
+- **Cause:** `hit()`, `sees()` and `room()` in `site/js/cam.js`, checked: they know voxels and parasols, not the tram.
+- **Seen myself:** yes.
+
+#### A13. The whole village vanishes for a moment after "Carry on"
+
+- **Type:** visual. **Owner:** game-developer. Not new: `main` (b30014e) does it too.
+- **Steps:** save at (310, 109, 218), reload, press "Carry on", watch the camera fly in.
+- **What happened:** near the end of the flight the camera passes through something solid. All ground and houses disappear, and people, a tile and a wire hang in the air over the sea, with a grey hole where the village was.
+- **Expected:** the flight goes around houses, or the village stays visible.
+- **How often:** in pictures 4 of 4 at (310, 109, 218) and (313, 109, 220). Measured over the flight at 8 places: the camera was inside something solid at 4, for 0.14 to 0.28 s: the two above, (386, 116, 177) and (398, 121, 60). None at (262, 79, 326), (474, 86, 361), (240, 25, 425), (340, 78, 324).
+- **Pictures:** `A13-village-gone.png`, `A13-seconds-later.png`, `A13-same-on-main.png`
+- **Cause:** `go()` in `site/js/main.js:76` with `start()` and `apply()` in `site/js/cam.js`, checked: the curve to the player does not test for walls. That the world is not drawn from inside a solid block is a guess.
+- **Seen myself:** yes.
+
+### Low
+
+- **A5. Sr. Manuel on upright phones.** From one side two huge faces and the player cut off (1 of 104 camera cases at 390 x 844), from another he is half behind a wall. `A5-manuel-side3.png`, `A5-manuel-side12.png`. Cause: guess, `site/js/cam.js`.
+- **A6. "Carry on" beside the hedge at (284.5, 79, 295.5)** is dark, with large blank white shapes. `A6-hedge.png`. Left over from O1.
+- **A7. Gap before the "!"** in "Boa tarde !" once the word is learned. `A7-ruby.png`. L3 in a new form.
+- **A8. Player out of sight between the houses at (319, 56, 333).** Hidden under the roofs. There is a way out. `A8-gap-night.png`
+- **A9. Sixth answer of Sr. Alberto needs scrolling** at 568 x 320, and at 740 x 360 while the update bar shows.
+- **A10. After the ending** the red button stands alone in the middle of the top row, and a pillar fills the right of the picture. `A10-after-end.png`. Not compared with `main`.
+- **A11. Coast outside the map.** It has layers now, but a straight seam and smooth bands still show beside the detailed rock. `A11-north.png`, `A11-southcoast.png`. Rest of O11, for the art-director.
+- **A12. Straight stripes of sand and dark water** in the sea south of the lookout. `A12-miradouro.png`. `main` has them too.
+
+### Checked without a finding
+
+- Greetings fit the time of day (Sr. Alberto at all four times). The tile card stays clear of the goal line at 390 x 844. Buttons work while the left thumb rests on the screen (6 of 6).
+- Gamepad mixed with keyboard and mouse, pulling the gamepad out, and a reload in the middle of the mission and with the ticket bought.
+- Loading: 5.49 s against 5.37 s on `main`, average of 12 loads each.
