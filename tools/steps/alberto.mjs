@@ -1,0 +1,11 @@
+// The tram man before anybody else: leaving him keeps the earlier steps open, a reload too, and the right answer still sells a ticket to someone who knows no word.
+export default async ({ js, zz, shot, say }) => {
+  let wrong = 0; const at = async (n, want) => { const [step, goal, saved] = await js("const s = colares.story; return [s.step, document.getElementById('goal').textContent, s.state().step]"), ok = step === want[0] && saved === want[1] && (!want[2] || goal.includes(want[2])); wrong += !ok; say(ok ? 'OK   ' : 'WRONG', n, '| step', step, '| saved', saved, '|', goal); };
+  const meet = async i => { await js(`const f = colares.g.actors.folk[${i}], A = colares.g.actors; for (let a = 0; a < 8; a++) { const x = f.x + Math.sin(a * .785) * 5, z = f.z + Math.cos(a * .785) * 5, y = A.floor(x, z, Math.round(f.y)); if (y !== null && Math.abs(y - f.y) < 2) { colares.move(x, y, z, 0); return; } }`); await zz(2400); await js("document.getElementById('act').click()"); await zz(300); }, pick = async re => { await js(`[...document.querySelectorAll('#talk button')].find(b => /${re}/.test(b.textContent)).click()`); await zz(300); };
+  await js("colares.story.seen = true; document.getElementById('go').click(); colares.g.cam.fly = null"); await zz(300); await at('start', [0, 0, 'Lisbon']);
+  await meet(8); await at('asked by Sr. Alberto', [5, 0, 'Answer']); await shot('1asked'); await pick('Goodbye'); await at('left him', [0, 0, 'Lisbon']); await shot('2left');
+  await meet(3); await pick('Lisbon'); await at('asked for the way', [1, 1, 'elétrico']); await pick('elétrico'); await at('learned a word', [2, 2, 'tram']); await pick('Goodbye');
+  await meet(8); await at('Sr. Alberto again', [5, 2, 'Answer']); await pick('Goodbye'); await at('left him again', [2, 2, 'tram']); await js("colares.g.actors.folk[3].near = 0"); await meet(3); await pick('tram stop'); await at('asked for the stop', [3, 3, 'escola']); await pick('Goodbye'); await meet(1); await pick('escola'); await at('learned the second word', [4, 4, 'school']); await pick('Goodbye');
+  await js("colares.story.restart(); colares.story.seen = true"); await meet(8); await pick('bilhete'); await at('ticket without a word', [6, 6, 'Wait']); await shot('3ticket');
+  if (wrong) throw new Error('alberto step failed: ' + wrong + ' wrong');
+};
