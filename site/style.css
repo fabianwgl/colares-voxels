@@ -168,7 +168,7 @@ body.touch #stick.on { opacity: 1; }
 }
 @media (max-width: 560px) { #found { top: calc(102px + var(--t)); } }
 @media (max-width: 350px) { .keys { grid-template-columns: minmax(0, 2fr) 3fr; column-gap: 12px; } #hud .mini { display: none; } #hud #count { padding: 0 9px; } }
-@media (max-height: 460px) { #title h1 { font-size: 72px; } #place { top: calc(56px + var(--t)); } #hud { --h: 36px; } }
+@media (max-height: 460px) { #title h1 { font-size: clamp(50px, 8vw, 72px); } #place { top: calc(56px + var(--t)); } #hud { --h: 36px; } }
 /* phones on their side */
 @media (max-height: 460px) {
   #talk { max-height: calc(100% - 64px - var(--t) - var(--b)); overflow: auto; } #talk strong { margin-bottom: 6px; } #talk .opts { gap: 4px; } #talk .opts button { min-height: 36px; padding-top: 3px; padding-bottom: 3px; line-height: 1.25; }
