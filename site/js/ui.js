@@ -1,0 +1,55 @@
+// Page furniture around the canvas: tile panel, toasts, speech, map and help sheets.
+import { MATS } from './materials.js';
+
+export const $ = id => document.getElementById(id);
+export const TIME_ICON = {
+  morning: '<path d="M4 17h16M6.5 21h11M7.5 17a4.5 4.5 0 0 1 9 0M12 9V4.5M9.8 6.5 12 4.3l2.2 2.2M4.5 11.5l1.4 1M19.5 11.5l-1.4 1"/>',
+  afternoon: '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+  sunset: '<path d="M3 16.5c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M5 20.5h14M7.5 13a4.5 4.5 0 0 1 9 0M12 5v1.5M5 8l1.2 1M19 8l-1.2 1"/>',
+  night: '<path d="M19.5 14.3A8 8 0 0 1 9.7 4.5a8 8 0 1 0 9.8 9.8z"/>',
+};
+
+// Twelve pieces of one picture. Pieces appear when their index is in the set.
+export function panel(el, has) { if (!el.children.length) for (let k = 0; k < 12; k++) { const i = document.createElement('i'); i.style.backgroundPosition = `${k % 4 / 3 * 100}% ${(k >> 2) / 2 * 100}%`; const a = k * 2.4; i.style.setProperty('--x', `${Math.cos(a) * 46 + (k % 4 - 1.5) * 18}vw`); i.style.setProperty('--y', `${Math.sin(a) * 40 - 14}vh`); i.style.setProperty('--a', `${k % 2 ? 200 : -240}deg`); i.style.setProperty('--k', k); el.append(i); } [...el.children].forEach((i, k) => i.classList.toggle('on', has(k))); return el; }
+
+let placeT = 0, foundT = 0;
+export function toast(name, text, ms = 3600) { const p = $('place'); p.firstElementChild.textContent = name; p.lastElementChild.textContent = text; p.classList.add('on'); clearTimeout(placeT); placeT = setTimeout(() => p.classList.remove('on'), ms); }
+export function found(has, k, n) { panel($('foundPanel'), i => has(i) && i !== k); const f = $('found'); f.lastElementChild.textContent = n === 12 ? 'The panel is whole again' : `Tile ${n} of 12`; $('place').classList.remove('on'); f.classList.add('on'); setTimeout(() => panel($('foundPanel'), has), 420); clearTimeout(foundT); foundT = setTimeout(() => f.classList.remove('on'), 3400); }
+
+// ---------- sheets ----------
+let opener = null, onShut = null;
+export const sheetOpen = () => !$('sheet').hidden;
+export function sheet(title, build, shut) { opener = document.activeElement; $('sheetTitle').textContent = title; const b = $('sheetBody'); b.replaceChildren(); $('sheet').hidden = false; build(b); b.scrollTop = 0; onShut = shut; $('shut').focus({ preventScroll: true }); }
+export function shut() { if (!sheetOpen()) return; $('sheet').hidden = true; $('sheetBody').replaceChildren(); opener?.blur?.(); onShut?.(); }
+
+let mapImg = null; const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+export function drawMap(world) { // view from straight above, light from the north west
+  if (mapImg) return mapImg; const { W, H, D, vox, top, seaOk, coastDist, SEA } = world, c = document.createElement('canvas'); c.width = W; c.height = D; const g = c.getContext('2d'), im = g.createImageData(W, D), d = im.data, hs = new Uint8Array(W * D), RGB = MATS.map(m => hex(m.hex));
+  for (let i = 0; i < W * D; i++) { const o = i * H; let y = Math.min(H - 1, top[i] + 30); while (y > 0 && (!vox[o + y] || vox[o + y] === 255)) y--; hs[i] = y; }
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const i = z * W + x, k = i * 4, m = vox[i * H + hs[i]]; let r, gg, b; if (seaOk[i] && hs[i] < SEA) { const t = Math.min(1, Math.max(0, coastDist[i]) / 130), n = Math.sin(x * .2 + Math.sin(z * .06) * 3) * Math.sin(z * .11) > .93 ? 16 : 0; r = 74 - 46 * t + n; gg = 164 - 62 * t + n; b = 186 - 30 * t + n; } else { [r, gg, b] = RGB[m] || [200, 190, 160]; const s = 1 + Math.max(-.42, Math.min(.3, (hs[i] - hs[Math.max(0, i - W - 1)]) * .07)); r *= s; gg *= s; b *= s; } d[k] = r; d[k + 1] = gg; d[k + 2] = b; d[k + 3] = 255; }
+  g.putImageData(im, 0, 0); return mapImg = c;
+}
+export function mapSheet(world, me, yaw, tiles, go) {
+  sheet('Map', b => {
+    const p = document.createElement('p'); p.textContent = 'Pick a place to go there. Dashed circles show where the wind dropped a tile.'; const m = document.createElement('div'); m.className = 'map'; const s = drawMap(world), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); m.append(c);
+    const at = (e, x, z) => { e.style.left = `${x / world.W * 100}%`; e.style.top = `${z / world.D * 100}%`; m.append(e); return e; };
+    for (const t of tiles) { const e = document.createElement('i'); e.className = t.got ? 'got' : 'area'; at(e, t.x + (t.got ? 0 : Math.sin(t.i * 5.1) * 18), t.z + (t.got ? 0 : Math.cos(t.i * 3.7) * 18)); }
+    for (const q of world.places) { const e = document.createElement('button'), l = document.createElement('span'); l.textContent = q.n; e.append(l); e.title = q.t; e.onclick = () => go(q); at(e, Math.min(Math.max(q.x, 60), world.W - 74), q.z); }
+    const e = at(document.createElement('i'), me[0], me[2]); e.className = 'me'; e.style.transform = `translate(-50%, -50%) rotate(${yaw}rad)`; b.append(p, m);
+    const set = [], done = []; for (const q of m.querySelectorAll('button')) { const r = q.firstElementChild.getBoundingClientRect(); set.push({ q, x0: r.left, x1: r.right, y: r.top, h: r.height + 4 }); } // labels that would cover each other step down
+    for (const l of set.sort((u, v) => u.y - v.y)) { const y0 = l.y; for (let k = 0; k < 8; k++) { const c = done.find(o => l.x0 < o.x1 + 2 && l.x1 > o.x0 - 2 && l.y < o.y + o.h && l.y + l.h > o.y); if (!c) break; l.y = c.y + c.h; } done.push(l); if (l.y !== y0) l.q.style.marginTop = `${l.y - y0}px`; }
+  });
+}
+export function panelSheet(has, n, reset) {
+  sheet(n === 12 ? 'The panel is whole' : 'The lost panel', b => {
+    b.append(panel(Object.assign(document.createElement('div'), { className: 'panel big' }), has)); const p = document.createElement('p'); p.textContent = n === 12 ? 'All twelve tiles are back in place. The village is yours to wander, try it at sunset or by lamplight.' : n ? `${n} of 12 tiles found. Look for a slow golden glow, or ask the people you meet.` : 'The wind took all twelve tiles of the old panel. Look for a slow golden glow, or ask the people you meet.'; b.append(p);
+    if (n) { const r = document.createElement('button'); r.className = 'plain'; r.textContent = 'Scatter the tiles again'; r.onclick = () => { shut(); reset(); }; b.append(r); }
+  });
+}
+export function helpSheet(touch, info) {
+  sheet('Controls', b => {
+    const rows = touch ? [['Left thumb', 'Walk. Push past the ring to run.'], ['Right thumb', 'Look around'], ['Two fingers', 'Pinch to move the camera closer or further'], ['Arrow button', 'Jump, or climb out of the water']] : [['W A S D or arrows', 'Walk'], ['Shift', 'Run'], ['Space', 'Jump'], ['Drag', 'Look around (Q and E also turn)'], ['Wheel', 'Camera distance'], ['L', 'Lock the mouse for free look, Esc to release'], ['T', 'Time of day'], ['M', 'Map'], ['C', 'Postcard view'], ['H', 'Hide the buttons'], ['Gamepad', 'Sticks to walk and look, A to jump, trigger to run']];
+    const dl = document.createElement('dl'); dl.className = 'keys'; for (const [k, v] of rows) { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = k; d.textContent = v; dl.append(t, d); }
+    const p = document.createElement('p'); p.append('Azenhas do Mar is a village on the cliffs of Colares, in Sintra. This is an artistic model, not a survey. Its layout was studied from '); const a = document.createElement('a'); a.href = 'https://commons.wikimedia.org/wiki/Category:Azenhas_do_Mar'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'photographs on Wikimedia Commons'; p.append(a, '.'); const q = document.createElement('p'); q.textContent = info; b.append(dl, p, q, document.createElement('claude-share')); // drawn by claude.ai, stays empty elsewhere
+  });
+}

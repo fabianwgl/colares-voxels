@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colares in voxels</title>
+<meta name="claude:search" content="A playable voxel art model of Azenhas do Mar, the white village on the cliff in Colares, Portugal. Walk the streets, stairs, tidal pool, beach and chapel square with a small dog, change the time of day and find twelve lost tiles. Runs on WebGPU with keyboard, touch or gamepad.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4fa3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Yeseva+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+<canvas id="view" aria-label="Voxel model of the village. Use the arrow keys or drag to explore."></canvas>
+
+<div id="load" role="status">
+  <div class="panel" id="loadPanel" aria-hidden="true"></div>
+  <p id="loadText">Raising the cliffs</p>
+</div>
+
+<section id="title" aria-labelledby="name">
+  <div class="words">
+    <h1 id="name">Colares</h1>
+    <p class="sub">Azenhas do Mar, Portugal</p>
+  </div>
+  <div class="start">
+    <button id="go" class="tile-btn">Start walking</button>
+    <p id="hint"></p>
+  </div>
+</section>
+
+<div id="hud">
+  <button id="count" aria-label="Lost tiles found"><span class="panel mini" id="miniPanel" aria-hidden="true"></span><b id="countText">0 / 12</b></button>
+  <nav aria-label="View">
+    <button id="bTime" aria-label="Change the time of day"><svg viewBox="0 0 24 24"><g id="iTime"></g></svg></button>
+    <button id="bMap" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3.5 6.2 9 4l6 2.4 5.5-2.2v13.6L15 20l-6-2.4-5.5 2.2zM9 4v13.6M15 6.4V20"/></svg></button>
+    <button id="bCard" aria-label="Postcard view"><svg viewBox="0 0 24 24"><path d="M4 8h3.5l1.6-2.5h5.8L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button>
+    <button id="bSound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button>
+    <button id="bHelp" aria-label="Controls"><svg viewBox="0 0 24 24"><path d="M9 9.2a3.1 3.1 0 1 1 4.6 2.7c-1.1.6-1.6 1.2-1.6 2.4"/><path d="M12 17.6v.2"/></svg></button>
+  </nav>
+</div>
+
+<div id="place" aria-live="polite"><strong></strong><span></span></div>
+<div id="found" aria-live="polite"><div class="panel" id="foundPanel" aria-hidden="true"></div><p></p></div>
+<div id="say" hidden><b></b><span></span></div>
+
+<div id="stick" aria-hidden="true"><i></i></div>
+<button id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.2 12 5.7l5.5 5.5"/></svg></button>
+<button id="back" class="tile-btn" hidden>Back to walking</button>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="card">
+    <header><h2 id="sheetTitle"></h2><button id="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div id="fail" role="alert" hidden></div>
+<noscript>This model needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
