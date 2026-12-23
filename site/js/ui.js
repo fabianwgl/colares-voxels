@@ -31,7 +31,7 @@ export function drawMap(world) { // view from straight above, light from the nor
 }
 export function mapSheet(world, me, yaw, tiles, go) {
   sheet('Map', b => {
-    const p = document.createElement('p'); p.textContent = 'Pick a place to go there. Dashed circles show where the wind dropped a tile.'; const m = document.createElement('div'); m.className = 'map'; const s = drawMap(world), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); m.append(c);
+    const p = document.createElement('p'); p.textContent = 'Pick a place to go there. There is a lost tile inside each dashed circle.'; const m = document.createElement('div'); m.className = 'map'; const s = drawMap(world), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); m.append(c);
     const at = (e, x, z) => { e.style.left = `${x / world.W * 100}%`; e.style.top = `${z / world.D * 100}%`; m.append(e); return e; };
     for (const t of tiles) { const e = document.createElement('i'); e.className = t.got ? 'got' : 'area'; const keep = (v, n) => Math.min(Math.max(v, 35), n - 35); /* a whole circle, never cut by the edge */ if (t.got) at(e, t.x, t.z); else at(e, keep(t.x + Math.sin(t.i * 5.1) * 18, world.W), keep(t.z + Math.cos(t.i * 3.7) * 18, world.D)); }
     for (const q of world.places) { const e = document.createElement('button'), l = document.createElement('span'); l.textContent = q.n; e.append(l); e.title = q.t; e.onclick = () => go(q); at(e, Math.min(Math.max(q.x, 60), world.W - 74), q.z); }
@@ -42,7 +42,7 @@ export function mapSheet(world, me, yaw, tiles, go) {
 }
 export function panelSheet(has, n, reset) {
   sheet(n === 12 ? 'The panel is whole' : 'The lost panel', b => {
-    b.append(panel(Object.assign(document.createElement('div'), { className: 'panel big' }), has)); const p = document.createElement('p'); p.textContent = n === 12 ? 'All twelve tiles are back in place. The village is yours to wander, try it at sunset or by lamplight.' : n ? `${n} of 12 tiles found. Look for a slow golden glow, or ask the people you meet.` : 'The wind took all twelve tiles of the old panel. Look for a slow golden glow, or ask the people you meet.'; b.append(p);
+    b.append(panel(Object.assign(document.createElement('div'), { className: 'panel big' }), has)); const p = document.createElement('p'); p.textContent = n === 12 ? 'All twelve tiles are back in place. The village is yours to wander, try it at sunset or by lamplight.' : n ? `${n} of 12 tiles found. Look for a slow golden glow, or ask the people you meet.` : 'The old panel has lost all of its tiles. Look for a slow golden glow, or ask the people you meet.'; b.append(p);
     if (n) { const r = document.createElement('button'); r.className = 'plain'; r.textContent = 'Scatter the tiles again'; r.onclick = () => { shut(); reset(); }; b.append(r); }
   });
 }

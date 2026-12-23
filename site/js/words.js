@@ -1,7 +1,8 @@
 // Portuguese (European) the player can learn, and what people say. A word in braces is one the player can learn:
 // {mar} or, when it is written differently from its entry, {azulejos|azulejo}.
 // Everybody teaches one or two words, and always words that somebody else uses. Every line holds at least one of them.
-// Lines are never translated. Only a learned word shows its meaning.
+// Lines are never translated, here or in any other text on the screen: goals, thoughts, place names, sheets. Only a learned word shows its meaning.
+// `node tools/play.mjs people` checks that.
 // The third entry is an optional note shown when the word is taught.
 export const WORDS = {
   'elétrico': ['o elétrico', 'tram'], paragem: ['a paragem', 'stop'], escola: ['a escola', 'school'], bilhete: ['o bilhete', 'ticket'], 'por favor': ['por favor', 'please'], obrigado: ['obrigado', 'thank you', 'A man says “obrigado”, a woman says “obrigada”.'], onde: ['onde', 'where'], 'boa tarde': ['boa tarde', 'good afternoon', 'From lunch until it gets dark.'],
@@ -34,7 +35,7 @@ export const REPLIES = [['Um {gato} para Sintra, {obrigado}.', 'cat'], ['Um {bil
 
 // Thoughts for a walk without company. Each is a text, or a function of what the player knows that may return nothing.
 export const THOUGHTS = [
-  s => s.step < 2 && 'No battery. No map. Great.', s => s.step < 1 && 'Someone here has to know the way to Lisbon.', s => s.step === 1 && '“Elétrico”… something electric?', s => s.step === 2 && 'A tram! But where does it stop?', s => s.step === 3 && '“Escola”… I have no idea what that is.', s => s.step === 4 && 'School, up on the main road. That way.', s => s.step === 6 && 'Was that a tram bell?',
+  s => s.step < 2 && 'No battery. No map. Great.', s => s.step < 1 && 'Someone here has to know the way to Lisbon.', s => s.step === 1 && '“Elétrico”… something electric?', s => s.step === 2 && 'A tram! But where does it stop?', s => s.step === 3 && '“Escola”… I have no idea what that is.', s => s.step === 4 && s.known.has('escola') && 'School. I think it is that way.', s => s.step === 6 && 'Was that a bell?',
   s => { const k = s.unknown(); return k && `“${k}”… what does that mean?`; }, s => { const k = s.unknown(); return k && `They said “${k}”. I should ask someone.`; }, s => { const k = s.learned(); return k && `“${WORDS[k][0]}”. ${WORDS[k][1][0].toUpperCase() + WORDS[k][1].slice(1)}. Got it.`; }, s => { const k = s.learned(); return k && `${WORDS[k][0]}, ${WORDS[k][0]}, ${WORDS[k][0]}…`; },
   () => 'I keep reaching for my phone.', () => 'I can say “pastel de nata”. That is my whole plan.', () => 'My phone would know what this is called.', () => 'That cat is judging me.', () => 'I could get used to this view.', () => 'So many steps.', () => 'It smells of salt and grilled fish.', () => 'Nobody at home will believe this place.', s => s.step >= 7 && 'One more walk before Sintra.',
 ];

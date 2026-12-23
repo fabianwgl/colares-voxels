@@ -20,7 +20,7 @@ import { $, TIME_ICON, panel, toast, found, sheet, shut, sheetOpen, mapSheet, pa
 
 const KEY = 'colares-voxels-1', clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => k * k * (3 - 2 * k), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches, mobile = coarse && Math.min(screen.width, screen.height) < 900;
-const DAY = [['morning', 'Manhã', 'Morning'], ['afternoon', 'Tarde', 'Afternoon'], ['sunset', 'Pôr do sol', 'Sunset'], ['night', 'Noite', 'Night']];
+const DAY = [['morning', 'Manhã'], ['afternoon', 'Tarde'], ['sunset', 'Pôr do sol'], ['night', 'Noite']]; // the sky says what the words mean
 const POSTER = a => a < 1 ? { x: 214, y: 118, z: -760, yaw: .02, s: 52 } : { x: 128, y: 84, z: -760, yaw: .1, s: 66 };
 const SPAWN = [259.5, 25, 434.5, -2.08]; // on the promenade, tidal pool to the left, cliff ahead
 const GO = { Miradouro: [236, 93, 622, 3.1], 'Piscina natural': [222, 25, 410, -.6], Praia: [230, 19, 496, -2.4], Esplanada: [284, 38, 404, -1.6], Azenha: [259, 46, 373, .2], 'Rua da Falésia': [262, 79, 326, -1.57], Ponta: [160, 104, 303, -1.8], Capela: [386, 116, 177, 3.1], Escola: [466, 86, 357, 0], 'Vinhas de Colares': [440, 117, 120, .4], 'Trilho da Arriba': [154, 106, 190, 3.1] };
@@ -64,7 +64,7 @@ async function start({ world, models, gpu, light, sea, save, view }) {
 
   // ---------- light ----------
   const sky = () => { if (S.k >= 1) return TIMES[DAY[S.day][0]]; const a = DAY[S.fromDay][0], b = DAY[S.day][0], k = ease(mobile ? Math.round(S.k * 26) / 26 : S.k), o = mixTime(TIMES[a], TIMES[b], k); if (a !== 'night' && b !== 'night') return o; const u = TIMES[k < .5 ? a : b], f = Math.abs(1 - 2 * k), y = .06 + (u.sunDir[1] - .06) * f, l = Math.hypot(u.sunDir[0], y, u.sunDir[2]); o.sunDir = [u.sunDir[0] / l, y / l, u.sunDir[2] / l]; o.sunc = u.sunc.map(v => v * f * f); o.glow = u.glow.map(v => v * f); o.glowK = u.glowK; return o; };
-  const setDay = (d, quiet) => { if (d === S.day) return; S.fromDay = S.day; S.day = d; S.k = calm ? .999 : 0; $('iTime').innerHTML = TIME_ICON[DAY[d][0]]; if (!quiet) { toast(DAY[d][1], DAY[d][2], 2400); snd.ctx && snd.on && snd.bell(.1); } keep(); }; $('iTime').innerHTML = TIME_ICON[DAY[S.day][0]];
+  const setDay = (d, quiet) => { if (d === S.day) return; S.fromDay = S.day; S.day = d; S.k = calm ? .999 : 0; $('iTime').innerHTML = TIME_ICON[DAY[d][0]]; if (!quiet) { toast(DAY[d][1], '', 2400); snd.ctx && snd.on && snd.bell(.1); } keep(); }; $('iTime').innerHTML = TIME_ICON[DAY[S.day][0]];
 
   // ---------- views ----------
   const post = () => { const a = vw / vh, t = S.t; let fy = a >= 1.334 ? 2 * Math.atan(.382 * Math.pow(1.334 / a, .55)) : Math.min(1.08, 2 * Math.atan(.5096 / a)); const s = calm ? 0 : 1; return { eye: [POSTCARD.eye[0] + Math.sin(t * .13) * 1.1 * s, POSTCARD.eye[1] + Math.sin(t * .19) * .5 * s, POSTCARD.eye[2] + Math.cos(t * .11) * .9 * s], yaw: a < 1 ? .045 : a > 1.334 ? .02 : 0, pitch: (a < 1 ? -11.5 : POSTCARD.pitch) * Math.PI / 180, fy }; };
