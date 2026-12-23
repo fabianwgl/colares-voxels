@@ -74,7 +74,7 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 | --- | --- |
 | `world.js`, `village.js`, `plants.js`, `grow.js` | Generate the terrain, houses, streets, plants and trees |
 | `fine.js`, `detail.js`, `facade.js`, `extras.js`, `landmarks.js`, `pieces.js` | Cut the 7.5 cm detail |
-| `land.js` | The country around the village |
+| `land.js`, `homes.js` | The country around the village and its houses |
 | `gpu.js`, `march.js`, `shaders.js`, `mesh.js` | The WebGPU renderer |
 | `player.js`, `cam.js`, `input.js` | Walking, camera and controls |
 | `actors.js`, `people.js`, `cats.js`, `models.js` | The walker, villagers, cats, gulls and boats |
