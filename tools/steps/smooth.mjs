@@ -1,0 +1,6 @@
+// How evenly the pictures follow each other while walking in the village and the land of the tram line loads in the background: SECS=40 seconds from the start. Run it alone on the machine.
+export const view = { size: '2560x1440' };
+export default async ({ js, zz, say }) => {
+  await js("document.getElementById('go').click()"); await zz(400); await js("document.getElementById('skip').click()"); await zz(400); const secs = +(process.env.SECS || 40);
+  say(await js(`const l = [], t0 = performance.now(); let was = t0, end = 0; await new Promise(done => { const f = now => { l.push([now - was, now - t0]); was = now; if (!end && colares.land?.state === 2 && !colares.land.wait.length) end = now - t0; if (now - t0 > ${secs * 1000}) done(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }); l.splice(0, 5); const d = l.map(q => q[0]).sort((a, b) => a - b), at = k => +d[d.length * k | 0].toFixed(1); return JSON.stringify({ frames: d.length, median: at(.5), p95: at(.95), p99: at(.99), worst: d.slice(-6).map(v => Math.round(v)), over33: d.filter(v => v > 34).length, over50: d.filter(v => v > 51).length, landReady: Math.round(end), when: l.filter(q => q[0] > 60).map(q => Math.round(q[1] / 1000) + 's:' + Math.round(q[0])).join(' ') })`));
+};

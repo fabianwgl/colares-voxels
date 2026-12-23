@@ -27,18 +27,16 @@ export function layTrack(world) {
   const pos = t => { t = clamp(t, 0, n - 1.001); const i = floor(t), k = t - i; return [lerp(p[i][0], p[i + 1][0], k), lerp(s[i], s[i + 1], k), lerp(p[i][1], p[i + 1][1], k)]; };
   const far = inside + AWAY; // where an empty tram waits out of sight
   const near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < far; i++) { const d = (p[i][0] - x) ** 2 + (p[i][1] - z) ** 2; if (d < b) { b = d; k = i; } } const a = pos(k), c = pos(min(n - 2, k + 1)), dx = c[0] - a[0], dz = c[2] - a[2], l = hypot(dx, dz) || 1; return { s: k, d: ((x - a[0]) * dz - (z - a[2]) * dx) / l, x: a[0], z: a[2], nx: dz / l, nz: -dx / l }; };
-  // the same on a 16-voxel raster for the whole way, so the hills open into a valley for the line
-  const wx = -100, wz = 500, wn = 310, wm = 170, wD = new Float32Array(wn * wm).fill(999), wY = new Float32Array(wn * wm); for (let i = inside + 420; i < n; i += 6) { const [x, z] = p[i], a = floor((x - wx) / 16), b = floor((z - wz) / 16); for (let v = -21; v <= 21; v++) for (let u = -21; u <= 21; u++) { const A = a + u, B = b + v; if (A < 0 || B < 0 || A >= wn || B >= wm) continue; const d = hypot(wx + A * 16 + 8 - x, wz + B * 16 + 8 - z), k = B * wn + A; if (d < wD[k]) { wD[k] = d; wY[k] = s[i]; } } }
-  const valley = (x, z) => { const A = floor((x - wx) / 16), B = floor((z - wz) / 16); return A < 0 || B < 0 || A >= wn || B >= wm ? null : [wD[B * wn + A], wY[B * wn + A]]; };
   let stop = 0; while (p[stop][0] < STOP[0]) stop++;
-  return { n, p, y: s, far, stops, valley, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
+  return { n, p, y: s, far, stops, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
 }
 
 // Rails, ballast, masts and the overhead wire. `put(name, matrix, outside)` and `wire(a, b)` place them.
 export function dressTrack(tr, put, wire) {
   const seg = (t, L) => { const a = tr.pos(t), b = tr.pos(t + L), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, atan2(dx, dz), -Math.asin(dy / hypot(dx, dy, dz))]; };
-  for (let t = 0; t + 4 < tr.n; t += 4) { const [x, y, z, ry, rx] = seg(t, 4), out = t >= tr.inside - 2; if (out) put(t < tr.inside + 240 ? 'bed' : 'bedFar', mk(x, y, z, ry, 1, rx), true); put('rails', mk(x, y + (out ? 0 : .02), z, ry, 1, rx), out); }
-  let last = null; for (let t = 4; t < min(tr.n, tr.inside + 420); t += 38) { const [x, y, z, ry] = seg(t, 2), top = [x, y + WIRE, z]; put('mast', mk(x + cos(ry) * 7.4, y - .6, z - sin(ry) * 7.4, ry + PI), t > tr.inside); if (last) for (let k = 0; k < 4; k++) { const f = i => { const c = tr.pos(last.t + (t + 1 - last.t) * i / 4); return i === 0 ? last.top : i === 4 ? top : [c[0], lerp(last.top[1], top[1], i / 4), c[2]]; }; wire(f(k), f(k + 1)); } last = { t: t + 1, top }; }
+  const end = tr.stops[1].s + 60; // from the village the line is seen as far as the next bay, the ride brings its own land
+  for (let t = 0; t + 4 < end; t += 4) { const [x, y, z, ry, rx] = seg(t, 4), out = t >= tr.inside - 2; if (out) put(t < tr.inside + 240 ? 'bed' : 'bedFar', mk(x, y, z, ry, 1, rx), true); put('rails', mk(x, y + (out ? 0 : .02), z, ry, 1, rx), out); }
+  let last = null; for (let t = 4; t < tr.inside + 420; t += 38) { const [x, y, z, ry] = seg(t, 2), top = [x, y + WIRE, z]; put('mast', mk(x + cos(ry) * 7.4, y - .6, z - sin(ry) * 7.4, ry + PI), t > tr.inside); if (last) for (let k = 0; k < 4; k++) { const f = i => { const c = tr.pos(last.t + (t + 1 - last.t) * i / 4); return i === 0 ? last.top : i === 4 ? top : [c[0], lerp(last.top[1], top[1], i / 4), c[2]]; }; wire(f(k), f(k + 1)); } last = { t: t + 1, top }; }
 }
 
 // ---------- models ----------

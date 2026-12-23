@@ -21,7 +21,7 @@ export const LAY = []; for (let y = 0, k = 0; y < 1400; k++) { const n = 2 + Mat
 // One square ring of country. Heights are worked out first, so trees and houses may cross from one tile of the mesh to the next.
 const ring = (world, cell, x0, z0, nx, nz, hole, near, trees) => {
   const close = cell <= 4, out = [], P = 60, E = 9, T = new Int16Array(nx * nz), { round, hypot, max, min, abs, ceil, floor } = Math;
-  const tr = world.track, rail = (x, z) => tr ? tr.bed(x, z) : 99, h = (x, z) => { let v = country(world, x, z, near); if (v && tr) { const w = tr.valley(x, z); if (w && w[0] < 340) v = w[0] < 14 + cell ? floor((w[1] - 1) / cell) * cell : mix(max(17, w[1] - 3), v, ss(14 + cell, 330, w[0])); } const q = close && v ? rail(x, z) : 99; return q < 26 ? mix(tr.level(x, z) - cell - .3, v, ss(5.5, 24, q)) : v; };
+  const tr = world.track, rail = (x, z) => tr ? tr.bed(x, z) : 99, h = (x, z) => { let v = country(world, x, z, near); const q = close && v ? rail(x, z) : 99; return q < 26 ? mix(tr.level(x, z) - cell - .3, v, ss(5.5, 24, q)) : v; };
   const inHole = (x, z) => x + cell > hole[0] && x < hole[2] && z + cell > hole[1] && z < hole[3];
   for (let Z = 0; Z < nz; Z++) for (let X = 0; X < nx; X++) { const x = x0 + X * cell, z = z0 + Z * cell; T[Z * nx + X] = inHole(x, z) ? 0 : ceil(h(x + cell / 2, z + cell / 2) / cell); }
   const at = (X, Z) => X < 0 || Z < 0 || X >= nx || Z >= nz ? 0 : T[Z * nx + X], tiny = cell <= 2, k1 = 4 / cell;
