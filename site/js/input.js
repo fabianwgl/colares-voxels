@@ -30,7 +30,7 @@ export class Input {
     jump.addEventListener('pointerdown', e => { e.preventDefault(); this.jump = true; if (e.pointerType !== 'mouse' && !this.touch) { this.touch = true; on.touch?.(); } }); jump.addEventListener('click', () => { this.jump = true; }); jump.addEventListener('contextmenu', e => e.preventDefault());
   }
   clear() { this.keys.clear(); this.joy = null; this.eyes.clear(); this.pinch = 0; this.show(); }
-  show() { const j = this.joy, s = this.stick; s.classList.toggle('on', !!j); if (!j) { s.style.transform = ''; s.firstElementChild.style.transform = ''; return; } const d = Math.hypot(j.dx, j.dy), k = Math.min(1, this.R / Math.max(d, 1)); s.style.transform = `translate(${j.x - 60}px, ${j.y - 60}px)`; s.firstElementChild.style.transform = `translate(${j.dx * k}px, ${j.dy * k}px)`; s.classList.toggle('run', d > this.R * 1.12); }
+  show() { const j = this.joy, s = this.stick; s.classList.toggle('on', !!j); if (!j) { s.classList.remove('run'); s.style.transform = ''; s.firstElementChild.style.transform = ''; return; } const d = Math.hypot(j.dx, j.dy), k = Math.min(1, this.R / Math.max(d, 1)); s.style.transform = `translate(${j.x - 60}px, ${j.y - 60}px)`; s.firstElementChild.style.transform = `translate(${j.dx * k}px, ${j.dy * k}px)`; s.classList.toggle('run', d > this.R * 1.12); }
   gamepad() { try { for (const p of navigator.getGamepads?.() || []) if (p && p.connected && p.axes.length >= 2) return p; } catch { /* blocked by the frame */ } return null; }
   read(yaw, dt) {
     let sx = 0, sy = 0, run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'); for (const k of this.keys) { const m = MOVE[k]; if (m) { sx += m[0]; sy += m[1]; } }

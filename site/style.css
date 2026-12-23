@@ -92,7 +92,7 @@ kbd { font: 700 13px/1 Figtree, system-ui, sans-serif; display: inline-grid; pla
 @media (max-height: 460px) { #talk { bottom: calc(10px + var(--b)); right: calc(12px + var(--r)); padding: 10px 12px; } #talk .opts { gap: 5px; } #talk .opts button { min-height: 38px; padding-top: 5px; padding-bottom: 5px; } }
 body:not(.play) #talk, body:not(.play) #acts, body:not(.play) #think { display: none; }
 body.touch:has(#talk:not([hidden])) #stick, body.touch:has(#talk:not([hidden])) #jump { display: none; }
-body.touch #acts { bottom: calc(126px + var(--b)); }
+body.touch #acts { bottom: calc(152px + var(--b)); } /* above the stick */
 .words { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; margin: 0 0 18px; } .words dt { font-weight: 700; color: var(--cobalt); } .words dd { margin: 0; } #title .words { display: block; margin: 0; }
 
 /* only shown while developing */
@@ -115,7 +115,7 @@ body.touch #stick, body.touch #jump { display: grid; }
 body.touch #stick { left: 0; top: 0; }
 body.touch #stick:not(.on) { left: calc(24px + var(--l)); top: auto; bottom: calc(22px + var(--b)); opacity: .5; }
 body.touch #stick.on { opacity: 1; }
-#back { position: absolute; left: 50%; bottom: calc(26px + var(--b)); transform: translateX(-50%); }
+#back { position: absolute; white-space: nowrap; left: 50%; bottom: calc(26px + var(--b)); transform: translateX(-50%); }
 #back:active { transform: translate(-50%, 2px); }
 
 /* sheets */
@@ -165,7 +165,8 @@ body.touch #stick.on { opacity: 1; }
   #sheetBody { padding: 0 16px 18px; } .card header { padding-left: 18px; }
   .map button span { font-size: 12px; padding: 2px 6px; }
 }
-@media (max-width: 350px) { #hud .mini { display: none; } #hud #count { padding: 0 9px; } }
+@media (max-width: 560px) { #found { top: calc(102px + var(--t)); } }
+@media (max-width: 350px) { .keys { grid-template-columns: minmax(0, 2fr) 3fr; column-gap: 12px; } #hud .mini { display: none; } #hud #count { padding: 0 9px; } }
 @media (max-height: 460px) { #title h1 { font-size: 72px; } #place { top: calc(56px + var(--t)); } #hud { --h: 36px; } }
 /* phones on their side */
 @media (max-height: 460px) {

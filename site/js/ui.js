@@ -12,8 +12,8 @@ export const TIME_ICON = {
 // Twelve pieces of one picture. Pieces appear when their index is in the set.
 export function panel(el, has) { if (!el.children.length) for (let k = 0; k < 12; k++) { const i = document.createElement('i'); i.style.backgroundPosition = `${k % 4 / 3 * 100}% ${(k >> 2) / 2 * 100}%`; const a = k * 2.4; i.style.setProperty('--x', `${Math.cos(a) * 46 + (k % 4 - 1.5) * 18}vw`); i.style.setProperty('--y', `${Math.sin(a) * 40 - 14}vh`); i.style.setProperty('--a', `${k % 2 ? 200 : -240}deg`); i.style.setProperty('--k', k); el.append(i); } [...el.children].forEach((i, k) => i.classList.toggle('on', has(k))); return el; }
 
-let placeT = 0, foundT = 0;
-export function toast(name, text, ms = 3600) { const p = $('place'); p.firstElementChild.textContent = name; p.lastElementChild.textContent = text; p.classList.add('on'); clearTimeout(placeT); placeT = setTimeout(() => p.classList.remove('on'), ms); }
+let placeT = 0, foundT = 0, waitT = 0;
+export function toast(name, text, ms = 3600) { clearTimeout(waitT); if ($('found').classList.contains('on')) { waitT = setTimeout(() => toast(name, text, ms), 500); return; } const p = $('place'); p.firstElementChild.textContent = name; p.lastElementChild.textContent = text; p.classList.add('on'); clearTimeout(placeT); placeT = setTimeout(() => p.classList.remove('on'), ms); }
 export function found(has, k, n) { panel($('foundPanel'), i => has(i) && i !== k); const f = $('found'); f.lastElementChild.textContent = n === 12 ? 'The panel is whole again' : `Tile ${n} of 12`; $('place').classList.remove('on'); f.classList.add('on'); setTimeout(() => panel($('foundPanel'), has), 420); clearTimeout(foundT); foundT = setTimeout(() => f.classList.remove('on'), 3400); }
 
 // ---------- sheets ----------
