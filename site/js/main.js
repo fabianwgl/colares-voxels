@@ -75,7 +75,7 @@ async function start({ world, models, gpu, light, sea, save, view }) {
   const go = () => { snd.start(); if (!story.seen && story.step === 0) { play(); return; } mode('play'); cam.close(calm ? 1.5 : 7); if (calm) return; const near = Math.hypot(pl.p[0] - SPAWN[0], pl.p[2] - SPAWN[2]) < 60; cam.start(cover, p => p, near ? [196, 82, 500] : arc(POSTCARD.eye, pl.p), near ? 4.6 : 3.8, () => S.place = ''); };
   // The opening film, then the walk begins close to the character.
   const play = () => { const cap = $('film').firstElementChild; mode('film'); film = new Film({ actors, calm, move: (x, y, z, a) => { move(x, y, z, a); }, veil: v => { veil.style.opacity = v; }, caption: t => { cap.textContent = t; }, sound: () => { if (snd.ctx && snd.on) { snd.tone(520, .09, .16, 'square'); snd.tone(330, .09, .4, 'square', .17); } }, done: () => { film = null; story.seen = true; move(...SPAWN); mode('play'); cam.close(calm ? 1.5 : 6); veil.style.opacity = 0; keep(); } }); };
-  const skip = () => film?.end(); $('skip').onclick = skip; S.replay = play;
+  const skip = () => film?.end(); $('skip').onclick = skip; S.replay = play; S.halt = () => input.clear();
   // Getting on: watch the tram leave, then the end of the chapter.
   const board = () => { S.rideT = 0; g.ride = true; actors.tram.rider = true; actors.tram.leave(); mode('ride'); const p0 = cam.pose; if (!calm) cam.start(() => p0, p => p, [448, 116, 352], 2.6); };
   const leaving = () => { const t = ease(Math.min(1, S.rideT / 13)), T = actors.tram, e = [437 + 20 * t, 101 + 24 * t, 347 - 2 * t], d = [T.x - e[0], T.y + 5 - e[1], T.z - e[2]], l = Math.hypot(...d); return { eye: e, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: (vw < vh ? 1.1 : .8) - .4 * t }; };

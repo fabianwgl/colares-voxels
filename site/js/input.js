@@ -23,6 +23,10 @@ export class Input {
     const up = e => { if (this.joy?.id === e.pointerId) { this.joy = null; this.show(); } this.eyes.delete(e.pointerId); this.pinch = 0; };
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) view.addEventListener(n, up);
     view.addEventListener('wheel', e => { if (!this.enabled) return; e.preventDefault(); this.zoom *= Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 16 : 1))) * (e.ctrlKey ? .008 : .0016)); }, { passive: false });
+    // Browsers send no click for a second finger, so buttons would be dead while a thumb rests on the screen: tap them here. A click that comes after all is dropped, so one tap never counts twice.
+    const taps = new Map(); let done = -1e9; addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; done = -1e9; for (const t of taps.values()) t.more = true; taps.set(e.pointerId, { b: e.target.closest?.('button'), more: taps.size > 0 }); }, true);
+    addEventListener('pointercancel', e => taps.delete(e.pointerId), true); addEventListener('pointerup', e => { const t = taps.get(e.pointerId), b = t?.b; taps.delete(e.pointerId); if (!t?.more || !b || b === jump || !b.isConnected || !b.contains(document.elementFromPoint(e.clientX, e.clientY))) return; done = performance.now(); b.click(); }, true);
+    addEventListener('click', e => { if (e.isTrusted && performance.now() - done < 600) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     jump.addEventListener('pointerdown', e => { e.preventDefault(); this.jump = true; if (e.pointerType !== 'mouse' && !this.touch) { this.touch = true; on.touch?.(); } }); jump.addEventListener('click', () => { this.jump = true; }); jump.addEventListener('contextmenu', e => e.preventDefault());
   }
   clear() { this.keys.clear(); this.joy = null; this.eyes.clear(); this.pinch = 0; this.show(); }

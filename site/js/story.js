@@ -34,7 +34,7 @@ export class Story {
 
   // ---------- conversation ----------
   use() { if (this.view) { this.close(); return; } this.actFn?.(); }
-  talk(f) { this.who = f; this.quiet = 0; this.S.busy = true; if (f.i === GUARD && this.step < 6) { f.saying = LINES.where; this.step = max(this.step, 4); this.to(5); } this.menu(); }
+  talk(f) { this.S.halt?.(); this.who = f; this.quiet = 0; this.S.busy = true; if (f.i === GUARD && this.step < 6) { f.saying = LINES.where; this.step = max(this.step, 4); this.to(5); } this.menu(); }
   close() { this.view = null; this.who = null; this.S.busy = false; $('talk').hidden = true; if (this.step === 5) { this.step = 4; this.goal(); } }
   panel(title, items) { const t = $('talk'); t.replaceChildren(); t.append(el('strong', '', title)); this.view = []; let n = 0; const box = el('div', 'opts'); for (const it of items) { const b = el('button'); if (++n <= 9 && !this.touch()) b.append(el('kbd', '', n)); const s = el('span'); if (it.pt) this.text(s, it.pt); else s.textContent = it.t; b.append(s); if (it.hot) b.classList.add('hot'); b.onclick = () => it.f(); this.view.push(it.f); box.append(b); } t.append(box); t.hidden = false; }
   menu() {
