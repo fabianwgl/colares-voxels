@@ -2,6 +2,7 @@
 // Order: the places themselves, then fences, trees and masts, then whatever grows in between. Runs in a worker.
 import { M } from './materials.js';
 import { STREAMS, ROADW, LEVELS, SMALL } from './scape.js';
+import { STREET } from './words.js';
 
 const { floor, round, abs, min, max, hypot, atan2, asin, sign, imul, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const hash = (a, b, c = 0) => { let h = imul(a | 0, 374761393) + imul(b | 0, 668265263) + imul(c | 0, 1440662683) | 0; h = imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -21,7 +22,7 @@ const HOUSES = [
   // the avenue with the Adega Regional
   ['adega', 4, -232, -34], ['casa2', 4, -186, 20], ['casa3', 4, -150, -36], ['rose', 4, -330, 22], ['casa5', 4, -290, 24],
   // Colares
-  ['salmon', 4, -112, 20], ['tilehouse', 4, -92, -34], ['casa1', 4, -74, 20], ['casa3', 4, -132, -36], ['colares', 4, 0, 11, 0], ['casa0', 4, 46, -20], ['villa0', 4, 84, -21], ['casa4', 4, 126, -20], ['casa3', 4, 166, -21], ['casa3', 4, 62, 47], ['villa2', 4, 98, 47], ['casa5', 4, 138, 47], ['casa1', 4, 172, 47], ['villa3', 4, 20, 50], ['villa1', 4, -20, 78], ['casa1', 4, 44, 92], ['casa2', 4, 88, 88], ['villa0', 4, -84, 66], ['casa4', 4, 134, 86], ['casa0', 4, -30, -40],
+  ['salmon', 4, -112, 20], ['tilehouse', 4, -92, -34], ['casa1', 4, -74, 20], ['colares', 4, 0, 11, 0], ['casa0', 4, 46, -20], ['villa0', 4, 84, -21], ['casa4', 4, 126, -20], ['casa3', 4, 166, -21], ['casa3', 4, 62, 47], ['villa2', 4, 98, 47], ['casa5', 4, 138, 47], ['casa1', 4, 172, 47], ['villa3', 4, 20, 50], ['villa1', 4, -20, 78], ['casa1', 4, 44, 92], ['casa2', 4, 88, 88], ['villa0', 4, -84, 66], ['casa4', 4, 134, 86], ['casa0', 4, -30, -40],
   // orchards on the way to Galamares
   ['casa5', 4, 300, -46], ['casa2', 4, 420, 44], ['villa1', 4, 520, -60, .2], ['casa3', 4, 660, 50], ['casa0', 4, 790, -52], ['casa1', 5, -470, 46], ['villa3', 5, -330, 46],
   ['galamares', 5, 2, -9, 0], ['villa1', 5, -72, 38], ['casa3', 5, -30, 38], ['villa0', 5, 46, 40], ['casa1', 5, 96, 38], ['villa2', 5, 70, -44], ['casa4', 5, 142, 38], ['casa5', 5, 300, -40, .1], ['villa3', 5, 420, 42], ['casa2', 6, 160, -42], ['casa3', 6, 330, -40],
@@ -29,7 +30,7 @@ const HOUSES = [
   ['depotWall', 7, -106, 15], ['depotWall', 7, -46, 15], ['depot', 7, 20, 22], ['blackarch', 7, -58, -39], ['casa4', 7, -112, -40], ['villa1', 7, 70, -40], ['casa1', 7, 126, -38], ['casa5', 7, -4, -62], ['shed', 7, 90, 20], ['villa2', 7, 150, 34],
   ['villa3', 8, -110, -40], ['casa2', 8, 40, -40], ['villa0', 8, 150, -42], ['villa2', 8, -20, -44],
   // Sintra
-  ['station', 9, 2, 11, 0], ['flats0', 9, -6, -36], ['flats1', 9, -66, -36], ['flats1', 9, 52, -36], ['villa2', 9, -122, -38], ['rose', 9, -162, -38], ['villa0', 9, -204, -40], ['villa3', 9, -70, 24], ['salmon', 9, -112, 24], ['casa3', 9, -150, 24], ['flats0', 9, 58, 26],
+  ['station', 9, 2, 11, 0], ['flats0', 9, -6, -36], ['flats1', 9, -66, -36], ['flats1', 9, 52, -36], ['villa2', 9, -122, -38], ['rose', 9, -162, -38], ['villa3', 9, -70, 24], ['salmon', 9, -112, 24], ['flats0', 9, 58, 26],
 ];
 // Rows along the track: [stop, from, stop, to, distance, models, share of it that is there, gap in voxels]
 const ROWS = [
@@ -79,13 +80,19 @@ export function places(sv, size, small) {
   const spot = (i, d) => { const k = clamp(floor(i), 0, n - 2), f = i - k, [tx, tz] = dirs(k), x = sv.x[k] + (sv.x[k + 1] - sv.x[k]) * f, z = sv.z[k] + (sv.z[k + 1] - sv.z[k]) * f; return { x: x - tz * d, z: z + tx * d, tx, tz, y: sv.y[k] + (sv.y[k + 1] - sv.y[k]) * f }; };
   const ground = (x, z) => { const o = sv.near(x, z); let c = levels[levels.length - 1].c; for (const l of levels) if (o.a < l.r) { c = l.c; break; } const h = sv.height(x, z, o, c); return max(1, round(h / c)) * c; };
   const add = (name, i, x, y, z, yaw, pitch = 0, sc = 1) => { out.push([clamp(floor(i / BIN), 0, floor(n / BIN)), id(name), x, y, z, yaw, pitch, sc, size[name][2] * sc]); };
-  const free = (x, z, r) => { for (let b = z - r; b <= z + r + 3; b += 4) for (let a = x - r; a <= x + r + 3; a += 4) if (taken.has(key(a, b))) return false; return true; };
+  const view = new Set(), free = (x, z, r) => { if (r > 0 && view.has(key(x, z))) return false; for (let b = z - r; b <= z + r + 3; b += 4) for (let a = x - r; a <= x + r + 3; a += 4) if (taken.has(key(a, b))) return false; return true; };
   const village = (x, z) => x > -2 && x < 516 && z > -2 && z < 642;
   const face = (p, d, turn = 0) => atan2(p.tz * sign(d), -p.tx * sign(d)) + turn; // the front looks at the track
   // houses, with their ground taken
   for (const [name, k, off, d, turn = 0] of HOUSES) { const [w, dep, r] = size[name], i = sv.stops[k].s + off, D = d + sign(d) * (dep - 1.5), p = spot(i, D); if (village(p.x, p.z)) continue; const yaw = face(p, d, turn), c = Math.cos(yaw), s = Math.sin(yaw); let hit = false; const cells = []; for (let b = -dep + 3; b <= dep - 3; b += 3) for (let a = -w + 3.5; a <= w - 3.5; a += 3) { const x = p.x + a * c + b * s, z = p.z - a * s + b * c, o = sv.near(x, z); cells.push(key(x, z)); if (taken.has(key(x, z)) || o.a < 8) hit = true; } if (hit) { (sv.lost ||= []).push(name + ' ' + k + ' ' + off); continue; } for (const q of cells) taken.set(q, 1); const f = spot(i, d); add(name, i, p.x, ground(f.x, f.z), p.z, yaw); }
   const thing = (name, k, off, d, turn = 0, up = 0, sc = 1) => { const i = sv.stops[k].s + off, p = spot(i, d); if (village(p.x, p.z)) return; add(name, i, p.x, ground(p.x, p.z) + up, p.z, face(p, d, turn), 0, sc); const r = min(6, size[name][0]); for (let b = -r; b <= r; b += 3) for (let a = -r; a <= r; a += 3) taken.set(key(p.x + a, p.z + b), 1); };
   for (const t of THINGS) thing(...t);
+  // room for the people along the line, see STREET in words.js: the ground they use, and a free view to them from the window. The nearest free place counts.
+  const stands = []; STREET.forEach((f, who) => f.at.forEach(([k, off, d], n) => {
+    const L = f.walk || 0; for (const e of [0, 1.5, -1.5, 3, -2.5, 5]) for (const o of [0, 6, -6, 12, -12, 20, -20, 30, -30]) {
+      const i = sv.stops[k].s + off + o, D = d + sign(d) * e, pts = []; if (abs(D) < 9.5) continue; for (let q = -4; q <= 4; q++) { const j = i + q * (L || 3) / 8, p = spot(j, D); if (village(p.x, p.z) || !free(p.x, p.z, 0) || abs(D - sv.roadC[round(j)]) < ROADW + 1 || sv.near(p.x, p.z).a < abs(D) - 1.5 || STREAMS.some(([a, b]) => abs(j - sv.stops[a].s - b) < 17)) break; pts.push([p.x, ground(p.x, p.z), p.z]); }
+      if (pts.length < 9 || pts.some(p => abs(p[1] - spot(i, 0).y + 1) > 3.4)) continue; const p = spot(i, D); stands.push({ who, n, i, d: D, pts, tx: p.tx, tz: p.tz }); for (const p of pts) for (const a of [-3, 0, 3]) for (const b of [-3, 0, 3]) taken.set(key(p[0] + a, p[2] + b), 1); for (let q = -L / 2 - 9; q <= L / 2 + 9; q += 2) for (let a = 8; a < abs(D) + 3; a += 2) { const v = spot(clamp(i + q, 0, sv.n - 2), sign(d) * a); view.add(key(v.x, v.z)); } return; }
+  }));
   // pieces of a wall or kerb, end to end along a line beside the track
   const run = (i0, i1, d, f, gap) => { let i = i0, k = 0; while (i < i1) { const a = spot(i, d); let j = i + gap * .5, b = spot(j, d); while (hypot(b.x - a.x, b.z - a.z) < gap && j < i1 + gap * 2) { j += .25; b = spot(j, d); } f(a, b, (i + j) / 2, k++); i = j; } };
   for (const [k0, a, k1, b, d, list, share = 1] of ROWS) { let part = 0, left = 0; run(sv.stops[k0].s + a, sv.stops[k1].s + b, d, (p, q, i, k) => { if (left-- <= 0) { part++; left = 3 + (hash(part, k0, d) * 3 | 0); } const x = (p.x + q.x) / 2, z = (p.z + q.z) / 2, name = list[(part + (hash(part, d, 5) * 2 | 0)) % list.length], kerb = name.startsWith('kerb'), rc = sv.roadC[round(i)]; if (village(x, z) || hash(k, d, 3) > share || (!kerb && !free(x, z, 1)) || (abs(d - rc) < ROADW + .5) || sv.water(round(i), abs(d)) && abs(i - sv.water(round(i), abs(d)).s) < 30) return; const h0 = ground(p.x, p.z), h1 = ground(q.x, q.z), y = kerb ? (p.y + q.y) / 2 - 1.35 : abs(d) < 14 ? (h0 + h1) / 2 - .1 : min(h0, h1);
@@ -119,5 +126,5 @@ export function places(sv, size, small) {
   scatter(small ? 13 : 9, small ? 90 : 170, (p, o, r, q, t, i) => { const g = sv.zone(o.i).g, a = o.a; if (a < 44 || r > (g === 'dry' ? .5 : g === 'town' ? .16 : .34) * (.35 + 1.3 * hash(p.x / 40, p.z / 40, 8)) || abs(o.d - sv.roadC[o.i]) < ROADW + 3 || !free(p.x, p.z, 1)) return; const y = sv.height(p.x, p.z, o), l = SCRUB[g]; if (y < 28 || sv.water(o.i, a) && y < sv.y[o.i] - 6) return; add(l[q * l.length | 0], i, p.x, ground(p.x, p.z) - .1, p.z, t * 6.28, 0, 1 + t * .7); });
   // leaves between the rails under the planes
   for (const [k0, a, k1, b] of [[3, 180, 4, -180], [5, -380, 5, -20], [7, 200, 9, -20]]) for (let i = sv.stops[k0].s + a, k = 0; i < sv.stops[k1].s + b; i += 5, k++) if (hash(k, 77) > .35) { const p = spot(i, (hash(k, 78) - .5) * 9), d = abs((hash(k, 78) - .5) * 9); add('leaves0', i, p.x, p.y - (d > 3 ? .45 : .02), p.z, hash(k, 79) * 6.28, 0, .8 + hash(k, 80) * .5); }
-  out.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const bins = floor(n / BIN) + 2, start = new Uint32Array(bins + 1), m = new Uint16Array(out.length), f = new Float32Array(out.length * STRIDE); out.forEach((o, k) => { start[o[0] + 1]++; m[k] = o[1]; for (let q = 0; q < STRIDE; q++) f[k * STRIDE + q] = o[q + 2]; }); for (let k = 0; k < bins; k++) start[k + 1] += start[k]; return { names, start, m, f, count: out.length, lost: sv.lost || [] };
+  out.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const bins = floor(n / BIN) + 2, start = new Uint32Array(bins + 1), m = new Uint16Array(out.length), f = new Float32Array(out.length * STRIDE); out.forEach((o, k) => { start[o[0] + 1]++; m[k] = o[1]; for (let q = 0; q < STRIDE; q++) f[k * STRIDE + q] = o[q + 2]; }); for (let k = 0; k < bins; k++) start[k + 1] += start[k]; return { stands, names, start, m, f, count: out.length, lost: sv.lost || [] };
 }

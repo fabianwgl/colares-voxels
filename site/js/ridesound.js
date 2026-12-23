@@ -4,6 +4,7 @@
 //     speed  m/s, 0 when standing (a voxel is .3 m)     accel  m/s2, negative while braking, 0 when rolling freely
 //     curve  1 / radius in 1/m, sign does not matter: 0 straight, .05 is a tight bend of 20 m
 //     place  a key or name from PLACES ('colares', 'Praia das Maçãs'), or a number from 0 (Azenhas) to 7 (Sintra): 2.5 is halfway between Banzão and Colares
+//     slow   1 normal, less during a talk through the window: everything sinks and gets dull with the slow motion (`speed` has to be the slow speed then)
 //     open   0 in the middle of the closed car, 1 right at an open door or window     night  0 to 1, may be left out
 //   ride.bell(strokes = 2); ride.door(opens); ride.stop(fade = 1.2);   // stop fades out, frees everything and gives the sound back to the village
 // Leaving and stopping are heard by themselves, from the speed. The sound switch works through snd. If the sound has not been started yet, update waits for it.
@@ -30,9 +31,9 @@ export class RideSound {
   init() {
     const s = this.snd, c = s.ctx; if (!c || !s.noise) return; this.c = c; const B = this.B = s.rideBuf || (s.rideBuf = buffers(c)), t = c.currentTime; this.src = []; this.nodes = []; this.last = new Map();
     const keep = n => (this.nodes.push(n), n), g = (v, to) => { const n = keep(c.createGain()); n.gain.value = v; n.connect(to); return n; }, flt = (type, f, q, to) => { const n = keep(c.createBiquadFilter()); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
-    const loop = (b, rate) => { const n = keep(c.createBufferSource()); n.buffer = b; n.loop = true; if (b === s.noise) n.loopEnd = 7 - 4000 / c.sampleRate; n.playbackRate.value = rate; n.start(t, R() * 3); this.src.push(n); return n; }, osc = (type, f, to) => { const n = keep(c.createOscillator()); n.type = type; n.frequency.value = f; n.connect(to); n.start(t); this.src.push(n); return n; };
+    const loop = (b, rate) => { const n = keep(c.createBufferSource()); n.buffer = b; n.loop = true; if (b === s.noise) n.loopEnd = 7 - 4000 / c.sampleRate; n.playbackRate.value = rate; n.base = rate; n.start(t, R() * 3); this.src.push(n); return n; }, osc = (type, f, to) => { const n = keep(c.createOscillator()); n.type = type; n.frequency.value = f; n.connect(to); n.start(t); this.src.push(n); return n; };
     for (const p of [s.rum, s.hiss, s.wind, s.cri]) { p.gain.cancelScheduledValues(t); p.gain.setTargetAtTime(0, t, .5); } // the village falls silent
-    this.out = g(0, s.master); this.out.gain.setTargetAtTime(1, t, .35); this.car = flt('highpass', 62, .6, this.out); this.muff = flt('lowpass', 1200, .3, this.out); this.world = g(.4, this.muff); this.echo = g(0, s.rev); this.muff.connect(this.echo);
+    this.hush = flt('lowpass', 20000, .5, s.master); this.out = g(0, this.hush); this.out.gain.setTargetAtTime(1, t, .35); this.car = flt('highpass', 62, .6, this.out); this.muff = flt('lowpass', 1200, .3, this.out); this.world = g(.4, this.muff); this.echo = g(0, s.rev); this.muff.connect(this.echo);
     const low = loop(s.noise, .6), high = loop(s.noise, 1.15), band = (from, type, f, q, to) => { const a = g(0, to), b = flt(type, f, q, a); from.connect(b); return { g: a.gain, f: b.frequency }; };
     this.roll = band(low, 'lowpass', 140, .7, this.car); this.brake = band(high, 'bandpass', 620, 2.2, this.car); this.wire = band(high, 'bandpass', 3300, 5, this.car); this.draught = band(low, 'bandpass', 520, .6, this.out);
     this.sea = band(low, 'lowpass', 340, .4, this.world); this.surf = band(high, 'bandpass', 1300, .45, this.world); this.wind = band(low, 'bandpass', 430, 1.1, this.world); this.brook = band(high, 'bandpass', 1500, .5, this.world);
@@ -57,8 +58,10 @@ export class RideSound {
   live() { return !this.over && this.c && this.snd.on; }
   update(dt, q = {}) {
     if (this.over) return; if (!this.c) { this.init(); if (!this.c) return; } if ((this.acc += min(dt, .25)) < .045) return; dt = this.acc; this.acc = 0; this.t += dt;
-    const { speed = 0, accel = 0, curve = 0, place = 0, open = 0, night = 0 } = q, v = abs(speed), on = this.snd.on, go = clamp(v / 9), pow = clamp(accel / .7), brk = v > .1 ? clamp((-accel - .15) / .8) : 0, w = clamp(open), T = this.t;
+    const { speed = 0, accel = 0, curve = 0, place = 0, open = 0, night = 0, slow = 1 } = q, z = clamp(slow), v = abs(speed), on = this.snd.on, go = clamp(v / 9), pow = clamp(accel / .7), brk = v > .1 ? clamp((-accel - .15) / .8) : 0, w = clamp(open), T = this.t;
     const i = at(place); if (i !== null) { const a = i | 0, b = min(a + 1, PLACES.length - 1), k = 1 - exp(-dt / 2.5); for (let j = 0; j < 7; j++) { const x = PLACES[a][j + 2], y = PLACES[b][j + 2]; this.e[j] += (x + (y - x) * (i - a) - this.e[j]) * k; } } const [sea, gulls, wind, cri, birds, water, echo] = this.e;
+    // slow motion: loops run slower and deeper, and the high tones go
+    const deep = .42 + .58 * z ** .5; for (const n of this.src) if (n.base) this.to(n.playbackRate, n.base * deep, .1); this.to(this.hush.frequency, z > .98 ? 20000 : 620 + 9000 * z ** 1.6, .12);
     // the car
     const mesh = max(12, v / WHEEL * TEETH), shake = .85 + .15 * sin(T * 7.3) * sin(T * 3.1); this.gears.forEach((o, j) => this.to(o.frequency, mesh * (1 + j * .013), .07)); this.to(this.arm.frequency, max(20, v / WHEEL * RATIO * 29), .07); this.to(this.mg.gain, clamp(v / 1.2) * (.035 + pow * .085 + brk * .035 + go * .02)); this.to(this.ag.gain, clamp(v / 2) * (.008 + pow * .03)); this.to(this.mf.frequency, 320 + go * 700 + pow * 500);
     this.to(this.roll.g, go ** .8 * .4); this.to(this.roll.f, 90 + go * 190); this.to(this.rat, go ** 1.4 * .42 * shake + brk * .05 * clamp(v)); this.to(this.wire.g, clamp(v / 5) * .13 * (.7 + .3 * sin(T * 1.9)) * (1 + w * .6)); this.to(this.draught.g, w * go ** 1.5 * .36);
@@ -68,9 +71,9 @@ export class RideSound {
     if (this.stood ? v > .35 : v < .12) { this.stood = !this.stood; if (on) { const N = this.snd.noise; if (this.stood) { this.shot(this.B.clack, .55, .02, .72); this.shot(this.B.clack, .26, .17, 1.1); this.shot(N, .16, .3, 1.5, 1.1, 3600); } else { this.shot(N, .11, 0, 1.4, .5, 3000); this.shot(this.B.clack, .3, .06, 1.5); this.shot(this.B.clack, .4, .22, .8); } } }
     // the country, louder and clearer near an open door or window, and when the car stands still
     const ear = (.5 + w * .9) * (1 - go * .2); this.to(this.world.gain, ear, .25); this.to(this.muff.frequency, 2000 * 6 ** w, .25); this.to(this.echo.gain, echo * .55, .6);
-    if ((this.wave -= dt) < 0) { this.wave = 5.5 + R() * 3.5; const t = this.c.currentTime; this.surf.g.setTargetAtTime(sea * .42, t, .9); this.surf.g.setTargetAtTime(sea * .07, t + 2.1, 1.5); } this.to(this.sea.g, sea * .42, .6); this.to(this.wind.g, wind * .3 * (1 + .5 * sin(T * .37)), .5); this.to(this.wind.f, 400 + 130 * sin(T * .23), .5); this.to(this.cri, cri * (.11 + night * .14), .8); this.to(this.str, water * .5, .8); this.to(this.brook.g, water * .4, .8);
-    if ((this.gull -= dt) < 0) { this.gull = (3 + R() * 9) / max(.15, gulls); if (on && gulls > .12 && night < .6) this.call('gull', .13 * gulls, R() * 1.6 - .8); }
-    if ((this.bird -= dt) < 0) { this.bird = (.5 + R() * 2.6) / max(.1, birds); if (on && birds > .05 && night < .6) this.call(['tit', 'wren', 'finch', 'blackbird', 'blackbird'][R() * 5 | 0], (.05 + R() * .1) * (.5 + birds * .5), R() * 1.8 - .9); }
+    if ((this.wave -= dt * deep) < 0) { this.wave = 5.5 + R() * 3.5; const t = this.c.currentTime; this.surf.g.setTargetAtTime(sea * .42, t, .9); this.surf.g.setTargetAtTime(sea * .07, t + 2.1, 1.5); } this.to(this.sea.g, sea * .42, .6); this.to(this.wind.g, wind * .3 * (1 + .5 * sin(T * .37)), .5); this.to(this.wind.f, 400 + 130 * sin(T * .23), .5); this.to(this.cri, cri * (.11 + night * .14), .8); this.to(this.str, water * .5, .8); this.to(this.brook.g, water * .4, .8);
+    if ((this.gull -= dt * z) < 0) { this.gull = (3 + R() * 9) / max(.15, gulls); if (on && gulls > .12 && night < .6) this.call('gull', .13 * gulls, R() * 1.6 - .8); }
+    if ((this.bird -= dt * z) < 0) { this.bird = (.5 + R() * 2.6) / max(.1, birds); if (on && birds > .05 && night < .6) this.call(['tit', 'wren', 'finch', 'blackbird', 'blackbird'][R() * 5 | 0], (.05 + R() * .1) * (.5 + birds * .5), R() * 1.8 - .9); }
   }
   stop(fade = 1.2) {
     if (this.over) return; this.over = true; const s = this.snd, c = this.c; if (s.ride === this) s.ride = null; if (!c) return; const t = c.currentTime, e = t + fade; s.barT = e + 2; s.next = 0; // the guitar starts afresh instead of catching up

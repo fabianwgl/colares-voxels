@@ -46,7 +46,7 @@ export async function createGpu(canvas, data, opts) {
   const lmS = mobile ? 2048 : 4096, lmT = dev.createTexture({ size: [lmS, lmS], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING }); // sun map that travels with the tram
   const giT = dev.createTexture({ size: [S.GX, S.GY, S.GZ * 6], dimension: '3d', format: 'rgba8unorm', usage: T.STORAGE_BINDING | T.TEXTURE_BINDING }), colT = dev.createTexture({ size: [S.GX, S.GY, S.GZ], dimension: '3d', format: 'rgba8unorm', usage: T.COPY_DST | T.TEXTURE_BINDING });
   dev.queue.writeTexture({ texture: colT }, light.col, { bytesPerRow: S.GX * 4, rowsPerImage: S.GY }, [S.GX, S.GY, S.GZ]);
-  const seaT = dev.createTexture({ size: [world.W, world.D], format: 'rgba16float', usage: T.COPY_DST | T.TEXTURE_BINDING }); dev.queue.writeTexture({ texture: seaT }, halfs(data.sea), { bytesPerRow: world.W * 8 }, [world.W, world.D]);
+  const seaT = dev.createTexture({ size: [world.W, world.D + 160], format: 'rgba16float', usage: T.COPY_DST | T.TEXTURE_BINDING }); dev.queue.writeTexture({ texture: seaT }, halfs(data.sea), { bytesPerRow: world.W * 8 }, [world.W, world.D]); dev.queue.writeTexture({ texture: seaT, origin: [0, world.D] }, halfs(data.south), { bytesPerRow: world.W * 8 }, [world.W, 160]);
   const lin = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' }), cmp = dev.createSampler({ compare: 'less', magFilter: 'linear', minFilter: 'linear' });
   const NQ = 16384, ix = new Uint16Array(NQ * 6); for (let i = 0; i < NQ; i++) ix.set([0, 1, 2, 2, 1, 3].map(k => k + i * 4), i * 6); const ixB = buf(ix, U.INDEX);
   let instCap = 4096, instB = buf(instCap * 64, U.STORAGE); const statB = buf(data.stat.data.length ? data.stat.data : new Float32Array(16), U.STORAGE);

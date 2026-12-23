@@ -120,7 +120,7 @@ export class Actors {
     for (const c of this.clouds) { const a = c.a + t * .00045, o = b.cat[c.v].o; b.put(c.v, mk((g.org ? g.org[0] : 256) + cos(a) * c.d, c.y, (g.org ? g.org[2] : 320) + sin(a) * c.d, c.r - a, c.s), [0, o[0], o[2]], 2, false); }
     for (const p of this.parts) { const k = p.l / p.L, s = lerp(p.s, p.e, k * k); if (s > .02) b.put(p.m, mk(p.x, p.y, p.z, p.r, s, p.r * .7), p.c, p.em, false); }
     for (const s of this.tiles) if (!s.got && near(s.x, s.z, 260)) { b.put('tile', mk(s.x, s.y + 3 + sin(t * 1.8 + s.r) * .35, s.z, t * 1.5 + s.r, 1.2), null, 1.4); for (let k = 0; k < 5; k++) { const a = (t * .35 + k / 5) % 1, e = k * 2.4 + t * 1.2; b.put('gold', mk(s.x + cos(e) * 1.5, s.y + .5 + a * 11, s.z + sin(e) * 1.5, e, .22 * (1 - a)), null, 1.45, false); } }
-    g.riders?.draw(b, this.tram); return b.build();
+    g.riders?.draw(b, this.tram); g.street?.draw(b, this.tram); return b.build();
   }
 }
 const round = Math.round;

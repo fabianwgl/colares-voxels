@@ -320,7 +320,10 @@ struct GP { start: u32, count: u32, iter: u32, rays: u32, blend: f32, lamps: u32
 // ---------- sea ----------
 // Swell plus breakers that run in along the smoothed shore distance. Returns height, foam and slope.
 const WAVES = /* wgsl */`
-fn seaMap(p: vec2f) -> vec4f { let q = clamp(p, vec2f(0.5), vec2f(511.5, 639.5)); var s = textureSampleLevel(seaT, lin, q / vec2f(512.0, 640.0), 0.0); let e = length(p - q); s.z += e; if (e > 0.6) { s.w = 1.0; s.y += e; s.x = max(s.x - e * 0.05, 0.0); } return s; }
+fn seaMap(p: vec2f) -> vec4f { // the village, and south of it the coarse map of the coast, see southMap in stage.js
+  let q = clamp(p, vec2f(0.5), vec2f(511.5, 639.5)); var s = textureSampleLevel(seaT, lin, q / vec2f(512.0, 800.0), 0.0); let e = length(p - q); s.z += e; if (e > 0.6) { s.w = 1.0; s.y += e; s.x = max(s.x - e * 0.05, 0.0); }
+  if (p.y > 640.0) { let u = clamp(vec2f((p.x + 200.0) * 0.5, (p.y - 640.0) / 6.0), vec2f(0.5), vec2f(511.5, 159.5)); let r = length(vec2f((p.x + 200.0) * 0.5, (p.y - 640.0) / 6.0) - u) * 3.0; var o = textureSampleLevel(seaT, lin, (u + vec2f(0.0, 640.0)) / vec2f(512.0, 800.0), 0.0); o.x = max(o.x - r * 0.05, 0.0); o.y += r; o.z += r; s = mix(s, o, smoothstep(640.0, 700.0, p.y)); } return s;
+}
 fn ridge(v: f32) -> f32 { return 1.0 - abs(v * 2.0 - 1.0); }
 fn churn(p: vec2f, t: f32) -> f32 { // marbled foam: warped ridges at four sizes, so no line stays whole
   let q = p + vec2f(vn2(p * 0.045 + t * 0.05), vn2(p * 0.045 + 17.0 - t * 0.04)) * 15.0; let a = ridge(vn2(q * 0.1)); let b = ridge(vn2(q * 0.25 + 5.0 + t * 0.05)); let c = ridge(vn2(q * 0.62 + 11.0 - t * 0.09)); let d = vn2(p * 1.5 + vec2f(t * 0.3, -t * 0.2));

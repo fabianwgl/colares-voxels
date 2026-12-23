@@ -1,6 +1,7 @@
 // Light presets, prop placement, instance batches and the shore map the sea shader reads.
 import { dressTrack } from './tram.js';
 import { mk } from './models.js';
+import { coastX } from './land.js';
 
 // ---------- time of day ----------
 export const TIMES = {
@@ -44,6 +45,13 @@ export function placeProps(world, models, land) {
 
 // ---------- shore map ----------
 // Channels: sea bed height, distance to the nearest rock or sand, the same distance smoothed for wave fronts, sea mask.
+// The coast to the south, past the village, for the sea shader: 512 columns of 2 voxels from x = -200, 160 rows of 6 voxels from z = 640. The bay of the tram ride has its own beach, so waves break there as well.
+export function southMap() {
+  const { max, min, hypot } = Math;
+  const o = new Float32Array(512 * 160 * 4), line = Array.from({ length: 300 }, (_, i) => coastX(640 + (i - 60) * 6)); for (let r = 0; r < 160; r++) for (let c = 0; c < 512; c += 2) {
+    const x = -198 + c * 2, z = 643 + r * 6, e = line[r + 60] - x; let d = 0; if (e > 0) { d = e; for (let k = max(0, r + 30); k < min(300, r + 90); k++) { const u = line[k] - x, v = (k - 60 - r) * 6; if (u < d) d = min(d, hypot(max(0, u), v)); } } const sand = z > 1046 && z < 1212 ? 1 : 0, y = e > 0 ? max(0, 13.2 - d * (sand ? .055 : .12)) : 15;
+    for (const q of [0, 4]) { const i = (r * 512 + c) * 4 + q; o[i] = y; o[i + 1] = min(200, sand ? d + 40 : d); o[i + 2] = d; o[i + 3] = 1; } } return o;
+}
 export function shoreMap(world) {
   const { W, D, top, seaOk, SEA } = world, N = W * D, d = new Float32Array(N), o = new Float32Array(N * 4);
   for (let i = 0; i < N; i++) d[i] = seaOk[i] && top[i] <= SEA ? 1e4 : 0;

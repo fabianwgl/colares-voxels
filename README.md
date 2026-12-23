@@ -30,7 +30,7 @@ You came from Lisbon for one day, and your phone died. Find the old tram to Sint
 
 On the way you can walk the streets, stairs, promenade, beach and chapel square, swim in the tidal pool, meet the village cats, and find the twelve tiles that the wind took from an old panel.
 
-The tram ride is a chapter of its own, in first person and about eight minutes long. You walk through the moving car, sit down at a window, show your ticket in Portuguese and talk to the passengers, who get on and off at the stops: Praia das Maçãs, Banzão, Colares, Galamares, Ribeira de Sintra, Monte Santos and Sintra. The real line is 13.6 km long, this one keeps the order of its places and its bends at about one sixth of that. Afterwards you are back in the village and can go on looking for tiles. A reload on the way puts you back into the car.
+The tram ride is a chapter of its own, in first person and about eight minutes long. You walk through the moving car, sit down at a window, show your ticket in Portuguese and talk to the passengers, who get on and off at the stops. Look out of the window and you can also talk to people outside, who fish, garden, sell apples or walk the dog. Then the whole world slows down, and you have about twenty seconds for a question or two before the tram has carried you away. Who is on board and along the line changes with every ride. The stops are Praia das Maçãs, Banzão, Colares, Galamares, Ribeira de Sintra, Monte Santos and Sintra. The real line is 13.6 km long, this one keeps the order of its places and its bends at about one sixth of that. Afterwards you are back in the village and can go on looking for tiles. A reload on the way puts you back into the car.
 
 | Input | Action |
 | --- | --- |
@@ -59,7 +59,7 @@ Every push to `main` publishes the `site` folder to GitHub Pages. On the way, `t
 
 ## Test it
 
-`node tools/play.mjs <step>` plays the game in a hidden, muted browser and saves pictures in `tools/out`. Without a step it lists them, for example `mission`, `alberto`, `phone`, `people`, `pools`, `upright`, `sideways`, `bars`, `ride` and `speed`. `ridelive` takes the tram all the way to Sintra in real time, `rideland` and `ridein` look at single places of the line and at the car, and `smooth` measures how evenly the pictures follow each other while the line loads. `CLIPS=tram node tools/play.mjs clips` films the clips above again. `node tools/water.mjs` walks out of every pool without a browser. `node tools/rock.mjs` checks, also without one, that nobody stays inside solid rock, and the step `rock` loads an old save that lies in a wall. `people` also fails when a text on the screen translates what somebody says.
+`node tools/play.mjs <step>` plays the game in a hidden, muted browser and saves pictures in `tools/out`. Without a step it lists them, for example `mission`, `alberto`, `phone`, `people`, `pools`, `upright`, `sideways`, `bars`, `ride` and `speed`. `ridelive` takes the tram all the way to Sintra in real time, `ridetalk` plays the talks through the window, `rideland` and `ridein` look at single places of the line and at the car, and `smooth` measures how evenly the pictures follow each other while the line loads. `CLIPS=tram node tools/play.mjs clips` films the clips above again. `node tools/water.mjs` walks out of every pool without a browser. `node tools/rock.mjs` checks, also without one, that nobody stays inside solid rock, and the step `rock` loads an old save that lies in a wall. `people` also fails when a text on the screen translates what somebody says.
 
 Three agents for [Claude Code](https://claude.com/claude-code) know the project: a game developer, a game tester and an art director (`.claude/agents`).
 
@@ -82,7 +82,7 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 | `player.js`, `cam.js`, `input.js` | Walking, camera and controls |
 | `actors.js`, `people.js`, `cats.js`, `models.js` | The walker, villagers, cats, gulls and boats |
 | `tram.js`, `line.js`, `font.js` | The tram and its track; the whole line with its stops, bends, heights and speeds in one table; letters for signs |
-| `journey.js`, `cabin.js`, `riders.js`, `ridesound.js` | The ride: the chapter from boarding to arrival and the drawing of its land, walking and sitting in the car, the people on board, the sound |
+| `journey.js`, `cabin.js`, `riders.js`, `street.js`, `ridesound.js` | The ride: the chapter from boarding to arrival and the drawing of its land, walking and sitting in the car, the people on board, the people along the line and the slow talks through the window (all their numbers are in `CHAT`), the sound |
 | `scape.js`, `places.js`, `wayside.js`, `minis.js`, `scapework.js` | The land along the line: its shape, what stands where, plants and track pieces, houses and landmarks, and the worker that builds it all |
 | `words.js`, `story.js`, `film.js` | The Portuguese, the mission and the opening film |
 | `stage.js`, `waves.js`, `materials.js`, `noise.js` | Light presets, swell, material table and blue noise |

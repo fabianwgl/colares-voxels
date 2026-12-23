@@ -3,6 +3,7 @@ import { landscape } from './scapework.js';
 import { mat, boxIn, frustum } from './gpu.js';
 import { Cabin, FLOOR, EYE } from './cabin.js';
 import { Riders, BENCH } from './riders.js';
+import { Street, CHAT, cast } from './street.js';
 import { RideSound } from './ridesound.js';
 import { toast } from './ui.js';
 
@@ -56,25 +57,35 @@ export class Land {
   }
 }
 
+const WINDOWS = [-9.8, -6.6, -3.3, 0, 3.3, 6.6, 9.8]; // the middle of the openings along the car, doors at both ends
 // ---------- the chapter ----------
 // Phases: 'door' the camera goes to the open door, 'load' white until the land is there, 'in' on the way, 'end' the last page is open.
 const BACK = [459.5, 83, 354.5, 1.2], EARS = [0, 1, 1.4, 2, 3, 4, 4.6, 5, 6, 7]; // where the player stands after the ride, and the sound of each stop as a place of ridesound.js
 export class Ride {
-  constructor(o) { Object.assign(this, o); this.phase = ''; this.riders = new Riders(o.track); this.snd2 = null; } // g, S, cam, land, snd, story, veil, calm, move, mode, keep, track
+  constructor(o) { Object.assign(this, o); this.phase = ''; this.riders = new Riders(o.track); this.street = new Street(o.track); this.seed ||= 1; this.slow = 1; this.left = 1; this.zoom = 0; this.snd2 = null; this.dim = document.createElement('div'); this.dim.className = 'dim'; document.getElementById('view').after(this.dim); } // g, S, cam, land, snd, story, veil, calm, move, mode, keep, track
   get tram() { return this.g.actors.tram; }
   white(v) { this.veil.style.opacity = v; }
-  begin() { const T = this.tram; this.S.rideT = 0; this.g.ride = true; T.rider = true; T.leave(); T.t = 7; T.hold = true; T.done = false; this.S.car = new Cabin(); this.riders.reset(T.s); this.t = 0; this.told = false; this.name = ''; this.mode('ride'); }
+  begin() { const T = this.tram; this.S.rideT = 0; this.g.ride = true; T.rider = true; T.leave(); T.t = 7; T.hold = true; T.done = false; this.S.car = new Cabin(); this.team = cast(this.seed, T.k.stops); this.riders.reset(T.s, this.team.riders); this.slow = this.left = 1; this.zoom = 0; this.t = 0; this.told = false; this.name = ''; this.mode('ride'); }
   // Getting on: the camera comes to the door, everything turns white for a moment, and we are inside.
-  board() { const p0 = this.cam.pose; this.begin(); this.phase = 'door'; const [x, y, z] = this.tram.door(); if (!this.calm) this.cam.start(() => p0, p => p, [(p0.eye[0] + x) / 2, max(p0.eye[1], y + 9), (p0.eye[2] + z) / 2], 1.7); }
+  board() { const p0 = this.cam.pose; this.seed = 1 + Math.random() * 1e9 | 0; this.begin(); this.phase = 'door'; const [x, y, z] = this.tram.door(); if (!this.calm) this.cam.start(() => p0, p => p, [(p0.eye[0] + x) / 2, max(p0.eye[1], y + 9), (p0.eye[2] + z) / 2], 1.7); }
   // A reload on the way: back into the car, at the place where it was.
   resume(s) { const T = this.tram; this.begin(); T.s = clamp(s, T.k.stop, T.k.stops[T.k.stops.length - 1].s); T.t = T.s > T.k.stop + 5 ? 0 : 7; T.pose(); this.riders.reset(T.s); this.white(1); this.phase = 'load'; }
-  enter() { this.phase = 'in'; this.t = 0; this.cam.fly = null; this.S.land = true; this.tram.hold = false; this.g.riders = this.riders; this.snd2 = new RideSound(this.snd); this.white(0); this.story.goalKey = null; this.story.goal(); this.keep(); }
+  enter() { this.phase = 'in'; this.t = 0; this.street.fill(this.team, this.land.at?.stands || []); this.cam.fly = null; this.S.land = true; this.tram.hold = false; this.g.riders = this.riders; this.g.street = this.street; this.snd2 = new RideSound(this.snd); this.white(0); this.story.goalKey = null; this.story.goal(); this.keep(); }
   // Back to the village, from the last page or on request.
   leave() { if (this.phase === 'out') return; this.phase = 'out'; this.t = 0; this.white(1); this.snd2?.stop(); this.snd2 = null; }
-  quit() { this.snd2?.stop(); this.snd2 = null; this.phase = ''; this.S.land = false; this.S.over = false; this.g.ride = false; this.g.riders = null; this.S.kept = 0; }
+  quit() { this.slow = 1; this.dim.classList.remove('on'); this.snd2?.stop(); this.snd2 = null; this.phase = ''; this.S.land = false; this.S.over = false; this.g.ride = false; this.g.riders = this.g.street = null; this.S.kept = 0; }
   pose(asp) {
-    const T = this.tram; if (this.phase !== 'door') return this.S.car.pose(T.root(), asp < 1 ? 1.32 : 1.12); const [x, y, z] = T.door(), c = Math.cos(T.yaw), s = Math.sin(T.yaw), eye = [x - c * 5.5, y + FLOOR + EYE - .6, z + s * 5.5], d = [T.x + s * 8.6 - eye[0], T.y + FLOOR + 3.6 - eye[1], T.z + c * 8.6 - eye[2]], l = hypot(...d), dir = d.map(v => v / l); return { eye, dir, yaw: Math.atan2(dir[0], -dir[2]), pitch: Math.asin(dir[1]), fy: 1, near: .2 };
+    const T = this.tram; if (this.phase !== 'door') return this.S.car.pose(T.root(), (asp < 1 ? 1.32 : 1.12) * (1 - .2 * this.zoom)); const [x, y, z] = T.door(), c = Math.cos(T.yaw), s = Math.sin(T.yaw), eye = [x - c * 5.5, y + FLOOR + EYE - .6, z + s * 5.5], d = [T.x + s * 8.6 - eye[0], T.y + FLOOR + 3.6 - eye[1], T.z + c * 8.6 - eye[2]], l = hypot(...d), dir = d.map(v => v / l); return { eye, dir, yaw: Math.atan2(dir[0], -dir[2]), pitch: Math.asin(dir[1]), fy: 1, near: .2 };
   }
+  // Whom the player could talk to now: somebody on board, or somebody outside. Who looks out of the window wants to talk to those outside: they are gone in a moment, a passenger stays.
+  get near() { const w = this.story.view && this.story.who; if (w) return w.out ? this.street.near === w ? w : null : this.riders.close; const a = this.riders.close, b = this.street.near, c = this.S.car; return b && (!a || abs(Math.sin(c.look)) > .55) ? b : a; }
+  // Whose bubble is open.
+  get talk() { const w = this.story.view && this.story.who; if (w) return w; const n = this.near; return this.street.byeing || (this.riders.shout > 0 ? this.riders.talk : n?.out ? n : this.riders.talk); }
+  person(i) { return this.riders.l[i] || this.street.l[i - this.riders.l.length]; }
+  head(r) { return r.out ? this.street.head(r) : this.riders.head(r, this.tram.root()); }
+  bye(p) { const late = this.left <= 0; this.street.bye(p, late); this.left = 1; }
+  // How far to look past somebody, so that they stand in the part of the screen that the answers leave free: [to the side, down].
+  beside(fy) { const t = document.getElementById('talk'), w = innerWidth, h = innerHeight; if (t.hidden) return [0, 0]; const q = t.getBoundingClientRect(), k = Math.tan(fy / 2); if (q.left > w * .4) return [Math.atan((q.left / w - 1) * k * w / h), 0]; const y = clamp(q.top * .72, 150, h * .6); return [0, Math.atan((1 - 2 * y / h) * k)]; }
   // The free bench next to the player, as [x, z].
   bench() { const c = this.S.car; if (this.phase !== 'in' || c.seat) return null; let best = null, bd = 2.1; for (const [i, z] of BENCH.entries()) for (const s of [1, -1]) { if (this.riders.taken(i, s)) continue; const d = hypot(s * 1.5 - c.x, z + .9 - c.z) - .6 * (Math.sin(c.look) * s); if (d < bd) { bd = d; best = [s * 1.95, z + .8]; } } return best; }
   update(dt, raw, open) {
@@ -83,11 +94,18 @@ export class Ride {
     else if (F === 'load') { T.hold = true; if (this.land.ready(T.s) && this.t > .1 || this.t > 25) this.enter(); }
     else if (F === 'out') { if (this.t > .34) { this.quit(); this.g.actors.newTram(); this.move(...BACK); this.mode('play'); this.cam.close(2); this.story.goalKey = null; this.story.goal(); this.keep(); setTimeout(() => this.white(0), 160); } return; }
     if (this.phase === 'in' || this.phase === 'end') {
-      const who = this.story.view && this.story.who?.st ? this.story.who : null; if (who && who !== this.faced) { const h = R.head(who, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]); c.aim = [Math.atan2(who.x - c.x, who.z - c.z), clamp((h[1] - 1.1 - FLOOR - EYE + c.low * .85) / max(1.2, hypot(who.x - c.x, who.z - c.z)), -.7, .3)]; } this.faced = who;
-      const v = T.v * .3, still = { x: 0, z: 0, m: 0, look: raw.look }; c.update(dt, open ? { ...still, look: [0, 0] } : who ? still : raw, [[1.6, 10.3, .9], ...R.folk], this.calm ? [0, 0] : [v * v * (T.bend || 0) / .3, T.v ? T.acc * .3 : 0]);
-      R.update(dt, T, c, this.S.day, who, this.g.actors.ev); if (!this.told && this.t > 22) { this.told = true; this.story.goal(); }
+      const talk = this.story.view && this.story.who?.st ? this.story.who : null, out = talk?.out ? talk : null, who = out ? null : talk; let goal = 1;
+      // a talk through the window: the world slows down as they draw level, time runs out for both, and the head goes where the opening of a window gives a free view
+      if (out) {
+        if (out !== this.outer) { this.outer = out; this.pane = WINDOWS.reduce((a, b) => abs(b - c.z) < abs(a - c.z) ? b : a); this.talkT = 0; this.rung = false; this.left = 1; this.loose = 0; } this.talkT += dt; const way = max(0, out.along - CHAT.level), rest = min(CHAT.time - this.talkT, T.v > .1 ? (out.along - way - CHAT.end) / CHAT.roll : 99); this.left = min(this.left, clamp(rest / CHAT.time * 1.12, 0, 1)); out.late = this.left < CHAT.hurry; if (out.late && !this.rung) { this.rung = true; this.snd2?.bell(2); out.wave = 9; }
+        goal = clamp((CHAT.roll + way * CHAT.close) / max(.1, T.v), CHAT.least, way > 1 ? 1 : CHAT.most); { const r = (3.2 - CHAT.lean) / max(2, abs(out.side) - CHAT.lean); c.reach = [Math.sign(out.side) * CHAT.lean, clamp((this.pane - (out.along + c.z) * r) / (1 - r), max(-10.6, c.z - 3.6), min(10.6, c.z + 3.6))]; } if (raw.look[0] || raw.look[1]) this.loose = 1.4; else this.loose -= dt; const [hx, hy, hz] = this.street.head(out), [sx, sy] = this.beside(1.12), ex = c.x + c.lean, ez = out.along - c.leanZ, d = max(2, hypot(out.side - ex, ez)); if (this.loose <= 0) c.aim = [Math.atan2(out.side - ex, ez) + sx, clamp(Math.atan2(hy - 1.6 - T.y - FLOOR - EYE + c.low * .85, d) - sy, -1, .5)]; if (this.left <= 0) this.story.close();
+      } else { this.outer = null; const b = talk ? null : this.street.byeing; if (b?.bye > CHAT.wave && c.reach && !raw.m) goal = clamp(CHAT.roll / max(.1, T.v), CHAT.most, 1); else c.reach = null; }
+      this.slow += (goal - this.slow) * (1 - Math.exp(-(goal < this.slow ? CHAT.down : CHAT.up) * dt)); if (goal === 1 && this.slow > .995) this.slow = 1; this.zoom += ((out && !this.calm ? 1 : 0) - this.zoom) * (1 - Math.exp(-3 * dt)); this.dim.classList.toggle('on', !!out); const wd = dt * this.slow;
+      if (who && who !== this.faced) { const h = R.head(who, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]); c.aim = [Math.atan2(who.x - c.x, who.z - c.z), clamp((h[1] - 1.1 - FLOOR - EYE + c.low * .85) / max(1.2, hypot(who.x - c.x, who.z - c.z)), -.7, .3)]; } this.faced = who;
+      const v = T.v * .3, still = { x: 0, z: 0, m: 0, look: raw.look }; c.update(dt, open ? { ...still, look: [0, 0] } : talk ? still : raw, [[1.6, 10.3, .9], ...R.folk], this.calm ? [0, 0] : [v * v * (T.bend || 0) / .3, T.v ? T.acc * .3 : 0]);
+      R.update(wd, T, c, this.S.day, who, this.g.actors.ev); this.street.update(wd, dt, T, c, this.S.day, out, this.g.actors.ev); if (!this.told && this.t > 22) { this.told = true; this.story.goal(); }
       let k = 1; const st = T.k.stops; while (k < st.length - 1 && st[k].s < T.s) k++; const u = clamp((T.s - st[k - 1].s) / (st[k].s - st[k - 1].s), 0, 1), at = T.at && T.at !== st[0] ? T.at.name : ''; if (at && at !== this.name) { this.name = at; toast(at, '', 4200); }
-      const stood = T.v === 0 && T.t > 1; if (stood !== this.stood) { this.stood = stood; if (this.t > .5) this.snd2?.door(stood); } this.snd2?.update(dt, { speed: v, accel: T.acc * .3, curve: (T.bend || 0) / .3, place: EARS[k - 1] + (EARS[k] - EARS[k - 1]) * u, open: clamp((abs(c.z) - 7.5) / 1.5, .12, .85), night: this.g.night });
+      const stood = T.v === 0 && T.t > 1; if (stood !== this.stood) { this.stood = stood; if (this.t > .5) this.snd2?.door(stood); } this.snd2?.update(dt, { speed: v * this.slow, slow: this.slow, accel: this.slow < .9 ? 0 : T.acc * .3, curve: (T.bend || 0) / .3, place: EARS[k - 1] + (EARS[k] - EARS[k - 1]) * u, open: clamp((abs(c.z) - 7.5) / 1.5, .12, .85), night: this.g.night });
       for (const e of this.g.actors.ev) if (e[0] === 'ding') this.snd2?.bell();
       if (T.done && !this.S.over && (this.S.rideT += dt) > 9 && !this.story.view) { this.S.over = true; this.phase = 'end'; this.story.ending(() => this.leave()); }
     }
