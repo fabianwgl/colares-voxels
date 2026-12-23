@@ -36,7 +36,7 @@ const PADS = [
   { p: box4(240, 353, 278, 370), y: 55, top: 'COBBLE', side: 'WHITE' }, { p: box4(236, 369, 294, 386), y: 46, top: 'PAVE', side: 'STONE' },
   { p: box4(297, 332, 322, 356), y: 56, top: 'COBBLE', side: 'WHITE' }, { p: [[330, 380], [394, 380], [394, 408], [350, 406], [334, 396]], y: 56, top: 'LAWN', side: 'STONE' },
   { p: DECK, y: 38, top: 'PAVE', side: 'STONEF', n: 'deck' },
-  { p: box4(358, 126, 412, 184), y: 116, top: 'CALC', side: 'WHITE' }, { p: box4(456, 358, 506, 392), y: 86, top: 'COBBLE', side: 'WHITE' },
+  { p: box4(358, 126, 412, 184), y: 116, top: 'CALC', side: 'WHITE' }, { p: box4(456, 358, 506, 392), y: 86, top: 'COBBLE', side: 'WHITE' }, { p: [[468, 351], [480, 353], [480, 358], [468, 358]], y: 86, top: 'COBBLE', side: 'WHITE' }, /* up to the rails, no ditch at the stop */
   { p: box4(398, 298, 444, 328), y: 81, top: 'COBBLE', side: 'STONE' }, { p: [[208, 617], [246, 613], [262, 622], [252, 640], [206, 640]], y: 93, top: 'PATH', side: 'ROCK2' },
 ];
 // Streets: centre line [x, z, y], half width, top, side, soft shoulders.
@@ -141,7 +141,7 @@ export function* generate() {
         else { for (let y = Math.max(0, g - 60); y < g; y++) vox[o + y] = lay(i, y).m; vox.fill(M.ROCK2, o, o + Math.max(0, g - 60)); vox[o + g - 1] = gm[i]; if (g > 1) vox[o + g - 2] = M.EARTH; if (g > 2 && s < -6) vox[o + g - 3] = M.EARTH; if (s > -9) for (let y = 18; y < g - 2; y++) if (s >= cliffOff(i, x, y, z, g, 22)) vox[o + y] = 0; }
       } else {
         const T = ct[i], wT = mix(.72, 1, sstep(262, 300, z)) * (1 - sstep(404, 446, z)), foot = 22; // wT: how much rubble lies under the cliff here
-        const talus = SEA + 15 * wT * (1 - s / 44) + (fbm(x * .08, z * .08, 3) - .5) * 9 * wT - (1 - wT) * 9, beach = 20.5 - s * .088 + (n2(x * .05, z * .05) - .5) * 1.2 - (1 - sstep(414 - s * .7, 462 + s * .3, z)) * 13, bed = Math.max(2, 11.5 - s * .055);
+        const talus = SEA + 15 * wT * (1 - s / 44) + (fbm(x * .08, z * .08, 3) - .5) * 9 * wT - (1 - wT) * 9, beach = 20.5 - s * .088 + (n2(x * .05, z * .05) - .5) * 1.2 - (1 - sstep(414 - s * .7, 462 + s * .3, z)) * 13 - sstep(586 + s * .25, 632, z + (n2(x * .06, z * .06) - .5) * 14) * 12, bed = Math.max(2, 11.5 - s * .055);
         let e = Math.max(talus, beach, bed); gf[i] = e; e = Math.round(e); gh[i] = e; const sand = beach >= talus && beach >= bed - 1;
         vox.fill(sand ? M.SAND : M.WETROCK, o, o + e); if (sand) { const wet = e <= SEA + 2; gm[i] = wet ? M.SANDWET : M.SAND; vox[o + e - 1] = gm[i]; } else { gm[i] = e > SEA + 3 ? M.BOULDER2 : bed > talus && s > 60 ? M.SANDWET : M.WETROCK; vox[o + e - 1] = gm[i]; }
         if (s < 34 && T > e + 3) for (let y = 12; y < T; y++) if (s < cliffOff(i, x, y, z, T, foot)) vox[o + y] = lay(i, y).m;
@@ -165,6 +165,8 @@ export function* generate() {
   const boulder = (cx, cy, cz, a, b, c, rot, tilt, m) => { const co = Math.cos(rot), si = Math.sin(rot), ct2 = Math.cos(tilt), st = Math.sin(tilt), r = Math.ceil(Math.max(a, b, c) * 1.5); for (let z = -r; z <= r; z++) for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) { const u = x * co + z * si, w0 = -x * si + z * co, v = y * ct2 - w0 * st, w = y * st + w0 * ct2; if (Math.abs(u) <= a && Math.abs(v) <= b && Math.abs(w) <= c && Math.abs(u) / a + Math.abs(v) / b + Math.abs(w) / c < 2.35) { const X = Math.round(cx + x), Y = Math.round(cy + y), Z = Math.round(cz + z); if (inb(X, Z) && Y > 0 && !lock[I(X, Z)] && !get(X, Y, Z)) set(X, Y, Z, Y <= SEA ? M.WETROCK : Y <= SEA + 2 && h3(X, Y, Z) > .5 ? M.ALGAE2 : m); } } };
   const drop = (n, x0, x1, z0, z1, lo, hi, maxS) => { for (let k = 0; k < n; k++) { const x = mix(x0, x1, R()), z = mix(z0, z1, R()), i = I(x | 0, z | 0); if (!inb(x | 0, z | 0) || sd[i] < 3 || sd[i] > maxS || lock[i] || (inPoly(PROM, x, z) || inPoly(TIDE, x, z))) continue; const big = 1 - sd[i] / maxS * .5, a = mix(lo, hi, R() * R()) * big; boulder(x, gh[i] + a * .3, z, a * mix(.8, 1.4, R()), a * mix(.6, 1, R()), a * mix(.7, 1.3, R()), R() * 3.14, (R() - .5) * 1.1, pick([M.BOULDER1, M.BOULDER2, M.BOULDER3, M.BOULDER1])); } };
   drop(420, 62, 172, 262, 412, 2.2, 8.5, 60); drop(260, 60, 140, 0, 262, 1.8, 7, 44); drop(70, 200, 262, 470, 640, 1.2, 4, 16); drop(26, 150, 200, 440, 640, 1.2, 3, 70);
+  // The beach ends at a spit of rocks that runs from the foot of the cliff into the sea. Its own numbers, so nothing else in the village moves.
+  for (let k = 0; k < 230; k++) { const r = j => h2(k * 13 + j, 77), z = 612 + r(0) * 27, x = 96 + r(1) * 130, i = I(x | 0, z | 0), s = sd[i]; if (s < 1 || s > 62 || r(2) > 1.15 - s / 70 || z < 612 + s * .16) continue; const a = (2.8 + r(3) * r(4) * 7) * (1 - s / 110); boulder(x, Math.max(gh[i], SEA - 1) + a * .3, z, a * (.8 + r(5) * .6), a * (.6 + r(6) * .5), a * (.7 + r(7) * .6), r(8) * 3.14, (r(9) - .5) * 1.1, [M.BOULDER1, M.BOULDER2, M.BOULDER3][k % 3]); }
   yield [.5, 'Dropping boulders'];
 
   // --- 5. promenade, tidal pool, stream ---

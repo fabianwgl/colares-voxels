@@ -53,7 +53,7 @@ class Pack {
 }
 
 // ---------- final tables for the ray marcher ----------
-// top: one entry per 4x4x4 world voxels, either the distance to the next filled brick or 256 + its index in brk.
+// top: one entry per 4x4x4 world voxels, either 256 + its index in brk or, for a brick that is not kept, the distance to the next kept one, plus 128 when it is solid ground buried on all sides.
 // brk: occupied voxels (2 words) and where their entries start in rec. rec: material of a whole cube, or a packed cell.
 export function* compile(world, fine, pack, mask) {
   const { W, H, D, vox, seaOk, top: topY } = world, { bx, by, bz, head, blk } = fine, N = bx * by * bz, any = new Uint32Array(N * 2), full = new Uint32Array(N * 2);
@@ -87,7 +87,7 @@ export function* compile(world, fine, pack, mask) {
   const nbr = []; for (let c = -1; c <= 1; c++) for (let a = -1; a <= 1; a++) for (let q = -1; q <= 1; q++) if (c < 0 || (c === 0 && (a < 0 || (a === 0 && q < 0)))) nbr.push([a, q, c, (c * bx + a) * by + q]);
   for (const s of [1, -1]) for (let zz = 0; zz < bz; zz++) { const z = s > 0 ? zz : bz - 1 - zz; for (let xx = 0; xx < bx; xx++) { const x = s > 0 ? xx : bx - 1 - xx, inner = x > 0 && x < bx - 1 && z > 0 && z < bz - 1; for (let yy = 0; yy < by; yy++) { const y = s > 0 ? yy : by - 1 - yy, b = (z * bx + x) * by + y; let d = dist[b]; if (!d) continue; for (let k = 0; k < 13; k++) { const n = nbr[k], q = y + n[1] * s; if (q < 0 || q >= by) continue; if (!inner) { const X = x + n[0] * s, Z = z + n[2] * s; if (X < 0 || Z < 0 || X >= bx || Z >= bz) continue; } const v = dist[b + n[3] * s] + 1; if (v < d) d = v; } dist[b] = d; } } }
   yield .9;
-  for (let z = 0; z < bz; z++) for (let y = 0; y < by; y++) for (let x = 0; x < bx; x++) { const b = (z * bx + x) * by + y; top[(z * by + y) * bx + x] = idx[b] ? 255 + idx[b] : dist[b]; }
+  for (let z = 0; z < bz; z++) for (let y = 0; y < by; y++) for (let x = 0; x < bx; x++) { const b = (z * bx + x) * by + y; top[(z * by + y) * bx + x] = idx[b] ? 255 + idx[b] : dist[b] + (any[b * 2] || any[b * 2 + 1] ? 128 : 0); }
   return { bx, by, bz, top, brk, rec, mic: pack.d.subarray(0, Math.max(8, pack.n * 8)), stats: { bricks: nb, cells: nr, plain, cut, over: pack.over } };
 }
 export const GONE = -1000000000;

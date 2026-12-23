@@ -30,7 +30,7 @@ export class Actors {
     this.perch = []; for (let i = 0; i < 9 && rest.length; i++) { const p = rest.splice(R() * rest.length | 0, 1)[0]; this.perch.push({ x: p.x, y: p.y, z: p.z, yaw: R() * 6, up: 0, k: 0, r: R() }); }
     for (const [x, z] of [[176, 401], [200, 413], [228, 430], [247, 441]]) { const y = top[z * W + x]; if (y > 20 && y < 34) this.perch.push({ x: x + .5, y, z: z + .5, yaw: R() * 6, up: 0, k: 0, r: R() }); }
     this.cats = new Cats(world, R, (x, z, y) => this.floor(x, z, y), this.small ? 8 : 15);
-    this.newTram(); this.sign = [STOP[0] + 7.5, this.floor(STOP[0] + 7.5, STOP[2] + 2.5, STOP[1]) ?? STOP[1], STOP[2] + 2.5];
+    this.newTram(); this.sign = [STOP[0] + 27, this.floor(STOP[0] + 27, STOP[2] + 2.5, STOP[1]) ?? STOP[1], STOP[2] + 2.5]; // away from Sr. Alberto, so no post stands in the talk with him
     // butterflies over flowers, fireflies in the valley
     this.fly = []; for (let k = 0; k < 9000 && this.fly.length < (this.small ? 8 : 18); k++) { const x = 60 + R() * 440 | 0, z = 20 + R() * 610 | 0, o = (z * W + x) * world.H; let y = top[z * W + x]; const m = world.vox[o + y]; if (m === M.FPINK || m === M.FYELLOW || m === M.BOUGAIN || m === M.FWHITE) this.fly.push({ x, y: y + 1.5, z, r: R() * 9, c: [[1, .95, .8], [1, .62, .25], [.62, .8, 1]][this.fly.length % 3] }); }
     this.glow = []; const vr = curve(ROADS.find(r => r.n === 'valley road').p, 3); for (let k = 0; k < (this.small ? 14 : 34); k++) { const q = vr[R() * vr.length | 0], x = q[0] + (R() - .5) * 26, z = q[1] + (R() - .5) * 26; this.glow.push({ x, y: top[clamp(z | 0, 0, D - 1) * W + clamp(x | 0, 0, W - 1)] + 2 + R() * 4, z, r: R() * 9 }); }

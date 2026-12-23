@@ -1,6 +1,6 @@
 // The way back to Lisbon: talking to people, learning words, and the steps that lead to the tram.
 import { WORDS, FOLK, GUARD, LINES, REPLIES, THOUGHTS, parse, now } from './words.js';
-import { $, toast, sheet, shut, sheetOpen } from './ui.js';
+import { $, toast, sheet, shut, sheetOpen, sure } from './ui.js';
 import { STOP } from './tram.js';
 
 const { hypot, min, floor, random } = Math, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -35,7 +35,7 @@ export class Story {
 
   // ---------- conversation ----------
   use() { if (this.view) { this.close(); return; } this.actFn?.(); }
-  talk(f) { this.who = f; this.quiet = 0; this.S.busy = true; if (f.i === GUARD && this.step < 6) { f.saying = LINES.where; this.back = this.step; this.to(5); } this.menu(); }
+  talk(f) { this.S.halt?.(); this.who = f; this.quiet = 0; this.S.busy = true; if (f.i === GUARD && this.step < 6) { f.saying = LINES.where; this.back = this.step; this.to(5); } this.menu(); }
   close() { this.view = null; this.who = null; this.S.busy = false; $('talk').hidden = true; if (this.step === 5) { this.step = this.back; this.goal(); } } // an open question changes nothing: the walk goes on where it was
   panel(title, items) { const t = $('talk'); t.replaceChildren(); t.append(el('strong', '', title)); this.view = []; let n = 0; const box = el('div', 'opts'); for (const it of items) { const b = el('button'); if (++n <= 9 && !this.touch()) b.append(el('kbd', '', n)); const s = el('span'); if (it.pt) this.text(s, it.pt); else s.textContent = it.t; b.append(s); if (it.hot) b.classList.add('hot'); b.onclick = () => it.f(); this.view.push(it.f); box.append(b); } t.append(box); t.hidden = false; }
   menu() {
@@ -52,7 +52,7 @@ export class Story {
   key(c) { if (c === 'KeyF' || c === 'Enter' && !this.view) { this.use(); return true; } if (c === 'KeyZ') { this.look(); return true; } if (c === 'KeyB') { this.book(); return true; } const n = /^(?:Digit|Numpad)([1-9])$/.exec(c); if (n && this.view) { this.view[n[1] - 1]?.(); return true; } if (c === 'Escape' && this.view) { this.close(); return true; } return false; }
 
   // ---------- notebook ----------
-  book() { sheet('My notebook', b => { const n = this.known.size; b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); const l = el('dl', 'words'); for (const k of this.known) { l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); } b.append(l); if (this.step || n) { const r = el('button', 'plain', 'Start the story again'); r.onclick = () => { shut(); this.restart(); this.count(); this.S.replay?.(); }; b.append(r); } }); }
+  book() { sheet('My notebook', b => { const n = this.known.size; b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); const l = el('dl', 'words'); for (const k of this.known) { l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); } b.append(l); if (this.step || n) b.append(sure('Start the story again', n ? `The story goes back to the beginning, and your notebook will be empty (${n} ${n === 1 ? 'word' : 'words'}). Start again?` : 'The story goes back to the beginning. Start again?', 'Start again', 'Keep playing', () => { shut(); this.restart(); this.count(); this.S.replay?.(); })); }); }
 
   // ---------- a closer look at a cat ----------
   look() { const c = this.peek ? null : this.cat; this.peek = c || null; }

@@ -72,7 +72,7 @@ Every push to `main` publishes the `site` folder to GitHub Pages. On the way, `t
 
 ## Test it
 
-`node tools/play.mjs <step>` plays the game in a hidden, muted browser and saves pictures in `tools/out`. Without a step it lists them, for example `mission`, `gamepad`, `alberto`, `phone`, `people`, `pools`, `upright`, `sideways`, `bars` and `speed`. `CLIPS=tram node tools/play.mjs clips` films the clips above again. `node tools/water.mjs` walks out of every pool without a browser. `people` also fails when a text on the screen translates what somebody says.
+`node tools/play.mjs <step>` plays the game in a hidden, muted browser and saves pictures in `tools/out`. Without a step it lists them, for example `mission`, `gamepad`, `boats`, `alberto`, `phone`, `people`, `pools`, `upright`, `sideways`, `bars` and `speed`. `CLIPS=tram node tools/play.mjs clips` films the clips above again. `node tools/water.mjs` walks out of every pool without a browser. `node tools/rock.mjs` checks, also without one, that nobody stays inside solid rock, and the step `rock` loads an old save that lies in a wall. `people` also fails when a text on the screen translates what somebody says.
 
 Three agents for [Claude Code](https://claude.com/claude-code) know the project: a game developer, a game tester and an art director (`.claude/agents`).
 

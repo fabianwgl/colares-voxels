@@ -24,9 +24,9 @@ export const FOLK = [
 export const GUARD = 8;
 
 export const LINES = {
-  lost: '{Boa tarde|boa tarde}! Está perdido?',
+  lost: '{Boa tarde|boa tarde}! Precisa de ajuda?',
   lisbon: ['Para Lisboa? Só de {elétrico}, até Sintra.', 'Lisboa? Ui, é longe! Primeiro, o {elétrico} para Sintra.'],
-  stop: ['A {paragem} é ao pé da {escola}.', 'O {elétrico} passa lá em cima, junto à {escola}.'],
+  stop: ['A {paragem} é ao pé da {escola}.', 'O {elétrico} passa junto à {escola}.'],
   where: '{Boa tarde|boa tarde}! Para {onde} vai?',
   ticket: 'Aqui está, {obrigado}. O {elétrico} já vem!', coming: 'O {elétrico} já vem. {Cuidado|cuidado}!', here: 'O {elétrico} já chegou. Boa viagem!',
   cat: 'Um {gato}? Os {gatos|gato} não pagam {bilhete}!', sea: 'Pois está. Mas para {onde} vai?',

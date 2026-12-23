@@ -14,7 +14,8 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Reference:** `refs/style/voxel-target.png`
 - **What it shows:** ragged leaf clusters in two or three greens with specks of blossom, very rough rock, and layered house fronts with cornices, arcades, balustrades, shutters and tiled roofs.
 - **Built:** houses now have tiled porch roofs, coloured corners, bands between the floors, round gable windows, climbing plants, washing, roof windows and roof terraces with a vine (`site/js/extras.js`). Rock has cracks, pits, dark hollows and pale edges, in the greyer brown of the photos.
-- **Left:** the plain houses in the country outside the village.
+- **Built, not merged yet:** detailed houses in the country near the village, on the branch `worktree-agent-a466a962754e0eaec` (`faa63ea`). Measure the frame time first. Handover: `tools/out/handover/country-houses.md`.
+- **Left:** the houses further out, garden walls and hedges.
 
 ### 4. The tram mission, as the new start of the game
 
@@ -31,16 +32,27 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 
 ### 26. Playtest, then work on the findings
 
-- **Asked:** a game tester tries the whole game and keeps all observations in `tester-observations.md`. When that is finished, a game developer works on them, and an art director on those that concern the look. Later: "feel free to spawn 5 more agents to work on this until 20:10" (23 December 2026), then "keep 5 agents working constantly until 20:09" and "push it to 10 agents until 20:09".
+- **Asked:** a game tester tries the whole game and keeps all observations in `tester-observations.md`. When that is finished, a game developer works on them, and an art director on those that concern the look. Later: "feel free to spawn 5 more agents to work on this until 20:10" (23 December 2026), then "keep 5 agents working constantly until 20:09" and "push it to 10 agents until 20:09". After that: "orchestrate 2 agents and continue the work on this until the game-tester is satisfied".
 - **Tested:** 38 findings from three testers, some of them overlapping.
-- **Now:** one developer works on the camera, phones and movement, one on texts and story, and one on the look, with directions from the art director.
+- **Live:** all fixes for the camera, phones, map, tram stop, texts, story, cliffs, beach, plants, stop sign, film and saves (O1 to O6, O8, O9, O11 to O20, O22, O24 to O28, P1 to P7, W1, W2).
+- **Built, not merged yet:** playing with a gamepad (O10) and solid rowing boats (W3), on the branch `worktree-agent-a8e1c280bb35b1be0`. Handover: `tools/out/handover/gamepad-boats.md`.
+- **Left:** the title that touches the hat on a phone held sideways (O21, patch and directions in `tools/out/art-director`), the first view after the ending (O23), and the reload during the ride (O7, comes with item 28). New and small, from the test of the live page: L1 to L4 in `tools/out/tester-live/notes.md`. The frame time is as before, at most 12.2 ms.
+- **Now:** one developer combines the gamepad, the boats, the country houses and the small leftovers, another finishes the tram ride (item 28). A game tester checks both before they go live.
+- **Handovers:** one for each topic in `tools/out/handover`, on the user's machine only.
+- **Questions for the user:**
+  - Should Sr. Alberto sell the ticket to somebody who has not learned a single word?
+  - The player says "obrigado" like a man. Should the first answer end in "por favor" instead?
+  - Duarte says the sea has good waves today, Sr. Joaquim says it is calm. Should Duarte say that the waves come tomorrow?
 
 ### 28. The whole tram line, from Azenhas do Mar to Sintra
 
 - **Asked:** "Let's make the tram line whole in the game, so it's a part of it, a real tram travel from Azenhas to Sintra and that's it, not Sintra for now. In that part of the game it plays in first person and we can move inside the tram while it moves."
 - **Meant:** boarding starts the ride and the chapter ends on arrival. The town of Sintra is not built now.
 - **Our own choice:** empty stretches are shortened, so that the ride takes about 6 to 8 minutes.
-- **Now:** a game developer is building it on a branch of its own.
+- **State:** it works in outline on the branch `worktree-agent-aced1761cab9c923c` (`304ccad`): boarding, first person, walking in the moving car, all stops in the right order, arrival, and a reload on the way. The land along the line is only a placeholder, without places, passengers or name boards, so it is not live.
+- **Sound:** built as a module of its own on `worktree-agent-acd36a2e14b648e0d` (`293e5d4`). Nobody has listened to it yet.
+- **Next:** merge `main` into the ride, finish the boarding flight and the phone view, then build and measure the first stretch along the coast. Handovers: `tram-ride.md`, `ride-sound.md` and `art-direction.md` in `tools/out/handover`, look guide in `tools/out/art-director/route.md`.
+- **Question for the user:** should the ride end at today's Estefânia stop, as the art director advises?
 
 ## Open
 

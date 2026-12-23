@@ -37,7 +37,7 @@ const WD = vec3i(512, 176, 640);
 struct Hit { t: f32, n: vec3f, m: u32, c: vec3i }; // distance or -1, face normal, material, small voxel
 
 fn recAt(w: vec4u, bit: u32) -> u32 { let hi = bit >= 32u; let word = select(w.x, w.y, hi); let one = 1u << (bit & 31u); return rec[w.z + countOneBits(word & (one - 1u)) + select(0u, countOneBits(w.x), hi)]; }
-fn filled(p: vec3f) -> bool { let v = vec3i(floor(p)); if (any(vec3u(v) >= vec3u(WD))) { return false; } let e = textureLoad(topT, v >> vec3u(2u), 0).x; if (e < 256u) { return false; } let w = brk[e - 256u]; let q = vec3u(v) & vec3u(3u); let b = q.x | (q.y << 2u) | (q.z << 4u); return ((select(w.x, w.y, b >= 32u) >> (b & 31u)) & 1u) == 1u; }
+fn filled(p: vec3f) -> bool { let v = vec3i(floor(p)); if (any(vec3u(v) >= vec3u(WD))) { return false; } let e = textureLoad(topT, v >> vec3u(2u), 0).x; if (e < 256u) { return e > 127u; } let w = brk[e - 256u]; let q = vec3u(v) & vec3u(3u); let b = q.x | (q.y << 2u) | (q.z << 4u); return ((select(w.x, w.y, b >= 32u) >> (b & 31u)) & 1u) == 1u; }
 // see: rays may pass through whatever hides the player. big: past this distance only whole voxels are tested.
 fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, px: vec2f, big: f32) -> Hit {
   // the hole only opens where there is air beside the player, so it never shows the inside of a cliff
@@ -49,8 +49,8 @@ fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, px: vec2f, big:
   for (var i = 0; i < 160; i++) {
     if (any(vec3u(v) >= vec3u(WD))) { return h; }
     let b = v >> vec3u(2u); let e = textureLoad(topT, b, 0).x;
-    if (e < 256u) { // empty for e - 1 bricks around: jump to the edge of that cube
-      let r = i32(max(e, 1u)) - 1; let l = (b - r) * 4; let u = (b + r + 1) * 4; let tp = (select(vec3f(l), vec3f(u), pos) - o) * inv;
+    if (e < 256u) { // nothing kept for e - 1 bricks around (127 masks the mark for buried ground): jump to the edge of that cube
+      let r = i32(max(e & 127u, 1u)) - 1; let l = (b - r) * 4; let u = (b + r + 1) * 4; let tp = (select(vec3f(l), vec3f(u), pos) - o) * inv;
       let sx = tp.x < tp.y && tp.x < tp.z; let sy = !sx && tp.y < tp.z; nm = vec3<bool>(sx, sy, !(sx || sy)); t = min(tp.x, min(tp.y, tp.z)); if (t >= te) { return h; }
       v = select(clamp(vec3i(floor(o + d * t)), l, u - 1), select(l - 1, u, pos), nm); continue;
     }
