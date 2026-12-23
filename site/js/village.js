@@ -215,4 +215,6 @@ export function mend(c) {
   const { I, H, W, vox, fine, get, gh, gm, h2, lock } = c, put = (x, y, z, m) => { vox[I(x, z) * H + y] = m; const k = fine.at(x, y, z); if (k >= 0) fine.blk[k] = 0; };
   // The beach stairs come out between the rocks: a cleft, narrow at the sand and wider above.
   for (let z = 470; z < 488; z++) for (let x = 236; x < 247; x++) { const i = I(x, z), a = Math.abs(z + .5 - 479); if (vox[i * H + 17] === M.STEP || gh[i] < 18) continue; for (let y = 18; y < 40; y++) if (a < 2.3 + (y - 18) * .22 + h2(x * 3 + (y >> 1), z) * .9) put(x, y, z, 0); if (!get(x, 18, z) && a < 2.6) { for (let y = 14; y < 18; y++) put(x, y, z, M.SAND); gh[i] = 18; gm[i] = M.SAND; } }
+  // The slit around the row of houses below the terrace lane is closed. It was two voxels wide, and whoever got in was out of sight under the roofs.
+  for (let z = 332; z < 351; z++) for (let x = 297; x < 322; x++) { const i = I(x, z); if ((z > 333 && x > 298 && x < 320) || gh[i] > 60) continue; const e = x === 321 ? Math.max(76, gh[I(322, z)] + 3) : 76; for (let y = 56; y < e; y++) put(x, y, z, y < e - 1 || x === 321 ? M.WHITE : M.TERRA); gh[i] = e; gm[i] = M.TERRA; lock[i] = 7; }
 }
