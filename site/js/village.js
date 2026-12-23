@@ -207,5 +207,12 @@ export function buildLandmarks(c) {
   P('table', 246, 79, 321, 0); P('parasol', 246, 79, 321, 0, { c: 'CLOTHW' }); P('table', 292, 79, 321, 0); P('laundry', 212, 74, 349, 0, { n: 12 }); P('laundry', 300, 77.5, 345, 0, { n: 10 }); P('laundry', 316, 107, 240, 1.57, { n: 9 });
   // Beach
   for (const [x, z, r, cc] of [[222, 490, .3, 'CLOTHR'], [232, 506, -.2, 'CLOTHB'], [216, 520, .5, 'CLOTHY'], [210, 548, .1, 'CLOTHW']]) { const y = topOf(x, z); P('parasol', x, y, z, 0, { c: cc }); P('towel', x + 5, y, z + 1, r, { c: cc }); }
-  P('boat', 242, topOf(242, 486), 486, 2.2, { c: 'CLOTHB' }); P('board', 236, topOf(236, 478), 478, .2); P('board', 239, topOf(239, 478), 478, .1, { c: 'CLOTHY' });
+  P('boat', 242, topOf(242, 486), 486, 2.2, { c: 'CLOTHB' }); P('board', 236, topOf(236, 473), 473, .2); P('board', 238, topOf(238, 483), 483, .1, { c: 'CLOTHY' });
+}
+
+// Last of all, when every wall and rock stands: small repairs, so nothing that is built by chance moves.
+export function mend(c) {
+  const { I, H, W, vox, fine, get, gh, gm, h2, lock } = c, put = (x, y, z, m) => { vox[I(x, z) * H + y] = m; const k = fine.at(x, y, z); if (k >= 0) fine.blk[k] = 0; };
+  // The beach stairs come out between the rocks: a cleft, narrow at the sand and wider above.
+  for (let z = 470; z < 488; z++) for (let x = 236; x < 247; x++) { const i = I(x, z), a = Math.abs(z + .5 - 479); if (vox[i * H + 17] === M.STEP || gh[i] < 18) continue; for (let y = 18; y < 40; y++) if (a < 2.3 + (y - 18) * .22 + h2(x * 3 + (y >> 1), z) * .9) put(x, y, z, 0); if (!get(x, 18, z) && a < 2.6) { for (let y = 14; y < 18; y++) put(x, y, z, M.SAND); gh[i] = 18; gm[i] = M.SAND; } }
 }
