@@ -257,6 +257,7 @@ fn turf(base: vec3f, pat: u32, p: vec3f, d: u32, px: f32) -> vec3f {
   return mix(c, t * (1.0 + (g - 0.5) * 0.3), near * select(0.55, 0.75, d == 2u));
 }
 fn shadeModel(i: VO, w: vec3f) -> vec4f {
+  if (i.t.w > 0.0005 && i.t.w < 0.002) { let q = vec2u(i.pos.xy) & vec2u(3u); let y = q.x ^ q.y; if (smoothstep(1.5, 2.9, distance(i.wp, f.cam.xyz)) <= f32((y & 1u) * 8u + (q.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((q.x >> 1u) & 1u)) / 16.0 - 0.001) { discard; } } // passengers right in front of the eyes thin out
   let px = max(w.x, max(w.y, w.z)); let d = i.q.x >> 27u; let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.lp); let L = distance(i.wp, f.cam.xyz);
   if (i.t.w > 1.5) { // clouds: soft light through big white voxels
     let v = normalize(i.wp - f.cam.xyz); let s = max(dot(i.n, f.sun.xyz), 0.0); let back = pow(max(dot(v, f.sun.xyz), 0.0), 5.0); let rise = smoothstep(0.0, 15.0, i.lp.y); let ao = faceAo(i.q, i.lp);

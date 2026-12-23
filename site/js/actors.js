@@ -12,7 +12,7 @@ const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turn = (a, 
 // Draws one jointed person. Angles in radians, forward is +z.
 export function person(b, id, q) {
   const amp = q.amp || 0, sw = sin(q.ph || 0) * amp, bob = abs(cos(q.ph || 0)) * amp * .26 + (q.br || 0), cr = q.crouch || 0, hip = 1.76 - cr;
-  const root = q.root || mk(q.x, q.y, q.z, q.yaw, q.s || 1, q.pitch || 0, q.roll || 0), put = q.sky ? (n, m) => b.put(n, m, q.tint, 0, false, 'sky' + n) : (n, m) => b.put(n, m), torso = mul(root, mk(0, hip + bob, 0, (q.twist || 0) - sw * .2, 1, q.lean || 0, 0, 1 - cr * .12, 1));
+  const root = q.root || mk(q.x, q.y, q.z, q.yaw, q.s || 1, q.pitch || 0, q.roll || 0), put = q.sky ? (n, m) => b.put(n, m, q.tint, 0, false, 'sky' + n) : (n, m) => b.put(n, m, null, q.thin ? .001 : 0), torso = mul(root, mk(0, hip + bob, 0, (q.twist || 0) - sw * .2, 1, q.lean || 0, 0, 1 - cr * .12, 1));
   put(id + 'Leg', mul(root, mk(-.45, hip + bob * .7, 0, 0, 1, q.legL ?? -sw, 0, hip / 1.76, 1))); put(id + 'Leg', mul(root, mk(.45, hip + bob * .7, 0, 0, 1, q.legR ?? sw, 0, hip / 1.76, 1)));
   put(id + 'Body', torso); put((q.sad ? 'sad' : id) + 'Head', mul(torso, mk(0, 1.88, 0, q.hy || 0, 1, q.hp || 0, q.hr || 0)));
   const al = q.armL || [sw * .85, -.1 - amp * .08], ar = q.armR || [-sw * .85, .1 + amp * .08]; put(id + 'Arm', mul(torso, mk(-1.3, 1.62, 0, 0, 1, al[0], al[1]))); const hand = mul(torso, mk(1.3, 1.62, 0, 0, 1, ar[0], ar[1])); put(id + 'Arm', hand); if (q.phone) put(q.phone > 1 ? 'phoneOff' : 'phoneOn', mul(hand, mk(-.1, -2.1, .25, 0, 1, 1.35)));
@@ -104,7 +104,7 @@ export class Actors {
     if (g.cast) { const c = g.cast; Object.assign(q, c, { hy: c.hy || 0, amp: 0, armR: c.armR && [c.armR[0] + sin(t * 1.7) * .03, c.armR[1]], hr: (c.hr || 0) + sin(t * .9) * .03 }); } // a scene of the opening
     if (g.poster) person(b, 'hero', { ...g.poster, sky: 1, sad: 1, phone: 2, hy: sin(t * .35) * .16, hp: .13, hr: .13 + sin(t * .5) * .04, br: sin(t * 1.4) * .04, armL: [-2.78 + sin(t * .8) * .05, .04], armR: [-1.5, -.34] });
     if (!g.poster && !g.ride && (cam.cur === undefined || cam.fly || g.cast || cam.cur > 3.4)) person(b, 'hero', q);
-    if (!this.tram.gone) person(b, 'guarda', { root: mul(this.tram.root(), mk(1.6 * this.tram.dir, 2.7, 10.3 * this.tram.dir, this.tram.dir > 0 ? 0 : PI, .84)), armL: [-.7, .1], armR: [-1.1 + sin(t * .7) * .1, -.25], hy: sin(t * .31) * .25 });
+    if (!this.tram.gone) person(b, 'guarda', { root: mul(this.tram.root(), mk(1.6 * this.tram.dir, 2.7, 10.3 * this.tram.dir, this.tram.dir > 0 ? 0 : PI, .84)), armL: [-.7, .1], armR: [-1.1 + sin(t * .7) * .1, -.25], hy: sin(t * .31) * .25, thin: !!g.riders });
     if (!still) for (const f of this.folk) { const help = g.helps?.(f.i); if ((!f.met || help) && f !== this.talk && near(f.x, f.z, help ? 400 : 260)) { const x = f.x + (f.path ? 0 : .5), z = f.z + (f.path ? 0 : .5); b.put('mark', mk(x, f.y + 7.6 + sin(t * 2.2 + f.i) * .3, z, atan2(eye[0] - x, eye[2] - z), clamp(cam.span / 62, .8, 2.4) * (help ? 1.35 : 1)), help ? [1.25, .92, .3] : null, 1.4, false); } }
     if (g.mark && !still) b.put('here', mk(g.mark[0], g.mark[1] + 15 + sin(t * 2) * .8, g.mark[2], t * 1.4, 3), null, 1.4, false);
     for (const f of this.folk) if (near(f.x, f.z, 230)) person(b, f.id, { x: f.x + (f.path ? 0 : .5), y: f.y, z: f.z + (f.path ? 0 : .5), yaw: f.yaw, ph: f.ph, amp: f.amp, hy: f.hy, br: sin(t * 1.8 + f.i) * .03, armR: f.wave > 0 ? [0, 2.4 + sin(t * 12) * .4] : null });
