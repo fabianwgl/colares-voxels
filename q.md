@@ -22,18 +22,38 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Also asked:** gather pictures of the tram and of the whole trip.
 - **Not now:** the Lisbon part (see `IDEAS.md`).
 - **Facts:** the line opened in 1904 and reached Azenhas do Mar in 1930. That last stretch closed around 1954 or 1955 (sources differ). The cars were built by J. G. Brill and were yellow in the 1950s, later blue, then red. Today it runs between Sintra and Praia das Maçãs.
-- **Questions for the user:**
-  - Does this chapter end when the player finds and boards the tram, or should they also ride it to Sintra?
+- **Answered:** the player also rides the tram to Sintra, see item 28.
+- **Question for the user:**
   - The voice note says the tram "goes alongside the bridge". Was that "the beach"?
 - **Built:** the whole mission, from being lost to boarding the tram at the school. It ends when the tram leaves.
 - **Photos:** the tram in `refs/tram`, the rest of the route (Praia das Maçãs, Ribeira de Sintra and its depot) in `refs/route`.
-- **Left:** the answers to the questions above.
+- **Left:** the answer to the question above, and the ride (item 28).
+
+### 26. Playtest, then work on the findings
+
+- **Asked:** a game tester tries the whole game and keeps all observations in `tester-observations.md`. When that is finished, a game developer works on them, and an art director on those that concern the look. Later: "feel free to spawn 5 more agents to work on this until 20:10" (23 December 2026), then "keep 5 agents working constantly until 20:09" and "push it to 10 agents until 20:09".
+- **Tested:** 38 findings from three testers, some of them overlapping.
+- **Now:** one developer works on the camera, phones and movement, one on texts and story, and one on the look, with directions from the art director.
+
+### 28. The whole tram line, from Azenhas do Mar to Sintra
+
+- **Asked:** "Let's make the tram line whole in the game, so it's a part of it, a real tram travel from Azenhas to Sintra and that's it, not Sintra for now. In that part of the game it plays in first person and we can move inside the tram while it moves."
+- **Meant:** boarding starts the ride and the chapter ends on arrival. The town of Sintra is not built now.
+- **Our own choice:** empty stretches are shortened, so that the ride takes about 6 to 8 minutes.
+- **Now:** a game developer is building it on a branch of its own.
 
 ## Open
 
 Nothing at the moment.
 
 ## Done
+
+### 27. No translations of what people say
+
+- **Asked:** "We are still showing full translations", with a picture of a speech bubble that has the English sentence under the Portuguese one.
+- **Cause:** the picture matches a version from before commit 5ca19cf, which took the translations out of the bubbles. That version has no update bar yet, so the page has to be reloaded once by hand.
+- **How:** captions, goals, buttons and thoughts that still gave a line away have new texts, and the English names for the time of day are gone. The `people` step now reads every line and fails when English shows up in it or under it.
+- **Also fixed, from the playtest:** greetings fit the time of day (O9), Inês describes the right place for her tile (O5), talking to Sr. Alberto first no longer skips steps (O6), he knows when the tram is already there (O16), and people say every word that is taught (O24).
 
 ### 25. Film clips in the README
 
