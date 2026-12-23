@@ -30,6 +30,12 @@ The game models real places, so always look for photos of the real place before 
 - **Always mute it.** When an agent runs the game in the background, the user must not hear the music. Start the test browser with `--mute-audio`, or mute the tab before pressing Start.
 - Close every test browser when the check is done.
 
+- `node tools/play.mjs <step>` does all of that by itself. The steps are in `tools/steps`, and pictures land in `tools/out`, which git ignores.
+
+## Agents
+
+Three agents share the work (`.claude/agents`): `game-developer` builds, `game-tester` looks for problems and changes nothing, `art-director` compares the look with the photos and the reference and says what to change.
+
 ## Publishing
 
 - **The repository is the source of truth.** The user tests on the live page, https://fabianwgl.github.io/colares-voxels/, so commit and push to `main` as soon as a piece of work is finished and tested. Do not let finished work sit on this machine.

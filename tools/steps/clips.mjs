@@ -1,0 +1,27 @@
+// The film clips of the README: CLIPS=tram,walk node tools/play.mjs clips   (needs ffmpeg. PACK=1 packs the frames of the last run again, PREVIEW=1 makes a sheet of four frames instead)
+import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const docs = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../docs'), FPS = 12;
+// cam: eye and target from the first to the second point, and the lens. go: before the clip. each: before every frame, t runs from 0 to 1. No cam means the camera of the game.
+const CLIPS = {
+  arrival: { sec: 5, wide: 720, colours: 96, soft: 1, cam: [[[118, 58, 560], [168, 64, 500]], [[258, 60, 352], [266, 62, 348]], .8], go: "colares.move(236.5, 93, 622.5, 3)" },
+  day: { sec: 5, wide: 480, card: 1, go: "colares.move(236.5, 93, 622.5, 3)", each: "const q = t * 4, i = Math.floor(q) % 4; S.fromDay = i; S.day = (i + 1) % 4; S.k = Math.min(.999, Math.max(0, (q % 1) * 1.5 - .3));" },
+  tram: { sec: 5, wide: 480, colours: 128, soft: 1, cam: [[[444, 99, 374], [449, 96, 373]], [[468, 91, 350], [474, 90, 350]], .8], go: "colares.move(468, 86, 361, 3); const T = A.tram; T.call?.(); T.s = T.k.stop + 88; T.v = 20; T.st = 'in'" },
+  walk: { sec: 5, wide: 480, colours: 96, soft: 1, go: "colares.move(254, 25, 439, -2.1); g.cam.hold = 0; g.cam.near = 0; g.cam.yaw = Math.PI + 2.1; window.way = [[240, 430.5], [224, 421.5], [208, 413.5], [192, 404], [176, 395]]", each: "const w = window.way; while (w.length > 1 && Math.hypot(w[0][0] - pl.p[0], w[0][1] - pl.p[2]) < 4) w.shift(); g.cam.hold = 0; g.cam.near = 0; const to = Math.PI - Math.atan2(w[0][0] - pl.p[0], w[0][1] - pl.p[2]); g.cam.yaw += Math.atan2(Math.sin(to - g.cam.yaw), Math.cos(to - g.cam.yaw)) * .05; colares.input.keys.add('KeyW')" },
+  talk: { sec: 6, wide: 640, size: [920, 518], go: "const f = A.folk[5]; f.met = false; colares.move(f.x + 4.5, f.y, f.z + 3, 3.9); g.cam.near = 1; g.cam.hold = 9", each: "g.cam.near = 1; g.cam.hold = 9; const pick = n => document.querySelectorAll('#talk button')[n]?.click(), step = (at, n, f) => { if (t >= at && window.said === n) { window.said++; f(); } }; step(.22, 0, () => colares.story.use()); step(.42, 1, () => pick(2)); step(.7, 2, () => pick(1));" },
+};
+export const view = { size: '1280x720' };
+export default async ({ js, grab, say, out, size }) => {
+  const only = process.env.CLIPS?.split(','), pre = !!process.env.PREVIEW; 
+  await js(`colares.story.seen = true; document.getElementById('go').click(); colares.g.cam.fly = null; window.requestAnimationFrame = () => 0; for (const f of colares.g.actors.folk) f.met = true; const st = document.createElement('style'); st.id = 'bare'; st.textContent = '#hud, #dev, #place, #think, #found, #acts { display: none !important }'; document.head.append(st);
+    const { mat } = await import('./js/gpu.js'), raw = colares.gpu.render; window.V = null; colares.gpu.render = s => { if (!window.V) return raw({ ...s, trace: 1, scale: 1 }); const [e, t, fy] = window.V, d = t.map((v, i) => v - e[i]), l = Math.hypot(...d), dir = d.map(v => v / l); raw({ ...s, trace: 1, scale: 1, eye: e, fy, vp: mat.mul(mat.persp(fy, s.w / s.h, .35), mat.look(e, dir)), dir, see: 0 }); };
+    window.run = async (n, f) => { for (let i = 0; i < n; i++) { f?.(); colares.step(1 / 48); if (i % 3 === 2) await colares.gpu.dev.queue.onSubmittedWorkDone(); } await colares.gpu.dev.queue.onSubmittedWorkDone(); };`);
+  for (const [name, c] of Object.entries(CLIPS)) {
+    if (only && !only.includes(name)) continue; const n = c.sec * FPS, all = "const { S, g } = colares, A = g.actors, pl = g.pl;"; const dir = `${out}/${name}`, pack = !!process.env.PACK; if (!pack) { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); }
+    if (!pack) { await size(...(c.size || [1280, 720]), c.size ? 1.5 : 1, false); if (c.card) c.cam = await js("const { POSTCARD: P } = await import('./js/world.js'); const e = P.eye, a = P.pitch * Math.PI / 180, t = [e[0] + Math.sin(P.yaw) * 100, e[1] + Math.tan(a) * 100, e[2] - Math.cos(P.yaw) * 100]; return [[e, e], [t, t], .73]");
+    const at = t => c.cam ? `window.V = ${JSON.stringify([0, 1].map(k => c.cam[k][0].map((v, i) => +(v + (c.cam[k][1][i] - v) * t).toFixed(3))).concat(c.cam[2]))};` : 'window.V = null;', tick = t => c.each ? `() => { ${all} const t = ${t}; ${c.each} }` : 'null';
+    await js(`${all} colares.input.keys.clear(); window.said = 0; colares.S.day = 1; colares.S.k = 1; document.getElementById('bare').disabled = false; ${at(0)} ${c.go}; await run(150, ${tick(0)}); if (${name === 'walk'}) { ${c.go} }`);
+    const keep = pre ? [0, .33, .66, .97].map(k => Math.floor(k * n)) : null; let k = 0; for (let i = 0; i < n; i++) { await js(`${at(i / n)} await run(4, ${tick(i / n)})`); if (!pre || keep.includes(i)) fs.writeFileSync(`${dir}/${String(k++).padStart(3, '0')}.png`, await grab()); } }
+    if (pre) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${dir}/%03d.png`, '-vf', 'scale=640:-1,tile=2x2', '-frames:v', '1', `${out}/${name}.png`]);
+    else { execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', FPS, '-i', `${dir}/%03d.png`, '-vf', `scale=${c.wide}:-1:flags=area${c.soft ? ',hqdn3d=3:2:6:6,fps=10' : ''},split[a][b];[a]palettegen=max_colors=${c.colours || 160}:stats_mode=diff[p];[b][p]paletteuse=dither=${c.soft ? 'none' : 'bayer:bayer_scale=4'}:diff_mode=rectangle`, `${docs}/${name}.gif`]); say(name, (fs.statSync(`${docs}/${name}.gif`).size / 1e6).toFixed(1), 'MB'); }
+  }
+};

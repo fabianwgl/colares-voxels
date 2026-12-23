@@ -2,11 +2,15 @@
 
 A walkable voxel model of Azenhas do Mar, the white village on the cliffs of Colares, in Sintra, Portugal. It runs in the browser with WebGPU, on desktop and touch screens, and has no dependencies or build step.
 
-![The village on its cliff in morning light](docs/village.jpg)
+**[Play it in the browser](https://fabianwgl.github.io/colares-voxels/)**
 
-| Morning | Night |
+![A flight over the sea towards the village on its cliff](docs/arrival.gif)
+
+| A walk along the sea pool | From morning to night |
 | --- | --- |
-| ![A paved street in the morning](docs/street.jpg) | ![The same street by lamplight](docs/night.jpg) |
+| ![The player walks along the promenade, seen from far above](docs/walk.gif) | ![The light over the village changes from morning to night](docs/day.gif) |
+| **The old tram to Sintra** | **Learning a word** |
+| ![The red tram stops at the school](docs/tram.gif) | ![Dona Rosa answers in Portuguese and teaches a word](docs/talk.gif) |
 
 ## Run it
 
@@ -50,6 +54,12 @@ While developing, a red restart icon in the top bar (key R) takes you back to th
 ## Publishing
 
 Every push to `main` publishes the `site` folder to GitHub Pages. On the way, `tools/stamp.mjs` writes a version into the page, and games that are still open on an older one ask the player to reload. `tools/safe-check.sh` runs before each push and stops it when something private is in the changes.
+
+## Test it
+
+`node tools/play.mjs <step>` plays the game in a hidden, muted browser and saves pictures in `tools/out`. Without a step it lists them, for example `mission`, `phone`, `people`, `bars` and `speed`. `CLIPS=tram node tools/play.mjs clips` films the clips above again. `node tools/water.mjs` walks out of every pool without a browser.
+
+Three agents for [Claude Code](https://claude.com/claude-code) know the project: a game developer, a game tester and an art director (`.claude/agents`).
 
 ## How it works
 

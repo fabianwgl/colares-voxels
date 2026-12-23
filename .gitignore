@@ -3,3 +3,6 @@ node_modules/
 
 # Reference photos and artwork, made by other people
 refs/
+
+# Pictures of test runs
+tools/out/

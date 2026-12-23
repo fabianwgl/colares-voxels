@@ -8,14 +8,6 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 
 ## Working
 
-### 20. Three agents for this project
-
-- **Asked:** a game developer, a game tester (QA) and an art director, "just these 3".
-
-### 25. Film clips in the README
-
-- **Asked:** "Add some cinematic GIFs on the GitHub README."
-
 ### 3. Reach the level of the voxel art reference
 
 - **Asked:** "I would like to get to this level of voxel art. The trees have a lot of detail and the houses have a lot of detail, but it still looks voxel."
@@ -43,6 +35,16 @@ Nothing at the moment.
 
 ## Done
 
+### 25. Film clips in the README
+
+- **Asked:** "Add some cinematic GIFs on the GitHub README."
+- **How:** five clips filmed in the game itself: the flight to the village, a walk by the sea pool, a day from morning to night, the tram, and learning a word. `CLIPS=... node tools/play.mjs clips` films them again after the look has changed.
+
+### 20. Three agents for this project
+
+- **Asked:** a game developer, a game tester (QA) and an art director, "just these 3".
+- **How:** `game-developer`, `game-tester` and `art-director` in `.claude/agents`. The tester and the art director report, and the developer changes the game. The test tools moved into `tools`, so all three can play the game by themselves.
+
 ### 24. Push everything, safely
 
 - **Asked:** "All the tests will be done directly on GitHub Pages, so make sure that we push everything there constantly." The repository is the source of truth, and everything is checked for private things before it goes out.
@@ -59,6 +61,7 @@ Nothing at the moment.
 - **Cause:** on phones up to 390 px wide the six buttons did not fit next to the tile counter and dropped to a second row.
 - **How:** the buttons now share the width that is left. The number of learned words is a small mark on the notebook.
 - **Added later:** "The restart button cannot be bottom left in the horizontal mode or any mode of mobile. Let's just put it in the top. Also, let's make the top a bit smaller." Restart is now a small red icon in the top bar, and the bar is lower. Checked from 320 to 1280 px wide.
+- **Also fixed:** on a phone held sideways, the conversation covered both people. It now sits next to them.
 
 ### 21. Stuck in the pool and in the pond before the beach
 
