@@ -290,7 +290,9 @@ struct GP { start: u32, count: u32, iter: u32, rays: u32, blend: f32, lamps: u32
 // ---------- sea ----------
 // Swell plus breakers that run in along the smoothed shore distance. Returns height, foam and slope.
 const WAVES = /* wgsl */`
-fn seaMap(p: vec2f) -> vec4f { let q = clamp(p, vec2f(0.5), vec2f(511.5, 639.5)); var s = textureSampleLevel(seaT, lin, q / vec2f(512.0, 640.0), 0.0); let e = length(p - q); s.z += e; if (e > 0.6) { s.w = 1.0; s.y += e; s.x = max(s.x - e * 0.05, 0.0); } return s; }
+fn seaMap(p: vec2f) -> vec4f { let q = clamp(p, vec2f(0.5), vec2f(511.5, 639.5)); var s = textureSampleLevel(seaT, lin, q / vec2f(512.0, 640.0), 0.0); let e = length(p - q); s.z += e;
+  if (e > 0.6) { let al = select(vec2f(1.0, 0.0), vec2f(0.0, 1.0), abs(p.x - q.x) > abs(p.y - q.y)); let w = (vn2(p * 0.03) - 0.5) * min(e, 60.0) * 0.7; var a = vec4f(0.0); for (var k = -3; k <= 3; k++) { let o = clamp(q + al * (w + f32(k) * min(e, 90.0) * 0.32), vec2f(0.5), vec2f(511.5, 639.5)); let g = textureSampleLevel(seaT, lin, o / vec2f(512.0, 640.0), 0.0); a += vec4f(min(g.x, 9.0), g.yzw) / 7.0; } let b = smoothstep(0.0, 24.0, e); s.x = mix(s.x, a.x, b); s.z = mix(s.z, a.z + e, b); s.y = mix(s.y, a.y, b) + e; s.w = 1.0; s.x = max(s.x - e * 0.05 - min(e, 50.0) * 0.08, 0.0); } // beyond the map the last row spreads sideways, or its unevenness would run out to sea as straight stripes
+  return s; }
 fn ridge(v: f32) -> f32 { return 1.0 - abs(v * 2.0 - 1.0); }
 fn churn(p: vec2f, t: f32) -> f32 { // marbled foam: warped ridges at four sizes, so no line stays whole
   let q = p + vec2f(vn2(p * 0.045 + t * 0.05), vn2(p * 0.045 + 17.0 - t * 0.04)) * 15.0; let a = ridge(vn2(q * 0.1)); let b = ridge(vn2(q * 0.25 + 5.0 + t * 0.05)); let c = ridge(vn2(q * 0.62 + 11.0 - t * 0.09)); let d = vn2(p * 1.5 + vec2f(t * 0.3, -t * 0.2));
