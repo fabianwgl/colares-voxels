@@ -12,8 +12,8 @@ export const TIME_ICON = {
 // Twelve pieces of one picture. Pieces appear when their index is in the set.
 export function panel(el, has) { if (!el.children.length) for (let k = 0; k < 12; k++) { const i = document.createElement('i'); i.style.backgroundPosition = `${k % 4 / 3 * 100}% ${(k >> 2) / 2 * 100}%`; const a = k * 2.4; i.style.setProperty('--x', `${Math.cos(a) * 46 + (k % 4 - 1.5) * 18}vw`); i.style.setProperty('--y', `${Math.sin(a) * 40 - 14}vh`); i.style.setProperty('--a', `${k % 2 ? 200 : -240}deg`); i.style.setProperty('--k', k); el.append(i); } [...el.children].forEach((i, k) => i.classList.toggle('on', has(k))); return el; }
 
-let placeT = 0, foundT = 0;
-export function toast(name, text, ms = 3600) { const p = $('place'); p.firstElementChild.textContent = name; p.lastElementChild.textContent = text; p.classList.add('on'); clearTimeout(placeT); placeT = setTimeout(() => p.classList.remove('on'), ms); }
+let placeT = 0, foundT = 0, waitT = 0;
+export function toast(name, text, ms = 3600) { clearTimeout(waitT); if ($('found').classList.contains('on')) { waitT = setTimeout(() => toast(name, text, ms), 500); return; } const p = $('place'); p.firstElementChild.textContent = name; p.lastElementChild.textContent = text; p.classList.add('on'); clearTimeout(placeT); placeT = setTimeout(() => p.classList.remove('on'), ms); }
 export function found(has, k, n) { panel($('foundPanel'), i => has(i) && i !== k); const f = $('found'); f.lastElementChild.textContent = n === 12 ? 'The panel is whole again' : `Tile ${n} of 12`; $('place').classList.remove('on'); f.classList.add('on'); setTimeout(() => panel($('foundPanel'), has), 420); clearTimeout(foundT); foundT = setTimeout(() => f.classList.remove('on'), 3400); }
 
 // ---------- sheets ----------
@@ -37,12 +37,12 @@ export function drawMap(world) { // view from straight above, light from the nor
 }
 export function mapSheet(world, me, yaw, tiles, go) {
   sheet('Map', b => {
-    const p = document.createElement('p'); p.textContent = 'Pick a place to go there. There is a lost tile inside each dashed circle.'; const m = document.createElement('div'); m.className = 'map'; const s = drawMap(world), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); m.append(c);
+    const p = document.createElement('p'); p.textContent = 'Pick a place to go there. There is a lost tile inside each dashed circle.'; const m = document.createElement('div'); m.className = 'map'; const names = document.createElement('div'); names.className = 'places'; const s = drawMap(world), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); m.append(c);
     const at = (e, x, z) => { e.style.left = `${x / world.W * 100}%`; e.style.top = `${z / world.D * 100}%`; m.append(e); return e; };
     for (const t of tiles) { const e = document.createElement('i'); e.className = t.got ? 'got' : 'area'; const keep = (v, n) => Math.min(Math.max(v, 35), n - 35); /* a whole circle, never cut by the edge */ if (t.got) at(e, t.x, t.z); else at(e, keep(t.x + Math.sin(t.i * 5.1) * 18, world.W), keep(t.z + Math.cos(t.i * 3.7) * 18, world.D)); }
-    for (const q of world.places) { const e = document.createElement('button'), l = document.createElement('span'); l.textContent = q.n; e.append(l); e.title = q.t; e.onclick = () => go(q); at(e, Math.min(Math.max(q.x, 60), world.W - 74), q.z); }
-    const e = at(document.createElement('i'), me[0], me[2]); e.className = 'me'; e.style.transform = `translate(-50%, -50%) rotate(${yaw}rad)`; b.append(p, m);
-    const set = [], done = []; for (const q of m.querySelectorAll('button')) { const r = q.firstElementChild.getBoundingClientRect(); set.push({ q, x0: r.left, x1: r.right, y: r.top, h: r.height + 4 }); } // labels that would cover each other step down
+    for (const [i, q] of world.places.entries()) { const e = document.createElement('button'), l = document.createElement('span'), r = document.createElement('button'); r.append(Object.assign(document.createElement('b'), { textContent: i + 1 }), q.n); r.onclick = () => go(q); names.append(r); l.dataset.n = i + 1; l.textContent = q.n; e.append(l); e.title = q.t; e.onclick = () => go(q); at(e, Math.min(Math.max(q.x, 60), world.W - 74), q.z); }
+    const e = at(document.createElement('i'), me[0], me[2]); e.className = 'me'; e.style.transform = `translate(-50%, -50%) rotate(${yaw}rad)`; b.append(p, m, names); // low screens show numbers on the map and the names next to it
+    const M = m.getBoundingClientRect(), me0 = e.getBoundingClientRect(), set = [], done = [{ x0: me0.left, x1: me0.right, y: me0.top, h: me0.height }]; for (const q of m.querySelectorAll('button')) { let r = q.firstElementChild.getBoundingClientRect(); const dx = Math.max(0, M.left - r.left) - Math.max(0, r.right - M.right); if (dx) { q.style.marginLeft = `${dx}px`; r = q.firstElementChild.getBoundingClientRect(); } set.push({ q, x0: r.left, x1: r.right, y: r.top, h: r.height + 4 }); } // labels that would cover each other step down
     for (const l of set.sort((u, v) => u.y - v.y)) { const y0 = l.y; for (let k = 0; k < 8; k++) { const c = done.find(o => l.x0 < o.x1 + 2 && l.x1 > o.x0 - 2 && l.y < o.y + o.h && l.y + l.h > o.y); if (!c) break; l.y = c.y + c.h; } done.push(l); if (l.y !== y0) l.q.style.marginTop = `${l.y - y0}px`; }
   });
 }

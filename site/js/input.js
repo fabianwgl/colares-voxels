@@ -23,10 +23,14 @@ export class Input {
     const up = e => { if (this.joy?.id === e.pointerId) { this.joy = null; this.show(); } this.eyes.delete(e.pointerId); this.pinch = 0; };
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) view.addEventListener(n, up);
     view.addEventListener('wheel', e => { if (!this.enabled) return; e.preventDefault(); this.zoom *= Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 16 : 1))) * (e.ctrlKey ? .008 : .0016)); }, { passive: false });
+    // Browsers send no click for a second finger, so buttons would be dead while a thumb rests on the screen: tap them here. A click that comes after all is dropped, so one tap never counts twice.
+    const taps = new Map(); let done = -1e9; addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; done = -1e9; for (const t of taps.values()) t.more = true; taps.set(e.pointerId, { b: e.target.closest?.('button'), more: taps.size > 0 }); }, true);
+    addEventListener('pointercancel', e => taps.delete(e.pointerId), true); addEventListener('pointerup', e => { const t = taps.get(e.pointerId), b = t?.b; taps.delete(e.pointerId); if (!t?.more || !b || b === jump || !b.isConnected || !b.contains(document.elementFromPoint(e.clientX, e.clientY))) return; done = performance.now(); b.click(); }, true);
+    addEventListener('click', e => { if (e.isTrusted && performance.now() - done < 600) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     jump.addEventListener('pointerdown', e => { e.preventDefault(); this.jump = true; if (e.pointerType !== 'mouse' && !this.touch) { this.touch = true; on.touch?.(); } }); jump.addEventListener('click', () => { this.jump = true; }); jump.addEventListener('contextmenu', e => e.preventDefault());
   }
   clear() { this.keys.clear(); this.joy = null; this.eyes.clear(); this.pinch = 0; this.show(); }
-  show() { const j = this.joy, s = this.stick; s.classList.toggle('on', !!j); if (!j) { s.style.transform = ''; s.firstElementChild.style.transform = ''; return; } const d = Math.hypot(j.dx, j.dy), k = Math.min(1, this.R / Math.max(d, 1)); s.style.transform = `translate(${j.x - 60}px, ${j.y - 60}px)`; s.firstElementChild.style.transform = `translate(${j.dx * k}px, ${j.dy * k}px)`; s.classList.toggle('run', d > this.R * 1.12); }
+  show() { const j = this.joy, s = this.stick; s.classList.toggle('on', !!j); if (!j) { s.classList.remove('run'); s.style.transform = ''; s.firstElementChild.style.transform = ''; return; } const d = Math.hypot(j.dx, j.dy), k = Math.min(1, this.R / Math.max(d, 1)); s.style.transform = `translate(${j.x - 60}px, ${j.y - 60}px)`; s.firstElementChild.style.transform = `translate(${j.dx * k}px, ${j.dy * k}px)`; s.classList.toggle('run', d > this.R * 1.12); }
   gamepad() { try { for (const p of navigator.getGamepads?.() || []) if (p && p.connected && p.axes.length >= 2) return p; } catch { /* blocked by the frame */ } return null; }
   read(yaw, dt) {
     let sx = 0, sy = 0, run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'); for (const k of this.keys) { const m = MOVE[k]; if (m) { sx += m[0]; sy += m[1]; } }

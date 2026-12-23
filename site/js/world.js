@@ -36,7 +36,7 @@ const PADS = [
   { p: box4(240, 353, 278, 370), y: 55, top: 'COBBLE', side: 'WHITE' }, { p: box4(236, 369, 294, 386), y: 46, top: 'PAVE', side: 'STONE' },
   { p: box4(297, 332, 322, 356), y: 56, top: 'COBBLE', side: 'WHITE' }, { p: [[330, 380], [394, 380], [394, 408], [350, 406], [334, 396]], y: 56, top: 'LAWN', side: 'STONE' },
   { p: DECK, y: 38, top: 'PAVE', side: 'STONEF', n: 'deck' },
-  { p: box4(358, 126, 412, 184), y: 116, top: 'CALC', side: 'WHITE' }, { p: box4(456, 358, 506, 392), y: 86, top: 'COBBLE', side: 'WHITE' },
+  { p: box4(358, 126, 412, 184), y: 116, top: 'CALC', side: 'WHITE' }, { p: box4(456, 358, 506, 392), y: 86, top: 'COBBLE', side: 'WHITE' }, { p: [[468, 351], [480, 353], [480, 358], [468, 358]], y: 86, top: 'COBBLE', side: 'WHITE' }, /* up to the rails, no ditch at the stop */
   { p: box4(398, 298, 444, 328), y: 81, top: 'COBBLE', side: 'STONE' }, { p: [[208, 617], [246, 613], [262, 622], [252, 640], [206, 640]], y: 93, top: 'PATH', side: 'ROCK2' },
 ];
 // Streets: centre line [x, z, y], half width, top, side, soft shoulders.
