@@ -10,7 +10,7 @@ for (const lane of [...ROADS, ...MORE]) {
     const line = back ? [...mid].reverse() : mid, stops = new Map(); let ok = 0, n = 0, around = 0, middle = false; const stuck = [];
     for (let k = 0; k < LINES; k++) {
       const off = (k / (LINES - 1) * 2 - 1) * (lane.r - 1.1), p = line.map((q, i) => { const a = line[Math.max(0, i - 2)], b = line[Math.min(line.length - 1, i + 2)], dx = b[0] - a[0], dz = b[1] - a[1], l = H(dx, dz) || 1; return [q[0] - dz / l * off, q[1] + dx / l * off, q[2]]; });
-      let y = Math.round(p[0][2]) - 1, pl = null; for (let u = 0; u < 5 && !pl; u++) { const t = new Player(w, p[0][0], y + u + .01, p[0][1]); if (!t.hit(...t.p)) pl = t; } if (!pl) continue; n++;
+      let y = Math.round(p[0][2]) - 1, pl = null; for (let u = 0; u < 3 && !pl; u++) { const t = new Player(w, p[0][0], y + u + .01, p[0][1]); if (!t.hit(...t.p)) pl = t; } if (!pl || w.lock[(p[0][1] | 0) * w.W + (p[0][0] | 0)] === 7) continue; n++; // house ground is not part of the street
       const passed = i => { const a = p[i - 1], b = p[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = H(dx, dz) || 1, ux = pl.p[0] - p[i][0], uz = pl.p[2] - p[i][1]; return Math.abs(pl.p[1] - p[i][2]) < 3 && (ux * dx + uz * dz) / l > 0 && Math.abs(ux * dz - uz * dx) / l < lane.r; };
       const start = [...pl.p], walk = steer => {
         pl = new Player(w, ...start); let i = 0, best = 0, still = 0, side = 0, turn = 1, tries = 0; const inp = { x: 0, z: 0, run: false, jump: false };
