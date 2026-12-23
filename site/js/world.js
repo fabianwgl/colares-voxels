@@ -75,7 +75,7 @@ export const PLACES = [
   { n: 'Rua da Falésia', t: 'White houses in a row over the drop', x: 262, z: 326, r: 36 },
   { n: 'Ponta', t: 'The tip of the headland', x: 172, z: 316, r: 26 },
   { n: 'Capela', t: 'The blue-edged chapel and its bandstand', x: 384, z: 156, r: 36 },
-  { n: 'Escola', t: 'The village school with the round porch', x: 458, z: 374, r: 30 },
+  { n: 'Escola', t: 'The house with the round porch, by the tracks', x: 458, z: 374, r: 30 },
   { n: 'Vinhas de Colares', t: 'Vines planted straight into the sand', x: 470, z: 118, r: 44 },
   { n: 'Trilho da Arriba', t: 'The cliff path north', x: 154, z: 190, r: 36 },
 ];

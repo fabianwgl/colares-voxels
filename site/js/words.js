@@ -16,7 +16,7 @@ export const FOLK = [
   { name: 'Sr. Manuel', id: 'man', x: 440, z: 120, y: 117, yaw: -2.2, teaches: ['sol', 'bilhete'], say: ['Estas vinhas crescem na {areia}.', 'Do trilho vê-se o {mar} todo.'] },
   { name: 'Dona Rosa', id: 'lady', x: 260, z: 374, yaw: .2, teaches: ['azulejo', 'por favor'], say: ['{Boa tarde|boa tarde}! Esta é a azenha.', 'Há um {azulejo} junto às mós.'] },
   { name: 'Leonor', id: 'girl', road: 'valley road', y: 77, teaches: ['bilhete', 'obrigado'], say: ['Corre comigo até ao {mar}!', 'Ao pé da {escola} há um {azulejo}.'] },
-  { name: 'Sr. Tomás', id: 'man', road: 'plateau street', y: 114, teaches: ['degraus', 'onde'], say: ['{Boa tarde|boa tarde}! Que {sol}!', 'Na ponta, o pôr do {sol} é outro.'] },
+  { name: 'Sr. Tomás', id: 'man', road: 'plateau street', y: 114, teaches: ['degraus', 'onde'], say: ['{Boa tarde|boa tarde}! Que {sol}!', 'Na ponta, o pôr do {sol} é outra coisa.'] },
   { name: 'Sr. Alberto', id: 'guarda', x: 478, z: 358, y: 86, yaw: Math.PI, teaches: ['paragem', 'cuidado'], say: ['{Cuidado|cuidado} com o {elétrico}!', 'Esta {paragem} é a última.'] },
 ];
 export const GUARD = 8;

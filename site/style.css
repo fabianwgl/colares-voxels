@@ -54,6 +54,7 @@ body:not(.play) #hud, body:not(.play) #jump, body:not(.play) #stick { opacity: 0
 
 #place { position: absolute; left: 50%; top: calc(70px + var(--t)); width: min(90vw, 620px); transform: translate(-50%, -8px); text-align: center; color: #fff; pointer-events: none; opacity: 0; transition: opacity .5s, transform .5s; text-shadow: 0 1px 3px rgba(8, 26, 60, .8), 0 2px 22px rgba(8, 26, 60, .75); }
 #place.on { opacity: 1; transform: translate(-50%, 0); }
+body:has(#talk:not([hidden])) #place { opacity: 0; transition-duration: .15s; }
 #place strong { display: block; font: 400 clamp(30px, 6vmin, 50px)/1.1 "Yeseva One", Georgia, serif; }
 #place span { font-weight: 600; }
 #found { position: absolute; left: 50%; top: calc(72px + var(--t)); transform: translate(-50%, -16px) scale(.94); display: grid; justify-items: center; gap: 8px; padding: 12px 12px 10px; background: var(--glaze); border-radius: 8px; box-shadow: 0 12px 40px rgba(8, 26, 60, .4); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
