@@ -6,6 +6,7 @@ import { M } from './materials.js';
 import { ROADS, curve, h2 } from './world.js';
 import { country } from './land.js';
 import { PACE, layLine, climb, soften } from './line.js';
+import { words, wide } from './font.js';
 
 const { hypot, atan2, min, max, abs, floor, round, sqrt, sin, cos, sign, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const STOP = [466, 86, 357]; // where people wait
@@ -30,7 +31,7 @@ export function layTrack(world) {
   const wx = -100, wz = 500, wn = 310, wm = 170, wD = new Float32Array(wn * wm).fill(999), wY = new Float32Array(wn * wm); for (let i = inside + 420; i < n; i += 6) { const [x, z] = p[i], a = floor((x - wx) / 16), b = floor((z - wz) / 16); for (let v = -21; v <= 21; v++) for (let u = -21; u <= 21; u++) { const A = a + u, B = b + v; if (A < 0 || B < 0 || A >= wn || B >= wm) continue; const d = hypot(wx + A * 16 + 8 - x, wz + B * 16 + 8 - z), k = B * wn + A; if (d < wD[k]) { wD[k] = d; wY[k] = s[i]; } } }
   const valley = (x, z) => { const A = floor((x - wx) / 16), B = floor((z - wz) / 16); return A < 0 || B < 0 || A >= wn || B >= wm ? null : [wD[B * wn + A], wY[B * wn + A]]; };
   let stop = 0; while (p[stop][0] < STOP[0]) stop++;
-  return { n, far, stops, valley, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
+  return { n, p, y: s, far, stops, valley, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
 }
 
 // Rails, ballast, masts and the overhead wire. `put(name, matrix, outside)` and `wire(a, b)` place them.
@@ -41,9 +42,6 @@ export function dressTrack(tr, put, wire) {
 }
 
 // ---------- models ----------
-const FONT = { A: '01110100011000111111100011000110001', C: '01111100001000010000100001000001111', D: '11110100011000110001100011000111110', E: '11111100001000011110100001000011111', G: '01111100001000010011100011000101111', I: '111010010010010010111', L: '10000100001000010000100001000011111', M: '10001110111010110101100011000110001', N: '10001110011010110011100011000110001', O: '01110100011000110001100011000101110', P: '11110100011000111110100001000010000', R: '11110100011000111110101001001010001', S: '01111100001000001110000010000111110', T: '11111001000010000100001000010000100', 3: '11110000010000101110000010000111110', É: '11111100001000011110100001000011111', ' ': '000000000000000000000' };
-const words = (text, put) => { let x = 0; for (const ch of text) { const f = FONT[ch], w = f.length / 7; for (let y = 0; y < 7; y++) for (let i = 0; i < w; i++) if (f[y * w + i] === '1') put(x + i, 6 - y); if (ch === 'É') { put(x + 2, 8); put(x + 3, 9); } x += w + 1; } return x - 1; };
-export const wide = text => words(text, () => {});
 
 export function buildTram(add) {
   const U = .125, C = 32, RED = M.TRAMR, REDD = M.TRAMRD, CRM = M.TRAMC, FR = M.TRAMW;

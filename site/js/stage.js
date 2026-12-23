@@ -17,11 +17,11 @@ export function mixTime(a, b, k) { // blend every value, keep the light directio
 
 // ---------- instances grouped by model ----------
 export class Batch {
-  constructor(cat) { this.cat = cat; this.l = new Map(); this.data = new Float32Array(16 * 512); this.groups = []; this.count = 0; }
-  clear() { for (const e of this.l.values()) e.n = 0; }
+  constructor(cat) { this.cat = cat; this.l = new Map(); this.data = new Float32Array(16 * 512); this.groups = []; this.count = 0; this.org = [0, 0, 0]; } // org: everything is placed relative to it
+  clear(org = [0, 0, 0]) { this.org = org; for (const e of this.l.values()) e.n = 0; }
   put(name, m, tint, mode = 0, shadow = true, key = name) {
     const c = this.cat[name]; let e = this.l.get(key); if (!e) this.l.set(key, e = { c, n: 0, d: new Float32Array(16 * 8), shadow }); if ((e.n + 1) * 16 > e.d.length) { const g = new Float32Array(e.d.length * 2); g.set(e.d); e.d = g; }
-    const d = e.d, k = e.n++ * 16, s = c.s, o = c.o; for (let r = 0; r < 3; r++) { const a = m[r * 4] * s, b = m[r * 4 + 1] * s, z = m[r * 4 + 2] * s; d[k + r * 4] = a; d[k + r * 4 + 1] = b; d[k + r * 4 + 2] = z; d[k + r * 4 + 3] = m[r * 4 + 3] - a * o[0] - b * o[1] - z * o[2]; }
+    const d = e.d, k = e.n++ * 16, s = c.s, o = c.o; for (let r = 0; r < 3; r++) { const a = m[r * 4] * s, b = m[r * 4 + 1] * s, z = m[r * 4 + 2] * s; d[k + r * 4] = a; d[k + r * 4 + 1] = b; d[k + r * 4 + 2] = z; d[k + r * 4 + 3] = m[r * 4 + 3] - this.org[r] - a * o[0] - b * o[1] - z * o[2]; }
     d[k + 12] = tint ? tint[0] : 1; d[k + 13] = tint ? tint[1] : 1; d[k + 14] = tint ? tint[2] : 1; d[k + 15] = mode;
   }
   build() { let n = 0; for (const e of this.l.values()) n += e.n; if (n * 16 > this.data.length) this.data = new Float32Array(n * 24); this.groups.length = 0; let f = 0; for (const e of this.l.values()) if (e.n) { this.data.set(e.d.subarray(0, e.n * 16), f * 16); this.groups.push({ model: e.c, first: f, count: e.n, shadow: e.shadow, box: e.box, far: e.far, land: e.land }); f += e.n; } this.count = n; return this; }

@@ -95,7 +95,7 @@ export class Actors {
   }
 
   draw(b, g) {
-    b.clear(); const { pl, cam, night, still } = g, t = this.t, h = this.hero, eye = cam.eye, near = (x, z, r) => hypot(x - eye[0], z - eye[2]) < r || hypot(x - pl.p[0], z - pl.p[2]) < r; // the camera can be far behind the walker
+    b.clear(g.org); const { pl, cam, night, still } = g, t = this.t, h = this.hero, eye = cam.eye, near = (x, z, r) => hypot(x - eye[0], z - eye[2]) < r || hypot(x - pl.p[0], z - pl.p[2]) < r; // the camera can be far behind the walker
     // walker
     const q = { x: pl.p[0], y: pl.vy, z: pl.p[2], yaw: pl.yaw, ph: h.ph, amp: h.amp, hy: h.hy, hp: h.hp, lean: clamp(pl.speed / 22, 0, 1) * .24 * (pl.ground ? 1 : .4), crouch: h.land * .55, br: h.amp < .1 ? sin(t * 2.1) * .035 : 0 };
     if (pl.water) { const mv = clamp(pl.speed / 7, 0, 1), sf = pl.surface(this.wave || 0); q.y = sf - 3.5 + mv * 2.2 + sin(t * 2.4) * .12; q.pitch = mv * 1.15; q.hp = -mv * .8; q.lean = 0; q.br = 0; q.amp = 0; q.legL = sin(t * 9) * .45; q.legR = -q.legL; q.armL = mv > .4 ? [t * 5.5 % 6.283, -.15] : [-.5 + sin(t * 3) * .3, -1.25]; /* front crawl: over the water to the front, back under it */ q.armR = mv > .4 ? [(t * 5.5 + PI) % 6.283, .15] : [-.5 - sin(t * 3) * .3, 1.25]; }

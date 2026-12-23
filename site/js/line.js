@@ -1,15 +1,15 @@
 // The line from Azenhas do Mar to Sintra: how fast the tram runs, where it goes, how high, and where it stops.
 // The real line is 13.6 km long. This one keeps its order of places and its broad bends at about one sixth of the length.
 // All lengths are world voxels of 0.3 m, times are seconds. x points east, z points south.
-export const PACE = { speed: 25, curve: 16, start: 2.8, brake: 3.4 }; // top speed, speed in tight bends, how it pulls away and slows down
+export const PACE = { speed: 22, curve: 16, start: 2.8, brake: 3.4 }; // top speed, speed in tight bends, how it pulls away and slows down
 // Every stretch leads to the next stop. `k` makes a stretch longer or shorter: the places after it move along.
 // `via` are the bends on the way, measured from the stop before. `y` is the height of the rails (the sea lies at 14).
 export const LEGS = [
-  { to: 'Praia das Maçãs', y: 38, wait: 9, via: [[82, 1], [122, 23], [142, 67], [140, 129], [118, 213], [72, 303], [12, 385], [-42, 463], [-58, 537], [-40, 611], [-2, 679], [20, 716]] },
+  { to: 'Praia das Maçãs', y: 38, wait: 9, via: [[82, 1], [122, 23], [142, 67], [140, 129], [118, 213], [66, 303], [-20, 378], [-78, 443], [-92, 512], [-70, 583], [-28, 653], [20, 716]] },
   { to: 'Pinhal', y: 60, wait: 0, via: [[40, 72], [44, 150], [0, 240], [-46, 320], [-60, 410], [-46, 490], [-40, 540]] },
   { to: 'Banzão', y: 46, wait: 8, via: [[20, 90], [80, 180], [180, 280], [290, 390], [380, 500], [450, 600], [500, 670]] },
-  { to: 'Colares', y: 50, wait: 9, via: [[50, 60], [110, 104], [180, 140], [250, 190], [330, 240]] },
-  { to: 'Galamares', y: 64, wait: 7, via: [[80, 44], [170, 60], [270, 40], [360, -20], [450, -100], [560, -160], [660, -170], [760, -130], [860, -60], [960, 0], [1020, 26]] },
+  { to: 'Colares', y: 50, wait: 9, k: 1.35, via: [[50, 60], [110, 104], [180, 140], [250, 190], [330, 240]] },
+  { to: 'Galamares', y: 64, wait: 7, k: 1.3, via: [[80, 44], [170, 60], [270, 40], [360, -20], [450, -100], [560, -160], [660, -170], [760, -130], [860, -60], [960, 0], [1020, 26]] },
   { to: 'Ponte Redonda', y: 76, wait: 0, via: [[80, 26], [170, 36], [270, 10], [390, -6], [500, 8], [600, -20], [690, -76], [725, -100]] },
   { to: 'Ribeira de Sintra', y: 90, wait: 9, via: [[70, -36], [160, -72], [260, -76], [360, -46], [440, -8], [480, 10]] },
   { to: 'Monte Santos', y: 122, wait: 6, via: [[80, 24], [150, 0], [180, -70], [162, -150], [182, -230], [250, -276], [340, -276], [382, -262]] },
