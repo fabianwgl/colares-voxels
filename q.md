@@ -61,7 +61,7 @@ Nothing at the moment.
 - **Cause:** on phones up to 390 px wide the six buttons did not fit next to the tile counter and dropped to a second row.
 - **How:** the buttons now share the width that is left. The number of learned words is a small mark on the notebook.
 - **Added later:** "The restart button cannot be bottom left in the horizontal mode or any mode of mobile. Let's just put it in the top. Also, let's make the top a bit smaller." Restart is now a small red icon in the top bar, and the bar is lower. Checked from 320 to 1280 px wide.
-- **Also fixed:** on a phone held sideways, the conversation covered both people. It now sits next to them.
+- **Also fixed:** on a phone held sideways, the conversation covered both people. It now sits next to them, and the camera moves so that both faces stay free.
 
 ### 21. Stuck in the pool and in the pond before the beach
 
