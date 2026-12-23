@@ -62,6 +62,11 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Live, first version:** 14 people along the line and 6 to 9 on board, different on each ride. A talk through the window lasts about 20 seconds in slow motion, a line in the bubble shows the time that is left, and the talk ends by itself when the tram is too far away.
 - **Next:** the same checks as for item 28.
 
+### 30. The tram trembles during the ride
+
+- **Asked:** "The tram is always trembling, like the colors are always moving. It feels very weird. When the tram stops, the shivering stops. Don't make it shiver, please. Just make it a smooth ride."
+- **Now:** the developer of the ride works on this before anything else.
+
 ## Open
 
 Nothing at the moment.
