@@ -47,7 +47,7 @@ export class Street {
   update(dt, real, tram, car, day, keep, ev) {
     this.t += dt; const c = cos(tram.yaw), s = sin(tram.yaw); let best = null, bd = 1e9;
     for (const p of this.l) {
-      if (p.st === 'off' || abs(p.s - tram.s) > 340) { p.along = 1e9; continue; } const a = p.at, me = p === keep, L = p.walk || 0;
+      if (p.st === 'off' || abs(p.s - tram.s) > 340) { p.along = 1e9; p.bye = 0; p.saying = null; continue; } const a = p.at, me = p === keep, L = p.walk || 0;
       // to and fro, unless the tram comes by
       const dx = p.x - tram.x, dz = p.z - tram.z; p.side = dx * c - dz * s; p.along = dx * s + dz * c - car.z; const close = me || p.bye > 0 || p.along > -25 && p.along < 52; let walk = 0;
       if (L && !close) { p.u += p.way * dt * 2.6 / L; if (p.u > 1 || p.u < 0) { p.u = clamp(p.u, 0, 1); p.way = -p.way; } walk = 1; }
@@ -65,7 +65,7 @@ export class Street {
   }
   // Somebody says goodbye: `late` when the tram has carried the player away. After that they are busy again until the next ride past them.
   bye(p, late) { const l = late ? LINES.late : LINES.bye; p.saying = l[floor(Math.random() * l.length)]; p.bye = 3.4; p.wave = 3; p.gone = 1; }
-  get byeing() { return this.l.find(p => p.bye > 0 && p.along > -70) || null; }
+  get byeing() { return this.l.find(p => p.bye > 0 && abs(p.along) < 70) || null; }
   head(p) { return [p.x, p.y + 6.6 * big(p) + .2, p.z]; }
   draw(b, tram) {
     const t = this.t; for (const p of this.l) {
