@@ -13,7 +13,7 @@ export const WORDS = {
 export const FOLK = [
   { name: 'Sr. Joaquim', id: 'man', x: 190, z: 401, yaw: -.7, teaches: ['areia', 'gato'], say: ['O {mar} hoje está calmo.', 'Vi um {azulejo} na borda da piscina.'] },
   { name: 'Dona Amélia', id: 'lady', road: 'terrace lane', y: 79, teaches: ['escola', 'elétrico'], say: ['{Cuidado|cuidado} com os {degraus}!', 'O vento levou doze {azulejos|azulejo}.'] },
-  { name: 'Inês', id: 'girl', x: 374, z: 165, yaw: .5, teaches: ['boa tarde', 'escola'], say: ['Do coreto vê-se o {mar}.', 'Há um {azulejo} atrás da capela.'] },
+  { name: 'Inês', id: 'girl', x: 374, z: 165, yaw: .5, teaches: ['boa tarde', 'escola'], say: ['Do coreto vê-se o {mar}.', 'Há um {azulejo} em frente à capela.'] },
   { name: 'Duarte', id: 'surfer', x: 233, z: 484, yaw: -1.4, teaches: ['elétrico', 'mar'], say: ['Hoje o {mar} tem boas ondas!', 'Mais a sul, na {areia}, brilha um {azulejo}.'] },
   { name: 'Sr. Manuel', id: 'man', x: 440, z: 120, y: 117, yaw: -2.2, teaches: ['sol', 'bilhete'], say: ['Estas vinhas crescem na {areia}.', 'Do trilho vê-se o {mar} todo.'] },
   { name: 'Dona Rosa', id: 'lady', x: 260, z: 374, yaw: .2, teaches: ['azulejo', 'por favor'], say: ['{Boa tarde|boa tarde}! Esta é a azenha.', 'Há um {azulejo} junto às mós.'] },
