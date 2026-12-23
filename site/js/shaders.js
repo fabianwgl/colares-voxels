@@ -237,7 +237,7 @@ fn shadeModel(i: VO, w: vec3f) -> vec4f {
     let c = amb + f.sunc.rgb * (shade * 0.44 + back * 0.14) * mix(1.0, 0.5, f.sun.w); return vec4f(mix(c, sky(v), clamp(i.t.x + smoothstep(2000.0, 9000.0, L) * 0.55, 0.0, 1.0)), L); }
   var s: Surf; s.m = m; s.n = i.n; s.p = i.wp; s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p)), d, 1.0 - smoothstep(0.5, 2.0, px)) * i.t.rgb * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
   let B = mats[m * 2u + 1u]; if (i.t.w < 0.0) { s.alb = turf(s.alb, u32(B.x + 0.5), i.lp * -i.t.w, d, px * -i.t.w); }
-  s.amb = ambient(i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0, u32(B.x + 0.5) == 12u);
+  s.amb = ambient(i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let pt = u32(B.x + 0.5); var em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0, pt == 12u); if (pt == 8u && B.z > 0.5) { em = vec3f(1.0, 0.62, 0.26) * f.gnd.w * 0.55; } /* lit windows, as warm as in the village */
   return vec4f(haze(lit(s) + em, i.wp), L);
 }
 `;
