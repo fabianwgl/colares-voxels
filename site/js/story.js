@@ -1,6 +1,6 @@
 // The way back to Lisbon: talking to people, learning words, and the steps that lead to the tram.
 import { WORDS, FOLK, GUARD, LINES, REPLIES, THOUGHTS, parse, now } from './words.js';
-import { $, toast, sheet, shut, sheetOpen } from './ui.js';
+import { $, toast, sheet, shut, sheetOpen, sure } from './ui.js';
 import { STOP } from './tram.js';
 
 const { hypot, min, floor, random } = Math, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -52,7 +52,7 @@ export class Story {
   key(c) { if (c === 'KeyF' || c === 'Enter' && !this.view) { this.use(); return true; } if (c === 'KeyZ') { this.look(); return true; } if (c === 'KeyB') { this.book(); return true; } const n = /^(?:Digit|Numpad)([1-9])$/.exec(c); if (n && this.view) { this.view[n[1] - 1]?.(); return true; } if (c === 'Escape' && this.view) { this.close(); return true; } return false; }
 
   // ---------- notebook ----------
-  book() { sheet('My notebook', b => { const n = this.known.size; b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); const l = el('dl', 'words'); for (const k of this.known) { l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); } b.append(l); if (this.step || n) { const r = el('button', 'plain', 'Start the story again'); r.onclick = () => { shut(); this.restart(); this.count(); this.S.replay?.(); }; b.append(r); } }); }
+  book() { sheet('My notebook', b => { const n = this.known.size; b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); const l = el('dl', 'words'); for (const k of this.known) { l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); } b.append(l); if (this.step || n) b.append(sure('Start the story again', n ? `The story goes back to the beginning, and your notebook will be empty (${n} ${n === 1 ? 'word' : 'words'}). Start again?` : 'The story goes back to the beginning. Start again?', 'Start again', 'Keep playing', () => { shut(); this.restart(); this.count(); this.S.replay?.(); })); }); }
 
   // ---------- a closer look at a cat ----------
   look() { const c = this.peek ? null : this.cat; this.peek = c || null; }

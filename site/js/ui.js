@@ -22,6 +22,12 @@ export const sheetOpen = () => !$('sheet').hidden;
 export function sheet(title, build, shut) { opener = document.activeElement; $('sheetTitle').textContent = title; const b = $('sheetBody'); b.replaceChildren(); $('sheet').hidden = false; build(b); b.scrollTop = 0; onShut = shut; $('shut').focus({ preventScroll: true }); }
 export function shut() { if (!sheetOpen()) return; $('sheet').hidden = true; $('sheetBody').replaceChildren(); opener?.blur?.(); onShut?.(); }
 
+// A button that erases something asks once more. The safe answer has the focus, so a second Enter keeps everything.
+export function sure(label, text, yes, no, fn) {
+  const make = (tag, cls, t) => Object.assign(document.createElement(tag), { className: cls, textContent: t }), box = make('div', 'sure', ''), first = make('button', 'plain', label), q = make('p', '', text), y = make('button', 'plain erase', yes), n = make('button', 'plain', no);
+  first.onclick = () => { box.replaceChildren(q, n, y); n.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' }); }; n.onclick = () => { box.replaceChildren(first); first.focus({ preventScroll: true }); }; y.onclick = fn; q.setAttribute('role', 'alert'); box.append(first); return box;
+}
+
 let mapImg = null; const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 export function drawMap(world) { // view from straight above, light from the north west
   if (mapImg) return mapImg; const { W, H, D, vox, top, seaOk, coastDist, SEA } = world, c = document.createElement('canvas'); c.width = W; c.height = D; const g = c.getContext('2d'), im = g.createImageData(W, D), d = im.data, hs = new Uint8Array(W * D), RGB = MATS.map(m => hex(m.hex));
@@ -43,7 +49,7 @@ export function mapSheet(world, me, yaw, tiles, go) {
 export function panelSheet(has, n, reset) {
   sheet(n === 12 ? 'The panel is whole' : 'The lost panel', b => {
     b.append(panel(Object.assign(document.createElement('div'), { className: 'panel big' }), has)); const p = document.createElement('p'); p.textContent = n === 12 ? 'All twelve tiles are back in place. The village is yours to wander, try it at sunset or by lamplight.' : n ? `${n} of 12 tiles found. Look for a slow golden glow, or ask the people you meet.` : 'The old panel has lost all of its tiles. Look for a slow golden glow, or ask the people you meet.'; b.append(p);
-    if (n) { const r = document.createElement('button'); r.className = 'plain'; r.textContent = 'Scatter the tiles again'; r.onclick = () => { shut(); reset(); }; b.append(r); }
+    if (n) b.append(sure('Scatter the tiles again', `You have found ${n} of 12 tiles. Start looking for all of them again?`, 'Scatter them', 'Keep my tiles', () => { shut(); reset(); }));
   });
 }
 export function helpSheet(touch, info) {

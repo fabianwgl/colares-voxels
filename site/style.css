@@ -168,3 +168,4 @@ body.touch #stick.on { opacity: 1; }
 @media (max-height: 460px) { #title h1 { font-size: 72px; } #place { top: calc(56px + var(--t)); } #hud { --h: 36px; } }
 @media (prefers-reduced-motion: reduce) { .panel i.on, body:not(.loading) #loadPanel i, #goal.new { animation: none; } #place, #found, #title { transition: none; } }
 #load.stop p { max-width: 46ch; text-align: center; font-weight: 400; color: var(--ink); font-size: 1.06rem; -webkit-user-select: text; user-select: text; }
+.sure { display: flex; flex-wrap: wrap; gap: 10px; } #sheetBody .sure p { flex: 1 0 100%; margin: 0; font-weight: 600; } .erase { color: #a3291b; box-shadow: inset 0 0 0 2px rgba(163, 41, 27, .5); } /* asks before something is erased */
