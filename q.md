@@ -14,7 +14,7 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Reference:** `refs/style/voxel-target.png`
 - **What it shows:** ragged leaf clusters in two or three greens with specks of blossom, very rough rock, and layered house fronts with cornices, arcades, balustrades, shutters and tiled roofs.
 - **Built:** houses now have tiled porch roofs, coloured corners, bands between the floors, round gable windows, climbing plants, washing, roof windows and roof terraces with a vine (`site/js/extras.js`). Rock has cracks, pits, dark hollows and pale edges, in the greyer brown of the photos.
-- **Built, not merged yet:** detailed houses in the country near the village, on the branch `worktree-agent-a466a962754e0eaec` (`faa63ea`). Measure the frame time first. Handover: `tools/out/handover/country-houses.md`.
+- **Also built:** detailed houses in the country near the village.
 - **Left:** the houses further out, garden walls and hedges.
 
 ### 4. The tram mission, as the new start of the game
@@ -35,9 +35,10 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Asked:** a game tester tries the whole game and keeps all observations in `tester-observations.md`. When that is finished, a game developer works on them, and an art director on those that concern the look. Later: "feel free to spawn 5 more agents to work on this until 20:10" (23 December 2026), then "keep 5 agents working constantly until 20:09" and "push it to 10 agents until 20:09". After that: "orchestrate 2 agents and continue the work on this until the game-tester is satisfied".
 - **Tested:** 38 findings from three testers, some of them overlapping.
 - **Live:** all fixes for the camera, phones, map, tram stop, texts, story, cliffs, beach, plants, stop sign, film and saves (O1 to O6, O8, O9, O11 to O20, O22, O24 to O28, P1 to P7, W1, W2).
-- **Built, not merged yet:** playing with a gamepad (O10) and solid rowing boats (W3), on the branch `worktree-agent-a8e1c280bb35b1be0`. Handover: `tools/out/handover/gamepad-boats.md`.
-- **Left:** the title that touches the hat on a phone held sideways (O21, patch and directions in `tools/out/art-director`), the first view after the ending (O23), and the reload during the ride (O7, comes with item 28). New and small, from the test of the live page: L1 to L4 in `tools/out/tester-live/notes.md`. The frame time is as before, at most 12.2 ms.
-- **Now:** one developer combines the gamepad, the boats, the country houses and the small leftovers, another finishes the tram ride (item 28). A game tester checks both before they go live.
+- **Live since the second round:** playing with a gamepad (O10), solid rowing boats (W3), the title on phones held sideways (O21), and L1, L2 and L4.
+- **Left:** A1 to A13 from the second round of the tester. O7 and O23 come with item 28.
+- **Publishing:** every iteration goes live. The findings of the tester are the next work list, not a condition ("push on every iteration").
+- **Now:** one developer repairs A1 to A4 and A13, another finishes the tram ride (item 28).
 - **Handovers:** one for each topic in `tools/out/handover`, on the user's machine only.
 - **Questions for the user:**
   - Should Sr. Alberto sell the ticket to somebody who has not learned a single word?
@@ -49,16 +50,17 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Asked:** "Let's make the tram line whole in the game, so it's a part of it, a real tram travel from Azenhas to Sintra and that's it, not Sintra for now. In that part of the game it plays in first person and we can move inside the tram while it moves."
 - **Meant:** boarding starts the ride and the chapter ends on arrival. The town of Sintra is not built now.
 - **Our own choice:** empty stretches are shortened, so that the ride takes about 6 to 8 minutes.
-- **State:** it works in outline on the branch `worktree-agent-aced1761cab9c923c` (`304ccad`): boarding, first person, walking in the moving car, all stops in the right order, arrival, and a reload on the way. The land along the line is only a placeholder, without places, passengers or name boards, so it is not live.
-- **Sound:** built as a module of its own on `worktree-agent-acd36a2e14b648e0d` (`293e5d4`). Nobody has listened to it yet.
-- **Next:** merge `main` into the ride, finish the boarding flight and the phone view, then build and measure the first stretch along the coast. Handovers: `tram-ride.md`, `ride-sound.md` and `art-direction.md` in `tools/out/handover`, look guide in `tools/out/art-director/route.md`.
+- **Live:** the whole ride, about 8 minutes: boarding, ticket check, first person, walking in the moving car, all stops, arrival in Sintra and the way back. A reload on the way carries on in the car (O7), and the view after the ending is free (O23).
+- **Sound:** plugged in. No person has listened to it yet, it was only checked by numbers.
+- **Next:** speed at 2560 x 1440, night, touch, a real-time ride on a phone size, then the game tester.
 - **Question for the user:** should the ride end at today's Estefânia stop, as the art director advises?
 
 ### 29. People to talk to during the tram ride, in slow motion through the window
 
 - **Asked:** "There will be random people walking around or random people in the tram we can talk to and learn some other words. If we look out of the window and talk to someone outside, the speed of everything slows, and we can chat with this person while the tram moves very slowly. If not, it just keeps going at normal speed. Sort of like a dramatic, slow speed conversation to learn, with some hints that it needs to happen relatively fast. If the tram ends up moving farther away, the conversation ends."
 - **Meant:** people on board and along the line, different on each ride, who teach new words. A talk through the window slows the world down, shows that time is short, and ends by itself when the tram is too far away.
-- **Now:** the developer of the tram ride (item 28) builds it as part of the ride.
+- **Live, first version:** 14 people along the line and 6 to 9 on board, different on each ride. A talk through the window lasts about 20 seconds in slow motion, a line in the bubble shows the time that is left, and the talk ends by itself when the tram is too far away.
+- **Next:** the same checks as for item 28.
 
 ## Open
 

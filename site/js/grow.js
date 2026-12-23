@@ -48,7 +48,7 @@ export function grower(put) {
   // Canary palm: a full head of arching fronds, every one a rib with hanging leaflets, over a skirt of dry ones.
   const palm = ([X, Y, Z], H, sd) => { seed = sd | 1; for (let v = -2; v < H; v++) { const r = (v < 6 ? 5.4 - v * .25 : 3.6) + (v > H - 9 ? (v - H + 9) * .22 : 0) + (v % 4 === 0 ? .7 : 0); for (let c = -7; c <= 7; c++) for (let a = -7; a <= 7; a++) if (a * a + c * c <= r * r) put(X + a, Y + v, Z + c, v % 4 === 0 && a * a + c * c > (r - 1) ** 2 ? M.TRUNK : M.PALMTRUNK, true); }
     const N = 38; for (let k = 0; k < N; k++) { const f = k / N, dry = k < 6, a = k * 2.39996, ca = cos(a), sa = sin(a), rise = dry ? -.5 : .15 + f * 1.25, L = (dry ? 20 : 37 - f * 9) * (.9 + rr() * .2); for (let s = 0; s <= L; s += .8) { const t = s / L, out = s * cos(rise) * (1 - t * .1), up = s * sin(rise) - t * t * L * (dry ? .5 : .62 - f * .2), bx = X + ca * out, by = Y + H + up, bz = Z + sa * out; put(bx, by, bz, dry ? M.CANE : M.BUSH3); if (t < .12) continue; const w = sin(min(1, t * 1.05 + .08) * PI) ** .6 * (dry ? 4 : 7.5) * (.8 + rr() * .35); for (const e of [1, -1]) for (let q = 1; q <= w; q++) put(bx - sa * q * e * .82 + ca * q * .35, by - q * q * .055 - q * .12, bz + ca * q * e * .82 + sa * q * .35, dry ? (rr() < .5 ? M.CANE : M.TUFTDRY) : q > w - 1.5 ? M.LEAFHI : rr() < .25 ? M.BUSH1 : M.PALM); } } };
-  return { pine, round, shrub, norfolk, palm };
+  return { pine, round, shrub, norfolk, palm, crown, limb, pad };
 }
 
 // Trees for the country outside the village, as fillers for small models. `step` is how many small voxels make one model voxel.

@@ -11,7 +11,7 @@ export class Pad {
   }
   use(on) { if (on === this.on) return; this.on = on; document.body.classList.toggle('pad', on); const h = $('hint'); if (on) { this.hint = h.textContent; h.textContent = `Left stick walks, right stick looks, ${this.name('X')} to talk.`; } else h.textContent = this.hint; }
   name(k) { return NAMES.find(n => n[0].test(this.id))?.[1][k] || k; }
-  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place.'], [n('Menu'), 'Controls'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
+  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by, sit down on the tram'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place.'], [n('Menu'), 'Controls'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
 
   // Before the walking is read: a press that is used here does not make the walker jump as well.
   update(dt) {
@@ -21,7 +21,7 @@ export class Pad {
     if (sheetOpen()) this.sheet(g, dt, hit);
     else if (mode === 'title' || mode === 'film') { if (hit(A) || hit(MENU) || (mode === 'film' && hit(B))) key('Enter'); }
     else if (mode === 'card') { if (hit(A) || hit(B) || hit(UP)) key('Escape'); }
-    else if (mode !== 'play') { /* the tram leaves by itself */ }
+    else if (mode !== 'play' && mode !== 'ride') { /* nothing to press */ }
     else if (talk) { const l = $('talk').querySelectorAll('button'); if (hit(DOWN)) this.sel = (this.sel + 1) % l.length; if (hit(UP)) this.sel = (this.sel + l.length - 1) % l.length; if (hit(A)) l[this.sel]?.click(); else if (hit(B) || hit(X)) key('Escape'); }
     else { used = false; for (const [i, c] of [[X, 'KeyF'], [Y, 'KeyZ'], [LB, 'KeyB'], [VIEW, 'KeyM'], [UP, 'KeyC'], [DOWN, 'KeyT']]) if (hit(i)) { key(c); break; } if (hit(RB)) this.do.tiles(); if (hit(MENU)) this.do.help(); if (down[LEFT]) this.input.zoom *= Math.exp(-1.3 * dt); if (down[RIGHT]) this.input.zoom *= Math.exp(1.3 * dt); }
     if (used && down[A]) this.input.pad.a = true; this.was = down;
