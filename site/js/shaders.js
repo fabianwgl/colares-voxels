@@ -1,4 +1,6 @@
 // WGSL for the WebGPU renderer. World units are voxels (0.3 m), y up, west is the open sea.
+import { M } from './materials.js';
+
 export const GX = 128, GY = 44, GZ = 160; // light volume, one cell per 4 voxels
 
 export const FRAME = /* wgsl */`
@@ -14,6 +16,9 @@ struct Frame {
   ply: vec4f,    // player chest, see-through on or off
   res: vec4f,    // width, height, bounce light ready 0-1, quality 0-2
   sea: array<vec4f, 8>, // ring origin x z, cell size, unused
+  rvp: mat4x4f, lm: mat4x4f, // the view for things placed relative to org, and the sun map of the tram ride
+  org: vec4f,    // origin of moving things: the eye during the ride, else zero. w: riding or not
+  car: array<vec4f, 3>, // from there to the inside of the tram: x across, y up, z along
 };
 @group(0) @binding(0) var<uniform> f: Frame;
 `;
@@ -59,6 +64,7 @@ export const LIT = FRAME + /* wgsl */`
 @group(0) @binding(7) var<storage, read> occ: array<u32>;
 @group(0) @binding(8) var colT: texture_3d<f32>;
 @group(0) @binding(9) var seaT: texture_2d<f32>; // bed height, distance to rock, smooth shore distance, mask
+@group(0) @binding(10) var lmT: texture_depth_2d;
 const G = vec3f(${GX}.0, ${GY}.0, ${GZ}.0);
 const GMAX = 4.0;
 const AXES = array<vec3f, 6>(vec3f(1, 0, 0), vec3f(-1, 0, 0), vec3f(0, 1, 0), vec3f(0, -1, 0), vec3f(0, 0, 1), vec3f(0, 0, -1));
@@ -70,7 +76,12 @@ fn ambient(p: vec3f, n: vec3f) -> vec3f { // smooth normals blend three directio
   let w = n * n; let q = p + n * 1.6;
   return unpackGi(giDir(q, select(1u, 0u, n.x > 0.0)) * w.x + giDir(q, select(3u, 2u, n.y > 0.0)) * w.y + giDir(q, select(5u, 4u, n.z > 0.0)) * w.z, n);
 }
+fn lineShadow(p: vec3f, n: vec3f) -> f32 { // along the line to Sintra the sun map travels with the tram
+  let q = f.lm * vec4f(p + n * 0.16, 1.0); let uv = q.xy * vec2f(0.5, -0.5) + 0.5; let e = max(abs(q.x), abs(q.y)); if (e >= 0.99 || q.z >= 1.0) { return 1.0; }
+  let px = 1.0 / f32(textureDimensions(lmT).x); var s = 0.0; for (var y = 0; y <= 1; y++) { for (var x = 0; x <= 1; x++) { s += textureSampleCompareLevel(lmT, cmp, uv + (vec2f(f32(x), f32(y)) - 0.5) * px * 1.3, q.z); } } return mix(s / 4.0, 1.0, smoothstep(0.86, 0.98, e));
+}
 fn sunShadow(p: vec3f, n: vec3f) -> f32 {
+  if (f.org.w > 0.5 && (p.x > 512.0 || p.z > 640.0 || p.z < 0.0)) { return lineShadow(p, n); }
   let q = f.sm * vec4f(p + n * 0.45, 1.0); let uv = q.xy * vec2f(0.5, -0.5) + 0.5;
   if (any(uv <= vec2f(0.0)) || any(uv >= vec2f(1.0)) || q.z >= 1.0) { return 1.0; }
   let px = 1.0 / f32(textureDimensions(smT).x); var s = 0.0;
@@ -219,6 +230,22 @@ struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) 
   let n = AXES[q.x >> 27u]; r.n = normalize(vec3f(dot(k.a.xyz, n), dot(k.b.xyz, n), dot(k.c.xyz, n)));
   r.g = 0.0; if (k.t.w > 1.5) { r.g = dot(normalize(r.wp - place(k, vec3f(k.t.y, 7.0, k.t.z))), f.sun.xyz) * 0.5 + 0.5; } return r; // clouds: which side of the heap faces the sun
 }
+// Placed relative to org, so nothing trembles thousands of voxels away from the village.
+fn paved(m: u32) -> bool { return m == ${M.ASPHALT}u || m == ${M.LINE}u || m == ${M.COBBLE}u || m == ${M.COBBLEG}u || m == ${M.COBBLEW}u; }
+@vertex fn vsRel(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VO {
+  let q = quads[vi >> 2u]; let k = insts[ii]; var r: VO; r.lp = corner(q, vi & 3u, 0.0); let v = place(k, r.lp); r.wp = v + f.org.xyz; r.pos = f.rvp * vec4f(v, 1.0); r.q = q; r.t = k.t;
+  let n = AXES[q.x >> 27u]; r.n = normalize(vec3f(dot(k.a.xyz, n), dot(k.b.xyz, n), dot(k.c.xyz, n)));
+  if (k.t.w < 0.0 && ((q.y >> 6u) & 63u) == 0u) { let m = (q.y >> 12u) & 255u; if (paved(m)) { r.n = vec3f(0.0, 1.0, 0.0); } } // the small steps of a climbing road are lit like its surface
+  r.g = 0.0; if (k.t.w > 1.5) { r.g = dot(normalize(v - place(k, vec3f(k.t.y, 7.0, k.t.z))), f.sun.xyz) * 0.5 + 0.5; } return r;
+}
+// Light around the tram: dim and warm inside, its lamps after sunset, the glow of the windows on whatever passes and the beam of the headlight.
+fn tramLight(a: vec3f, p: vec3f, n: vec3f) -> vec3f {
+  if (f.org.w < 0.5) { return a; } let v = vec4f(p - f.org.xyz, 1.0); let c = vec3f(dot(f.car[0], v), dot(f.car[1], v), dot(f.car[2], v)); let m = vec3f(dot(f.car[0].xyz, n), dot(f.car[1].xyz, n), dot(f.car[2].xyz, n)); let lamp = f.gnd.w * vec3f(1.0, 0.6, 0.28);
+  let q = vec3f(abs(c.x), c.y, abs(c.z)); let into = c.x * m.x < 0.0 || q.x < 3.0; if (q.x < 3.34 && q.y > 2.6 && q.y < 10.15 && q.z < 12.9 && into && (m.z * c.z < 0.0 || q.z < 12.0)) {
+    let w = smoothstep(0.4, 3.2, q.x + max(q.z - 8.7, 0.0) * 0.8); let up = smoothstep(2.7, 7.0, c.y); let row = 0.72 + 0.28 * cos(c.z * 1.2566) * up; return a * mix(0.46, 0.82, w) * mix(0.8, 1.15, up) * vec3f(1.05, 0.97, 0.88) + f.sunc.rgb * vec3f(0.12, 0.086, 0.056) * mix(0.8, 1.1, up) + lamp * (0.55 + 0.75 * up) * row; }
+  let side = max(vec2f(q.x - 3.4, q.z - 13.0), vec2f(0.0)); let d = length(side); let to = normalize(vec3f(clamp(c.x, -3.0, 3.0), 7.5, clamp(c.z, -12.0, 12.0)) - c); var o = a + lamp * 0.62 * exp(-d * 0.085) * (max(dot(to, m), 0.0) * 0.8 + 0.12) * step(0.1, d);
+  let b = c - vec3f(0.0, 4.2, 13.2); let L = length(b); let cone = smoothstep(0.84, 0.985, b.z / max(L, 0.1)); return o + f.gnd.w * vec3f(1.0, 0.82, 0.55) * cone * 520.0 / (L * L + 420.0) * (max(dot(-b / max(L, 0.1), m), 0.0) + 0.05) * step(0.2, b.z);
+}
 @fragment fn fs(i: VO) -> @location(0) vec4f { return shadeModel(i, fwidth(i.lp)); }
 @fragment fn fsNear(i: VO) -> @location(0) vec4f { let w = fwidth(i.lp); if (seeThrough(i.wp, i.pos.xy)) { discard; } return shadeModel(i, w); }
 // Ground outside the village: colours vary in 7.5 cm steps, like the cut voxels inside it, and settle to their average far away.
@@ -230,14 +257,17 @@ fn turf(base: vec3f, pat: u32, p: vec3f, d: u32, px: f32) -> vec3f {
   return mix(c, t * (1.0 + (g - 0.5) * 0.3), near * select(0.55, 0.75, d == 2u));
 }
 fn shadeModel(i: VO, w: vec3f) -> vec4f {
+  if (i.t.w > 0.0005 && i.t.w < 0.002) { let q = vec2u(i.pos.xy) & vec2u(3u); let y = q.x ^ q.y; if (smoothstep(1.5, 2.9, distance(i.wp, f.cam.xyz)) <= f32((y & 1u) * 8u + (q.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((q.x >> 1u) & 1u)) / 16.0 - 0.001) { discard; } } // passengers right in front of the eyes thin out
   let px = max(w.x, max(w.y, w.z)); let d = i.q.x >> 27u; let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.lp); let L = distance(i.wp, f.cam.xyz);
   if (i.t.w > 1.5) { // clouds: soft light through big white voxels
     let v = normalize(i.wp - f.cam.xyz); let s = max(dot(i.n, f.sun.xyz), 0.0); let back = pow(max(dot(v, f.sun.xyz), 0.0), 5.0); let rise = smoothstep(0.0, 15.0, i.lp.y); let ao = faceAo(i.q, i.lp);
     let shade = clamp(i.g * i.g * 0.5 + rise * 0.3 + s * 0.3 + max(i.n.y, 0.0) * 0.12 - max(-i.n.y, 0.0) * 0.08, 0.0, 1.0) * mix(0.76, 1.0, ao); let amb = mix(f.hor.rgb, f.zen.rgb, 0.34 - rise * 0.12) * (0.56 + 0.16 * rise);
     let c = amb + f.sunc.rgb * (shade * 0.44 + back * 0.14) * mix(1.0, 0.5, f.sun.w); return vec4f(mix(c, sky(v), clamp(i.t.x + smoothstep(2000.0, 9000.0, L) * 0.55, 0.0, 1.0)), L); }
-  var s: Surf; s.m = m; s.n = i.n; s.p = i.wp; s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p)), d, 1.0 - smoothstep(0.5, 2.0, px)) * i.t.rgb * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
-  let B = mats[m * 2u + 1u]; if (i.t.w < 0.0) { s.alb = turf(s.alb, u32(B.x + 0.5), i.lp * -i.t.w, d, px * -i.t.w); }
-  s.amb = ambient(i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let pt = u32(B.x + 0.5); var em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0, pt == 12u); if (pt == 8u && B.z > 0.5) { em = vec3f(1.0, 0.62, 0.26) * f.gnd.w * 0.55; } /* lit windows, as warm as in the village */
+  let land = i.t.w < 0.0; let off = select(vec3f(0.0), i.t.xyz, land); /* pieces of land carry their place, so the pattern runs on from one to the next */
+  var s: Surf; s.m = m; s.n = i.n; s.p = i.wp + vec3f(0.0, select(0.0, 1.15, land && paved(m)), 0.0); s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p + off)), d, 1.0 - smoothstep(0.5, 2.0, px)) * select(i.t.rgb, vec3f(1.0), land) * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
+  let B = mats[m * 2u + 1u]; if (land) { s.alb = turf(s.alb, u32(B.x + 0.5), (i.lp + off) * -i.t.w, d, px * -i.t.w); }
+  s.amb = tramLight(ambient(i.wp, i.n), i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let pt = u32(B.x + 0.5); var em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * (f.gnd.w * 9.0 + f.org.w * step(L, 14.0) * 2.2), pt == 12u); if (pt == 8u && B.z > 0.5) { em = vec3f(1.0, 0.62, 0.26) * f.gnd.w * 0.55; } /* the lamps in the tram burn all day, lit windows are as warm as in the village */
+
   return vec4f(haze(lit(s) + em, i.wp), L);
 }
 `;
@@ -248,7 +278,8 @@ export const SHADOW = FRAME + UNPACK + /* wgsl */`
 `;
 export const SHADOWM = FRAME + UNPACK + INST + /* wgsl */`
 @vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f { return f.sm * vec4f(place(insts[ii], corner(quads[vi >> 2u], vi & 3u, 0.0)), 1.0); }
-@vertex fn vsDyn(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f { return f.dm * vec4f(place(insts[ii], corner(quads[vi >> 2u], vi & 3u, 0.0)), 1.0); }
+@vertex fn vsDyn(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f { return f.dm * vec4f(place(insts[ii], corner(quads[vi >> 2u], vi & 3u, 0.0)) + f.org.xyz, 1.0); }
+@vertex fn vsLine(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f { return f.lm * vec4f(place(insts[ii], corner(quads[vi >> 2u], vi & 3u, 0.0)), 1.0); }
 `;
 
 // Bounce light: every active cell shoots rays through the voxels and keeps a running mean per axis direction.
@@ -290,7 +321,10 @@ struct GP { start: u32, count: u32, iter: u32, rays: u32, blend: f32, lamps: u32
 // ---------- sea ----------
 // Swell plus breakers that run in along the smoothed shore distance. Returns height, foam and slope.
 const WAVES = /* wgsl */`
-fn seaMap(p: vec2f) -> vec4f { let q = clamp(p, vec2f(0.5), vec2f(511.5, 639.5)); var s = textureSampleLevel(seaT, lin, q / vec2f(512.0, 640.0), 0.0); let e = length(p - q); s.z += e; if (e > 0.6) { s.w = 1.0; s.y += e; s.x = max(s.x - e * 0.05, 0.0); } return s; }
+fn seaMap(p: vec2f) -> vec4f { // the village, and south of it the coarse map of the coast, see southMap in stage.js
+  let q = clamp(p, vec2f(0.5), vec2f(511.5, 639.5)); var s = textureSampleLevel(seaT, lin, q / vec2f(512.0, 800.0), 0.0); let e = length(p - q); s.z += e; if (e > 0.6) { s.w = 1.0; s.y += e; s.x = max(s.x - e * 0.05, 0.0); }
+  if (p.y > 640.0) { let u = clamp(vec2f((p.x + 200.0) * 0.5, (p.y - 640.0) / 6.0), vec2f(0.5), vec2f(511.5, 159.5)); let r = length(vec2f((p.x + 200.0) * 0.5, (p.y - 640.0) / 6.0) - u) * 3.0; var o = textureSampleLevel(seaT, lin, (u + vec2f(0.0, 640.0)) / vec2f(512.0, 800.0), 0.0); o.x = max(o.x - r * 0.05, 0.0); o.y += r; o.z += r; s = mix(s, o, smoothstep(640.0, 700.0, p.y)); } return s;
+}
 fn ridge(v: f32) -> f32 { return 1.0 - abs(v * 2.0 - 1.0); }
 fn churn(p: vec2f, t: f32) -> f32 { // marbled foam: warped ridges at four sizes, so no line stays whole
   let q = p + vec2f(vn2(p * 0.045 + t * 0.05), vn2(p * 0.045 + 17.0 - t * 0.04)) * 15.0; let a = ridge(vn2(q * 0.1)); let b = ridge(vn2(q * 0.25 + 5.0 + t * 0.05)); let c = ridge(vn2(q * 0.62 + 11.0 - t * 0.09)); let d = vn2(p * 1.5 + vec2f(t * 0.3, -t * 0.2));

@@ -67,3 +67,4 @@ export function furnish(c) {
     stamp(fine, m, x * 4, y * 4 - (p.t === 'boat' ? 2 : 0), z * 4, p.t === 'table' ? (x * 3 + z) % 4 | 0 ? PI / 2 : 0 : p.t === 'parasol' || p.t === 'lamp' || p.t === 'pot' ? 0 : r);
   }
 }
+export { parasol, table, lounger, bench, post, pot, car, laundry, crate }; // for places outside the village
