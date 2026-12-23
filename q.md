@@ -50,16 +50,17 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Asked:** "Let's make the tram line whole in the game, so it's a part of it, a real tram travel from Azenhas to Sintra and that's it, not Sintra for now. In that part of the game it plays in first person and we can move inside the tram while it moves."
 - **Meant:** boarding starts the ride and the chapter ends on arrival. The town of Sintra is not built now.
 - **Our own choice:** empty stretches are shortened, so that the ride takes about 6 to 8 minutes.
-- **State:** it works in outline on the branch `worktree-agent-aced1761cab9c923c` (`304ccad`): boarding, first person, walking in the moving car, all stops in the right order, arrival, and a reload on the way. The land along the line is only a placeholder, without places, passengers or name boards, so it is not live.
-- **Sound:** built as a module of its own on `worktree-agent-acd36a2e14b648e0d` (`293e5d4`). Nobody has listened to it yet.
-- **Next:** merge `main` into the ride, finish the boarding flight and the phone view, then build and measure the first stretch along the coast. Handovers: `tram-ride.md`, `ride-sound.md` and `art-direction.md` in `tools/out/handover`, look guide in `tools/out/art-director/route.md`.
+- **Live:** the whole ride, about 8 minutes: boarding, ticket check, first person, walking in the moving car, all stops, arrival in Sintra and the way back. A reload on the way carries on in the car (O7), and the view after the ending is free (O23).
+- **Sound:** plugged in. No person has listened to it yet, it was only checked by numbers.
+- **Next:** speed at 2560 x 1440, night, touch, a real-time ride on a phone size, then the game tester.
 - **Question for the user:** should the ride end at today's Estefânia stop, as the art director advises?
 
 ### 29. People to talk to during the tram ride, in slow motion through the window
 
 - **Asked:** "There will be random people walking around or random people in the tram we can talk to and learn some other words. If we look out of the window and talk to someone outside, the speed of everything slows, and we can chat with this person while the tram moves very slowly. If not, it just keeps going at normal speed. Sort of like a dramatic, slow speed conversation to learn, with some hints that it needs to happen relatively fast. If the tram ends up moving farther away, the conversation ends."
 - **Meant:** people on board and along the line, different on each ride, who teach new words. A talk through the window slows the world down, shows that time is short, and ends by itself when the tram is too far away.
-- **Now:** the developer of the tram ride (item 28) builds it as part of the ride.
+- **Live, first version:** 14 people along the line and 6 to 9 on board, different on each ride. A talk through the window lasts about 20 seconds in slow motion, a line in the bubble shows the time that is left, and the talk ends by itself when the tram is too far away.
+- **Next:** the same checks as for item 28.
 
 ## Open
 
