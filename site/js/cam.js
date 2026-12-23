@@ -1,24 +1,44 @@
 // Follow camera: orbit, collision with the voxel grid, and flights to and from the postcard view.
 import { SOLID, M } from './materials.js';
 const NOBLOCK = new Uint8Array(256); for (const k of ['IRON', 'LAMP', 'TRUNK', 'PALMTRUNK', 'AGAVE', 'WOODD']) NOBLOCK[M[k]] = 1; NOBLOCK[255] = 1;
+const SOFT = new Float32Array(256).fill(.08); for (const k of 'ROCK1 ROCK2 ROCK3 ROCK4 BOULDER1 BOULDER2 BOULDER3 WETROCK ALGAE ALGAE2 SAND SANDWET EARTH PATH GRASS GRASSDRY LAWN ICE1 ICE2 STONE STONE2 STONEF'.split(' ')) SOFT[M[k]] = 1; // houses count less than ground
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const dirOf = (yaw, pitch) => [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+// Walking is seen from far out at an isometric angle with a flat lens; `near` 1 brings the camera to the walker and whoever speaks.
+// Zoom is given as the distance an ordinary lens would need for the same picture. The flat lens stands further back.
+export const FAR = 92, NEAREST = 58, FARTHEST = 240, TALK = 17, ISO = -.6155, FLAT = .36, LENS = .84;
+const T0 = Math.tan(LENS / 2), lerp = (a, b, t) => a + (b - a) * t;
 export class Camera {
-  constructor(world) { this.w = world; this.yaw = -1.1; this.pitch = -.24; this.want = 28; this.cur = 28; this.lift = 0; this.t = null; this.eye = [0, 0, 0]; this.dir = [0, 0, -1]; this.fy = .9; this.kick = 0; this.hand = 9; this.fly = null; }
-  hit(x, y, z) { const { W, H, D, vox } = this.w, r = .5; if (y < 15.2) return true; for (let k = Math.floor(z - r); k <= Math.floor(z + r); k++) for (let i = Math.floor(x - r); i <= Math.floor(x + r); i++) for (let j = Math.floor(y - r); j <= Math.floor(y + r); j++) { if (i < 0 || k < 0 || i >= W || k >= D || j >= H) continue; const m = j < 0 ? 1 : vox[(k * W + i) * H + j]; if (SOLID[m] && !NOBLOCK[m]) return true; } return false; }
+  constructor(world) { this.w = world; this.yaw = -1.1; this.pitch = ISO; this.want = FAR; this.span = FAR; this.snap = true; this.push = 0; this.blk = 0; this.turn = null; this.look2 = 0; this.cur = TALK; this.near = 1; this.hold = 0; this.mid = [0, 0, 0]; this.lift = 0; this.t = null; this.eye = [0, 0, 0]; this.dir = [0, 0, -1]; this.fy = .9; this.kick = 0; this.low = 0; this.lowK = 0; this.hand = 9; this.fly = null; }
+  hit(x, y, z) { const { W, H, D, vox } = this.w, r = .5; if (y < 15.2) return true; if ((x < 0 || z < 0 || x >= W || z >= D) && this.w.over && y < this.w.over(x, z) + 1.5) return true; for (let k = Math.floor(z - r); k <= Math.floor(z + r); k++) for (let i = Math.floor(x - r); i <= Math.floor(x + r); i++) for (let j = Math.floor(y - r); j <= Math.floor(y + r); j++) { if (i < 0 || k < 0 || i >= W || k >= D || j >= H) continue; const m = j < 0 ? 1 : vox[(k * W + i) * H + j]; if (SOLID[m] && !NOBLOCK[m]) return true; } return false; }
   free(p, d, max) { for (let t = .6; t < max; t += .4) if (this.hit(p[0] - d[0] * t, p[1] - d[1] * t, p[2] - d[2] * t)) return Math.max(.5, t - .7); return max; }
-  look(dx, dy) { this.yaw += dx; this.pitch = clamp(this.pitch + dy, -1.35, .42); this.hand = 0; }
-  zoom(f) { this.want = clamp(this.want * f, 8, 74); }
+  look(dx, dy) { this.yaw += dx; this.pitch = clamp(this.pitch + dy, -1.05, -.42); if (dx || dy) { this.hand = 0; this.turn = null; } }
+  // How much solid ground or wall lies between a point and the far camera.
+  thick(p, d) { const { W, H, D, vox } = this.w; let n = 0; for (let t = 5; t < 420; t += 1.5) { const x = p[0] - d[0] * t, y = p[1] - d[1] * t, z = p[2] - d[2] * t; if (y >= H || x < 0 || z < 0 || x >= W || z >= D) break; const m = vox[((z | 0) * W + (x | 0)) * H + (y | 0)]; if (SOLID[m] && !NOBLOCK[m]) n += 1.5 * SOFT[m]; } return n; }
+  zoom(f) { this.want = clamp(this.want * f, NEAREST, FARTHEST); }
+  close(sec) { this.near = 1; this.hold = sec; this.cur = TALK; } // start beside the walker and stay there for a while
   // Follow the player. Portrait screens step back a little so the street still fits.
-  follow(dt, pl, inp, aspect, still) {
-    const g = [pl.p[0], Math.max(pl.vy + 4.4, 18.5), pl.p[2]]; // stays above the waves while swimming
+  follow(dt, pl, inp, aspect, still, who) {
+    // Someone speaks: move in, look at both from the side, and drift back out when the walker leaves.
+    this.hold = Math.max(0, this.hold - dt); const on = who || this.hold > 0 ? 1 : 0; this.near = clamp(this.near + (on - this.near) * (1 - Math.exp(-(on ? 2.6 : 1.5) * dt)) + (on ? .06 : -.03) * dt, 0, 1); const c = this.near * this.near * (3 - 2 * this.near);
+    const o0 = who ? [(who.x - pl.p[0]) / 2, (who.y - pl.p[1]) / 2, (who.z - pl.p[2]) / 2] : [0, 0, 0]; for (let i = 0; i < 3; i++) this.mid[i] = damp(this.mid[i], o0[i], 3, dt);
+    if (who && inp.m < .2 && this.hand > .6) { const a = Math.atan2(who.x - pl.p[0], who.z - pl.p[2]), s = [a + 1.12, a - 1.12].map(v => Math.PI - v).sort((u, v) => Math.abs(wrap(u - this.yaw)) - Math.abs(wrap(v - this.yaw)))[0]; this.yaw += wrap(s - this.yaw) * (1 - Math.exp(-2.4 * dt)); }
+    const g = [pl.p[0] + this.mid[0], Math.max(pl.vy + 4.4 + this.mid[1], 18.5), pl.p[2] + this.mid[2]]; // stays above the waves while swimming
     if (!this.t) this.t = [...g]; const t = this.t; if (Math.hypot(g[0] - t[0], g[1] - t[1], g[2] - t[2]) > 24) this.t = [...g]; t[0] = damp(t[0], g[0], 16, dt); t[2] = damp(t[2], g[2], 16, dt); t[1] = damp(t[1], g[1], 9, dt);
-    this.hand += dt; if (this.hand > 1 && inp.m > .2 && !still) this.yaw += inp.side * inp.m * Math.min(1, pl.speed / 12) * 1.05 * dt * Math.min(1, this.hand - 1);
-    const far = this.want * (aspect < 1 ? 1.12 : 1); let best = 0, sc = -1; for (let k = 0; k < 5; k++) { const a = k * .17, q = this.free(t, dirOf(this.yaw, Math.max(-1.42, this.pitch - a)), far) / far - k * .07; if (q > sc + .02) { sc = q; best = a; } if (q > .97) break; }
-    this.lift = damp(this.lift, best, best > this.lift ? 3.2 : 1.6, dt); const p = Math.max(-1.42, this.pitch - this.lift), d = dirOf(this.yaw, p), f = this.free(t, d, far); this.cur = f < this.cur ? damp(this.cur, f, 26, dt) : damp(this.cur, f, 3.4, dt); if (this.cur - f > 2.5) this.cur = f + 2.5;
-    const up = clamp(this.cur * .07, .3, 2); this.kick = damp(this.kick, pl.speed > 17 ? 1 : 0, 3, dt); const o = { eye: [t[0] - d[0] * this.cur, t[1] - d[1] * this.cur + up, t[2] - d[2] * this.cur], yaw: this.yaw, pitch: p, fy: (aspect >= 1 ? .84 : Math.min(1.16, .84 + (1 - aspect) * .55)) + this.kick * .06 };
+    this.hand += dt;
+    const tall = aspect < 1 ? 1.12 : 1, span = this.span = this.want * Math.pow(TALK / this.want, c) * tall, lens = lerp(FLAT, LENS, c), reach = span * T0 / Math.tan(lens / 2), iso = clamp(this.pitch, -1.05, -.42), base = lerp(iso, who?.vis !== undefined ? -.5 : -.2, c);
+    // Far out: houses in the way turn see-through, but a whole cliff makes the camera swing round to the nearest open side.
+    if (c < .3 && !still) { const th = this.thick(t, dirOf(this.yaw, base)); this.blk = damp(this.blk, th > 7 ? 1 : 0, 3, dt); if ((this.look2 -= dt) < 0 && this.blk > .6 && this.hand > 1.5 && this.turn === null) { this.look2 = .4; for (const a of [.3, -.3, .6, -.6, .9, -.9, 1.2, -1.2, 1.6, -1.6, 2, -2, 2.5, -2.5, 3.1]) if (this.thick(t, dirOf(this.yaw + a, base)) < 3.5 && this.thick(t, dirOf(this.yaw + a * 1.12, base)) < 5) { this.turn = this.yaw + a; this.look2 = 5; break; } } if (this.turn !== null) { const e = wrap(this.turn - this.yaw); this.yaw += clamp(e * 1.6, -.8, .8) * dt; if (Math.abs(e) < .03) this.turn = null; } } else this.turn = null;
+    // Close by: tilt up until the view is free, and stop in front of walls.
+    let best = 0; if (c > .02) { let sc = -1; for (let k = 0; k < 5; k++) { const a = k * .17, r = Math.min(reach, 60), q = this.free(t, dirOf(this.yaw, Math.max(-1.42, base - a)), r) / r - k * .07; if (q > sc + .02) { sc = q; best = a; } if (q > .97) break; } } best *= c;
+    this.lift = damp(this.lift, best, best > this.lift ? 3.2 : 1.6, dt); const p = Math.max(-1.42, base - this.lift), d = dirOf(this.yaw, p), f = c > .02 ? lerp(reach, Math.min(reach, this.free(t, d, Math.min(reach, 60)) + (reach > 60 ? reach - 60 : 0)), c * c) : reach;
+    if (this.snap) { this.snap = false; this.cur = f; this.push = 0; } this.cur = f < this.cur ? damp(this.cur, f, 26, dt) : damp(this.cur, f, 3.4 + 9 * (1 - c), dt); if (c > .5 && this.cur - f > 2.5) this.cur = f + 2.5;
+    // the eye itself never starts inside a hill or a house: it moves further out while the lens keeps the picture the same size
+    let out = 0; if (c < .9) { while (out < 260 && this.hit(t[0] - d[0] * (this.cur + out), t[1] - d[1] * (this.cur + out), t[2] - d[2] * (this.cur + out))) out += 4; } this.push = out > this.push ? out : damp(this.push, out, 1.5, dt); const L = this.cur + this.push;
+    this.lowK = damp(this.lowK, this.low, 5, dt); // people move up on a phone when the answers cover the lower half
+    const up = clamp(this.cur * .07, .3, 2) * c; this.kick = damp(this.kick, pl.speed > 17 ? 1 : 0, 3, dt); const o = { eye: [t[0] - d[0] * L, t[1] - d[1] * L + up, t[2] - d[2] * L], yaw: this.yaw, pitch: p - this.lowK * .24, fy: 2 * Math.atan(Math.tan(lens / 2) * (aspect >= 1 ? 1 : lerp(1.35, Math.min(1.16, .84 + (1 - aspect) * .55) / .84, c)) * this.cur / L) + this.kick * .05 * c };
     for (let q = up; q > 0 && this.hit(...o.eye); q -= .35) o.eye[1] -= Math.min(.35, q); // never lift the eye into an eave or a parasol
     if (o.eye[1] < 16) o.eye[1] = 16; return o;
   }

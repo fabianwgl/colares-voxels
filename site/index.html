@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Colares in voxels</title>
-<meta name="claude:search" content="A playable voxel art model of Azenhas do Mar, the white village on the cliff in Colares, Portugal. Walk the streets, stairs, tidal pool, beach and chapel square with a small dog, change the time of day and find twelve lost tiles. Runs on WebGPU with keyboard, touch or gamepad.">
+<meta name="claude:search" content="A playable voxel art model of Azenhas do Mar, the white village on the cliff in Colares, Portugal. Walk the streets, stairs, tidal pool, beach and chapel square, ask the locals for the way to the old tram and learn Portuguese on the way, change the time of day and find twelve lost tiles. Runs on WebGPU with keyboard, touch or gamepad.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f4fa3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,15 +24,15 @@
     <h1 id="name">Colares</h1>
     <p class="sub">Azenhas do Mar, Portugal</p>
   </div>
-  <div class="start">
-    <button id="go" class="tile-btn">Start walking</button>
-    <p id="hint"></p>
-  </div>
+  <div class="start"><button id="go" class="tile-btn">Start</button></div>
+  <p id="hint"></p>
 </section>
 
 <div id="hud">
   <button id="count" aria-label="Lost tiles found"><span class="panel mini" id="miniPanel" aria-hidden="true"></span><b id="countText">0 / 12</b></button>
+  <p id="goal" role="status" hidden></p>
   <nav aria-label="View">
+    <button id="bBook" aria-label="Notebook with the words you know"><svg viewBox="0 0 24 24"><path d="M12 6.4C10.2 5 7.4 4.5 4 4.7v13.4c3.400-.2 6.200.3 8 1.700 1.800-1.400 4.600-1.900 8-1.700V4.700c-3.400-.2-6.200.3-8 1.700zM12 6.400v13.400"/></svg><b id="bookN"></b></button>
     <button id="bTime" aria-label="Change the time of day"><svg viewBox="0 0 24 24"><g id="iTime"></g></svg></button>
     <button id="bMap" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3.5 6.2 9 4l6 2.4 5.5-2.2v13.6L15 20l-6-2.4-5.5 2.2zM9 4v13.6M15 6.4V20"/></svg></button>
     <button id="bCard" aria-label="Postcard view"><svg viewBox="0 0 24 24"><path d="M4 8h3.5l1.6-2.5h5.8L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button>
@@ -43,7 +43,12 @@
 
 <div id="place" aria-live="polite"><strong></strong><span></span></div>
 <div id="found" aria-live="polite"><div class="panel" id="foundPanel" aria-hidden="true"></div><p></p></div>
-<div id="say" hidden><b></b><span></span></div>
+<div id="say" hidden><b lang="pt-PT"></b><span></span></div>
+<p id="think" hidden></p>
+<div id="talk" role="dialog" aria-label="Conversation" hidden></div>
+<div id="acts"><button id="look" hidden></button><button id="act" hidden></button></div>
+<button id="dev" hidden>Restart (R)</button>
+<div id="film" aria-live="polite"><p></p><button id="skip">Skip</button></div>
 
 <div id="stick" aria-hidden="true"><i></i></div>
 <button id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.2 12 5.7l5.5 5.5"/></svg></button>

@@ -1,2 +1,5 @@
 .DS_Store
 node_modules/
+
+# Reference photos and artwork, made by other people
+refs/

@@ -3,6 +3,8 @@ import { M } from './materials.js';
 import { meshModel } from './mesh.js';
 import { buildPeople } from './people.js';
 import { boat as boatPiece } from './pieces.js';
+import { wildTrees } from './grow.js';
+import { buildTram } from './tram.js';
 
 // 3x4 matrices, row major: rotation and scale in columns 0-2, translation in column 3
 export const mk = (x, y, z, ry = 0, s = 1, rx = 0, rz = 0, sy = s, sz = s) => { const a = Math.cos(ry), b = Math.sin(ry), c = Math.cos(rx), d = Math.sin(rx), e = Math.cos(rz), f = Math.sin(rz); return [(a * e + b * d * f) * s, (b * d * e - a * f) * sy, b * c * sz, x, c * f * s, c * e * sy, -d * sz, y, (a * d * f - b * e) * s, (b * f + a * d * e) * sy, a * c * sz, z]; };
@@ -14,7 +16,7 @@ export function buildModels() {
   const add = (name, size, o, s, fill) => { const q = meshModel(...size, (set, get) => fill(set, get, (x0, y0, z0, x1, y1, z1, m) => { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) set(x, y, z, m); })); parts.push(q); cat[name] = { id: Object.keys(cat).length, first, count: q.length / 2, o: [o[0] + 1, o[1] + 1, o[2] + 1], s, r: Math.hypot(...size) * s }; first += q.length / 2; };
   const has = n => cat[n], raw = q => { parts.push(q); const m = { first, count: q.length / 2 }; first += q.length / 2; return m; };
 
-  buildPeople(add);
+  buildPeople(add); buildTram(add);
 
   // ---------- things that move ----------
   const boat = c => { const n = 'boat:' + c; if (has(n)) return; const p = boatPiece(c); add(n, [p.sx, p.sy, p.sz], [p.ox, 0, p.oz], .25, set => { for (let z = 0; z < p.sz; z++) for (let x = 0; x < p.sx; x++) for (let y = 0; y < p.sy; y++) { const m = p.d[(z * p.sx + x) * p.sy + y]; if (m) set(x, y, z, m); } }); };
@@ -37,5 +39,6 @@ export function buildModels() {
     for (let i = 0; i < 52; i++) { const t = .1 + .8 * R(), s = i < 12 ? 4 + R() * 3 : 2.3 + R() * 2.2, y = Math.max(0, env(t) - s) * (i < 12 ? R() * .8 : .35 + R() * .65), k = 1 - y / h, e = 1 - Math.pow(Math.abs(t * 2 - 1), 3); b.push([t * w, y, d / 2 + (R() - .5) * (d - 2 * s - 2) * (.3 + .65 * k) * e, s]); }
     for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let f = 0; for (const [a, e, c2, s] of b) { const q = ((x - a) ** 2 + (y - e) ** 2 + (z - c2) ** 2) / (s * s); if (q < 1.8) f += (1 - q / 1.8) ** 2; } if (f > .24) set(x, y, z, M.CLOUD); }
   }));
-  return { cat, raw, boat, done() { let n = 0; for (const p of parts) n += p.length; const d = new Uint32Array(n); let o = 0; for (const p of parts) { d.set(p, o); o += p.length; } return d; } };
+  const wild = steps => { for (const n of steps) for (const t of wildTrees(n)) add(t.name + '@' + n, t.size, t.o, t.s, t.fill); };
+  return { cat, raw, boat, wild, done() { let n = 0; for (const p of parts) n += p.length; const d = new Uint32Array(n); let o = 0; for (const p of parts) { d.set(p, o); o += p.length; } return d; } };
 }

@@ -176,7 +176,7 @@ fn edgeLine(p: vec3f, ax: u32, px: f32) -> f32 { let t = abs(fract(p) - 0.5); va
 export const SEE = /* wgsl */`
 fn seeThrough(p: vec3f, pos: vec2f) -> bool { // true when this pixel hides the player and should thin out
   let a = f.ply.xyz - f.cam.xyz; let L = length(a); let u = a / L; let v = p - f.cam.xyz; let t = dot(v, u); let r = length(v - u * t); if (f.ply.w < 0.5 || t > L - 2.4) { return false; }
-  let k = smoothstep(2.4, 6.0, r + max(t - L + 8.0, 0.0) * 0.6); let b = vec2u(pos) & vec2u(3u); let y = b.x ^ b.y; return k <= f32((y & 1u) * 8u + (b.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((b.x >> 1u) & 1u)) / 16.0;
+  let k = smoothstep(2.4 * f.ply.w, 6.0 * f.ply.w, r + max(t - L + 8.0 * f.ply.w, 0.0) * 0.6); let b = vec2u(pos) & vec2u(3u); let y = b.x ^ b.y; return k <= f32((y & 1u) * 8u + (b.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((b.x >> 1u) & 1u)) / 16.0;
 }
 `;
 export const WORLD = LIT + ALBEDO + UNPACK + SEE + /* wgsl */`
@@ -221,6 +221,14 @@ struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) 
 }
 @fragment fn fs(i: VO) -> @location(0) vec4f { return shadeModel(i, fwidth(i.lp)); }
 @fragment fn fsNear(i: VO) -> @location(0) vec4f { let w = fwidth(i.lp); if (seeThrough(i.wp, i.pos.xy)) { discard; } return shadeModel(i, w); }
+// Ground outside the village: colours vary in 7.5 cm steps, like the cut voxels inside it, and settle to their average far away.
+fn turf(base: vec3f, pat: u32, p: vec3f, d: u32, px: f32) -> vec3f {
+  let near = 1.0 - smoothstep(0.35, 1.1, px * 4.0); let mid = 1.0 - smoothstep(0.35, 1.1, px * 1.6); let h = h1(vec3i(floor(p * 4.0 + 0.01))); let g = h1(vec3i(floor(p * 1.6 + 9.0))); 
+  if (pat != 5u && pat != 9u) { return base * (1.0 + (h - 0.5) * 0.3 * near + (g - 0.5) * 0.2 * mid); }
+  let dry = smoothstep(0.3, 0.72, vn(p * 0.045 + 3.0)); let straw = mats[${'${TUFTDRY}'}u * 2u].rgb; let tuft = mats[${'${TUFT}'}u * 2u].rgb; let gold = mats[${'${LEAFGO}'}u * 2u].rgb; let mean = mix(mix(base, tuft, 0.4), straw, 0.08 + 0.3 * dry);
+  var c = mean * (1.0 + (g - 0.5) * 0.36 * mid); var t = base * 0.5; if (h > 0.26) { t = tuft; } if (h > 0.56) { t = mix(gold, straw, dry); } if (h > 0.72) { t = base; } if (h > 0.93) { t = mix(gold, straw, 0.4) * 1.15; }
+  return mix(c, t * (1.0 + (g - 0.5) * 0.3), near * select(0.55, 0.75, d == 2u));
+}
 fn shadeModel(i: VO, w: vec3f) -> vec4f {
   let px = max(w.x, max(w.y, w.z)); let d = i.q.x >> 27u; let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.lp); let L = distance(i.wp, f.cam.xyz);
   if (i.t.w > 1.5) { // clouds: soft light through big white voxels
@@ -228,7 +236,8 @@ fn shadeModel(i: VO, w: vec3f) -> vec4f {
     let shade = clamp(i.g * i.g * 0.5 + rise * 0.3 + s * 0.3 + max(i.n.y, 0.0) * 0.12 - max(-i.n.y, 0.0) * 0.08, 0.0, 1.0) * mix(0.76, 1.0, ao); let amb = mix(f.hor.rgb, f.zen.rgb, 0.34 - rise * 0.12) * (0.56 + 0.16 * rise);
     let c = amb + f.sunc.rgb * (shade * 0.44 + back * 0.14) * mix(1.0, 0.5, f.sun.w); return vec4f(mix(c, sky(v), clamp(i.t.x + smoothstep(2000.0, 9000.0, L) * 0.55, 0.0, 1.0)), L); }
   var s: Surf; s.m = m; s.n = i.n; s.p = i.wp; s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p)), d, 1.0 - smoothstep(0.5, 2.0, px)) * i.t.rgb * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
-  s.amb = ambient(i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let B = mats[m * 2u + 1u]; let em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0, u32(B.x + 0.5) == 12u);
+  let B = mats[m * 2u + 1u]; if (i.t.w < 0.0) { s.alb = turf(s.alb, u32(B.x + 0.5), i.lp * -i.t.w, d, px * -i.t.w); }
+  s.amb = ambient(i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0, u32(B.x + 0.5) == 12u);
   return vec4f(haze(lit(s) + em, i.wp), L);
 }
 `;
@@ -318,37 +327,39 @@ export const SEAC = LIT + WAVES + /* wgsl */`
 `;
 export const SEA = LIT + WAVES + /* wgsl */`
 @group(1) @binding(0) var<storage, read> cells: array<vec4f>;
-struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) @interpolate(flat) s: vec4f, @location(2) @interpolate(flat) c: vec4f };
+struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) @interpolate(flat) s: vec4f, @location(2) @interpolate(flat) c: vec4f, @location(3) @interpolate(flat) step: f32 };
 fn cellAt(l: u32, x: i32, z: i32) -> f32 { if (x < 0 || z < 0 || x >= ${'${SN}'} || z >= ${'${SN}'}) { return -8.0; } return cells[(l * ${'${SN}'}u + u32(z)) * ${'${SN}'}u + u32(x)].x; }
 @vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VO {
   let l = ii / (${'${SN}'}u * ${'${SN}'}u); let k = ii % (${'${SN}'}u * ${'${SN}'}u); let tile = k / 256u; let q = k % 256u; let x = (tile % (${'${SN}'}u / 16u)) * 16u + (q % 16u); let z = (tile / (${'${SN}'}u / 16u)) * 16u + q / 16u; let o = f.sea[l]; let sz = o.z;
   let s = cells[(l * ${'${SN}'}u + z) * ${'${SN}'}u + x]; let c0 = o.xy + vec2f(f32(x), f32(z)) * sz; let face = vi / 6u; let cr = array<vec2f, 6>(vec2f(0, 0), vec2f(1, 0), vec2f(0, 1), vec2f(0, 1), vec2f(1, 0), vec2f(1, 1))[vi % 6u];
-  var r: VO; r.s = s; r.c = vec4f(c0 + sz * 0.5, sz, f32(face)); r.pos = vec4f(0.0, 0.0, 2.0, 1.0); if (s.x < -50.0) { return r; }
+  var r: VO; r.s = s; r.step = 99.0; r.c = vec4f(c0 + sz * 0.5, sz, f32(face)); r.pos = vec4f(0.0, 0.0, 2.0, 1.0); if (s.x < -50.0) { return r; }
   let h = 14.0 + s.x; var p = vec3f(c0.x + cr.x * sz, h, c0.y + cr.y * sz);
-  if (face == 1u) { let e = f.cam.x > c0.x + sz * 0.5; let nb = cellAt(l, i32(x) + select(-1, 1, e), i32(z)); if (nb >= s.x) { return r; } p = vec3f(c0.x + select(0.0, sz, e), mix(max(14.0 + nb, 4.0), h, cr.y), c0.y + cr.x * sz); }
-  if (face == 2u) { let e = f.cam.z > c0.y + sz * 0.5; let nb = cellAt(l, i32(x), i32(z) + select(-1, 1, e)); if (nb >= s.x) { return r; } p = vec3f(c0.x + cr.x * sz, mix(max(14.0 + nb, 4.0), h, cr.y), c0.y + select(0.0, sz, e)); }
+  if (face == 1u) { let e = f.cam.x > c0.x + sz * 0.5; let nb = cellAt(l, i32(x) + select(-1, 1, e), i32(z)); if (nb >= s.x) { return r; } r.step = s.x - nb; p = vec3f(c0.x + select(0.0, sz, e), mix(max(14.0 + nb, 4.0), h, cr.y), c0.y + cr.x * sz); }
+  if (face == 2u) { let e = f.cam.z > c0.y + sz * 0.5; let nb = cellAt(l, i32(x), i32(z) + select(-1, 1, e)); if (nb >= s.x) { return r; } r.step = s.x - nb; p = vec3f(c0.x + cr.x * sz, mix(max(14.0 + nb, 4.0), h, cr.y), c0.y + select(0.0, sz, e)); }
   r.wp = p; r.pos = f.vp * vec4f(p, 1.0); return r;
 }
-fn seaColour(wp: vec3f, s: vec4f, c: vec4f, face: f32, open: f32) -> vec4f {
-  let V = normalize(f.cam.xyz - wp); let L = distance(wp, f.cam.xyz); let px = L * 1.1 / f.res.y; let q = max(exp2(ceil(log2(max(px * 1.3, 0.02)))), 0.25); let fnx = select(0.0, sign(V.x), face > 0.5 && face < 1.5); let fnz = select(0.0, sign(V.z), face > 1.5);
+fn seaColour(wp: vec3f, s: vec4f, c: vec4f, face: f32, open: f32, drop0: f32) -> vec4f {
+  let V = normalize(f.cam.xyz - wp); let L = distance(wp, f.cam.xyz); let px = L * 2.0 / (length(vec3f(f.vp[0].y, f.vp[1].y, f.vp[2].y)) * f.res.y); let flatV = max(abs(V.y), 0.06); let q = max(exp2(ceil(log2(max(px * 1.3 / pow(flatV, 0.3), 0.02)))), 0.25); // cells seen at a low angle are squeezed, so they have to be larger
+  let side = select(0.0, smoothstep(0.8, 3.0, drop0 / px), face > 0.5); // 0 for a step thinner than a pixel: shade it like the water around it, or its glints line up in rows
+  let fnx = select(0.0, sign(V.x), face > 0.5 && face < 1.5); let fnz = select(0.0, sign(V.z), face > 1.5);
   let g = (wp.xz - vec2f(fnx, fnz) * 0.02) / q; let ce = (floor(g) + 0.5) * q; let vid = vec3i(vec3f(floor(g), q)); let rnd = h1(vid); let rn2 = h1(vid.zxy + 5); let t = f.cam.w; // colour is constant over one voxel
-  let m = seaMap(ce); let depth = max(14.0 + s.x - m.x, 0.0); var foam = 0.0; if (open < 0.5) { foam = foamAt(ce, t, m, s.y); foam = clamp(foam - (1.0 - foam) * rn2 * 0.5, 0.0, 1.0); if (face > 0.5) { let yq = floor(wp.y / q); let drop = clamp((14.0 + s.x - wp.y) / 1.7, 0.0, 1.0); foam *= clamp(1.35 - drop * 1.1 - h1(vec3i(i32(g.x + g.y), i32(yq), 11)) * 0.5, 0.12, 1.0); } } // foam thins out down a wave face
-  let far = smoothstep(150.0, 1500.0, L); let rp = (1.0 - far) * 0.11; var n = normalize(vec3f(-s.z * 1.3 + (rnd - 0.5) * 0.16 + sin(ce.x * 0.9 + ce.y * 0.4 - t * 2.2) * rp, 1.0, -s.w * 1.3 + (rn2 - 0.5) * 0.16 + cos(ce.y * 0.8 - ce.x * 0.3 + t * 1.7) * rp)); if (face > 0.5) { n = normalize(vec3f(fnx, 0.75, fnz)); }
+  let m = seaMap(ce); let depth = max(14.0 + s.x - m.x, 0.0); var foam = 0.0; if (open < 0.5) { foam = foamAt(ce, t, m, s.y); foam = clamp(foam - (1.0 - foam) * rn2 * 0.5, 0.0, 1.0); if (face > 0.5) { let yq = floor(wp.y / q); let drop = clamp((14.0 + s.x - wp.y) / 1.7, 0.0, 1.0); foam *= mix(1.0, clamp(1.35 - drop * 1.1 - h1(vec3i(i32(g.x + g.y), i32(yq), 11)) * 0.5, 0.12, 1.0), side); } } // foam thins out down a wave face
+  let far = smoothstep(150.0, 1500.0, L); let rp = (1.0 - far) * 0.11; var n = normalize(vec3f(-s.z * 1.3 + (rnd - 0.5) * 0.16 + sin(ce.x * 0.9 + ce.y * 0.4 - t * 2.2) * rp, 1.0, -s.w * 1.3 + (rn2 - 0.5) * 0.16 + cos(ce.y * 0.8 - ce.x * 0.3 + t * 1.7) * rp)); if (face > 0.5) { n = normalize(mix(n, normalize(vec3f(fnx, 0.75, fnz)), side)); }
   let sh = sunShadow(vec3f(wp.x, max(wp.y, 14.0), wp.z), vec3f(0.0, 1.0, 0.0)) * cloudShade(wp); let nv = clamp(dot(n, V), 0.0, 1.0); let fr = 0.02 + 0.98 * pow(1.0 - nv, 5.0) * mix(0.72, 0.5, far); let R = reflect(-V, n);
   let ambL = mix(f.hor.rgb, f.zen.rgb, 0.6); let light = f.sunc.rgb * (0.25 + 0.75 * f.sun.y) * mix(0.35, 1.0, sh) + ambL * 0.8;
   let clear = exp(-depth * vec3f(0.34, 0.12, 0.1)); let deep = mix(vec3f(0.006, 0.05, 0.085), vec3f(0.008, 0.075, 0.13), far); let shoal = vec3f(0.018, 0.15, 0.165); var body = mix(mix(shoal, deep, 1.0 - exp(-depth * 0.17)), vec3f(0.36, 0.27, 0.15), clear * 0.85) * light * (0.93 + 0.14 * rnd);
-  let through = pow(max(dot(-V, f.sun.xyz), 0.0), 3.0) * 0.8 + 0.25; body += vec3f(0.02, 0.17, 0.14) * f.sunc.rgb * sh * through * smoothstep(0.6, 4.6, s.x) * 0.55 * (1.0 + step(0.5, face));
+  let through = pow(max(dot(-V, f.sun.xyz), 0.0), 3.0) * 0.8 + 0.25; body += vec3f(0.02, 0.17, 0.14) * f.sunc.rgb * sh * through * smoothstep(0.6, 4.6, s.x) * 0.55 * (1.0 + side);
   var col = mix(body, sky(normalize(vec3f(R.x, max(R.y, 0.03), R.z))), fr * (1.0 - foam * 0.8));
-  let H = max(dot(normalize(R), f.sun.xyz), 0.0); let sparkle = pow(H, mix(240.0, 40.0, far)) * mix(9.0, 1.1, far) * step(mix(0.62, 0.0, far), rnd) + pow(H, 14.0) * 0.12; col += f.sunc.rgb * sparkle * sh;
+  let H = max(dot(normalize(R), f.sun.xyz), 0.0); let sparkle = pow(H, mix(240.0, 40.0, far)) * mix(9.0, 1.1, far) * step(mix(0.62, 0.0, far), rnd) + pow(H, 14.0) * 0.12; col += f.sunc.rgb * min(sparkle, mix(2.2, 0.8, smoothstep(0.1, 0.8, px))) * sh;
   let foamC = vec3f(0.93, 0.96, 0.97) * (f.sunc.rgb * (0.3 + 0.7 * max(dot(n, f.sun.xyz), 0.0)) * sh + ambL * 0.95) * (0.86 + 0.18 * rnd); col = mix(col, foamC, smoothstep(0.02, 0.9, foam) * 0.96);
-  let e = abs(fract(g) - 0.5); col *= 1.0 - select(0.0, 0.1, face > 0.5) * (1.0 - foam) - smoothstep(0.4, 0.5, max(e.x, e.y)) * 0.05 * (1.0 - smoothstep(0.08, 0.3, px / q)); return vec4f(haze(col, wp), L);
+  let e = abs(fract(g) - 0.5); col *= 1.0 - side * 0.1 * (1.0 - foam) - smoothstep(0.4, 0.5, max(e.x, e.y)) * 0.05 * (1.0 - smoothstep(0.08, 0.3, px / q)); return vec4f(haze(col, wp), L);
 }
-@fragment fn fs(i: VO) -> @location(0) vec4f { return seaColour(i.wp, i.s, i.c, i.c.w, 0.0); }
+@fragment fn fs(i: VO) -> @location(0) vec4f { return seaColour(i.wp, i.s, i.c, i.c.w, 0.0, i.step); }
 // The last stretch to the horizon is one flat sheet with the same shading.
 struct FO { @builtin(position) pos: vec4f, @location(0) wp: vec3f };
 @vertex fn vsFar(@builtin(vertex_index) vi: u32) -> FO { let o = f.sea[7]; let k = vi / 6u; let cr = array<vec2f, 6>(vec2f(0, 0), vec2f(1, 0), vec2f(0, 1), vec2f(0, 1), vec2f(1, 0), vec2f(1, 1))[vi % 6u]; let B = 90000.0; let a = o.xy; let b = o.xy + o.z; var lo = vec2f(-B); var hi = vec2f(B);
   if (k == 0u) { hi.x = a.x; } if (k == 1u) { lo.x = b.x; } if (k == 2u) { lo.x = a.x; hi.x = b.x; hi.y = a.y; } if (k == 3u) { lo.x = a.x; hi.x = b.x; lo.y = b.y; } let p = mix(lo, hi, cr); var r: FO; r.wp = vec3f(p.x, 14.0, p.y); r.pos = f.vp * vec4f(r.wp, 1.0); return r; }
-@fragment fn fsFar(i: FO) -> @location(0) vec4f { let c = 96.0; let q = (floor(i.wp.xz / c) + 0.5) * c; let n = vn2(q * 0.004 + f.cam.w * 0.05) - 0.5; return seaColour(i.wp, vec4f(n * 1.5, 0.0, n * 0.1, -n * 0.08), vec4f(q, c, 0.0), 0.0, 1.0); }
+@fragment fn fsFar(i: FO) -> @location(0) vec4f { let c = 96.0; let q = (floor(i.wp.xz / c) + 0.5) * c; let n = vn2(q * 0.004 + f.cam.w * 0.05) - 0.5; return seaColour(i.wp, vec4f(n * 1.5, 0.0, n * 0.1, -n * 0.08), vec4f(q, c, 0.0), 0.0, 1.0, 99.0); }
 `;
 
 // Still water inside the voxel grid: tidal pool, swimming pool, stream and waterfall, with traced reflections.

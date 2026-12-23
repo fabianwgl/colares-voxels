@@ -1,0 +1,78 @@
+// The way back to Lisbon: talking to people, learning words, and the steps that lead to the tram.
+import { WORDS, FOLK, GUARD, LINES, REPLIES, THOUGHTS, parse } from './words.js';
+import { $, toast, sheet, shut, sheetOpen } from './ui.js';
+import { STOP } from './tram.js';
+
+const { hypot, min, max, floor, random } = Math, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+// 0 lost, 1 heard of the elétrico, 2 knows it is a tram, 3 heard "escola", 4 knows it is the school, 5 the tram man asks, 6 has a ticket, 7 on the tram
+export class Story {
+  constructor({ g, S, snd, keep, save, board, touch }) {
+    Object.assign(this, { g, S, snd, keep, board, touch }); const s = save || {}; this.step = s.step | 0; if (this.step === 5) this.step = 4; this.seen = !!s.seen; this.known = new Set((s.known || []).filter(k => WORDS[k])); this.heard = new Set((s.heard || []).filter(k => WORDS[k])); this.view = null; this.who = null; this.quiet = 0; this.th = null; this.peek = null; this.goalKey = ''; this.actKey = ''; this.sayKey = '';
+    for (const i of s.met || []) if (g.actors.folk[i]) g.actors.folk[i].met = true; if (this.step === 6) g.actors.tram.call(); this.goal();
+    $('act').onclick = () => { this.actFn?.(); $('act').blur(); }; $('look').onclick = () => { this.look(); $('look').blur(); };
+  }
+  state() { return { step: this.step, seen: this.seen, known: [...this.known], heard: [...this.heard], met: this.g.actors.folk.filter(f => f.met).map(f => f.i) }; }
+  restart() { this.step = 0; this.seen = false; this.known.clear(); this.heard.clear(); for (const f of this.g.actors.folk) { f.met = false; f.saying = null; } this.g.actors.tram.keep = false; this.goal(); this.keep(); }
+  unknown() { const l = [...this.heard].filter(k => !this.known.has(k)); return l[random() * l.length | 0]; }
+  learned() { const l = [...this.known]; return l[random() * l.length | 0]; }
+
+  // ---------- text with words that open up as they are learned ----------
+  text(box, line) { box.replaceChildren(); for (const [t, k] of parse(line)) { if (!k) box.append(t); else if (this.known.has(k)) { const r = el('ruby', 'w on', t); r.append(el('rt', '', WORDS[k][1])); box.append(r); } else box.append(el('i', 'w', t)); } return box; }
+  open(line) { const k = parse(line).map(q => q[1]).filter(Boolean); return k.length > 0 && k.every(k => this.known.has(k)); }
+  speech(f) { // fills the bubble, returns a key that changes with its content
+    const L = f.saying || f.say[f.line], key = `${f.i}:${L[0]}:${this.known.size}`; if (key === this.sayKey) return; this.sayKey = key; const [b, s] = $('say').children;
+    if (L.word) { b.textContent = WORDS[L.word][0]; s.textContent = WORDS[L.word][1]; if (WORDS[L.word][2]) s.append(el('small', '', WORDS[L.word][2])); $('say').classList.add('teach'); return; } $('say').classList.remove('teach'); this.text(b, L[0]); const ks = parse(L[0]).map(q => q[1]).filter(Boolean); for (const k of ks) if (!this.heard.has(k)) { this.heard.add(k); this.keep(); } s.textContent = this.open(L[0]) ? L[1] : '';
+  }
+
+  // ---------- the goal ----------
+  goal() {
+    const q = k => this.known.has(k), t = ['Find a way back to Lisbon. Ask someone.', 'Lisbon is reached by “elétrico”. Find someone who can teach you that word.', 'An elétrico is a tram. Ask where it stops.', 'The tram stops by the “escola”. Find someone who can teach you that word.', 'Go to the tram stop at the school, on the main road.', 'Answer the tram man in Portuguese.', 'You have a ticket. Wait at the stop for the tram.', ''][this.step];
+    const here = this.step === 6 && this.g.actors.tram.here ? 'The tram is here. Get on!' : t; if (here === this.goalKey) return; this.goalKey = here; const e = $('goal'); e.hidden = !here; e.textContent = here; e.classList.remove('new'); void e.offsetWidth; e.classList.add('new');
+  }
+  to(n) { if (n <= this.step) return; this.step = n; if (n === 6) this.g.actors.tram.call(); this.goal(); this.keep(); if (this.snd.ctx && this.snd.on) this.snd.chime(n); }
+  learn(k, f) { const fresh = !this.known.has(k); this.known.add(k); this.heard.add(k); f.met = true; f.saying = Object.assign([k, ''], { word: k }); this.sayKey = ''; this.speech(f); if (fresh && this.snd.ctx && this.snd.on) this.snd.chime(this.known.size % 7); if (this.step === 1 && k === 'elétrico') this.to(2); if (this.step === 3 && k === 'escola') this.to(4); this.count(); this.goal(); this.keep(); }
+  count() { $('bookN').textContent = this.known.size || ''; }
+
+  // ---------- conversation ----------
+  use() { if (this.view) { this.close(); return; } this.actFn?.(); }
+  talk(f) { this.who = f; this.quiet = 0; this.S.busy = true; if (f.i === GUARD && this.step < 6) { f.saying = LINES.where; this.step = max(this.step, 4); this.to(5); } this.menu(); }
+  close() { this.view = null; this.who = null; this.S.busy = false; $('talk').hidden = true; if (this.step === 5) { this.step = 4; this.goal(); } }
+  panel(title, items) { const t = $('talk'); t.replaceChildren(); t.append(el('strong', '', title)); this.view = []; let n = 0; const box = el('div', 'opts'); for (const it of items) { const b = el('button'); if (++n <= 9 && !this.touch()) b.append(el('kbd', '', n)); const s = el('span'); if (it.pt) this.text(s, it.pt); else s.textContent = it.t; b.append(s); if (it.hot) b.classList.add('hot'); b.onclick = () => it.f(); this.view.push(it.f); box.append(b); } t.append(box); t.hidden = false; }
+  menu() {
+    const f = this.who, o = [], need = this.need(); if (f.i === GUARD && this.step === 5) for (const [pt, r] of REPLIES) o.push({ pt, f: () => this.reply(r) });
+    for (const k of FOLK[f.i].teaches) if (!this.known.has(k)) o.push({ t: this.heard.has(k) ? `What does “${k}” mean?` : `How do you say “${WORDS[k][1]}”?`, hot: k === need, f: () => { this.learn(k, f); this.menu(); } });
+    if (f.i !== GUARD) { if (this.step < 2) o.push({ t: 'How do I get back to Lisbon?', hot: this.step === 0, f: () => this.ask('lisbon', 1) }); else if (this.step < 6) o.push({ t: 'Where does the tram stop?', hot: this.step === 2, f: () => this.ask('stop', 3) }); } else if (this.step === 6) o.push({ t: 'When does the tram come?', f: () => { f.saying = LINES.coming; this.sayKey = ''; } });
+    o.push({ t: 'Goodbye', f: () => this.close() }); this.panel(FOLK[f.i].name, o);
+  }
+  need() { return this.step === 1 ? 'elétrico' : this.step === 3 ? 'escola' : ''; }
+  // People who can help with the next step carry a golden mark.
+  helps(i) { const k = this.need(); return !!k && FOLK[i].teaches.includes(k); }
+  ask(what, n) { const f = this.who; f.saying = LINES[what][f.i % 2]; this.sayKey = ''; if (this.step < n) this.to(n); if (this.step === 1 && this.known.has('elétrico')) this.to(2); if (this.step === 3 && this.known.has('escola')) this.to(4); this.speech(f); this.menu(); }
+  reply(r) { const f = this.who; f.saying = LINES[r]; this.sayKey = ''; if (r === 'ticket') { f.met = true; this.to(6); } this.menu(); }
+  key(c) { if (c === 'KeyF' || c === 'Enter' && !this.view) { this.use(); return true; } if (c === 'KeyZ') { this.look(); return true; } if (c === 'KeyB') { this.book(); return true; } const n = /^(?:Digit|Numpad)([1-9])$/.exec(c); if (n && this.view) { this.view[n[1] - 1]?.(); return true; } if (c === 'Escape' && this.view) { this.close(); return true; } return false; }
+
+  // ---------- notebook ----------
+  book() { sheet('My notebook', b => { const n = this.known.size; b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); const l = el('dl', 'words'); for (const k of this.known) { l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); } b.append(l); if (this.step || n) { const r = el('button', 'plain', 'Start the story again'); r.onclick = () => { shut(); this.restart(); this.count(); this.S.replay?.(); }; b.append(r); } }); }
+
+  // ---------- a closer look at a cat ----------
+  look() { const c = this.peek ? null : this.cat; this.peek = c || null; }
+
+  // ---------- every frame ----------
+  update(dt, live, vis) {
+    const { actors: A, pl } = this.g, f = live ? A.talk : null, T = A.tram; if (this.view && (!live || f !== this.who)) this.close();
+    let label = '', key = 'F', fn = null; if (live && !this.view) { const d = T.here ? T.door() : null; if (this.step === 6 && d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 10 && Math.abs(d[1] - pl.p[1]) < 7) { label = 'Get on the tram'; fn = () => this.ride(); } else if (f) { label = `Talk to ${FOLK[f.i].name}`; fn = () => this.talk(f); } }
+    this.actFn = fn; if (label !== this.actKey) { this.actKey = label; const a = $('act'); a.hidden = !label; if (label) { a.replaceChildren(); if (!this.touch()) a.append(el('kbd', '', key)); a.append(el('span', '', label)); } }
+    // cats
+    let c = null, cd = this.peek ? 30 : 17; for (const q of A.cats.l) { const d = hypot(q.x - pl.p[0], q.z - pl.p[2]) + Math.abs(q.y - pl.p[1]); if (d < cd && (!this.peek || q === this.peek)) { cd = d; c = q; } } if (!live || f) c = null; this.cat = c; if (this.peek && !c) this.peek = null; const lk = c ? (this.peek ? 'Step back' : 'Look closer') : ''; if (lk !== this.lookKey) { this.lookKey = lk; const b = $('look'); b.hidden = !lk; if (lk) { b.replaceChildren(); if (!this.touch()) b.append(el('kbd', '', 'Z')); b.append(el('span', '', lk)); } }
+    if (this.step === 6) this.goal(); this.think(dt, live && !f && !this.peek, vis);
+  }
+  // Thoughts hang in the air where they were said, trail after the walker and fade.
+  think(dt, live, vis) {
+    const { pl } = this.g, e = $('think'); this.quiet = live ? this.quiet + dt : 0; if (!this.th) { if (this.quiet > 12 && pl.speed > 3 && !$('place').classList.contains('on')) { let t = ''; for (let k = 0; k < 24 && !t; k++) { const q = THOUGHTS[random() * THOUGHTS.length | 0]; const v = q(this); if (v && v !== this.last) t = v; } if (t) { this.last = t; this.th = { p: [pl.p[0], pl.vy + 7.6, pl.p[2]], l: 0, L: 3.6 + t.length * .055 }; e.textContent = t; e.hidden = false; } this.quiet = -4 - random() * 9; } return; }
+    const h = this.th; h.l += dt; const k = 1 - Math.exp(-(.35 + h.l * .16) * dt), to = [pl.p[0], pl.vy + 7.6, pl.p[2]]; for (let i = 0; i < 3; i++) h.p[i] += (to[i] - h.p[i]) * k; h.p[1] += dt * .12; const far = hypot(h.p[0] - to[0], h.p[2] - to[2]); if (far > 42) h.L = min(h.L, h.l + .7); if (!live) h.L = min(h.L, h.l + .3); const q = vis(h.p);
+    if (q && (q[0] < -40 || q[1] < 20 || q[0] > innerWidth + 40 || q[1] > innerHeight + 20)) h.L = min(h.L, h.l + .4); if (h.l > h.L || !q) { this.th = null; e.hidden = true; return; } e.style.opacity = min(1, h.l / .35, (h.L - h.l) / 1.1).toFixed(3); e.style.transform = `translate(-50%, -100%) translate(${q[0].toFixed(1)}px, ${(q[1] - 6).toFixed(1)}px)`;
+  }
+  ride() { this.close(); this.to(7); this.actKey = ''; $('act').hidden = true; this.board(); }
+  ending(done) { const n = this.known.size; sheet('Next stop, Sintra', b => { b.append(el('p', '', 'You found the old tram and asked for your ticket in Portuguese. From Sintra there is a train to Lisbon, but that is the next chapter.')); b.append(el('p', '', n ? `You take ${n} ${n === 1 ? 'word' : 'words'} with you: ${[...this.known].slice(0, 12).join(', ')}${n > 12 ? ' and more' : ''}.` : 'You did it without learning a single word. Impressive.')); const r = el('button', 'plain', 'Stay a little longer in Azenhas do Mar'); r.onclick = () => shut(); b.append(r); }, done); }
+  marker() { return this.step === 4 || this.step === 5 || this.step === 6 ? [STOP[0] + 8, 86, STOP[2] + 2] : null; }
+}

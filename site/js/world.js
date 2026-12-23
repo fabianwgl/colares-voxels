@@ -124,7 +124,7 @@ export function* generate() {
   for (const r of ROADS) {
     const pts = curve(r.p), reach = r.r + (r.soft ? 9 : .5), hit = []; let s = 0, px = pts[0][0], pz = pts[0][1]; const along = new Map();
     for (const q of pts) { s += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; for (let z = Math.floor(q[1] - reach); z <= q[1] + reach; z++) for (let x = Math.floor(q[0] - reach); x <= q[0] + reach; x++) { if (!inb(x, z)) continue; const d = Math.hypot(x + .5 - q[0], z + .5 - q[1]); if (d > reach) continue; const i = I(x, z); if (rd[i] === 0) { rd[i] = 1e3; hit.push(i); } if (d < rd[i]) { rd[i] = d; ry[i] = q[2]; along.set(i, s); } } }
-    for (const i of hit) { const d = rd[i], y = Math.round(ry[i]); rd[i] = 0; if (d <= r.r) { gh[i] = y; gf[i] = r.top === 'STEP' ? y : ry[i]; let m = M[r.top]; if (r.line && d < .75 && (along.get(i) % 9) < 4.5) m = M.LINE; else if (d > r.r - 1) m = r.top === 'ASPHALT' ? M.CURB : r.top === 'COBBLE' ? M.COBBLED : m; else if (r.top === 'STEP' && d > r.r - 1) m = M.CAP; gm[i] = m; gs[i] = M[r.side]; lock[i] = r.top === 'STEP' ? 3 : 2; } else if (r.soft && !lock[i] && sd[i] < -3) { const k = (d - r.r) * 1.15; gh[i] = clamp(gh[i], y - k, y + k); } }
+    for (const i of hit) { const d = rd[i], y = Math.round(ry[i]); rd[i] = 0; if (d <= r.r) { gh[i] = y; gf[i] = r.top === 'STEP' ? y : ry[i]; let m = M[r.top]; if (r.line && d < .75 && (along.get(i) % 9) < 4.5) m = M.LINE; else if (r.n === 'main road' && i % W > 447 && d < 2.9) m = M.COBBLE; /* setts around the tram rails */ else if (d > r.r - 1) m = r.top === 'ASPHALT' ? M.CURB : r.top === 'COBBLE' ? M.COBBLED : m; else if (r.top === 'STEP' && d > r.r - 1) m = M.CAP; gm[i] = m; gs[i] = M[r.side]; lock[i] = r.top === 'STEP' ? 3 : 2; } else if (r.soft && !lock[i] && sd[i] < -3) { const k = (d - r.r) * 1.15; gh[i] = clamp(gh[i], y - k, y + k); } }
   }
   yield [.16, 'Laying the streets'];
 
@@ -136,7 +136,7 @@ export function* generate() {
     for (let x = 0; x < W; x++) {
       const i = I(x, z), o = i * H, s = sd[i];
       if (s <= 0 || lock[i]) {
-        const g = clamp(Math.round(gh[i]), 1, H - 2); if (!lock[i]) gf[i] = gh[i]; gh[i] = g;
+        const g = clamp(Math.round(gh[i]), 1, H - 2); if (!lock[i]) { gf[i] = gh[i]; const steep = x < W - 1 && z < D - 1 ? Math.max(Math.abs(gh[i + 1] - gh[i]), Math.abs(gh[i + W] - gh[i])) : 0; if (steep > 1.05 && gm[i] !== M.ICE1 && gm[i] !== M.ICE2) gm[i] = n2(x * .16, z * .16) + n2(x * .5 + 3, z * .5) * .3 > .72 ? M.ICE1 : lay(i, g).m; } gh[i] = g; // too steep for soil: bare rock with plants on it
         if (lock[i]) { const sm = gs[i]; vox.fill(M.ROCK2, o, o + g); vox.fill(sm, o + Math.max(0, g - 46), o + g - 1); if (sm === M.ROCK2) for (let y = Math.max(0, g - 46); y < g - 1; y++) vox[o + y] = lay(i, y).m; vox[o + g - 1] = gm[i]; }
         else { for (let y = Math.max(0, g - 60); y < g; y++) vox[o + y] = lay(i, y).m; vox.fill(M.ROCK2, o, o + Math.max(0, g - 60)); vox[o + g - 1] = gm[i]; if (g > 1) vox[o + g - 2] = M.EARTH; if (g > 2 && s < -6) vox[o + g - 3] = M.EARTH; if (s > -9) for (let y = 18; y < g - 2; y++) if (s >= cliffOff(i, x, y, z, g, 22)) vox[o + y] = 0; }
       } else {

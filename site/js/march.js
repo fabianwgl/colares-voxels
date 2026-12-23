@@ -12,12 +12,18 @@ struct MU {
   op: vec4f,      // blend of the new frame, softness of the sun, length of the sun ray, history valid
   lod: vec4f,     // size of a pixel at distance 1, frame number, clamp width, reach of the bounce ray (0 is off)
   eye: vec4f,
+  pey: vec4f,     // last frame's eye
 };
 `;
 
 // Direction of the ray through a traced pixel, with this frame's small offset.
 const RAY = /* wgsl */`
 fn rayDir(pos: vec2f) -> vec3f { let nd = (pos + vec2f(mu.rx.w, mu.ry.w)) / mu.sz.xy * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); return normalize(mu.fw.xyz + mu.rx.xyz * nd.x + mu.ry.xyz * nd.y); }
+`;
+
+// The bounce ray runs on a picture half as wide and high. Each of its pixels stands for one of four traced pixels, a different one every frame.
+const HALF = /* wgsl */`
+fn spot(h: vec2i) -> vec2i { let k = u32(mu.lod.y) & 3u; return min(h * 2 + vec2i(i32(k & 1u), i32((k >> 1u) ^ (k & 1u))), vec2i(mu.sz.xy) - 1); }
 `;
 
 export const TRACE = /* wgsl */`
@@ -31,8 +37,11 @@ const WD = vec3i(512, 176, 640);
 struct Hit { t: f32, n: vec3f, m: u32, c: vec3i }; // distance or -1, face normal, material, small voxel
 
 fn recAt(w: vec4u, bit: u32) -> u32 { let hi = bit >= 32u; let word = select(w.x, w.y, hi); let one = 1u << (bit & 31u); return rec[w.z + countOneBits(word & (one - 1u)) + select(0u, countOneBits(w.x), hi)]; }
+fn filled(p: vec3f) -> bool { let v = vec3i(floor(p)); if (any(vec3u(v) >= vec3u(WD))) { return false; } let e = textureLoad(topT, v >> vec3u(2u), 0).x; if (e < 256u) { return false; } let w = brk[e - 256u]; let q = vec3u(v) & vec3u(3u); let b = q.x | (q.y << 2u) | (q.z << 4u); return ((select(w.x, w.y, b >= 32u) >> (b & 31u)) & 1u) == 1u; }
 // see: rays may pass through whatever hides the player. big: past this distance only whole voxels are tested.
-fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, see: bool, px: vec2f, big: f32) -> Hit {
+fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, px: vec2f, big: f32) -> Hit {
+  // the hole only opens where there is air beside the player, so it never shows the inside of a cliff
+  var see = open; if (open) { let a = f.ply.xyz - o; let L = length(a); see = !filled(o + dir * (L * L / max(dot(dir, a), 1e-3))); }
   let d = select(dir, vec3f(1e-6), abs(dir) < vec3f(1e-6)); let inv = 1.0 / d; let ai = abs(inv); let pos = d > vec3f(0.0); let st = select(vec3i(-1), vec3i(1), pos); let up = select(vec3f(0.0), vec3f(1.0), pos);
   var h: Hit; h.t = -1.0; let ta = -o * inv; let tb = (vec3f(WD) - o) * inv; let lo = min(ta, tb); let hi = max(ta, tb);
   var t = max(max(lo.x, max(lo.y, lo.z)), tmin); let te = min(min(hi.x, min(hi.y, hi.z)), tmax); if (t >= te) { return h; }
@@ -121,9 +130,10 @@ fn gather(p: vec3f, n: vec3f, px: vec2f, big: f32) -> vec3f {
 }
 `;
 
-export const MARCH = LIT + ALBEDO + SEE + MU + TRACE + RAY + FULL + /* wgsl */`
+const RAYS = LIT + ALBEDO + SEE + MU + TRACE + RAY + HALF + FULL + /* wgsl */`
 fn hash2(p: vec2f, k: f32) -> vec2f { let q = vec2i(floor(p)); return fract(vec2f(textureLoad(blueT, q & vec2i(63), 0).x, textureLoad(blueT, (q.yx + vec2i(23, 41)) & vec2i(63), 0).x) + k * vec2f(0.7548776662, 0.5698402910)); } // blue noise over the picture, evenly spread over time
-` + TINT + /* wgsl */`
+` + TINT;
+export const MARCH = RAYS + /* wgsl */`
 struct Out { @location(0) a: vec4f, @location(1) t: vec4f, @location(2) l: vec4f }; // colour and corner shade, distance and what was hit, light that still has grain
 @fragment fn fs(i: VO) -> Out {
   var r: Out; r.a = vec4f(0.0); r.t = vec4f(0.0); r.l = vec4f(0.0); let dir = rayDir(i.pos.xy);
@@ -131,10 +141,19 @@ struct Out { @location(0) a: vec4f, @location(1) t: vec4f, @location(2) l: vec4f
   let p = f.cam.xyz + dir * h.t; let n = h.n; let ni = vec3i(n); let ax = select(select(2u, 1u, ni.y != 0), 0u, ni.x != 0); let d = ax * 2u + select(1u, 0u, n.x + n.y + n.z > 0.0);
   let fp = p * 4.0; let uvf = select(select(fp.xy, fp.xz, ax == 1u), fp.zy, ax == 0u); let uvb = select(select(p.xy, p.xz, ax == 1u), p.zy, ax == 0u);
   var ao = 1.0; if (h.t < 0.3 / mu.lod.x) { ao = mix(0.42, 1.0, faceDark(h.c, ni, fract(uvf), true)); } let v = h.c >> vec3u(2u); ao *= mix(0.5, 1.0, faceDark(v, ni, fract(uvb), false));
-  let px = h.t * mu.lod.x; let far = 0.55 / mu.lod.x - h.t; var light = unpackGi(giDir(p + n * 2.0, d), n); if (mu.lod.w > 0.0) { light = mix(light, gather(p, n, i.pos.xy, far), 0.8); ao = mix(1.0, ao, 0.55); } else { ao = mix(1.0, ao, 0.72); }
+  let px = h.t * mu.lod.x; let far = 0.55 / mu.lod.x - h.t; var light = unpackGi(giDir(p + n * 2.0, d), n); if (mu.lod.w > 0.0) { ao = mix(1.0, ao, 0.55); } else { ao = mix(1.0, ao, 0.72); }
   let leaf = u32(mats[h.m * 2u + 1u].x + 0.5) == 9u; let nl = dot(n, f.sun.xyz); var sh = 0.0; // sunlight reaching the point, or minus the distance to what blocks it
   if (nl > 0.0 || leaf) { let j = hash2(i.pos.xy, mu.lod.y % 256.0) - 0.5; let sd = normalize(f.sun.xyz + vec3f(j.x, j.y * 0.5, -j.x * 0.6 + j.y) * mu.op.y); let s0 = p + n * 0.012 + sd * 0.004; let q = march(s0, sd, 0.0, mu.op.z, false, vec2f(0.0), far); if (q.t >= 0.0) { sh = -max(q.t, 0.001); } else { sh = dynShadow(p, n) * cloudShade(p); if (mu.op.z < 900.0) { sh *= sunShadow(s0 + sd * mu.op.z, sd); } } }
   r.a = vec4f(sqrt(clamp(tint(h.m, h.c, d, 1.0 - smoothstep(0.12, 0.42, px), 1.0 - smoothstep(0.4, 1.6, px)), vec3f(0.0), vec3f(1.0))), ao); r.t = vec4f(h.t, f32(h.m + d * 256u), 0.0, 0.0); r.l = vec4f(light, sh); return r;
+}
+`;
+
+// Light bounced once, for a quarter of the traced pixels.
+export const BOUNCE = RAYS + /* wgsl */`
+@group(2) @binding(0) var hitT: texture_2d<f32>;
+@fragment fn fs(i: VO) -> @location(0) vec4f {
+  let ip = spot(vec2i(i.pos.xy)); let g = textureLoad(hitT, ip, 0).xy; if (g.x <= 0.0) { return vec4f(0.0); }
+  var axes = AXES; let n = axes[u32(g.y + 0.5) >> 8u]; let p = f.cam.xyz + rayDir(vec2f(ip) + 0.5) * g.x; return vec4f(gather(p, n, i.pos.xy, 0.55 / mu.lod.x - g.x), 1.0);
 }
 `;
 
@@ -145,15 +164,22 @@ export const SHADE = LIT + ALBEDO + MU + FULL + /* wgsl */`
 @group(1) @binding(2) var ligT: texture_2d<f32>;
 @group(1) @binding(3) var<uniform> mu: MU;
 @group(1) @binding(4) var blueT: texture_2d<f32>;
-` + RAY + /* wgsl */`
+@group(1) @binding(5) var bouT: texture_2d<f32>;
+` + RAY + HALF + /* wgsl */`
 @fragment fn fs(i: VO) -> @location(0) vec4f {
   let ip = vec2i(i.pos.xy); let g = textureLoad(hitT, ip, 0).xy; if (g.x <= 0.0) { return vec4f(0.0); }
   let code = u32(g.y + 0.5); let m = code & 255u; let d = code >> 8u; var axes = AXES; let n = axes[d]; let p = f.cam.xyz + rayDir(i.pos.xy) * g.x; let own = textureLoad(ligT, ip, 0); let alb = textureLoad(albT, ip, 0);
-  let hi = vec2i(mu.sz.xy) - 1; let px = g.x * mu.lod.x; let R = mu.sz.y / 120.0; let turn = 6.28318 * fract(textureLoad(blueT, (ip + 17) & vec2i(63), 0).x + mu.lod.y * 0.618034); let N = select(7, 14, mu.lod.w > 0.0);
-  var light = own.rgb; var wl = 1.0; var far = 0.0; var blocked = 0.0; var open = 0.0; if (own.a < 0.0) { far = -own.a; blocked = 1.0; } else { open = 1.0; }
+  let hi = vec2i(mu.sz.xy) - 1; let px = g.x * mu.lod.x; let R = mu.sz.y / 120.0; let turn = 6.28318 * fract(textureLoad(blueT, (ip + 17) & vec2i(63), 0).x + mu.lod.y * 0.618034); let N = 8;
+  var light = own.rgb; var far = 0.0; var blocked = 0.0; var open = 0.0; if (own.a < 0.0) { far = -own.a; blocked = 1.0; } else { open = 1.0; }
   for (var k = 0; k < N; k++) {
     let an = turn + f32(k) * 2.39996; let q = clamp(ip + vec2i(round(vec2f(cos(an), sin(an)) * sqrt((f32(k) + 0.6) / f32(N)) * R)), vec2i(0), hi); let e = textureLoad(hitT, q, 0).xy; if (e.x <= 0.0 || (u32(e.y + 0.5) >> 8u) != d) { continue; }
-    let off = abs(dot(f.cam.xyz + rayDir(vec2f(q) + 0.5) * e.x - p, n)); let s = textureLoad(ligT, q, 0); let w = 1.0 - smoothstep(0.2, 0.8, off); light += s.rgb * w; wl += w; if (s.a < 0.0) { far -= s.a; blocked += 1.0; } else { open += 1.0; }
+    let off = abs(dot(f.cam.xyz + rayDir(vec2f(q) + 0.5) * e.x - p, n)); let s = textureLoad(ligT, q, 0); if (off > 0.6) { continue; } if (s.a < 0.0) { far -= s.a; blocked += 1.0; } else { open += 1.0; }
+  }
+  if (mu.lod.w > 0.0) { // bounced light: the nearest samples on the same face
+    var sum = vec3f(0.0); var wl = 0.0; let hh = (hi + 1) / 2 - 1; for (var k = 0; k < 13; k++) {
+      let an = turn + f32(k) * 2.39996; let q = clamp((ip + vec2i(round(vec2f(cos(an), sin(an)) * sqrt(f32(k) / 13.0) * R))) / 2, vec2i(0), hh); let fq = spot(q); let e = textureLoad(hitT, fq, 0).xy; if (e.x <= 0.0 || (u32(e.y + 0.5) >> 8u) != d) { continue; }
+      let off = abs(dot(f.cam.xyz + rayDir(vec2f(fq) + 0.5) * e.x - p, n)); let w = 1.0 - smoothstep(0.2, 0.8, off); sum += textureLoad(bouT, q, 0).rgb * w; wl += w;
+    } light = mix(light, sum / max(wl, 1e-3), 0.8 * min(wl, 1.0));
   }
   var sh = max(own.a, 0.0); let rs = min(far / max(blocked, 1.0) * mu.op.y * 0.4 / px, R * 2.2);
   if (blocked > 0.0 && open > 0.0 && rs > 0.5) { // only the soft rim of a shadow needs smoothing, as wide as the rim itself
@@ -162,7 +188,7 @@ export const SHADE = LIT + ALBEDO + MU + FULL + /* wgsl */`
       let off = abs(dot(f.cam.xyz + rayDir(vec2f(q) + 0.5) * e.x - p, n)); let w = 1.0 - smoothstep(0.1, 0.5, off); sh += max(textureLoad(ligT, q, 0).a, 0.0) * w; ws += w;
     } sh /= ws;
   }
-  var s: Surf; s.m = m; s.n = n; s.p = p; s.ao = alb.a; s.alb = alb.rgb * alb.rgb; s.amb = light / wl; s.dyn = 1.0;
+  var s: Surf; s.m = m; s.n = n; s.p = p; s.ao = alb.a; s.alb = alb.rgb * alb.rgb; s.amb = light; s.dyn = 1.0;
   let B = mats[m * 2u + 1u]; let pat = u32(B.x + 0.5); var emi = vec3f(0.0);
   if (pat == 8u && B.z > 0.5) { let wnd = h1(vec3i(floor(p - n * 0.02)) / 9); emi = vec3f(1.0, 0.62, 0.26) * f.gnd.w * (0.7 + 1.5 * wnd) * select(0.0, 1.0, wnd > 0.18); } if (pat == 12u) { emi = vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0; }
   return vec4f(haze(litBy(s, sh) + emi, p), 1.0);
@@ -170,12 +196,13 @@ export const SHADE = LIT + ALBEDO + MU + FULL + /* wgsl */`
 `;
 
 // Blend the traced frame into the running picture. Works at any traced size, so slow devices trace fewer pixels.
-export const TAA = MU + FULL + /* wgsl */`
+export const TAA = MU + RAY + FULL + /* wgsl */`
 @group(0) @binding(0) var cur: texture_2d<f32>;
 @group(0) @binding(1) var dst: texture_2d<f32>;
 @group(0) @binding(2) var old: texture_2d<f32>;
 @group(0) @binding(3) var lin: sampler;
 @group(0) @binding(4) var<uniform> mu: MU;
+@group(0) @binding(5) var oldT: texture_2d<f32>;
 struct Out { @location(0) c: vec4f, @location(1) t: vec4f };
 fn squash(c: vec4f) -> vec4f { return vec4f(c.rgb / (1.0 + max(c.r, max(c.g, c.b))), c.a); }
 fn unsquash(c: vec4f) -> vec4f { return vec4f(c.rgb / max(1.0 - max(c.r, max(c.g, c.b)), 0.004), c.a); }
@@ -185,13 +212,17 @@ fn history(uv: vec2f) -> vec4f { // sharp bicubic from five bilinear reads
   return max(o / (wm.x * w0.y + w0.x * wm.y + wm.x * wm.y + w3.x * wm.y + wm.x * w3.y), vec4f(0.0));
 }
 @fragment fn fs(i: VO) -> Out {
-  let q = i.uv * mu.sz.xy; let b = vec2i(floor(q)); let hi = vec2i(mu.sz.xy) - 1; var sum = vec4f(0.0); var ws = 0.0; var wm = 0.0; var m1 = vec4f(0.0); var m2 = vec4f(0.0); var near = 1e9; var mine = 0.0; var md = 1e9; let k = 2.3;
+  let q = i.uv * mu.sz.xy; let b = vec2i(floor(q)); let hi = vec2i(mu.sz.xy) - 1; var sum = vec4f(0.0); var ws = 0.0; var wm = 0.0; var m1 = vec4f(0.0); var m2 = vec4f(0.0); var near = 1e9; var farT = 0.0; var mine = 0.0; var mip = b; var md = 1e9; let k = 2.3;
   for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) {
-    let ip = clamp(b + vec2i(x, y), vec2i(0), hi); let c = squash(textureLoad(cur, ip, 0)); let t = textureLoad(dst, ip, 0).x; let e = vec2f(ip) + 0.5 + vec2f(mu.rx.w, mu.ry.w) - q; let dd = dot(e, e); let w = exp(-dd * k); sum += c * w; ws += w; wm = max(wm, w); m1 += c; m2 += c * c; if (t > 0.0) { near = min(near, t); } if (dd < md) { md = dd; mine = t; } } }
+    let ip = clamp(b + vec2i(x, y), vec2i(0), hi); let c = squash(textureLoad(cur, ip, 0)); let t = textureLoad(dst, ip, 0).x; let e = vec2f(ip) + 0.5 + vec2f(mu.rx.w, mu.ry.w) - q; let dd = dot(e, e); let w = exp(-dd * k); sum += c * w; ws += w; wm = max(wm, w); m1 += c; m2 += c * c; if (t > 0.0) { near = min(near, t); farT = max(farT, t); } if (dd < md) { md = dd; mine = t; mip = ip; } } }
   var r: Out; let now = sum / max(ws, 1e-4); r.t = vec4f(select(mine, near, mine <= 0.0 && near < 1e8), 0.0, 0.0, 0.0); if (r.t.x <= 0.0 && now.a <= 0.0) { r.c = vec4f(0.0); r.t.x = 0.0; return r; }
-  let nd = i.uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let dir = normalize(mu.fw.xyz + mu.rx.xyz * nd.x + mu.ry.xyz * nd.y); let z = select(2000.0, near, near < 1e8); let pc = mu.pvp * vec4f(mu.eye.xyz + dir * z, 1.0); let uv = pc.xy / pc.w * vec2f(0.5, -0.5) + 0.5;
+  let nd = i.uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let dir = normalize(mu.fw.xyz + mu.rx.xyz * nd.x + mu.ry.xyz * nd.y);
+  if (mine > 0.0) { let ax = u32(textureLoad(dst, mip, 0).y + 0.5) >> 9u; let a = rayDir(vec2f(mip) + 0.5)[ax]; let c = dir[ax]; if (abs(c) > 1e-4) { r.t.x = clamp(mine * a / c, near, farT); } } // slide the hit along its face to the middle of the pixel, so the depth does not follow the jitter
+  let z = select(2000.0, near, near < 1e8); let pc = mu.pvp * vec4f(mu.eye.xyz + dir * z, 1.0); let uv = pc.xy / pc.w * vec2f(0.5, -0.5) + 0.5;
   if (mu.op.w < 0.5 || pc.w <= 0.0 || any(uv < vec2f(0.0)) || any(uv > vec2f(1.0))) { r.c = unsquash(now); return r; }
-  let mean = m1 / 9.0; let dev = sqrt(max(m2 / 9.0 - mean * mean, vec4f(0.0))) * mu.lod.z; let h = clamp(squash(history(uv)), mean - dev, mean + dev); r.c = unsquash(mix(h, now, clamp(mu.op.x * wm, 0.02, 1.0))); return r;
+  var same = 0.0; if (mine > 0.0) { let was = textureLoad(oldT, clamp(vec2i(floor(uv * mu.sz.zw)), vec2i(0), vec2i(mu.sz.zw) - 1), 0).x; let k2 = was / distance(mu.eye.xyz + dir * r.t.x, mu.pey.xyz); same = 1.0 - smoothstep(0.03, 0.12, abs(k2 - 1.0)); if (abs(k2 - 1.0) < 0.02) { r.t.x *= mix(k2, 1.0, 0.1); } } // a steady depth keeps the line where rock meets water still
+  let tiny = same * smoothstep(0.1, 0.4, near * mu.lod.x); // small voxels thinner than a pixel: nine samples do not show the true range, so trust the history more
+  let mean = m1 / 9.0; let dev = sqrt(max(m2 / 9.0 - mean * mean, vec4f(0.0))) * mu.lod.z * (1.0 + tiny * 3.5); let h = clamp(squash(history(uv)), mean - dev, mean + dev); r.c = unsquash(mix(h, now, clamp(mu.op.x * wm, 0.02, 1.0))); return r;
 }
 `;
 
@@ -201,8 +232,10 @@ export const PASTE = MU + FULL + /* wgsl */`
 @group(0) @binding(1) var dst: texture_2d<f32>;
 @group(0) @binding(2) var<uniform> mu: MU;
 struct Out { @location(0) c: vec4f, @builtin(frag_depth) z: f32, @builtin(sample_mask) m: u32 };
-@fragment fn fs(i: VO) -> Out {
+const SPOT = array<vec2f, 4>(vec2f(-0.125, -0.375), vec2f(0.375, -0.125), vec2f(-0.375, 0.125), vec2f(0.125, 0.375));
+fn slope(ip: vec2i, t: f32, e: vec2i) -> f32 { let hi = vec2i(textureDimensions(dst)) - 1; let a = textureLoad(dst, clamp(ip - e, vec2i(0), hi), 0).x; let b = textureLoad(dst, clamp(ip + e, vec2i(0), hi), 0).x; let l = select(t - a, 1e9, a <= 0.0); let r = select(b - t, 1e9, b <= 0.0); let s = select(r, l, abs(l) < abs(r)); return select(0.0, s, abs(s) < t * 0.03); }
+@fragment fn fs(i: VO, @builtin(sample_index) si: u32) -> Out { // each of the four samples gets its own depth, so the line where water meets rock is smooth
   var r: Out; let ip = vec2i(i.pos.xy); let c = textureLoad(img, ip, 0); let t = textureLoad(dst, ip, 0).x; let n = u32(clamp(c.a, 0.0, 1.0) * 4.0 + 0.5); if (t <= 0.0 || n == 0u) { discard; }
-  let nd = i.uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let v = mu.fw.xyz + mu.rx.xyz * nd.x + mu.ry.xyz * nd.y; r.c = vec4f(c.rgb / max(c.a, 0.01), t); r.z = mu.fw.w / (t / length(v)); r.m = (1u << n) - 1u; return r;
+  let nd = i.uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let v = mu.fw.xyz + mu.rx.xyz * nd.x + mu.ry.xyz * nd.y; var at = SPOT; let o = at[si]; let ts = t + slope(ip, t, vec2i(1, 0)) * o.x + slope(ip, t, vec2i(0, 1)) * o.y; r.c = vec4f(c.rgb / max(c.a, 0.01), t); r.z = mu.fw.w / (ts / length(v)); r.m = select(0u, 1u << si, si < n); return r;
 }
 `;

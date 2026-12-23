@@ -22,7 +22,9 @@ It needs a browser with WebGPU, such as a current Chrome or Edge. Safari 26 has 
 
 ## Play
 
-Walk the streets, stairs, promenade, beach and chapel square with a small dog, swim in the tidal pool, and find the twelve tiles that the wind took from an old panel.
+You came from Lisbon for one day, and your phone died. Find the old tram to Sintra by asking the people of the village, who only speak Portuguese. Each of them teaches you one or two words, and you need those words to understand somebody else. The Portuguese is the one spoken in Portugal, and it is text only.
+
+On the way you can walk the streets, stairs, promenade, beach and chapel square, swim in the tidal pool, meet the village cats, and find the twelve tiles that the wind took from an old panel.
 
 | Input | Action |
 | --- | --- |
@@ -30,6 +32,10 @@ Walk the streets, stairs, promenade, beach and chapel square with a small dog, s
 | Shift | Run |
 | Space | Jump |
 | Drag, Q and E | Look around |
+| F | Talk to someone, or get on the tram |
+| 1 to 9 | Choose what to say |
+| B | Notebook with the words you know |
+| Z | Look closely at a cat nearby, or step back |
 | Wheel | Camera distance |
 | L | Lock the mouse for free look |
 | T | Time of day |
@@ -38,6 +44,8 @@ Walk the streets, stairs, promenade, beach and chapel square with a small dog, s
 | H | Hide the buttons |
 | Touch | Left thumb walks, right thumb looks, pinch to zoom |
 | Gamepad | Sticks to walk and look, A to jump, trigger to run |
+
+While developing, a **Restart** button (key R) takes you back to the title with an empty save. It shows only on your own machine or home network, or with `?dev` in the address.
 
 ## How it works
 
@@ -50,12 +58,14 @@ Walk the streets, stairs, promenade, beach and chapel square with a small dog, s
 
 | Files in `site/js` | What they do |
 | --- | --- |
-| `world.js`, `village.js`, `plants.js` | Generate the terrain, houses, streets and plants |
-| `fine.js`, `detail.js`, `facade.js`, `landmarks.js`, `pieces.js` | Cut the 7.5 cm detail |
+| `world.js`, `village.js`, `plants.js`, `grow.js` | Generate the terrain, houses, streets, plants and trees |
+| `fine.js`, `detail.js`, `facade.js`, `extras.js`, `landmarks.js`, `pieces.js` | Cut the 7.5 cm detail |
 | `land.js` | The country around the village |
 | `gpu.js`, `march.js`, `shaders.js`, `mesh.js` | The WebGPU renderer |
 | `player.js`, `cam.js`, `input.js` | Walking, camera and controls |
-| `actors.js`, `people.js`, `models.js` | The walker, the dog, villagers, gulls and boats |
+| `actors.js`, `people.js`, `cats.js`, `models.js` | The walker, villagers, cats, gulls and boats |
+| `tram.js` | The tram, its track and its stop |
+| `words.js`, `story.js`, `film.js` | The Portuguese, the mission and the opening film |
 | `stage.js`, `waves.js`, `materials.js`, `noise.js` | Light presets, swell, material table and blue noise |
 | `audio.js`, `ui.js`, `main.js` | Sound, page interface and game loop |
 

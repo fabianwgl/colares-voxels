@@ -1,4 +1,5 @@
 // Light presets, prop placement, instance batches and the shore map the sea shader reads.
+import { dressTrack } from './tram.js';
 import { mk } from './models.js';
 
 // ---------- time of day ----------
@@ -23,7 +24,7 @@ export class Batch {
     const d = e.d, k = e.n++ * 16, s = c.s, o = c.o; for (let r = 0; r < 3; r++) { const a = m[r * 4] * s, b = m[r * 4 + 1] * s, z = m[r * 4 + 2] * s; d[k + r * 4] = a; d[k + r * 4 + 1] = b; d[k + r * 4 + 2] = z; d[k + r * 4 + 3] = m[r * 4 + 3] - a * o[0] - b * o[1] - z * o[2]; }
     d[k + 12] = tint ? tint[0] : 1; d[k + 13] = tint ? tint[1] : 1; d[k + 14] = tint ? tint[2] : 1; d[k + 15] = mode;
   }
-  build() { let n = 0; for (const e of this.l.values()) n += e.n; if (n * 16 > this.data.length) this.data = new Float32Array(n * 24); this.groups.length = 0; let f = 0; for (const e of this.l.values()) if (e.n) { this.data.set(e.d.subarray(0, e.n * 16), f * 16); this.groups.push({ model: e.c, first: f, count: e.n, shadow: e.shadow, box: e.box, far: e.far }); f += e.n; } this.count = n; return this; }
+  build() { let n = 0; for (const e of this.l.values()) n += e.n; if (n * 16 > this.data.length) this.data = new Float32Array(n * 24); this.groups.length = 0; let f = 0; for (const e of this.l.values()) if (e.n) { this.data.set(e.d.subarray(0, e.n * 16), f * 16); this.groups.push({ model: e.c, first: f, count: e.n, shadow: e.shadow, box: e.box, far: e.far, land: e.land }); f += e.n; } this.count = n; return this; }
 }
 
 // ---------- props that never move ----------
@@ -31,9 +32,13 @@ export function placeProps(world, models, land) {
   const all = new Batch(models.cat), b = { put(name, m, tint, mode, shadow = true) { // one group per model and 64-voxel square, so whole squares can be skipped
     const key = `${name}@${m[3] >> 6},${m[11] >> 6}`; all.put(name, m, tint, mode, shadow, key); const e = all.l.get(key), r = models.cat[name].r * Math.max(1, Math.hypot(m[1], m[5], m[9])) + 1, o = e.box ||= [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < 3; i++) { o[i] = Math.min(o[i], m[i * 4 + 3] - r); o[i + 3] = Math.max(o[i + 3], m[i * 4 + 3] + r); } e.far = 0; } };
   for (const p of world.props) {
-    if (p.t === 'wire') { const n = 9; let q = p.a; for (let k = 1; k <= n; k++) { const t = k / n, L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), w = [0, 1, 2].map(i => p.a[i] + (p.b[i] - p.a[i]) * t); w[1] -= Math.sin(t * Math.PI) * L * .055; const d = [0, 1, 2].map(i => w[i] - q[i]), l = Math.hypot(...d); b.put('wire', mk((q[0] + w[0]) / 2, (q[1] + w[1]) / 2, (q[2] + w[2]) / 2, Math.atan2(d[0], d[2]), .13, -Math.asin(d[1] / l), 0, .13, l + .1), null, 0, false); q = w; } }
+    if (p.t === 'wire') { const n = 9; let q = p.a; for (let k = 1; k <= n; k++) { const t = k / n, L = Math.hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]), w = [0, 1, 2].map(i => p.a[i] + (p.b[i] - p.a[i]) * t); w[1] -= Math.sin(t * Math.PI) * L * (p.sag ?? .055); const d = [0, 1, 2].map(i => w[i] - q[i]), l = Math.hypot(...d); b.put('wire', mk((q[0] + w[0]) / 2, (q[1] + w[1]) / 2, (q[2] + w[2]) / 2, Math.atan2(d[0], d[2]), .13, -Math.asin(d[1] / l), 0, .13, l + .1), null, 0, false); q = w; } }
   }
-  all.build(); for (const l of land || []) { const k = all.count++; if ((k + 1) * 16 > all.data.length) { const g = new Float32Array(all.data.length * 2); g.set(all.data); all.data = g; } all.data.set([l.cell, 0, 0, l.x - l.cell, 0, l.cell, 0, l.y - l.cell, 0, 0, l.cell, l.z - l.cell, 1, 1, 1, 0], k * 16); all.groups.push({ model: models.raw(l.q), first: k, count: 1, shadow: false, box: l.box, land: true }); }
+  if (world.track) dressTrack(world.track, (n, m, out) => { b.put(n, m, null, 0); if (out) all.l.get(`${n}@${m[3] >> 6},${m[11] >> 6}`).land = true; }, (a, c) => { const d = c.map((v, i) => v - a[i]), l = Math.hypot(...d); b.put('wire', mk((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2, Math.atan2(d[0], d[2]), .1, -Math.asin(d[1] / l), 0, .1, l + .1), null, 0, false); });
+  for (const [name, x, y, z, s, turn, r, h] of land?.trees || []) { // background trees, grouped in 128-voxel squares
+    const key = `${name}@${x >> 7},${z >> 7}`; all.put(name, mk(x, y, z, turn * Math.PI / 2, s), null, 0, true, key); const e = all.l.get(key), o = e.box ||= [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; e.land = true; [x - r * 1.3, y - 2, z - r * 1.3].forEach((v, i) => o[i] = Math.min(o[i], v)); [x + r * 1.3, y + h * 1.2, z + r * 1.3].forEach((v, i) => o[i + 3] = Math.max(o[i + 3], v)); }
+  all.build(); for (const l of land || []) { const k = all.count++; if ((k + 1) * 16 > all.data.length) { const g = new Float32Array(all.data.length * 2); g.set(all.data); all.data = g; } all.data.set([l.cell, 0, 0, l.x - l.cell, 0, l.cell, 0, l.y - l.cell, 0, 0, l.cell, l.z - l.cell, 1, 1, 1, -l.cell], k * 16); // a negative mode is the size of one land voxel: the shader adds grass to it
+    all.groups.push({ model: models.raw(l.q), first: k, count: 1, shadow: false, box: l.box, land: true }); }
   return all;
 }
 

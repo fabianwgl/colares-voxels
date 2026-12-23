@@ -1,6 +1,7 @@
 // Houses, street walls and hand-built landmarks. Everything here writes voxels into the world grid.
 import { M } from './materials.js';
 import { dress } from './facade.js';
+import { enrich } from './extras.js';
 import { carveLandmarks } from './landmarks.js';
 
 // Low walls wherever a street or terrace ends in a drop.
@@ -72,7 +73,7 @@ export function house(c, o) {
   if (o.roof === 'flat') { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { const e = x === x0 || z === z0 || x === x1 - 1 || z === z1 - 1; set(x, top - 1, z, e ? wall : M.TERRA); if (e) { set(x, top, z, wall); set(x, top + 1, z, wall); } } top += 2; }
   else top = roof(c, x0, z0, x1, z1, top, o.roof || 'gx', o.slope || .5, o.old, wall);
   for (const q of o.chim || (o.roof === 'flat' ? [] : [[R() < .5 ? 3 : o.w - 6, R() < .5 ? 4 : o.d - 7]])) { const cx = x0 + q[0], cz = z0 + q[1], t = top + (q[2] || 4); chims.push({ x: cx, z: cz, t }); box(cx, y + hh - 1, cz, cx + 3, t, cz + 3, M.WHITE); for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) set(cx + a, t - 2, cz + b, M.GLASS); box(cx, t, cz, cx + 3, t + 1, cz + 3, M.RIDGE); c.props.push({ t: 'smoke', x: cx + 1.5, y: t + 1, z: cz + 1.5, on: R() < .3 }); }
-  houses.push({ x: x0, z: z0, w: o.w, d: o.d, y, h: hh, front }); c.late.push(() => dress(c, { x0, z0, x1, z1, y, hh, wall, parts, chims, o }));
+  houses.push({ x: x0, z: z0, w: o.w, d: o.d, y, h: hh, front }); c.late.push(() => { const h = { x0, z0, x1, z1, y, hh, wall, parts, chims, o }; dress(c, h); enrich(c, h); });
   return { put, F, top };
 }
 
@@ -115,7 +116,7 @@ export function fillHouses(c) {
       const len = 14 + (R() * 9 | 0), dep = 13 + (R() * 6 | 0), off = r.r + 5 + dep / 2 + ring * 21 + R() * 3, w = alongX ? len : dep, d = alongX ? dep : len, x0 = Math.round(px + nx * off - w / 2), z0 = Math.round(pz + nz * off - d / 2), cy = ring ? Math.round(gh[Math.min(gh.length - 1, Math.max(0, I(x0 + (w >> 1), z0 + (d >> 1))))]) : Math.round(py);
       if (!fits(x0, z0, w, d, cy)) continue;
       const fl = R() < .34 ? 2 : 1, roof = pick(['gx', 'gz', 'hip', 'gx', 'gz', 'hip', 'flat']), tint = R();
-      house(c, { x: x0, z: z0, w, d, y: cy, fl, roof, slope: pick([.45, .5, .55]), old: R() < .25, front: alongX ? (nz > 0 ? 'n' : 's') : (nx > 0 ? 'w' : 'e'), wall: tint < .74 ? 'WHITE' : tint < .86 ? 'CREAM' : tint < .93 ? 'OCHRE' : 'ROSE', trim: pick([0, 0, 0, 'BLUE', 'OCHRE', 'STONEF']) || undefined, pil: R() < .3 ? 1 : 0, shut: pick([0, 0, 'SHUT', 'SHUTG', 'DRED']) || undefined, balc: fl > 1 && R() < .4 ? [3, Math.max(8, (alongX ? w : d) - 4)] : undefined });
+      house(c, { x: x0, z: z0, w, d, y: cy, fl, roof, slope: pick([.45, .5, .55]), old: R() < .25, front: alongX ? (nz > 0 ? 'n' : 's') : (nx > 0 ? 'w' : 'e'), wall: tint < .74 ? 'WHITE' : tint < .86 ? 'CREAM' : tint < .93 ? 'OCHRE' : 'ROSE', trim: pick([0, 0, 'SAGE', 'BLUE', 'BLUE', 'OCHRE', 'STONEF']) || undefined, pil: R() < .3 ? 1 : 0, shut: pick([0, 0, 'SHUT', 'SHUTG', 'DRED']) || undefined, balc: fl > 1 && R() < .4 ? [3, Math.max(8, (alongX ? w : d) - 4)] : undefined });
       left--; n++; k += Math.round((alongX ? w : d) / 3) + gapMin / 3 | 0;
     }
   }

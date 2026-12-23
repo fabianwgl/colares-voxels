@@ -89,8 +89,11 @@ export function* detail(world, fine, pack) {
   const BOU = { [M.BOULDER1]: [M.BOULDER1, M.BOULDER3, M.BOULDER2], [M.BOULDER2]: [M.BOULDER2, M.BOULDER1, M.ROCK4], [M.BOULDER3]: [M.BOULDER3, M.BOULDER1, M.ROCK3], [M.WETROCK]: [M.WETROCK, M.BOULDER2, M.WETROCK], [M.ALGAE]: [M.ALGAE, M.WETROCK, M.ALGAE2], [M.ALGAE2]: [M.ALGAE2, M.WETROCK, M.ALGAE], [M.EARTH]: [M.EARTH, M.PATH, M.ROCK2] };
   const rock = (x, y, z, p, m, e, air) => { // layered cliffs and tumbled boulders
     gather(p, FULL); const lay = m <= M.ROCK4, wp = Math.round((warp[z * W + x] || 0) * 4) + 512, B = BOU[m]; let any = 0;
-    for (let i = 0; i < 64; i++) { const X = x * 4 + (i & 3), Y = y * 4 + (i >> 2 & 3), Z = z * 4 + (i >> 4), n = nz(X, Y, Z), q = nz(X >> 2, Y >> 2, Z >> 2), r = hs(X, Y, Z), b = Y + wp & 1023; let d = dens(i) + (n - .5) * .62 + (q - .5) * .4 + (lay ? BAND[b] : 0); if (r < 7) d -= .3; if (d <= (air ? .56 : .5)) { s[i] = 0; continue; } any = 1;
-      if (lay) { s[i] = r > 236 ? (r & 1 ? M.ROCK3 : M.LICHEN) : BMAT[b]; } else s[i] = q > .62 ? B[1] : r < 40 ? B[2] : B[0];
+    for (let i = 0; i < 64; i++) { const X = x * 4 + (i & 3), Y = y * 4 + (i >> 2 & 3), Z = z * 4 + (i >> 4), n = nz(X, Y, Z), q = nz(X >> 2, Y >> 2, Z >> 2), r = hs(X, Y, Z), b = Y + wp & 1023; const D0 = dens(i), crack = Math.abs(nz(X + (Y >> 4), Y >> 3, Z + 23) - .5), split = lay ? 0 : Math.abs(nz(X >> 1, Y >> 1, (Z >> 1) + 41) - .5), pit = nz(X * 2 + 11, Y * 2 + 5, Z * 2 + 31); let d = D0 + (n - .5) * .62 + (q - .5) * .4 + (lay ? BAND[b] : 0);
+      if (r < 7) d -= .3; if (crack < (lay ? .022 : .014)) d -= .42; if (!lay && split < .02) d -= .4; if (pit > .84) d -= .34; if (d <= (air ? .56 : .5)) { s[i] = 0; continue; } any = 1;
+      const deep = D0 + (r / 255 - .5) * (lay ? .16 : .05) + (q - .5) * (lay ? .14 : .3) + (n - .5) * .1; // hollows are dark, corners are worn pale
+      if (deep > .9) s[i] = m === M.EARTH ? M.ROCK3 : r < 150 ? M.ROCKLO : lay ? M.ROCK4 : M.BOULDER2; else if (deep < (lay ? .56 : .5) && y > SEA + 4 && r < 215) s[i] = lay ? M.ROCKHI : m === M.EARTH ? M.PATHHI : M.BOULHI;
+      else if (lay) { s[i] = r > 236 ? (r & 1 ? M.ROCK3 : M.LICHEN) : BMAT[b]; } else s[i] = q > .62 ? B[1] : r < 40 ? B[2] : B[0];
       if (e & 4 && (i >> 2 & 3) === 3 && d < .95 && y > SEA + 6) { if (n > .66) s[i] = r < 128 ? M.MOSS : M.LICHEN; } else if (!lay && y < SEA + 6 && n > .7) s[i] = y < SEA + 3 ? (r < 150 ? M.ALGAE2 : M.ALGAE) : r < 60 ? M.BARN : s[i]; }
     if (any || !air) store(x, y, z, s, 0, air);
   };

@@ -1,0 +1,133 @@
+# Queue of work
+
+What the user has asked for, mostly by voice. New requests go in here as they come.
+
+**For agents:** take the first open item, work out what is meant, and start. Ask if something is unclear and the answer would change what you build. Update the status here when you start and when you finish. Ideas that are not to be built yet live in `IDEAS.md`.
+
+Status: `open`, `working`, `done`. Commit and push only when the user asks for it. The repository is public, so keep private details out of it.
+
+## Working
+
+### 3. Reach the level of the voxel art reference
+
+- **Asked:** "I would like to get to this level of voxel art. The trees have a lot of detail and the houses have a lot of detail, but it still looks voxel."
+- **Reference:** `refs/style/voxel-target.png`
+- **What it shows:** ragged leaf clusters in two or three greens with specks of blossom, very rough rock, and layered house fronts with cornices, arcades, balustrades, shutters and tiled roofs.
+- **Built:** houses now have tiled porch roofs, coloured corners, bands between the floors, round gable windows, climbing plants, washing, roof windows and roof terraces with a vine (`site/js/extras.js`). Rock has cracks, pits, dark hollows and pale edges, in the greyer brown of the photos.
+- **Left:** the plain houses in the country outside the village.
+
+### 4. The tram mission, as the new start of the game
+
+- **Asked:** make the game bigger than finding the tiles, and keep the tiles. The player is a tourist who came to Azenhas do Mar. Their phone died and they need to get back to Lisbon. First, they have to find the old, classic tram that goes from Azenhas do Mar to Sintra.
+- **Also asked:** gather pictures of the tram and of the whole trip.
+- **Not now:** the Lisbon part (see `IDEAS.md`).
+- **Facts:** the line opened in 1904 and reached Azenhas do Mar in 1930. That last stretch closed around 1954 or 1955 (sources differ). The cars were built by J. G. Brill and were yellow in the 1950s, later blue, then red. Today it runs between Sintra and Praia das Maçãs.
+- **Questions for the user:**
+  - Does this chapter end when the player finds and boards the tram, or should they also ride it to Sintra?
+  - The voice note says the tram "goes alongside the bridge". Was that "the beach"?
+- **Built:** the whole mission, from being lost to boarding the tram at the school. It ends when the tram leaves.
+- **Photos:** the tram in `refs/tram`, the rest of the route (Praia das Maçãs, Ribeira de Sintra and its depot) in `refs/route`.
+- **Left:** the answers to the questions above.
+
+## Open
+
+Nothing at the moment.
+
+## Done
+
+### 16. Play it on GitHub Pages
+
+- **Asked:** "Push to the repo, make it public and apply GitHub Pages to it."
+- **How:** every push to `main` publishes the `site` folder (`.github/workflows/pages.yml`). The page is https://fabianwgl.github.io/colares-voxels/.
+
+### 15. No music from test runs
+
+- **Asked:** "When running the game in the background make it muted so I don't hear the music, add this to CLAUDE.md in this project."
+- **How:** the rule is in `CLAUDE.md`, the test browser starts muted, and the game itself goes silent when its tab is in the background.
+
+### 14. Restart button while developing
+
+- **Asked:** "Give me an option to restart the game so I can test stuff, this only for now in development mode."
+- **How:** a red **Restart** button and the **R** key, shown only when the game runs on the own machine or home network, or with `?dev` in the address. It goes back to the title with nothing found, learned or met.
+
+### 13. Shorter, satirical opening
+
+- **Asked:** "Make the intro shorter and more like satiric humor."
+- **Plan:** three quick shots with dry one-liners instead of five explaining ones.
+- **Built:** the film takes about 13 seconds and can be skipped.
+
+### 12. Isometric far view
+
+- **Asked:** "Make so the zoom out goes into an isometric view, not directly from above."
+- **Cause today:** when a house or a slope is in the way, the camera climbs until it looks almost straight down.
+- **Plan:** the far view keeps an isometric angle, about 35 degrees down, with a flat lens. What stands between the camera and the character becomes see-through instead of pushing the camera up.
+- **Checked:** the picture is steady when the camera stands still. While it turns, rough surfaces such as thatch and hedges still shimmer a little.
+
+### 11. Swimming arms go the wrong way
+
+- **Asked:** "When swimming the character moves the arms backwards, we need to fix this."
+- **Cause:** the arms turned like in backstroke. They now reach forward over the water and pull back under it.
+- **Checked:** the hand now moves forward above the water and backward below it.
+
+### 10. A button to look closer when a cat comes by
+
+- **Asked:** "A button to change between zoom out and zoom in, every time a cat gets close by."
+- **Read as:** when a cat is close, a button appears that switches between the near view and the far view. Check with the user if this is what was meant.
+- **Built:** the button also works with the **Z** key.
+
+### 9. The character thinks out loud
+
+- **Asked:** "While the character walks without any interaction in the recent time, it thinks out loud. This appears as text above his head that is said and disappears in a bit. The text doesn't follow the character 100% but drags behind from the place it was said. If the player moves, this text tries to catch up, but it fades completely at some point."
+- **Plan:** after a while with no conversation, a short thought appears above the head. It stays near the spot where it was said, drifts after the player with a delay, and fades out.
+
+### 8. New title screen and opening cinematic
+
+- **Asked:** "The start button at the intro is in the center of the display. It shows the Azenhas do Mar place, and in the background, in the sky, there's the main player with a worrying position."
+- **Also asked:** "Then the initial cinematic shows the main part of the story, explaining that you were a tourist in Lisbon that went there, your phone died, you know nothing of Portuguese and need to learn how to come back to the city."
+- **Plan:** the start button sits in the middle of the screen over the postcard view. The main character stands large in the sky behind the village, with a worried pose. After the button, a short film of a few shots tells the story, and it can be skipped.
+
+### 7. Cats instead of the dog
+
+- **Asked:** the dog that follows the character is buggy and jumps around. "Let's remove the dog and make some cats around the town. Sometimes they get close to the character and do weird cat stuff, but usually they avoid."
+- **Plan:** no more dog. Cats wander the streets, sit, wash and stare, and run off when the player comes near. Now and then a curious one comes over, follows for a bit, rubs against the player's legs, flops over or has a mad dash.
+
+### 6. Play zoomed out, come close for conversations
+
+- **Asked:** "Whenever the game starts, it's zoomed into the character, but then it forces the player to play zoomed out, so the player can see more of the map and it doesn't look so blocky. It only zooms in when they get close to a person and that person tells them something."
+- **Plan:** the game opens close on the character and pulls back by itself. Walking happens from far out. The camera moves in when someone speaks and pulls back when the player walks on.
+- **Added later:** in the close view the character looks at the person's face. It only zooms in until the player has learned that person's word. Meeting the same person again does not zoom.
+
+### 5. Learn Portuguese by playing
+
+- **Asked:** the game should also teach Portuguese. When the player walks up to someone, that person says something in Portuguese, without the English right away. The player can ask each character to teach them something in Portuguese. When the next person talks, there may be a word the player can already translate.
+- **How it could work:** the speech bubble shows Portuguese only. A "teach me" action gives a word or short phrase with its meaning. Learned words are saved and show their translation in later bubbles, so sentences open up bit by bit.
+- **Where:** the words and lines are in `site/js/words.js`, the conversations in `site/js/story.js`.
+- **Fits with item 4:** the villagers can give the directions to the tram in Portuguese, so the words matter.
+- **Added later:** "Player presses F to interact with the people and asks them to teach him any word."
+  - **F** opens the conversation with whoever is close. On a phone there is a button for it.
+  - **Portuguese from Portugal:** "Make sure this is to learn Portuguese from Portugal." All lines are European Portuguese, with a short note where Brazil uses another word. The rule is in `CLAUDE.md`.
+  - **No robotic voices:** "Do not add robotic voices, let's just use text." Nobody reads lines aloud.
+  - **One or two words per person:** "One person can only teach 1 or 2 words, make it so it's words another person will say." This replaces the earlier idea of asking anybody for any word.
+
+### 1. Make it run faster
+
+- **Asked:** "It's very slow, the FPS are dropping a lot. Please find all optimizations for this that we can apply."
+- **Found:** the graphics chip is the limit, not JavaScript.
+- **Result at 2560 x 1440:** the opening view went from 15.7 to 12.8 ms per frame, the garden from 13.5 to 10.2 ms. The budget for 60 frames per second is 16.7 ms.
+- **How:** bounced light is traced at half size, finished light passes ease off, and the resolution drops sooner when the chip is busy and comes back afterwards.
+
+### 2. Better trees
+
+- **Asked:** "The trees have very little quality. We can refine that."
+- **In the village:** pines, palms, Norfolk pines, round trees and shrubs grow from 7.5 cm voxels, with trunks, limbs and separate pads of leaves (`site/js/grow.js`).
+- **Outside the village:** the 60 cm cube trees are now real tree models with shadows, and the ground has the same grass colours as the village.
+
+### Earlier
+
+- **Trembling and moiré from afar.** The smoothing between frames switched off whenever the camera moved. Also fixed: dotted rows of glints on the sea, a flickering waterline, a shaking speech bubble, and map circles that were hard to see.
+- **More zoom out.** The camera goes back to 240 voxels instead of 74, and rises over the trees outside the village.
+
+## Always
+
+- **Photos of the real places.** See `CLAUDE.md`.
+- **This file.** Everything the user asks for goes in here.
