@@ -1,0 +1,9 @@
+// The tram ride: gets on at the school, walks through the moving car, looks out at every stop and arrives. RATE=8 runs the tram eight times as fast.
+export default async ({ js, cmd, zz, shot, say }) => {
+  await js("document.getElementById('go').click()"); await zz(400); await js("document.getElementById('skip').click()"); await zz(300);
+  await js("colares.move(468, 86, 358, 3); colares.story.step = 6; const T = colares.g.actors.tram; T.call(); T.s = T.k.stop + 60; T.v = 20; T.st = 'in'"); await zz(7600); await js("const T = colares.g.actors.tram, d = T.door(); colares.move(d[0], 86, 358, 3)"); await zz(500); await cmd('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyF', key: 'f' }); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyF', key: 'f' }); await zz(1500); await shot('0board'); await zz(2600); await shot('1inside');
+  const st = () => js("const T = colares.g.actors.tram, c = colares.S.car; return JSON.stringify({ mode: colares.S.mode, s: +T.s.toFixed(1), v: +T.v.toFixed(1), at: T.at?.name, x: +c?.x.toFixed(2), z: +c?.z.toFixed(2), done: !!T.done })"); say(await st());
+  await js("colares.S.car.x = 0; colares.S.car.z = -8"); await cmd('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyW', key: 'w' }); await zz(2600); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyW', key: 'w' }); say('walked', await st()); await shot('2aisle');
+  const n = await js("return colares.g.actors.tram.k.stops.length"); for (let i = 1; i < n; i++) { await js(`const T = colares.g.actors.tram, q = T.k.stops[${i}]; T.s = q.s - 45; T.v = 10; T.t = 0`); await zz(1200); await js(`colares.S.car.look = ${i % 2 ? -1.2 : 1.2}`); await zz(300); await shot('stop' + i); say(await st()); }
+  await zz(9000); say(await st(), await js("return document.getElementById('sheetBody').innerText.slice(0, 90)")); await shot('end');
+};
