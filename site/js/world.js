@@ -65,19 +65,19 @@ const PROM = [[161, 381], [178, 376], [205, 380], [262, 384], [292, 410], [299, 
 const TIDE = [[151, 393], [161, 392], [186, 408], [211, 424], [238, 439], [256, 452], [250, 460], [231, 465], [205, 463], [186, 453], [168, 428], [155, 406]];
 const STREAM = [[514, 476, 63], [480, 470, 60], [450, 462, 56], [420, 453, 52], [390, 445, 48], [360, 437, 43], [334, 431, 38], [320, 430, 36]];
 
-// Place names shown when you walk in.
+// Place names shown when you walk in. The text never says what the name means, and never repeats what somebody says in Portuguese.
 export const PLACES = [
-  { n: 'Miradouro', t: 'The south lookout, where the postcard photo is taken', x: 236, z: 622, r: 34 },
-  { n: 'Piscina natural', t: 'The tidal pool under the cliff', x: 214, z: 424, r: 40 },
-  { n: 'Praia', t: 'The beach, when the tide allows it', x: 216, z: 502, r: 34 },
-  { n: 'Esplanada', t: 'Pool deck above the restaurant', x: 298, z: 392, r: 28 },
-  { n: 'Azenha', t: 'The water mill that names the village', x: 262, z: 374, r: 16 },
+  { n: 'Miradouro', t: 'Where the postcard photo is taken', x: 236, z: 622, r: 34 },
+  { n: 'Piscina natural', t: 'The tide fills it twice a day', x: 214, z: 424, r: 40 },
+  { n: 'Praia', t: 'Gone when the tide is high', x: 216, z: 502, r: 34 },
+  { n: 'Esplanada', t: 'Right above the restaurant', x: 298, z: 392, r: 28 },
+  { n: 'Azenha', t: 'It gave the village its name', x: 262, z: 374, r: 16 },
   { n: 'Rua da Falésia', t: 'White houses in a row over the drop', x: 262, z: 326, r: 36 },
-  { n: 'Ponta', t: 'The tip of the headland', x: 172, z: 316, r: 26 },
-  { n: 'Capela', t: 'The blue-edged chapel and its bandstand', x: 384, z: 156, r: 36 },
-  { n: 'Escola', t: 'The house with the round porch, by the tracks', x: 458, z: 374, r: 30 },
-  { n: 'Vinhas de Colares', t: 'Vines planted straight into the sand', x: 470, z: 118, r: 44 },
-  { n: 'Trilho da Arriba', t: 'The cliff path north', x: 154, z: 190, r: 36 },
+  { n: 'Ponta', t: 'From here on, only the Atlantic', x: 172, z: 316, r: 26 },
+  { n: 'Capela', t: 'White walls, blue edges and a bell', x: 384, z: 156, r: 36 },
+  { n: 'Escola', t: 'The house with the round porch', x: 458, z: 374, r: 30 },
+  { n: 'Vinhas de Colares', t: 'Cane fences keep the salt wind out', x: 470, z: 118, r: 44 },
+  { n: 'Trilho da Arriba', t: 'North of the last houses, close to the edge', x: 154, z: 190, r: 36 },
 ];
 // The twelve loose tiles to find, as [x, z, floor height if under a roof]; each one sits near something worth the walk.
 export const TILES = [[252, 604], [182, 580], [411, 538], [450, 380], [398, 178], [368, 149, 120], [152, 150], [164, 302], [214, 324], [270, 376], [196, 396], [230, 456]];
