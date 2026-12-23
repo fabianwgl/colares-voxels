@@ -1,4 +1,6 @@
 // WGSL for the WebGPU renderer. World units are voxels (0.3 m), y up, west is the open sea.
+import { M } from './materials.js';
+
 export const GX = 128, GY = 44, GZ = 160; // light volume, one cell per 4 voxels
 
 export const FRAME = /* wgsl */`
@@ -229,9 +231,11 @@ struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) 
   r.g = 0.0; if (k.t.w > 1.5) { r.g = dot(normalize(r.wp - place(k, vec3f(k.t.y, 7.0, k.t.z))), f.sun.xyz) * 0.5 + 0.5; } return r; // clouds: which side of the heap faces the sun
 }
 // Placed relative to org, so nothing trembles thousands of voxels away from the village.
+fn paved(m: u32) -> bool { return m == ${M.ASPHALT}u || m == ${M.LINE}u || m == ${M.COBBLE}u || m == ${M.COBBLEG}u || m == ${M.COBBLEW}u; }
 @vertex fn vsRel(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VO {
   let q = quads[vi >> 2u]; let k = insts[ii]; var r: VO; r.lp = corner(q, vi & 3u, 0.0); let v = place(k, r.lp); r.wp = v + f.org.xyz; r.pos = f.rvp * vec4f(v, 1.0); r.q = q; r.t = k.t;
   let n = AXES[q.x >> 27u]; r.n = normalize(vec3f(dot(k.a.xyz, n), dot(k.b.xyz, n), dot(k.c.xyz, n)));
+  if (k.t.w < 0.0 && ((q.y >> 6u) & 63u) == 0u) { let m = (q.y >> 12u) & 255u; if (paved(m)) { r.n = vec3f(0.0, 1.0, 0.0); } } // the small steps of a climbing road are lit like its surface
   r.g = 0.0; if (k.t.w > 1.5) { r.g = dot(normalize(v - place(k, vec3f(k.t.y, 7.0, k.t.z))), f.sun.xyz) * 0.5 + 0.5; } return r;
 }
 // Light around the tram: dim and warm inside, its lamps after sunset, the glow of the windows on whatever passes and the beam of the headlight.
@@ -259,7 +263,7 @@ fn shadeModel(i: VO, w: vec3f) -> vec4f {
     let shade = clamp(i.g * i.g * 0.5 + rise * 0.3 + s * 0.3 + max(i.n.y, 0.0) * 0.12 - max(-i.n.y, 0.0) * 0.08, 0.0, 1.0) * mix(0.76, 1.0, ao); let amb = mix(f.hor.rgb, f.zen.rgb, 0.34 - rise * 0.12) * (0.56 + 0.16 * rise);
     let c = amb + f.sunc.rgb * (shade * 0.44 + back * 0.14) * mix(1.0, 0.5, f.sun.w); return vec4f(mix(c, sky(v), clamp(i.t.x + smoothstep(2000.0, 9000.0, L) * 0.55, 0.0, 1.0)), L); }
   let land = i.t.w < 0.0; let off = select(vec3f(0.0), i.t.xyz, land); /* pieces of land carry their place, so the pattern runs on from one to the next */
-  var s: Surf; s.m = m; s.n = i.n; s.p = i.wp; s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p + off)), d, 1.0 - smoothstep(0.5, 2.0, px)) * select(i.t.rgb, vec3f(1.0), land) * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
+  var s: Surf; s.m = m; s.n = i.n; s.p = i.wp + vec3f(0.0, select(0.0, 1.15, land && paved(m)), 0.0); s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p + off)), d, 1.0 - smoothstep(0.5, 2.0, px)) * select(i.t.rgb, vec3f(1.0), land) * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
   let B = mats[m * 2u + 1u]; if (land) { s.alb = turf(s.alb, u32(B.x + 0.5), (i.lp + off) * -i.t.w, d, px * -i.t.w); }
   s.amb = tramLight(ambient(i.wp, i.n), i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * (f.gnd.w * 9.0 + f.org.w * step(L, 14.0) * 2.2), u32(B.x + 0.5) == 12u); // the lamps in the tram burn all day
   return vec4f(haze(lit(s) + em, i.wp), L);

@@ -27,7 +27,7 @@ export class Cabin {
   }
   // Eye, direction and up in the world, from the car's 3x4 matrix.
   pose(m, fy) {
-    const p = [this.x + this.fx, FLOOR + EYE - this.low * 1.25 + sin(this.step * 1.9) * .035, this.z + this.fz], c = cos(this.tilt), d = [sin(this.look) * c, sin(this.tilt), cos(this.look) * c], a = this.fx * .16, u = [sin(a), cos(a), 0], turn = v => [0, 4, 8].map(r => m[r] * v[0] + m[r + 1] * v[1] + m[r + 2] * v[2]), dir = turn(d);
+    const p = [this.x + this.fx, FLOOR + EYE - this.low * .85 + sin(this.step * 1.9) * .035, this.z + this.fz], c = cos(this.tilt), d = [sin(this.look) * c, sin(this.tilt), cos(this.look) * c], a = this.fx * .16, u = [sin(a), cos(a), 0], turn = v => [0, 4, 8].map(r => m[r] * v[0] + m[r + 1] * v[1] + m[r + 2] * v[2]), dir = turn(d);
     return { eye: turn(p).map((v, i) => v + m[i * 4 + 3]), dir, up: turn(u), yaw: Math.atan2(dir[0], -dir[2]), pitch: Math.asin(clamp(dir[1], -1, 1)), fy, near: .1 };
   }
 }
