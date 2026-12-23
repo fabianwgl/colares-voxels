@@ -102,8 +102,7 @@ export class Actors {
     else if (pl.air > .12) { const u = clamp(pl.v[1] / 20, -1, 1); q.armL = [-.4, -1.2 - u * .7]; q.armR = [-.4, 1.2 + u * .7]; q.legL = -.75; q.legR = .5; q.amp = 0; }
     else if (h.wave > 0) q.armR = [0, 2.5 + sin(t * 13) * .35]; else if (h.idle > 9) { q.armL = [.35, -.38]; q.armR = [.35, .38]; }
     if (g.cast) { const c = g.cast; Object.assign(q, c, { hy: c.hy || 0, amp: 0, armR: c.armR && [c.armR[0] + sin(t * 1.7) * .03, c.armR[1]], hr: (c.hr || 0) + sin(t * .9) * .03 }); } // a scene of the opening
-    if (g.ride) { const T = this.tram; if (!T.gone) person(b, 'hero', { root: mul(T.root(), mk(0, 2.7, -10.7 * T.dir, T.dir > 0 ? PI : 0)), armR: [0, 2.5 + sin(t * 9) * .35], br: 0 }); }
-    else if (g.poster) person(b, 'hero', { ...g.poster, sky: 1, sad: 1, phone: 2, hy: sin(t * .35) * .16, hp: .13, hr: .13 + sin(t * .5) * .04, br: sin(t * 1.4) * .04, armL: [-2.78 + sin(t * .8) * .05, .04], armR: [-1.5, -.34] });
+    if (g.poster) person(b, 'hero', { ...g.poster, sky: 1, sad: 1, phone: 2, hy: sin(t * .35) * .16, hp: .13, hr: .13 + sin(t * .5) * .04, br: sin(t * 1.4) * .04, armL: [-2.78 + sin(t * .8) * .05, .04], armR: [-1.5, -.34] });
     if (!g.poster && !g.ride && (cam.cur === undefined || cam.fly || g.cast || cam.cur > 3.4)) person(b, 'hero', q);
     if (!this.tram.gone) person(b, 'guarda', { root: mul(this.tram.root(), mk(.6, 2.7, 10.4 * this.tram.dir, this.tram.dir > 0 ? 0 : PI)), armL: [-.9, .1], armR: [-1.1 + sin(t * .7) * .1, -.1] });
     if (!still) for (const f of this.folk) { const help = g.helps?.(f.i); if ((!f.met || help) && f !== this.talk && near(f.x, f.z, help ? 400 : 260)) { const x = f.x + (f.path ? 0 : .5), z = f.z + (f.path ? 0 : .5); b.put('mark', mk(x, f.y + 7.6 + sin(t * 2.2 + f.i) * .3, z, atan2(eye[0] - x, eye[2] - z), clamp(cam.span / 62, .8, 2.4) * (help ? 1.35 : 1)), help ? [1.25, .92, .3] : null, 1.4, false); } }

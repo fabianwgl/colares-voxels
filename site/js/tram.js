@@ -5,27 +5,29 @@ import { mk, mul } from './models.js';
 import { M } from './materials.js';
 import { ROADS, curve, h2 } from './world.js';
 import { country } from './land.js';
+import { PACE, layLine, climb, soften } from './line.js';
 
 const { hypot, atan2, min, max, abs, floor, round, sqrt, sin, cos, sign, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const STOP = [466, 86, 357]; // where people wait
-const WEST = 446, OUT = [[498.3, 352.7], [512, 353.9], [548, 358], [590, 376], [628, 414], [656, 470], [678, 540], [704, 610], [748, 676], [812, 730], [890, 770], [980, 800]], REACH = 30, WIRE = 18.4;
+const WEST = 446, AWAY = 560, REACH = 30, WIRE = 18.4;
 
 // ---------- the line ----------
 // Points one voxel apart from the end of the line at the school to far outside the village: [x, z, rail height].
 export function layTrack(world) {
-  const road = curve(ROADS.find(r => r.n === 'main road').p, 1).filter(p => p[0] >= WEST && p[0] < 498.3).reverse().map(p => [p[0], p[1]]), raw = [...road, ...curve(OUT, 1)], p = [raw[0]];
-  for (const q of raw) { let l = p[p.length - 1], d = hypot(q[0] - l[0], q[1] - l[1]); while (d >= 1) { l = [l[0] + (q[0] - l[0]) / d, l[1] + (q[1] - l[1]) / d]; p.push(l); d = hypot(q[0] - l[0], q[1] - l[1]); } }
-  const { W, gf } = world, n = p.length, at = (x, z) => { const X = floor(x - .5), Z = floor(z - .5), u = x - .5 - X, v = z - .5 - Z, g = (a, b) => gf[b * W + a]; return lerp(lerp(g(X, Z), g(X + 1, Z), u), lerp(g(X, Z + 1), g(X + 1, Z + 1), u), v); }, h = p.map(([x, z]) => x < 508 ? at(x, z) : country(world, x, z, true));
-  const inside = p.findIndex(q => q[0] >= 506), s = h.map((v, i) => { if (i <= inside) return v; const r = min(34, i - inside); let a = 0, c = 0; for (let k = -r; k <= r; k++) { a += h[min(n - 1, i + k)]; c++; } return a / c; });
+  const road = curve(ROADS.find(r => r.n === 'main road').p, 1).filter(p => p[0] >= WEST && p[0] < 498.3).reverse().map(p => [p[0], p[1]]), { p, stops } = layLine(STOP, road, curve), ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const { W, gf } = world, n = p.length, at = (x, z) => { const X = floor(x - .5), Z = floor(z - .5), u = x - .5 - X, v = z - .5 - Z, g = (a, b) => gf[b * W + a]; return lerp(lerp(g(X, Z), g(X + 1, Z), u), lerp(g(X, Z + 1), g(X + 1, Z + 1), u), v); }, inside = p.findIndex(q => q[0] >= 506);
+  // close to the village the rails follow the ground, further out they follow the heights of the line
+  let s = p.map(([x, z], i) => { if (i < inside + 2) return at(x, z); const k = ease(0, 420, i - inside); return lerp(k < 1 ? country(world, x, z, true) : 0, climb(stops, i), k); }); s = soften(s, inside, 34);
   for (let i = inside + 1; i < n; i++) s[i] = clamp(s[i], s[i - 1] - .1, s[i - 1] + .125); // a tram climbs gently, so the land gives way
   // nearest point of the line on a 2-voxel raster, only along the line itself
-  const X0 = 440, Z0 = 300, nx = 290, nz = 280, D = new Float32Array(nx * nz).fill(99), Y = new Float32Array(nx * nz);
+  const X0 = 360, Z0 = 300, nx = 370, nz = 430, D = new Float32Array(nx * nz).fill(99), Y = new Float32Array(nx * nz);
   for (let i = 0; i < n; i += 2) { const [x, z] = p[i], a = (x - X0) >> 1, b = (z - Z0) >> 1, R = REACH >> 1; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const A = a + u, B = b + v; if (A < 0 || B < 0 || A >= nx || B >= nz) continue; const d = hypot(X0 + A * 2 + 1 - x, Z0 + B * 2 + 1 - z), k = B * nx + A; if (d < D[k]) { D[k] = d; Y[k] = s[i]; } } }
   const bed = (x, z) => { const A = (x - X0) >> 1, B = (z - Z0) >> 1; return A < 0 || B < 0 || A >= nx || B >= nz ? 99 : D[B * nx + A]; }, level = (x, z) => Y[((z - Z0) >> 1) * nx + ((x - X0) >> 1)];
   const pos = t => { t = clamp(t, 0, n - 1.001); const i = floor(t), k = t - i; return [lerp(p[i][0], p[i + 1][0], k), lerp(s[i], s[i + 1], k), lerp(p[i][1], p[i + 1][1], k)]; };
-  const near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < n; i++) { const d = (p[i][0] - x) ** 2 + (p[i][1] - z) ** 2; if (d < b) { b = d; k = i; } } const a = pos(k), c = pos(min(n - 2, k + 1)), dx = c[0] - a[0], dz = c[2] - a[2], l = hypot(dx, dz) || 1; return { s: k, d: ((x - a[0]) * dz - (z - a[2]) * dx) / l, x: a[0], z: a[2], nx: dz / l, nz: -dx / l }; };
+  const far = inside + AWAY; // where an empty tram waits out of sight
+  const near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < far; i++) { const d = (p[i][0] - x) ** 2 + (p[i][1] - z) ** 2; if (d < b) { b = d; k = i; } } const a = pos(k), c = pos(min(n - 2, k + 1)), dx = c[0] - a[0], dz = c[2] - a[2], l = hypot(dx, dz) || 1; return { s: k, d: ((x - a[0]) * dz - (z - a[2]) * dx) / l, x: a[0], z: a[2], nx: dz / l, nz: -dx / l }; };
   let stop = 0; while (p[stop][0] < STOP[0]) stop++;
-  return { n, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
+  return { n, far, stops, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
 }
 
 // Rails, ballast, masts and the overhead wire. `put(name, matrix, outside)` and `wire(a, b)` place them.
@@ -92,7 +94,7 @@ export function buildTram(add) {
 // ---------- the car on the line ----------
 const HALF = 13.2, SIDE = 4.5;
 export class Tram {
-  constructor(track) { this.k = track; this.s = track.n - 20; this.v = 0; this.st = 'away'; this.t = 6; this.dir = -1; this.ding = 0; this.roll = 0; this.keep = false; this.rider = false; this.pose(); }
+  constructor(track) { this.k = track; this.s = track.far; this.v = 0; this.st = 'away'; this.t = 6; this.dir = -1; this.ding = 0; this.roll = 0; this.keep = false; this.rider = false; this.pose(); }
   // Bring it here soon, and hold it at the stop until someone gets on.
   call() { this.keep = true; if (this.st === 'away') this.t = 0; }
   leave() { this.keep = false; this.st = 'out'; this.dir = 1; this.t = 0; this.ding = 0; this.rang = 0; }
@@ -101,8 +103,9 @@ export class Tram {
   get gone() { return this.st === 'away'; }
   door() { const a = this.yaw, q = 5.6, l = 9.7 * this.dir; return [this.x + sin(a) * l - cos(a) * q, this.y, this.z + cos(a) * l + sin(a) * q]; } // on the side of the school
   update(dt, pl, ev) {
-    const k = this.k; if (this.st === 'away') { this.v = 0; if ((this.t -= dt) < 0) { this.st = 'in'; this.dir = -1; this.s = k.n - 20; this.v = 20; } return; }
-    const goal = this.st === 'in' ? k.stop : k.n - 16, left = abs(goal - this.s), fast = this.s > k.inside + 60 ? 46 : 24; let top = this.st === 'stop' ? 0 : min(fast, this.st === 'in' ? sqrt(max(0, 2 * 7 * (left - .02))) : 99), brake = 9;
+    const k = this.k; if (this.st === 'away') { this.v = 0; if ((this.t -= dt) < 0) { this.st = 'in'; this.dir = -1; this.s = k.far; this.v = 20; } return; }
+    if (this.rider) { this.drive(dt, ev); return; }
+    const goal = this.st === 'in' ? k.stop : this.rider ? k.stops[k.stops.length - 1].s : k.far, left = abs(goal - this.s), fast = this.s > k.inside + 60 ? 46 : 24; let top = this.st === 'stop' ? 0 : min(fast, this.st === 'in' ? sqrt(max(0, 2 * 7 * (left - .02))) : 99), brake = 9;
     const q = pl ? k.near(pl.p[0], pl.p[2]) : null, high = pl ? pl.p[1] - this.y : 99, ds = q ? (q.s - this.s) * this.dir : 0; if (q && !this.rider && this.st !== 'stop' && abs(high) < 9 && abs(q.d) < SIDE + .9 && hypot(q.x - pl.p[0], q.z - pl.p[2]) < 9 && ds > 0 && ds < HALF + 30) { const gap = ds - HALF - 3; top = min(top, sqrt(max(0, 2 * 14 * gap))); brake = 60; if ((this.rang -= dt) < 0 || this.rang === undefined) { this.rang = 1.5; ev.push(['ding', this]); } } // somebody on the rails
     this.v = this.v < top ? min(top, this.v + 5 * dt) : max(top, this.v - brake * dt); if (this.st === 'in' && left < 40 && this.v > top) this.v = top; this.s += this.v * this.dir * dt; this.roll += this.v * dt;
     if (this.st === 'in') { if (!this.near && left < 150) { this.near = 1; ev.push(['ding', this]); } if (left < .12) { this.s = k.stop; this.v = 0; this.st = 'stop'; this.t = 16; this.near = 0; ev.push(['ding', this]); } }
@@ -110,6 +113,14 @@ export class Tram {
     else if (left < 2) { this.st = 'away'; this.t = 34; this.rider = false; }
     this.pose(); if (floor(this.roll / 9) !== this.clk) { this.clk = floor(this.roll / 9); if (this.v > 1) ev.push(['clack', this]); }
     if (q && !this.rider && high > -5 && high < 10.4) { const along = (q.s - this.s), off = abs(q.d); if (abs(along) < HALF + .8 && off < SIDE && hypot(q.x - pl.p[0], q.z - pl.p[2]) < 7) { if (abs(along) > HALF - 1 && off < SIDE - 1.6) { const e = sign(along) * (HALF + .85 - abs(along)); pl.move(0, sin(this.yaw) * e); pl.move(2, cos(this.yaw) * e); } else { const e = (SIDE - off) * (q.d < 0 ? -1 : 1); pl.move(0, q.nx * e); pl.move(2, q.nz * e); } } }
+  }
+  // With the player on board: from stop to stop, slower in bends, and it stays at the last one.
+  drive(dt, ev) {
+    const k = this.k, l = k.stops, last = l[l.length - 1]; let i = 1; while (i < l.length - 1 && (l[i].s <= this.s + .3 || !l[i].wait)) i++; const next = l[i], left = next.s - this.s; this.next = next; this.at = null; for (const q of l) if (abs(q.s - this.s) < 40) this.at = q;
+    if (this.t > 0 && this.v === 0) { this.t -= dt; if (this.t <= 0) ev.push(['ding', this]); } else if (this.s < last.s - .05) {
+      const a = k.pos(this.s + 6), b = k.pos(this.s + 20), c = k.pos(this.s + 34), h = atan2(c[0] - b[0], c[2] - b[2]) - atan2(b[0] - a[0], b[2] - a[2]), bend = min(1, abs(atan2(sin(h), cos(h))) / .22), top = min(lerp(PACE.speed, PACE.curve, bend), sqrt(max(0, 2 * PACE.brake * (left - .02)))); this.v = this.v < top ? min(top, this.v + PACE.start * dt) : max(top, this.v - 5 * dt); if (left < 1.2) this.v = max(this.v, .25); this.s = min(next.s, this.s + this.v * dt); this.roll += this.v * dt;
+      if (next.s - this.s < .03) { this.s = next.s; this.v = 0; this.t = next.wait; ev.push(['ding', this]); if (next === last) this.done = true; }
+    } this.dir = 1; this.pose(); if (floor(this.roll / 9) !== this.clk) { this.clk = floor(this.roll / 9); if (this.v > 1) ev.push(['clack', this]); }
   }
   root() { return mk(this.x, this.y, this.z, this.yaw, 1, this.pitch + sin(this.roll * .35) * .002 * min(1, this.v / 10), sin(this.roll * .22) * .006 * min(1, this.v / 14)); }
   draw(b) {
