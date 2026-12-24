@@ -4,7 +4,7 @@ import { K } from './sintracolors.js';
 import { kit } from './sintrakit.js';
 import { balcony, seeded, doorAt, windowAt, azulejo, flowers } from './facade.js';
 
-const { abs, max, min, hypot, floor, round, sqrt, PI, sin, cos } = Math;
+const { abs, max, min, hypot, floor, round, sqrt, PI, sin, cos, atan2 } = Math;
 const hash = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
 // ---------- Palácio Nacional ----------
@@ -92,19 +92,18 @@ export function misericordia(c) {
 // ---------- Fonte Mourisca, 1922 ----------
 export function mourisca(c) {
   const { body, wall, hole, crown, turned, late, column } = kit(c), y = 86, x0 = 370, x1 = 379, z0 = 224, z1 = 248; body(x0, z0, x1, z1, y, y + 24, K.STSTONE, M.STONE2);
-  for (let z = 228; z < 244; z++) for (let x = x0; x < x0 + 5; x++) for (let v = 0; v < 17; v++) { const a = abs(z + .5 - 236), open = v < 8 ? a < 6.4 : hypot(a, v - 9) < 8; if (open) c.set(x, y + v, z, 0); } for (let z = 230; z < 242; z++) for (let x = x0; x < x0 + 5; x++) { const i = c.I(x, z); c.lock[i] = 1; c.gm[i] = M.PAVE; c.set(x, y - 1, z, M.PAVE); }
+  for (let z = 228; z < 244; z++) for (let x = x0; x < x0 + 5; x++) for (let v = 0; v < 17; v++) { const a = abs(z + .5 - 236), open = v < 8 && a < 6.4 || hypot(a + 2.5, v - 7) < 10.3; if (open) c.set(x, y + v, z, 0); } for (let z = 230; z < 242; z++) for (let x = x0; x < x0 + 5; x++) { const i = c.I(x, z); c.lock[i] = 1; c.gm[i] = M.PAVE; c.set(x, y - 1, z, M.PAVE); }
   // basin with water
   for (let z = 233; z < 239; z++) for (let x = 372; x < 375; x++) { c.col(x, z, y, y + 2, x === 374 || z === 233 || z === 238 || x === 372 ? K.GRAN2 : M.STONE); if (z > 233 && z < 238 && x === 373) c.set(x, y + 1, z, M.WTIDE); c.lock[c.I(x, z)] = 7; }
   late(() => {
     const F = wall('w', x0, y, z0, x1, z1), L = F.L, half = 48, tile = (a, b, m, w) => (a >> 1) + (b >> 1) & 1 ? m : hash(a >> 1, b >> 1) > .8 ? M.AZL : w;
-    for (let b = 8; b < 84; b++) for (let a = 14; a < L - 14; a++) { const d = abs(a + .5 - half), out = b < 32 ? d > 27 : hypot(d, b - 38) > 35; if (out) F.dot(a, b, 0, tile(a, b, K.TILEB, M.AZW)); }
-    // the horseshoe with its scalloped edge
-    for (let k = 0; k <= 34; k++) { const a = -.42 + k / 34 * (PI + .84), r = 32.6, u = half + cos(a) * r, v = 38 + sin(a) * r; for (let p = -3; p <= 3; p++) for (let q = -3; q <= 3; q++) if (p * p + q * q < 10) F.box(round(u) + p, round(v) + q, -2, round(u) + p + 1, round(v) + q + 1, 2, k & 1 ? K.STSTONE : K.GRAN1); }
+    // one wide arch, slightly pointed and drawn in at the foot, with a scalloped inner edge: lobes between small cusps
+    for (let b = 0; b < 84; b++) for (let a = 14; a < L - 14; a++) { const d = abs(a + .5 - half) + 10, m = hypot(d, b - 30), th = atan2(b - 30, d), edge = 36.4 + 4.8 * abs(sin(((1.33 - th) / 2.05 * 8 + .5) * PI)) ** .6; if (m > 44.6) F.box(a, b, 0, a + 1, b + 1, 3, b < 6 ? K.STSTONE : tile(a, b, K.TILEB, M.AZW)); else if (m > edge) { F.box(a, b, -2, a + 1, b + 1, 0, m > 43.4 ? K.GRAN1 : K.STSTONE); F.box(a, b, 0, a + 1, b + 1, 4, K.STSTONE); } else if (m > 35) F.box(a, b, 0, a + 1, b + 1, 20, 0); }
     for (const s of [0, 1]) { const u = s ? L - 12 : 4; F.box(u - 2, 0, -5, u + 10, 12, 0, K.GRAN1); F.box(u, 12, -4, u + 8, 66, 0, K.STSTONE); F.box(u - 2, 66, -5, u + 10, 72, 0, K.GRAN1); } F.box(-2, 84, -4, L + 2, 88, 1, K.GRAN1); F.box(-3, 88, -5, L + 3, 92, 1, K.STSTONE);
     for (let k = 0; k < 11; k++) { const a = 1 + round(k * (L - 8) / 10); for (let b = 0; b < 4; b++) F.box(a - 1 + b, 92 + b * 2, -4, a + 7 - b, 94 + b * 2, 3, K.STSTONE); }
-    // the room behind: green tiles, three small arches, brick above
-    const B = wall('w', x0 + 5, y, 226, x1, 246); for (let b = 0; b < 68; b++) for (let a = 0; a < B.L; a++) B.dot(a, b, 0, b < 44 ? tile(a, b, K.TILEG, M.AZW) : b < 46 ? K.GRAN1 : (b + (a >> 3) * 2) % 4 === 0 ? M.MORTAR : M.BRICK); for (const u of [12, 32, 52]) hole(B, u, 8, 14, 12, { kind: 'shoe', frame: K.STSTONE, fw: 2, deep: 3, fill: K.TILEG, bar: 0, sill: 0 }); B.box(38, 14, -4, 42, 17, 0, M.BRASS);
-    for (const s of [231.2, 240.8]) column(372, s, y, y + 8, .4, K.STSTONE);
+    // behind it a wall of pale tiles on three small horseshoe arches, and through them the room: dark tiles, a ledge of stone, brick above
+    const B = wall('w', x0 + 5, y, 226, x1, 246); for (let b = 0; b < 76; b++) for (let a = 0; a < B.L; a++) B.dot(a, b, 0, tile(a, b, K.TILEG, M.AZW)); for (const u of [10, 32, 54]) { hole(B, u, 2, 16, 21, { kind: 'shoe', frame: K.STSTONE, fw: 2, deep: 9, fill: M.EYE, bar: 0, sill: 0 }); for (let b = 0; b < 42; b++) for (let a = u - 3; a < u + 19; a++) if (B.at(a, b, 9) === M.EYE) B.dot(a, b, 9, b < 20 ? tile(a, b, K.TILEB, K.TILEG) : b < 24 ? K.GRAN1 : (b + (a >> 3) * 2) % 4 === 0 ? M.MORTAR : M.BRICK); }
+    for (const u of [5, 26, 48, 70]) { B.box(u, 0, -3, u + 6, 9, 0, K.STSTONE); B.box(u + 1, 9, -2, u + 5, 22, 0, K.GRAN1); B.box(u, 22, -3, u + 6, 25, 0, K.STSTONE); } B.box(36, 44, -1, 44, 52, 0, K.STSTONE); B.box(39, 15, 0, 41, 17, 9, M.BRASS); B.box(39, 15, -4, 41, 17, 0, M.BRASS); B.box(39, 13, -4, 41, 15, -3, M.BRASS);
   });
   for (const z of [227, 232, 240, 245]) { c.col(365, z, y, y + 3, K.GRAN2); } late(() => { for (const [a, b] of [[227, 232], [240, 245]]) for (let q = 4; q < (b - a) * 4; q++) { const s = q / ((b - a) * 4); c.fine.set(365 * 4 + 2, y * 4 + 10 - round(sin(s * PI) * 5), a * 4 + q, M.IRON); } });
 }
