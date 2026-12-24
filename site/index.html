@@ -2,11 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Colares in voxels</title>
-<meta name="claude:search" content="A playable voxel art model of Azenhas do Mar, the white village on the cliff in Colares, Portugal. Walk the streets, stairs, tidal pool, beach and chapel square, ask the locals for the way to the old tram and learn Portuguese on the way, change the time of day and find twelve lost tiles. Runs on WebGPU with keyboard, touch or gamepad.">
+<title>Perdido em Colares</title>
+<meta name="description" content="Perdido em Colares (Lost in Colares) is a voxel game set in Azenhas do Mar, the white village on the cliffs of Colares in Portugal. Your phone has died, so ask your way to the old tram, one Portuguese word at a time.">
+<meta name="claude:search" content="Perdido em Colares, Lost in Colares: a playable voxel art model of Azenhas do Mar, the white village on the cliff in Colares, Portugal. Walk the streets, stairs, tidal pool, beach and chapel square, ask the locals for the way to the old tram and learn Portuguese on the way, change the time of day and find twelve lost tiles. Runs on WebGPU with keyboard, touch or gamepad.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="version" content="dev">
 <meta name="theme-color" content="#1f4fa3">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Perdido">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Perdido em Colares">
+<meta property="og:title" content="Perdido em Colares – Lost in Colares">
+<meta property="og:description" content="Your phone has died in a white village on the cliffs of Portugal. Ask your way to the old tram, one Portuguese word at a time.">
+<meta property="og:url" content="https://fabianwgl.github.io/colares-voxels/">
+<meta property="og:image" content="https://fabianwgl.github.io/colares-voxels/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A street sign of painted tiles that says Perdido em Colares. Behind it, a worried tourist with a dead phone looks over a white village on a cliff by the sea.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Yeseva+One&display=swap">
@@ -21,9 +38,10 @@
 </div>
 
 <section id="title" aria-labelledby="name">
-  <div class="words">
-    <h1 id="name">Colares</h1>
-    <p class="sub">Azenhas do Mar, Portugal</p>
+  <div class="name">
+    <h1 id="name" lang="pt-PT">Perdido em Colares</h1>
+    <p>Lost in Colares</p>
+    <div id="sign" aria-hidden="true"></div>
   </div>
   <div class="start"><button id="go" class="tile-btn">Start</button></div>
   <div id="leap" class="leaps" aria-label="Jump to a part of the game" hidden></div>
@@ -51,7 +69,7 @@
 <p id="think" hidden></p>
 <div id="talk" role="dialog" aria-label="Conversation" hidden></div>
 <div id="acts"><button id="look" hidden></button><button id="act" hidden></button></div>
-<div id="film" aria-live="polite"><p></p><button id="skip">Skip</button></div>
+<div id="film" aria-live="polite"><b class="board" lang="pt-PT">Azenhas do Mar</b><p></p><button id="skip">Skip</button></div>
 
 <div id="stick" aria-hidden="true"><i></i></div>
 <button id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.2 12 5.7l5.5 5.5"/></svg></button>
