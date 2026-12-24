@@ -236,6 +236,6 @@ const SPOT = array<vec2f, 4>(vec2f(-0.125, -0.375), vec2f(0.375, -0.125), vec2f(
 fn slope(ip: vec2i, t: f32, e: vec2i) -> f32 { let hi = vec2i(textureDimensions(dst)) - 1; let a = textureLoad(dst, clamp(ip - e, vec2i(0), hi), 0).x; let b = textureLoad(dst, clamp(ip + e, vec2i(0), hi), 0).x; let l = select(t - a, 1e9, a <= 0.0); let r = select(b - t, 1e9, b <= 0.0); let s = select(r, l, abs(l) < abs(r)); return select(0.0, s, abs(s) < t * 0.03); }
 @fragment fn fs(i: VO, @builtin(sample_index) si: u32) -> Out { // each of the four samples gets its own depth, so the line where water meets rock is smooth
   var r: Out; let ip = vec2i(i.pos.xy); let c = textureLoad(img, ip, 0); let t = textureLoad(dst, ip, 0).x; let n = u32(clamp(c.a, 0.0, 1.0) * 4.0 + 0.5); if (t <= 0.0 || n == 0u) { discard; }
-  let nd = i.uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let v = mu.fw.xyz + mu.rx.xyz * nd.x + mu.ry.xyz * nd.y; var at = SPOT; let o = at[si]; let ts = t + slope(ip, t, vec2i(1, 0)) * o.x + slope(ip, t, vec2i(0, 1)) * o.y; r.c = vec4f(c.rgb / max(c.a, 0.01), t); r.z = mu.fw.w / (ts / length(v)); r.m = select(0u, 1u << si, si < n); return r;
+  let nd = i.uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let v = mu.fw.xyz + mu.rx.xyz * nd.x + mu.ry.xyz * nd.y; var at = SPOT; let o = at[si]; let ts = t + slope(ip, t, vec2i(1, 0)) * o.x + slope(ip, t, vec2i(0, 1)) * o.y; r.c = vec4f(c.rgb / max(c.a, 0.01), 1.0 / t); r.z = mu.fw.w / (ts / length(v)); r.m = select(0u, 1u << si, si < n); return r;
 }
 `;
