@@ -11,17 +11,17 @@ export const SHOWN = typeof location === 'undefined' || /[?&]dev\b/.test(locatio
 
 // ---------- where they are ----------
 // Machine: the middle of its back at the wall, r turns the front, 0 looks south. Empties: k is the kind, r the way they point, up: stands instead of lying.
-export const PLACES = {
+export const SPOTS = {
   azenhas: {
     machine: { x: 410.5, y: 81, z: 321, r: 0 },
     empties: [
-      { k: 'can', x: 246.5, y: 25, z: 431.5, r: .7 }, { k: 'small', x: 221.5, y: 25, z: 419.5, r: 2.2 }, { k: 'soft', x: 271.5, y: 38, z: 406.5, r: 0, up: 1 }, { k: 'large', x: 315.5, y: 40, z: 412.5, r: 1.1 }, { k: 'small', x: 252.5, y: 46, z: 374.5, r: 0, up: 1 },
-      { k: 'can', x: 420.5, y: 60, z: 433.5, r: 2.6 }, { k: 'large', x: 249.5, y: 79, z: 323.5, r: 0, up: 1 }, { k: 'soft', x: 306.5, y: 79, z: 326.5, r: -.5 }, { k: 'can', x: 426.5, y: 81, z: 324.5, r: 0, up: 1 }, { k: 'small', x: 462.5, y: 86, z: 386.5, r: -1 },
+      { k: 'can', x: 251.5, y: 25, z: 430.5, r: .7 }, { k: 'small', x: 221.5, y: 25, z: 419.5, r: 2.2 }, { k: 'soft', x: 271.5, y: 38, z: 408.5, r: 0, up: 1 }, { k: 'large', x: 306.5, y: 38, z: 401.5, r: 1.1 }, { k: 'small', x: 252.5, y: 46, z: 374.5, r: 0, up: 1 },
+      { k: 'can', x: 434.5, y: 64, z: 429.5, r: 2.6 }, { k: 'large', x: 253.5, y: 79, z: 326.5, r: 0, up: 1 }, { k: 'soft', x: 306.5, y: 79, z: 326.5, r: -.5 }, { k: 'can', x: 418.5, y: 81, z: 326.5, r: 0, up: 1 }, { k: 'small', x: 462.5, y: 86, z: 386.5, r: -1 },
     ],
   },
 };
 // What the machine adds to a world: the thing itself, and a little light in front of its screen after dark.
-export function install(world, at = PLACES.azenhas.machine) { if (!SHOWN) return world; const [x, , z] = ahead(at, 2.6); world.props.push({ t: 'model', n: 'volta', ...at }); world.lamps.push([x - .5, at.y + 3.6, z - .5, .5]); return world; }
+export function install(world, at = SPOTS.azenhas.machine) { if (!SHOWN) return world; const [x, , z] = ahead(at, 2.6); world.props.push({ t: 'model', n: 'volta', ...at }); world.lamps.push([x - .5, at.y + 3.6, z - .5, 1.2]); return world; }
 const ahead = (m, d) => [m.x + sin(m.r) * d, m.y, m.z + cos(m.r) * d];
 // Where one stands to use it, as [x, y, z, yaw], and whether somebody at p is close enough and in front.
 export const stand = m => [...ahead(m, 4.2), m.r + PI];
@@ -63,28 +63,28 @@ function machine(add) {
     for (let x = 18; x < 34; x += 2) box(x, 65, 3, x + 1, 66, 9, J); // vents on top
   });
 }
-// Empties are turned shapes, twice as large as real ones, or nobody would find them from the far camera. Rows from the foot upwards: how many, radius, material.
+// Empties are turned shapes, two to three times as large as real ones, or nobody would find them from the far camera: the smaller the thing, the more. First how much larger than its dots, then the width, then rows from the foot upwards: how many, radius, material.
 const KINDS = {
-  can: [6, [1, 2.6, 'ZINC'], [2, 3.2, 'TRAMR'], [2, 3.2, 'CLOTHW'], [3, 3.2, 'TRAMR'], [1, 2.6, 'ZINC']],
-  small: [6, [1, 2.6, 'TILEP'], [3, 3.2, 'TILEP'], [5, 3.2, 'AZB'], [2, 3.2, 'TILEP'], [1, 2.6, 'TILEP'], [2, 1.5, 'TILEP'], [2, 1.5, 'AZB']],
-  soft: [8, [1, 3.6, 'TILEGR'], [3, 4.2, 'TILEGR'], [1, 4.2, 'CLOTHR'], [6, 4.2, 'CLOTHY'], [1, 4.2, 'CLOTHR'], [1, 3.6, 'TILEGR'], [1, 2.6, 'TILEGR'], [2, 1.5, 'TILEGR'], [2, 2.3, 'CLOTHR']],
-  large: [8, [2, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [3, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [2, 4.2, 'TILEP'], [5, 4.2, 'AZW'], [1, 4.2, 'AZB'], [1, 4.2, 'TILEP'], [1, 3.6, 'TILEP'], [1, 2.6, 'TILEP'], [3, 1.5, 'TILEP'], [2, 2.3, 'CLOTHB']],
+  can: [1.4, 6, [1, 2.6, 'ZINC'], [2, 3.2, 'TRAMR'], [2, 3.2, 'CLOTHW'], [3, 3.2, 'TRAMR'], [1, 2.6, 'ZINC']],
+  small: [1.2, 6, [1, 2.6, 'TILEP'], [3, 3.2, 'TILEP'], [5, 3.2, 'AZB'], [2, 3.2, 'TILEP'], [1, 2.6, 'TILEP'], [2, 1.5, 'TILEP'], [2, 1.5, 'AZB']],
+  soft: [1.25, 8, [1, 3.6, 'TILEGR'], [3, 4.2, 'TILEGR'], [1, 4.2, 'CLOTHR'], [6, 4.2, 'CLOTHY'], [1, 4.2, 'CLOTHR'], [1, 3.6, 'TILEGR'], [1, 2.6, 'TILEGR'], [2, 1.5, 'TILEGR'], [2, 2.3, 'CLOTHR']],
+  large: [1.1, 8, [2, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [3, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [2, 4.2, 'TILEP'], [5, 4.2, 'AZW'], [1, 4.2, 'AZB'], [1, 4.2, 'TILEP'], [1, 3.6, 'TILEP'], [1, 2.6, 'TILEP'], [3, 1.5, 'TILEP'], [2, 2.3, 'CLOTHB']],
 };
-const high = k => KINDS[k].slice(1).reduce((n, r) => n + r[0], 0);
+const high = k => KINDS[k].slice(2).reduce((n, r) => n + r[0], 0);
 export function voltaModels(add) {
-  machine(add); for (const [k, [w, ...rows]] of Object.entries(KINDS)) add('e' + k, [w, high(k), w], [w / 2, 0, w / 2], S, set => { let y = 0; for (const [n, r, m] of rows) for (let i = 0; i < n; i++, y++) for (let z = 0; z < w; z++) for (let x = 0; x < w; x++) if (hypot(x + .5 - w / 2, z + .5 - w / 2) <= r) set(x, y, z, M[m]); });
+  machine(add); for (const [k, [, w, ...rows]] of Object.entries(KINDS)) add('e' + k, [w, high(k), w], [w / 2, 0, w / 2], S, set => { let y = 0; for (const [n, r, m] of rows) for (let i = 0; i < n; i++, y++) for (let z = 0; z < w; z++) for (let x = 0; x < w; x++) if (hypot(x + .5 - w / 2, z + .5 - w / 2) <= r) set(x, y, z, M[m]); });
   add('glint', [7, 7, 1], [3.5, 3.5, .5], 1 / 7, set => { for (let k = 0; k < 7; k++) { set(3, k, 0, M.SCREEN); set(k, 3, 0, M.SCREEN); } for (const x of [2, 4]) for (const y of [2, 4]) set(x, y, 0, M.SCREEN); });
 }
 
 // ---------- the empties of one place ----------
 export class Empties {
-  constructor(world, l = PLACES.azenhas.empties) {
-    this.l = !SHOWN ? [] : l.map((e, i) => { const w = KINDS[e.k][0] * S, h = high(e.k) * S, y = e.y + slope(world, e.x, e.y, e.z); // lying ones rest on their side, with their middle on the spot
-      return { ...e, i, got: false, top: y + (e.up ? h : w), at: e.up ? mk(e.x, y, e.z, e.r) : mk(e.x - sin(e.r) * h / 2, y + w / 2, e.z - cos(e.r) * h / 2, e.r, 1, PI / 2) }; });
+  constructor(world, l = SPOTS.azenhas.empties) {
+    this.l = !SHOWN ? [] : l.map((e, i) => { const s = KINDS[e.k][0], w = KINDS[e.k][1] * S * s, h = high(e.k) * S * s, y = e.y + slope(world, e.x, e.y, e.z); // lying ones rest on their side, with their middle on the spot
+      return { ...e, i, got: false, top: y + (e.up ? h : w), at: e.up ? mk(e.x, y, e.z, e.r, s) : mk(e.x - sin(e.r) * h / 2, y + w / 2, e.z - cos(e.r) * h / 2, e.r, s, PI / 2) }; });
   }
   // The nearest one that is still there within `reach` of p, or nothing. take() removes it from the world and gives its kind back.
   near(p, reach = 2.6) { let best = null, d = reach; for (const e of this.l) { const q = e.got ? 1e9 : hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z); if (q < d) { d = q; best = e; } } return best; }
   take(e) { e.got = true; return e.k; }
   // Every four seconds a short white glint for whoever is within nine metres.
-  draw(b, near, t, p, eye) { for (const e of this.l) if (!e.got && near(e.x, e.z, 260)) { b.put('e' + e.k, e.at); const a = (t / 4 + e.i * .37) % 1 * 4 / .45; if (a < 1 && hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z) < 30) { const s = sin(a * PI), dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1; b.put('glint', mk(e.x + dx / l * .7, e.top + dy / l * .7, e.z + dz / l * .7, Math.atan2(dx, dz), 1.5 * s, -Math.asin(dy / l), a * .8), null, 2.4, false); } } }
+  draw(b, near, t, p, eye) { for (const e of this.l) if (!e.got && near(e.x, e.z, 260)) { b.put('e' + e.k, e.at); const a = (t / 4 + e.i * .37) % 1 * 4 / .45; if (a < 1 && hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z) < 30) { const s = sin(a * PI), dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1; b.put('glint', mk(e.x + dx / l * .7, e.top + dy / l * .7, e.z + dz / l * .7, Math.atan2(dx, dz), 1.5 * s, -Math.asin(dy / l), a * .8), null, 1.45, false) /* from 1.5 on it would be drawn as a cloud, dark */; } } }
 }

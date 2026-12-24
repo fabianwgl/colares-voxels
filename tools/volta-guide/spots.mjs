@@ -1,22 +1,22 @@
 // The places for the machine and the empties. x to the east, z to the south, y is the floor. r turns the front: 0 looks to +z (south), -PI/2 to the west. x and z of the machine are the middle of its back, on the wall.
 // The first ones lie on the way that everybody walks anyway; `more` are further away. tip: lies on its side, turn: which way.
-import { PLACES } from '../../site/js/volta.js';
+import { SPOTS as GAME } from '../../site/js/volta.js';
 export const SPOTS = {
   azenhas: { // the game has its own list since it was built, so the checks look at that one
-    machine: PLACES.azenhas.machine,
+    machine: GAME.azenhas.machine,
     empties: [
       ...[
-        'promenade beside the sea pool, 13 voxels from the place where the game begins',
+        'promenade beside the sea pool, 9 voxels from the place where the game begins',
         'promenade, further along, near the straw parasols',
         'terrace above the restaurant, at the edge of the tables',
-        'lower end of the valley road, just past the terrace with the pool',
+        'terrace with the small pool, near its wall to the valley',
         'mill terrace, beside the small table',
-        'valley road, in the bend above the stream',
+        'path above the bend of the valley road',
         'Rua da Falésia, beside the table under the parasol',
         'Rua da Falésia, towards the main road, a few steps from the lamp',
-        'beside the crates in front of the tiled house, near the machine',
+        'pavement in front of the crates, a few steps from the machine',
         'school yard, near the lamp',
-      ].map((where, i) => ({ ...PLACES.azenhas.empties[i], where })),
+      ].map((where, i) => ({ ...GAME.azenhas.empties[i], where })),
       { k: 'large', x: 229.5, y: 18, z: 494.5, where: 'beach, beside a towel', more: 1 },
       { k: 'soft', x: 372.5, y: 116, z: 159.5, where: 'beside the steps of the bandstand', more: 1 },
       { k: 'can', x: 379.5, y: 116, z: 175.5, where: 'in front of the chapel, beside the stone cross', more: 1 },
