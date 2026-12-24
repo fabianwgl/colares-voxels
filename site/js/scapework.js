@@ -24,7 +24,7 @@ export function* landscape({ way, small, from }) {
   const jobs = at.names.map((name, i) => ({ at: need[i] - 400, name, i })), tiles = plan(sv, levels); for (const t of tiles) { const s = t.s - from; jobs.push({ at: (s < -500 ? 5e4 - s : Math.max(0, s)) + t.l, tile: t }); } jobs.sort((a, b) => a.at - b.at);
   for (const j of jobs) {
     if (j.tile) { const o = tile(sv, levels, j.tile); yield o ? { t: 'tile', at: j.tile.s, ...o } : { t: 'none', at: j.tile.s }; continue; }
-    const l = house.has(j.name) ? (o => (small ? [[60, 2], [1e9, 4]] : [[84, 1], [210, 2], [1e9, 4]]).map(([far, f]) => [far, f === 1 ? o : coarser(o, f)]))(big.get(j.name)) : out.get(j.name), parts = [], lv = []; let n = 0;
+    const l = house.has(j.name) ? (o => (small ? [[80, 2], [1e9, 4]] : [[125, 1], [300, 2], [1e9, 4]]).map(([far, f]) => [far, f === 1 ? o : coarser(o, f)]))(big.get(j.name)) : out.get(j.name), parts = [], lv = []; let n = 0;
     for (const [far, o] of l) { const q = meshModel(...o.size, (set, get) => o.fill(set, get, fillBox(set))); parts.push(q); lv.push({ far, first: n, count: q.length / 2, s: o.s, o: o.o.map(v => v + 1) }); n += q.length / 2; } const q = new Uint32Array(n * 2); let k = 0; for (const p of parts) { q.set(p, k); k += p.length; } yield { t: 'model', i: j.i, name: j.name, lv, q, r: size[j.name][2] };
   }
   yield { t: 'done' };
