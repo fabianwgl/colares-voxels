@@ -68,12 +68,17 @@ export function* generateEstefania(open = []) {
   // --- 3. everything that was built or grows ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [];
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct: new Float32Array(N), cu: new Float32Array(N), road, rail, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
-  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => furnish(c));
+  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => { furnish(c); guard(c); });
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
   return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, smooth: 1, trails: [{ x: 427, z: 639, from: [427, 0, 600], half: 21, far: 90 }], roads: [...ROADS.filter(r => !r.tram), ...WAYS], ends, name: 'estefania', leafy: 1 };
 }
+
+// Where a run-up from something higher beside it, a stair or a meadow, would lead over a closing wall, posts that nobody sees stand on that wall: stampProps in player.js gives a lamp nine voxels to bump into.
+// They come after everything was drawn, so no lamp appears. tools/jumps.mjs finds such places. [x0, z0, x1, z1]
+const HIGHER = [[306, 84, 320, 88], [394, 6, 410, 12]];
+function guard({ inb, I, lock, topOf, props }) { for (const [x0, z0, x1, z1] of HIGHER) for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (inb(x, z) && lock[I(x, z)] === 7) for (const v of [0, 9]) props.push({ t: 'lamp', x, y: topOf(x, z) + v, z }); }
 
 // What lies on the long street: pavements, kerbs, lanes, the cobbled strip between the lanes, crossings.
 function surfaces({ I, gm, lock }) {
@@ -89,6 +94,8 @@ function surfaces({ I, gm, lock }) {
   for (const [a, b] of [[28, 50], [60, 108]]) { put(397, a, 402, b, 'COBBLE'); line(396, a, b, 'CURB'); }
   // street without cars: grey strips along the houses
   put(380, 250, 383, 420, 'PAVE'); put(401, 250, 404, 420, 'PAVE');
+  // the street behind the row
+  put(265, 474, 350, 484, 'ASPHALT'); put(265, 484, 273, 502, 'ASPHALT'); line(264, 474, 502, 'CURB'); put(264, 473, 350, 474, 'CURB'); put(273, 484, 350, 485, 'CURB'); line(273, 485, 502, 'CURB');
   // the road to the station
   put(380, 447, 385, 486, 'COBBLE'); line(385, 447, 486, 'CURB'); put(376, 486, 382, 504, 'COBBLE'); line(382, 486, 504, 'CURB'); put(376, 512, 382, 640, 'COBBLE'); line(382, 512, 640, 'CURB'); put(399, 447, 402, 640, 'COBBLE'); line(398, 447, 640, 'CURB');
 }

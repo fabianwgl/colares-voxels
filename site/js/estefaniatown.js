@@ -15,6 +15,7 @@ export function* buildEstefania(c) {
   walls(c); yield [.42, 'Building the avenue'];
   yield* buildMarks(c, T);
   for (const h of HOUSES) { if (!townHouse(c, T, h)) house(c, { ...h, wall: name(h.wall), trim: 'STONEF', pil: 1, frame: 'STONEF', gap: 7, roof: h.fl > 3 ? 'flat' : 'gz' }); if (++n % 8 === 0) yield [.42 + .2 * n / HOUSES.length, 'Building the avenue']; }
+  for (const [x, z, r, col] of [[340, 478, PI / 2, 'CLOTHW'], [312, 478, -PI / 2, 'CLOTHB'], [270, 494, 0, 'CLOTHR']]) c.props.push({ t: 'car', x, y: 66, z, r, c: col }); T.lamp(292, 66, 473); // Rua Gomes de Amorim behind the row
   yield* buildOpen(c, T); ends(c, T);
 }
 // Colours have the name of the village or the one of estefaniacolors.js.

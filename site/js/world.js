@@ -196,6 +196,7 @@ import { parapets, buildHouses, buildLandmarks, fillHouses, mend } from './villa
 import { plantAll } from './plants.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
+import { install } from './volta.js';
 function* buildStage(c) {
   parapets(c); yield [.6, 'Building the houses'];
   buildHouses(c); yield [.7, 'Building the houses'];
@@ -212,5 +213,5 @@ function finish(c) {
   // ocean = columns reached from the west edge without crossing anything above sea level
   const q = new Int32Array(N); let a = 0, b = 0; for (let z = 0; z < D; z++) { const i = z * W; if (top[i] <= SEA) { seaOk[i] = 1; q[b++] = i; } }
   while (a < b) { const i = q[a++], x = i % W, z = (i / W) | 0; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, z > 0 ? i - W : -1, z < D - 1 ? i + W : -1]) if (j >= 0 && !seaOk[j] && top[j] <= SEA + 2 && c.lock[j] !== 4) { seaOk[j] = 1; if (top[j] <= SEA) q[b++] = j; } }
-  return { W, H, D, SEA, vox, top, seaOk, coastDist: sd, props: c.props, lamps: c.lamps, houses: c.houses, spots: TILES.map(([x, z, y]) => ({ x: x + .5, y: y || top[z * W + x], z: z + .5 })), gh: c.gh, gf: c.gf, gm: c.gm, fine: c.fine, warp: c.warp, places: PLACES, lock: c.lock };
+  return install({ W, H, D, SEA, vox, top, seaOk, coastDist: sd, props: c.props, lamps: c.lamps, houses: c.houses, spots: TILES.map(([x, z, y]) => ({ x: x + .5, y: y || top[z * W + x], z: z + .5 })), gh: c.gh, gf: c.gf, gm: c.gm, fine: c.fine, warp: c.warp, places: PLACES, lock: c.lock });
 }

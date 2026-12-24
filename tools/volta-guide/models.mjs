@@ -1,4 +1,5 @@
 // The Volta machine and four empties for the game, drawn as models: the same shape as `add(name, size, o, s, fill)` in site/js/models.js, so a developer can take them over.
+// This is the plan. What the game shows was built from it in site/js/volta.js, with more depth and a stronger word.
 // One dot is 2.5 cm (a twelfth of a world voxel), a third of a small voxel of 7.5 cm. The body of the machine keeps to steps of three dots; only letters, sign, opening and screen are finer.
 // x to the right, y up, the front looks to +z. Origin: middle of the foot for the empties, middle of the BACK for the machine, so that it can be put against a wall.
 import path from 'node:path'; import { fileURLToPath } from 'node:url';
