@@ -215,7 +215,7 @@ fn shadeWorld(i: VO, px: f32) -> vec4f {
   if (pat == 12u) { emi = vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0; }
   if (c.y < 37 && m == ${'${TILEP}'}u) { let q = p.xz * 0.55 + vec2f(f.cam.w * 0.7, f.cam.w * 0.4); s.alb *= 0.85 + 0.9 * pow(1.0 - abs(vn2(floor(p.xz) * 0.55 + f.cam.w * 0.6) * 2.0 - 1.0), 4.0) + q.x * 0.0; }
   s.amb = unpackGi(giDir(i.wp + n * 2.0, d), n); s.dyn = dynShadow(i.wp, n);
-  let L = distance(i.wp, f.cam.xyz); return vec4f(haze(lit(s) + emi, i.wp), L);
+  let L = distance(i.wp, f.cam.xyz); return vec4f(haze(lit(s) + emi, i.wp), 1.0 / L);
 }
 @fragment fn fs(i: VO) -> @location(0) vec4f { let w = fwidth(i.wp); return shadeWorld(i, max(w.x, max(w.y, w.z))); }
 // Same surface, but anything between the camera and the player thins out in an ordered dither.
@@ -273,13 +273,13 @@ fn shadeModel(i: VO, w: vec3f) -> vec4f {
   if (i.t.w > 1.5) { // clouds: soft light through big white voxels
     let v = normalize(i.wp - f.cam.xyz); let s = max(dot(i.n, f.sun.xyz), 0.0); let back = pow(max(dot(v, f.sun.xyz), 0.0), 5.0); let rise = smoothstep(0.0, 15.0, i.lp.y); let ao = faceAo(i.q, i.lp);
     let shade = clamp(i.g * i.g * 0.5 + rise * 0.3 + s * 0.3 + max(i.n.y, 0.0) * 0.12 - max(-i.n.y, 0.0) * 0.08, 0.0, 1.0) * mix(0.76, 1.0, ao); let amb = mix(f.hor.rgb, f.zen.rgb, 0.34 - rise * 0.12) * (0.56 + 0.16 * rise);
-    let c = amb + f.sunc.rgb * (shade * 0.44 + back * 0.14) * mix(1.0, 0.5, f.sun.w); return vec4f(mix(c, sky(v), clamp(i.t.x + smoothstep(2000.0, 9000.0, L) * 0.55, 0.0, 1.0)), L); }
+    let c = amb + f.sunc.rgb * (shade * 0.44 + back * 0.14) * mix(1.0, 0.5, f.sun.w); return vec4f(mix(c, sky(v), clamp(i.t.x + smoothstep(2000.0, 9000.0, L) * 0.55, 0.0, 1.0)), 1.0 / L); }
   let land = i.t.w < 0.0; let off = select(vec3f(0.0), i.t.xyz, land); /* pieces of land carry their place, so the pattern runs on from one to the next */
   var s: Surf; s.m = m; s.n = i.n; s.p = i.wp + vec3f(0.0, select(0.0, 1.15, land && paved(m)), 0.0); s.ao = faceAo(i.q, i.lp); s.alb = albedo(m, vec3i(floor(p + off)), d, 1.0 - smoothstep(0.5, 2.0, px)) * select(i.t.rgb, vec3f(1.0), land) * (1.0 - edgeLine(p, d >> 1u, px) * 0.05);
   let B = mats[m * 2u + 1u]; if (land) { s.alb = turf(s.alb, u32(B.x + 0.5), (i.lp + off) * -i.t.w, d, px * -i.t.w); }
   s.amb = tramLight(ambient(i.wp, i.n), i.wp, i.n); s.dyn = dynShadow(i.wp, i.n * 1.5); let pt = u32(B.x + 0.5); var em = select(s.alb * B.z * max(i.t.w, f.gnd.w * 2.0), vec3f(1.0, 0.74, 0.42) * (f.gnd.w * 9.0 + f.org.w * step(L, 14.0) * 2.2), pt == 12u); if (pt == 8u && B.z > 0.5) { em = vec3f(1.0, 0.62, 0.26) * f.gnd.w * 0.55; } /* the lamps in the tram burn all day, lit windows are as warm as in the village */
 
-  return vec4f(haze(lit(s) + em, i.wp), L);
+  return vec4f(haze(lit(s) + em, i.wp), 1.0 / L);
 }
 `;
 
@@ -399,7 +399,7 @@ fn seaColour(wp: vec3f, s: vec4f, c: vec4f, face: f32, open: f32, drop0: f32) ->
   var col = mix(body, sky(normalize(vec3f(R.x, max(R.y, 0.03), R.z))), fr * (1.0 - foam * 0.8));
   let H = max(dot(normalize(R), f.sun.xyz), 0.0); let sparkle = pow(H, mix(240.0, 40.0, far)) * mix(9.0, 1.1, far) * step(mix(0.62, 0.0, far), rnd) + pow(H, 14.0) * 0.12; col += f.sunc.rgb * min(sparkle, mix(2.2, 0.8, smoothstep(0.1, 0.8, px))) * sh;
   let foamC = vec3f(0.93, 0.96, 0.97) * (f.sunc.rgb * (0.3 + 0.7 * max(dot(n, f.sun.xyz), 0.0)) * sh + ambL * 0.95) * (0.86 + 0.18 * rnd); col = mix(col, foamC, smoothstep(0.02, 0.9, foam) * 0.96);
-  let e = abs(fract(g) - 0.5); col *= 1.0 - side * 0.1 * (1.0 - foam) - smoothstep(0.4, 0.5, max(e.x, e.y)) * 0.05 * (1.0 - smoothstep(0.08, 0.3, px / q)); return vec4f(haze(col, wp), L);
+  let e = abs(fract(g) - 0.5); col *= 1.0 - side * 0.1 * (1.0 - foam) - smoothstep(0.4, 0.5, max(e.x, e.y)) * 0.05 * (1.0 - smoothstep(0.08, 0.3, px / q)); return vec4f(haze(col, wp), 1.0 / L);
 }
 @fragment fn fs(i: VO) -> @location(0) vec4f { return seaColour(i.wp, i.s, i.c, i.c.w, 0.0, i.step); }
 // The last stretch to the horizon is one flat sheet with the same shading.
@@ -431,10 +431,10 @@ export const SKYP = FRAME + NOISE + SKY + /* wgsl */`
 struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
 @vertex fn vs(@builtin(vertex_index) vi: u32) -> VO { let p = vec2f(f32((vi << 1u) & 2u), f32(vi & 2u)) * 2.0 - 1.0; var r: VO; r.pos = vec4f(p, 0.0, 1.0); r.uv = p; return r; }
 @fragment fn fs(i: VO) -> @location(0) vec4f {
-  let a = f.ivp * vec4f(i.uv, 0.5, 1.0); let d = normalize(a.xyz / a.w - f.cam.xyz); var c = sky(d); let m = dot(d, f.sun.xyz);
+  let a = f.ivp * vec4f(i.uv, 0.5, 1.0); let d = normalize(a.xyz / a.w - f.cam.xyz); var c = sky(d); let m = dot(d, f.sun.xyz); var lit = step(0.99962, m);
   c += f.glow.rgb * smoothstep(0.99962, 0.99984, m) * mix(26.0, 5.0, f.sun.w); // sun or moon disc
-  if (f.glow.w > 0.01 && d.y > 0.0) { let g = d.xz / (d.y + 0.35) * 105.0; let q = vec2i(floor(g)); let r = h1(vec3i(q, 3)); let u = abs(fract(g) - 0.5); c += vec3f(0.8, 0.88, 1.0) * step(0.988, r) * step(max(u.x, u.y), 0.16) * f.glow.w * (0.45 + 0.55 * sin(f.cam.w * 1.7 + r * 900.0)) * smoothstep(0.0, 0.25, d.y); }
-  return vec4f(c * mix(1.22, 1.0, f.sun.w), 60000.0);
+  if (f.glow.w > 0.01 && d.y > 0.0) { let g = d.xz / (d.y + 0.35) * 105.0; let q = vec2i(floor(g)); let r = h1(vec3i(q, 3)); let u = abs(fract(g) - 0.5); let star = step(0.988, r) * step(max(u.x, u.y), 0.16); lit = max(lit, star); c += vec3f(0.8, 0.88, 1.0) * star * f.glow.w * (0.5 + 0.5 * sin(f.cam.w * 1.7 + r * 900.0)) * smoothstep(0.0, 0.25, d.y); }
+  return vec4f(c * mix(1.22, 1.0, f.sun.w), lit); // out of focus, every star would be a big grey disc: what shines in the sky counts as near and stays sharp;
 }
 `;
 
@@ -450,22 +450,58 @@ export const BLOOM = FULL + /* wgsl */`
 @fragment fn down(i: VO) -> @location(0) vec4f { let p = 1.0 / vec2f(textureDimensions(src)); var c = textureSampleLevel(src, lin, i.uv, 0.0) * 0.25; for (var k = 0; k < 4; k++) { let o = vec2f(f32(k & 1) * 2.0 - 1.0, f32(k >> 1) * 2.0 - 1.0); c += min(textureSampleLevel(src, lin, i.uv + o * p, 0.0), vec4f(40.0, 40.0, 40.0, 1e5)) * 0.1875; } return c; }
 @fragment fn up(i: VO) -> @location(0) vec4f { let p = 1.0 / vec2f(textureDimensions(src)); var c = vec4f(0.0); for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { c += textureSampleLevel(src, lin, i.uv + vec2f(f32(x), f32(y)) * p, 0.0) * f32((2 - abs(x)) * (2 - abs(y))) / 16.0; } } return vec4f(c.rgb * 0.62 + textureSampleLevel(add, lin, i.uv, 0.0).rgb * 0.38, 1.0); }
 `;
-export const POST = FULL + /* wgsl */`
-struct P { a: vec4f, b: vec4f, tint: vec4f }; // exposure, bloom, focus distance, blur; vignette, saturation, time, sharpen
+// How far out of focus a point is, 0 to 1, by the rule of a lens: it goes soft quickly behind the sharp part and then hardly any more. The place with the fine voxels is always sharp, the coarse land around it is not, and neither is what lies far ahead on the tram.
+const FOCUS = /* wgsl */`
+struct P { a: vec4f, b: vec4f, tint: vec4f, eye: vec4f, fw: vec4f, rx: vec4f, ry: vec4f, box: vec4f, ride: vec4f, giant: vec4f }; // exposure, bloom, radius of the blur in pixels of the half picture, blur 0-1; vignette, saturation, time, sharpen; tint, only show the blur (tools/steps/lens.mjs); eye, riding 0-1; the rays through the picture, sharp up to this distance from the eye; size of the fine place in x and z, where the blur begins and how far behind that it is half as strong as it can be; the same two for the ride, how much of it the sea gets; middle and size of the giant in the title picture, who stays sharp
+fn lens(d: f32, r: vec2f) -> f32 { let x = max(d - r.x, 0.0); return x / (x + r.y); }
+fn soft(uv: vec2f, near: f32, u: P) -> f32 { // near is one divided by the distance, as the alpha of the picture holds it: where a cable crosses the sky, the mean of both is still close to the cable
+  let dist = 1.0 / max(near, 1.7e-5); let n = uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let p = u.eye.xyz + normalize(u.fw.xyz + u.rx.xyz * n.x + u.ry.xyz * n.y) * dist;
+  let o = length(max(max(-p.xz, p.xz - u.box.xy), vec2f(0.0))); var k = lens(o, u.box.zw); k *= smoothstep(u.fw.w, u.fw.w * 2.0, dist);
+  k = mix(k, lens(dist, u.ride.xy), u.eye.w) * mix(u.ride.z, 1.0, smoothstep(17.0, 23.0, p.y)); // waves are fine enough to stay close to sharp, and foam would turn into big white discs
+  return k * smoothstep(1.0, 1.1, distance(p, u.giant.xyz) / u.giant.w) * u.a.w;
+}
+`;
+// The blur of a lens for the distance, in half the size: first the picture with its blur in alpha, where only what is out of focus counts, then a round disc of samples. Something sharp never bleeds into it.
+export const LENS = FULL + FOCUS + /* wgsl */`
+override TAPS: i32 = 48;
+@group(0) @binding(0) var src: texture_2d<f32>;
+@group(0) @binding(1) var lin: sampler;
+@group(0) @binding(2) var<uniform> u: P;
+fn most(v: vec4f) -> f32 { return max(max(v.x, v.y), max(v.z, v.w)); }
+@fragment fn half(i: VO) -> @location(0) vec4f { // a pixel beside something sharp may already hold some of its colour, so the nearest neighbour decides
+  let px = 1.0 / vec2f(textureDimensions(src)); let mid = (floor(i.pos.xy) * 2.0 + 1.0) * px; let own = most(textureGather(3, src, lin, mid)); var c = vec3f(0.0); var w = 0.0; var k = 0.0;
+  for (var q = 0; q < 4; q++) { let o = vec2f(f32(q & 1), f32(q >> 1)) * 2.0 - 1.0; let s = textureSampleLevel(src, lin, mid + o * 0.5 * px, 0.0).rgb; let f = soft(mid, max(own, most(textureGather(3, src, lin, mid + o * px))), u); let g = f + 1e-3; c += min(s, vec3f(14.0)) * g; w += g; k += f; }
+  return vec4f(c / w, k * 0.25);
+}
+@fragment fn disc(i: VO) -> @location(0) vec4f {
+  let px = 1.0 / vec2f(textureDimensions(src)); let me = textureSampleLevel(src, lin, i.uv, 0.0); var any = me.a; for (var q = 0; q < 4; q++) { any = max(any, most(textureGather(3, src, lin, i.uv + (vec2f(f32(q & 1), f32(q >> 1)) - 0.5) * px))); } if (any <= 0.0) { return vec4f(me.rgb, 0.0); } // nothing soft around here, so nobody will ask
+  let R = u.a.z; let top = select(me.a * 1.5, 1.0, me.a < 0.02); // behind an edge the blur is continued, for the pixels right beside it
+  var c = me.rgb * 1e-3; var w = 1e-3;
+  for (var k = 0; k < TAPS; k++) { let r = sqrt((f32(k) + 0.5) / f32(TAPS)) * R; let a = f32(k) * 2.39996323; let s = textureSampleLevel(src, lin, i.uv + vec2f(cos(a), sin(a)) * r * px, 0.0); let g = clamp(min(s.a, top) * R - r + 1.0, 0.0, 1.0) * smoothstep(0.0, 0.05, s.a) * (1.0 + 0.6 * dot(s.rgb, vec3f(0.33))); c += s.rgb * g; w += g; }
+  return vec4f(c / w, me.a);
+}
+`;
+export const POST = FULL + FOCUS + /* wgsl */`
 @group(0) @binding(0) var src: texture_2d<f32>;
 @group(0) @binding(1) var lin: sampler;
 @group(0) @binding(2) var blm: texture_2d<f32>;
-@group(0) @binding(3) var half1: texture_2d<f32>;
-@group(0) @binding(4) var half2: texture_2d<f32>;
-@group(0) @binding(5) var<uniform> u: P;
+@group(0) @binding(3) var blur: texture_2d<f32>;
+@group(0) @binding(4) var<uniform> u: P;
 fn tone(x0: vec3f) -> vec3f { // filmic shoulder, keeps sunlit whites clean and roofs saturated
   let x = max(x0, vec3f(0.0)); let l = dot(x, vec3f(0.2126, 0.7152, 0.0722)); let c = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14); let lt = (l * (2.51 * l + 0.03)) / (l * (2.43 * l + 0.59) + 0.14); return mix(x * lt / max(l, 1e-4), c, 0.72);
 }
 @fragment fn fs(i: VO) -> @location(0) vec4f {
   let px = 1.0 / vec2f(textureDimensions(src)); let s = textureSampleLevel(src, lin, i.uv, 0.0); var c = s.rgb;
-  let coc = clamp(abs(s.a - u.a.z) / max(s.a, 1.0) * u.a.w * smoothstep(0.0, 0.35, abs(s.a - u.a.z) / u.a.z), 0.0, 1.0);
-  if (u.b.w > 0.0) { let q = textureSampleLevel(src, lin, i.uv + vec2f(px.x, 0.0), 0.0).rgb + textureSampleLevel(src, lin, i.uv - vec2f(px.x, 0.0), 0.0).rgb + textureSampleLevel(src, lin, i.uv + vec2f(0.0, px.y), 0.0).rgb + textureSampleLevel(src, lin, i.uv - vec2f(0.0, px.y), 0.0).rgb; c = max(c + (c - q * 0.25) * u.b.w / (1.0 + dot(c, vec3f(0.6))), vec3f(0.0)); }
-  if (coc > 0.01) { let b1 = textureSampleLevel(half1, lin, i.uv, 0.0).rgb; let b2 = textureSampleLevel(half2, lin, i.uv, 0.0).rgb; c = mix(mix(c, b1, clamp(coc * 2.0, 0.0, 1.0)), b2, clamp(coc * 2.0 - 1.0, 0.0, 1.0)); }
+  let q0 = textureSampleLevel(src, lin, i.uv + vec2f(px.x, 0.0), 0.0); let q1 = textureSampleLevel(src, lin, i.uv - vec2f(px.x, 0.0), 0.0); let q2 = textureSampleLevel(src, lin, i.uv + vec2f(0.0, px.y), 0.0); let q3 = textureSampleLevel(src, lin, i.uv - vec2f(0.0, px.y), 0.0);
+  c = max(c + (c - (q0 + q1 + q2 + q3).rgb * 0.25) * u.b.w / (1.0 + dot(c, vec3f(0.6))), vec3f(0.0));
+  if (u.a.w > 0.0) { // a pixel on an edge holds something near and something far: w is the share of the near one, which stays sharp, and the rest comes from the blur
+    let lo = min(s.a, min(min(q0.a, q1.a), min(q2.a, q3.a))); let hi = max(s.a, max(max(q0.a, q1.a), max(q2.a, q3.a))); let kf = smoothstep(0.02, 0.3, soft(i.uv, lo, u)); var k = 0.0;
+    if (kf > 0.0) {
+      let kn = smoothstep(0.02, 0.3, soft(i.uv, hi, u)); let w = clamp((s.a - lo) / max(hi - lo, 1e-7), 0.0, 1.0); k = mix(kf, kn, w); var front = q0; if (q1.a > front.a) { front = q1; } if (q2.a > front.a) { front = q2; } if (q3.a > front.a) { front = q3; }
+      c = mix(c, mix(front.rgb, c, w), smoothstep(0.1, 0.4, kf - kn)); c = mix(c, textureSampleLevel(blur, lin, i.uv, 0.0).rgb, k);
+    }
+    if (u.tint.w > 0.5) { return vec4f(vec3f(k), 1.0); }
+  }
   c = mix(c, textureSampleLevel(blm, lin, i.uv, 0.0).rgb, u.a.y); let v = i.uv * 2.0 - 1.0; c *= 1.0 - u.b.x * smoothstep(0.35, 1.75, dot(v, v)); c = tone(c * u.a.x * u.tint.rgb);
   let l = dot(c, vec3f(0.2126, 0.7152, 0.0722)); c = mix(vec3f(l), c, u.b.y); c = mix(c * vec3f(0.97, 1.0, 1.045), c * vec3f(1.025, 1.0, 0.97), smoothstep(0.08, 0.7, l));
   c = select(1.055 * pow(max(c, vec3f(0.0)), vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308)); let k = clamp(c, vec3f(0.0), vec3f(1.0)); c = mix(k, k * k * (3.0 - 2.0 * k), 0.3); let g = fract(52.9829189 * fract(dot(i.pos.xy + u.b.z * 5.0, vec2f(0.06711056, 0.00583715)))); return vec4f(c + (g - 0.5) / 255.0, 1.0);
