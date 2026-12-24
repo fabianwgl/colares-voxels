@@ -1,0 +1,120 @@
+// The chapter in Sintra: the light runs from afternoon to sunset, people help and ask for help, and the last train leaves when the sun is down.
+import { WORDS, TOWNFOLK, QUESTS, TOWN_THOUGHTS, LINES } from './words.js';
+import { $, sheet, shut, toast, sure } from './ui.js';
+import { Story } from './story.js';
+import { TIMES, mixTime } from './stage.js';
+import { FIRST, TRACK } from './townfolk.js';
+import { ARRIVAL } from './sintraplan.js';
+
+const { hypot, min, max, abs, floor, sin, cos, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+// How long the afternoon lasts, in seconds of walking about: talking and reading stop this clock. After the last light the train still waits for `grace`.
+// `late` says what happens to somebody who misses it: 'leaves' (the train goes, and the afternoon starts again) or 'waits' (the light stands still, and so does the train).
+export const RULES = { light: 720, grace: 150, late: 'leaves' };
+export const LATE = .5; // from here on people speak of the evening
+export const CARD = { eye: [262, 158, 236], yaw: 2.93, pitch: -.24 }; // the picture behind the title: over the valley to the palace
+const DUSK = mixTime(TIMES.afternoon, TIMES.sunset, .75), GOLD = mixTime(TIMES.afternoon, TIMES.sunset, .4), HIGH = { ...TIMES.afternoon, sunDir: [-.35, .71, .61] };
+const STEPS = [HIGH, TIMES.afternoon, GOLD, DUSK, TIMES.sunset], HOURS = [17, 18.25, 19, 19.5, 20]; // the clock on the tower tells the same time as the light
+const EASEL = [269.5, 107, 402.5], POT = [369, 86, 236], CONES = [[44, 318], [58, 327]], WARM = 240; // Helena's easel, the basin of the fountain, the two towers of the kitchen, how long pastry stays warm
+
+// The day here never jumps: its light is a function of how much of the time is gone.
+export function light(u) { const k = min(1, floor(u * 1400) / 1400) * 4, i = min(3, floor(k)); return mixTime(STEPS[i], STEPS[i + 1], ss(0, 1, k - i)); }
+export const hour = u => { const k = min(1, u) * 4, i = min(3, floor(k)); return HOURS[i] + (HOURS[i + 1] - HOURS[i]) * (k - i); };
+
+export class Town {
+  constructor(o) { Object.assign(this, o); const s = this.save || {}; this.u = clamp(+s.u || 0, 0, 1); this.riders = { l: [], shown: true }; this.street = { l: [] }; this.told = !!s.told; this.q = { ...(s.q || {}) }; this.heat = clamp(+s.heat || 0, 0, WARM); this.kept = (s.kept || []).filter(k => QUESTS[k]); this.end = ''; this.t = 0; this.slow = 1; this.phase = ''; this.done = !!s.done; this.look = 0; this.fk = 0; this.fill = -1; this.stage = this.part; this.day(); } // g, S, cam, snd, veil, calm, move, mode, keep, save, home, spot
+  get part() { return min(4, floor(this.u * 4 + 1e-6)); }
+  state() { return { on: 1, u: +this.u.toFixed(4), pos: [...this.g.pl.safe, +this.g.pl.yaw.toFixed(2)], told: this.told, q: this.q, heat: Math.round(this.heat), kept: this.kept, done: this.done }; }
+  person(i) { return this.g.actors.folk.find(f => f.i === i); }
+  get talk() { return null; }
+  get train() { return this.g.actors.train; }
+  bye() {} quit() {} ask() {}
+  day() { this.S.day = this.u < LATE ? 1 : 2; this.S.k = 1; }
+  sky() { return this.S.mode === 'title' && this.u < .02 ? light(.45) : light(this.u); }
+  // Everything back to the arrival, except what the player has learned and done for others.
+  again() { this.u = this.stage = 0; this.end = ''; this.heat = this.look = this.fk = 0; this.fill = -1; this.t = 0; this.g.actors.late(false); this.train.reset(); for (const k in this.q) if (!this.kept.includes(k)) delete this.q[k]; this.day(); this.move(...ARRIVAL); this.mode('play'); this.cam.close(3); this.story.goalKey = null; this.story.goal(); this.keep(); setTimeout(() => this.veil.style.opacity = 0, 200); }
+  white(f) { this.veil.style.opacity = 1; setTimeout(f, this.calm ? 0 : 320); }
+  // ---------- the train ----------
+  board() { if (this.end) return; this.story.close(); this.S.halt?.(); this.stop(); this.end = 'aboard'; this.t = 0; this.done = true; this.p0 = this.cam.pose; this.mode('leave'); this.train.leave(); this.whistle(); if (!this.calm) this.cam.start(() => this.p0, p => p, null, 2.6); }
+  miss() { this.stop(); this.end = 'missed'; this.t = 0; this.train.leave(); this.whistle(); }
+  whistle() { const s = this.snd; if (s.ctx && s.on) { s.tone(620, .5, .1, 'square'); s.tone(466, .8, .1, 'square', .1); } }
+  // The camera on the platform while the train takes the player away.
+  view(asp) { const z = TRACK.z[0] + 8, eye = [181.5, 74.5, z + 46], at = [193, 73.5, z - 24 - min(18, this.train.off * .12)], d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 }; }
+  page(title, text, b1, f1, b2, f2) { let f = f1; sheet(title, b => { for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f()); }
+  shelf() { const l = el('ul', 'kept'); for (const k of this.kept) { const i = el('li'); i.append(el('i', `k-${k}`), el('span', '', QUESTS[k].keep)); l.append(i); } return l; }
+  words() { const n = this.story.known.size; return `${n} ${n === 1 ? 'word' : 'words'}`; }
+  update(dt, live) {
+    this.t += dt; const { pl, actors: A } = this.g, on = !this.end && live && !this.story.view && this.S.mode === 'play', last = 1 + (this.long ? 0 : RULES.grace / RULES.light);
+    if (on) { this.u += dt / (this.long || RULES.light); if (this.u >= last) { this.u = last; if (RULES.late === 'leaves') this.miss(); } if (this.q.box === 1) this.heat = max(0, this.heat - dt); }
+    if ((this.u < LATE ? 1 : 2) !== this.S.day) this.day(); A.late(this.u > LATE); if (this.part !== this.stage) { const n = this.stage = this.part, bell = v => { if (this.snd.ctx && this.snd.on) this.snd.bell(v); }; if (n && !this.end) for (let k = 0; k < (n === 4 ? 8 : 1); k++) setTimeout(() => !this.end && bell(clamp(.16 - hypot(pl.p[0] - 154, pl.p[2] - 480) / 3400, .05, .16)), k * 1700); }
+    if (!this.warned && this.u > 1 + (last - 1) * .6 && !this.end) { this.warned = true; this.whistle(); }
+    this.g.first = this.fk > .3; this.g.stage = this.end ? 0 : this.part; this.g.hour = hour(this.u); this.fk = clamp(this.fk + (this.look && !this.end ? dt : -dt) / (this.calm ? .01 : .7), 0, 1); if (this.look && (!live || hypot(pl.p[0] - EASEL[0], pl.p[2] - EASEL[2]) > 12)) this.stop(); if (this.look && this.fk >= 1) this.seek(dt);
+    if (this.fill >= 0) this.pour(dt, live); pl.carry = this.q.box === 1; this.g.things = this.things();
+    if (this.end === 'aboard' && !this.shown && this.t > (this.calm ? 3 : 9.5)) { this.shown = true; this.page('To Lisbon', [`The doors close, and Sintra slips away behind the trees. The tram, the station, the last train: you found the way in Portuguese, with ${this.words()} in your notebook.`, this.kept.length ? 'And you do not leave with empty hands.' : 'There were people in the old town who could have used some help. Maybe next time.'], 'Back to Azenhas do Mar', () => this.home(), 'Another afternoon in Sintra', () => { this.shown = false; this.white(() => this.again()); }); }
+    if (this.end === 'missed' && !this.shown && this.train.gone && !this.story.view && live) { this.shown = true; this.page('The train has left', ['The sun is down, and the rails are empty. The people of Sintra will not let you sleep on a bench, and tomorrow there is another last train.', `You keep your ${this.words()} and everything you were given.`], 'Try again from the tram stop', () => { this.shown = false; this.warned = false; this.white(() => this.again()); }); }
+  }
+  // ---------- the painting: look through its frame until both towers of the kitchen are in it ----------
+  frame(fol) { const k = this.fk; if (!k) return fol; const e = k * k * (3 - 2 * k), { pl } = this.g, c = this.cam, eye = [EASEL[0] - 2.6, EASEL[1] + 7.4, EASEL[2] - 3.4], yaw = c.yaw, pitch = clamp(c.pitch + .76, -.32, .36), mix = (a, b) => a + (b - a) * e; return { eye: fol.eye.map((v, i) => mix(v, eye[i])), yaw: mix(yaw + Math.atan2(sin(fol.yaw - yaw), cos(fol.yaw - yaw)), yaw), pitch: mix(fol.pitch, pitch), fy: mix(fol.fy, innerWidth < innerHeight ? .95 : .7) }; }
+  start() { this.story.close(); this.look = 1; this.hold = 0; this.cam.yaw += 1.1; this.box().hidden = false; document.body.classList.add('looking'); }
+  stop() { this.look = 0; this.box().hidden = true; document.body.classList.remove('looking'); }
+  box() { let e = $('frame'); if (!e) { e = el('div'); e.id = 'frame'; e.append(el('i')); $('hud').append(e); } return e; }
+  seek(dt) {
+    const e = this.box(), r = e.firstChild.getBoundingClientRect(), inside = CONES.every(([x, z]) => [[126, 0], [163, 0]].every(([y]) => { const p = this.spot([x, y, z]); return p && p[0] > r.left && p[0] < r.right && p[1] > r.top && p[1] < r.bottom; }));
+    this.hold = inside ? this.hold + dt : max(0, this.hold - dt * 2); e.style.setProperty('--k', min(1, this.hold).toFixed(2)); e.classList.toggle('on', inside); if (this.hold < 1) return;
+    this.stop(); const f = this.g.actors.folk.find(q => q.name === QUESTS.view.who); f.saying = QUESTS.view.done; this.story.sayKey = ''; this.story.gain('view'); this.g.pl.yaw = Math.atan2(f.x - this.g.pl.p[0], f.z - this.g.pl.p[2]); this.cam.yaw = PI - this.g.pl.yaw;
+  }
+  // ---------- the bottle under the spout: take it away when it is full, not later ----------
+  pour(dt, live) { const a = $('act'); this.fill += dt / 3.4; if (!live) { this.fill = -1; return; } a.style.setProperty('--fill', clamp(this.fill, 0, 1).toFixed(3)); if (this.fill > 1.22) { this.fill = -1; toast('Too much', 'It runs over your shoes. Empty it, and once more.', 3200); if (this.snd.ctx && this.snd.on) this.snd.event(['splash', .4]); } }
+  // What lies around because somebody needs it, and what the player carries.
+  things() {
+    const l = [], { pl } = this.g, sn = sin(pl.yaw), cs = cos(pl.yaw), s = this.q; l.push({ n: 'pEasel', x: EASEL[0], y: EASEL[1], z: EASEL[2], r: 1.2, s: 1 });
+    if (s.box === 1 && !this.look) { const x = pl.p[0] + sn * 1.75, z = pl.p[2] + cs * 1.75, y = pl.vy + 2.7 + abs(sin(this.t * 5)) * .1 * min(1, pl.speed / 10); l.push({ n: 'pastry', x, y, z, r: pl.yaw }); const h = this.heat / WARM; for (let k = 0; k < 5; k++) { const t = (this.t * .5 + k / 5) % 1; if (h > .04) l.push({ n: 'smoke', x: x + sin(t * 5 + k * 2) * .35, y: y + 1.1 + t * 2.8, z: z + cos(t * 4 + k) * .3, r: k + t, s: (.12 + t * .3) * (.35 + .65 * h) * (1 - t * .7) }); } }
+    if (this.fill >= 0) l.push({ n: 'bottle', x: POT[0] + 4.2, y: POT[1] + 2.4, z: POT[2], r: 0, s: 1 }); else if (s.water > 0 && s.water < 9) l.push({ n: s.water === 2 ? 'bottle' : 'bottle0', x: pl.p[0] - sn * .9 + cs * .5, y: pl.vy + 2.3, z: pl.p[2] - cs * .9 - sn * .5, r: pl.yaw }); return l;
+  }
+}
+
+export class TownStory extends Story {
+  get all() { return this.g.actors.folk; }
+  person(i) { return this.trip.person(i); }
+  get thoughts() { return TOWN_THOUGHTS; }
+  state() { const s = super.state(); return { ...s, step: 7, seen: true, met: [...(this.before || []), ...s.met] }; }
+  // Goals use only words that the player knows, and never explain a line.
+  goal() {
+    const T = this.trip, q = k => this.known.has(k), miss = ['comboio', 'pôr do sol', 'estação'].find(k => this.heard.has(k) && !q(k)); let t;
+    if (T.look) t = 'Turn until the missing piece is inside the frame.'; else if (!T.told) t = 'The end of the line, but Lisbon is still far away. Talk to the people at the stop.'; else if (q('comboio') && q('estação')) t = `Go to the station${q('pôr do sol') ? ' and catch the last train, before the sunset' : ', where the train is'}.`; else t = miss ? `What does “${miss}” mean? Find someone who can teach you that word.` : 'Which way to Lisbon? Ask the people around you.';
+    if (T.g.pl && T.train && T.told && hypot(T.g.pl.p[0] - 186, T.g.pl.p[2] - 60) < 44 && !T.end) t = q('comboio') ? 'Get on the train.' : t; if (T.end) t = ''; if (t === this.goalKey) return; this.goalKey = t; const e = $('goal'); e.hidden = !t; e.textContent = t; e.classList.remove('new'); void e.offsetWidth; e.classList.add('new');
+  }
+  need() { if (!this.trip.told) return ''; return ['comboio', 'pôr do sol', 'estação'].find(k => this.heard.has(k) && !this.known.has(k)) || ''; }
+  helps(i) { const k = this.need(), p = TOWNFOLK[i - FIRST]; return !this.trip.told ? i === FIRST : !!k && p.teaches.includes(k); }
+  talk(f) { this.S.halt?.(); this.who = f; this.quiet = 0; this.S.busy = true; if (f.i === FIRST && !this.trip.told) { f.saying = f.say[0]; f.point = 6.4; this.trip.told = true; this.sayKey = ''; this.speech(f); this.goal(); this.keep(); } this.menu(); }
+  says(f, line, then) { f.saying = line; f.met = true; this.sayKey = ''; this.speech(f); if (then !== false) this.menu(); }
+  gain(k) { const T = this.trip; T.q[k] = 9; if (!T.kept.includes(k)) T.kept.push(k); toast(QUESTS[k].keep, 'It goes into your notebook', 4200); if (this.snd.ctx && this.snd.on) this.snd.chime(5); this.keep(); }
+  menu() {
+    const f = this.who, p = TOWNFOLK[f.i - FIRST], T = this.trip, q = T.q, o = [], need = this.need(); if (!p) return;
+    for (const k of p.teaches) if (!this.known.has(k)) o.push({ t: this.heard.has(k) ? `What does “${k}” mean?` : `How do you say “${WORDS[k][1]}”?`, hot: k === need, f: () => { this.learn(k, f); this.menu(); } });
+    const say = (l, then) => this.says(f, l, then), end = (k, l) => { say(l, false); this.gain(k); this.menu(); };
+    // the warm box
+    if (p.name === QUESTS.box.who && q.box !== 9) { const B = QUESTS.box; if (this.asked) for (const [pt, ok] of B.check) o.push({ pt, f: () => { if (!ok) { say(B.wrong); return; } this.asked = false; q.box = 1; T.heat = WARM; say(B.again); this.keep(); } }); else if (q.box) o.push({ t: 'Where does the box go again?', f: () => say(B.wrong.replace(/^.*?! /, '')) }); else o.push({ t: 'Can I help you with something?', f: () => { this.asked = true; say(B.ask); } }); }
+    if (p.name === QUESTS.box.to && q.box === 1) o.push({ t: 'This box is for you', hot: true, f: () => end('box', T.heat > 0 ? QUESTS.box.warm : QUESTS.box.cold) });
+    // the painting
+    if (p.name === QUESTS.view.who && q.view !== 9) o.push(q.view ? { t: 'What is missing?', f: () => say(QUESTS.view.again) } : { t: 'Is something wrong with your painting?', f: () => { q.view = 1; say(QUESTS.view.ask); this.keep(); } });
+    // water
+    if (p.name === QUESTS.water.who && q.water !== 9) { if (q.water === 2) o.push({ t: 'Here, this is for you', hot: true, f: () => end('water', QUESTS.water.done) }); else o.push(q.water ? { t: 'Where can I fill it?', f: () => say(QUESTS.water.again) } : { t: 'Are you all right?', f: () => { q.water = 1; say(QUESTS.water.ask); this.keep(); } }); }
+    if (p.name === QUESTS.water.from && !q.water) o.push({ t: 'The people down there look hot', f: () => { q.water = 1; say(QUESTS.water.give); this.keep(); } });
+    if (['Sr. Fausto', 'Dona Emília', 'Dona Palmira', 'Sr. Abel'].includes(p.name)) o.push({ t: 'How do I get to Lisbon?', f: () => say({ 'Sr. Fausto': p.say[1], 'Dona Emília': p.say[(this.n = (this.n | 0) + 1) & 1], 'Dona Palmira': p.say[2], 'Sr. Abel': (T.u > LATE ? p.late : p.say)[0] }[p.name]) });
+    o.push({ t: 'Goodbye', f: () => this.close() }); this.panel(p.name, o);
+  }
+  close() { this.asked = false; super.close(); }
+  // What stands around and can be used.
+  offer(f, riding) {
+    const T = this.trip, { pl, actors: A } = this.g, p = pl.p, near = (q, r) => hypot(q[0] - p[0], q[2] - p[2]) < r && abs(q[1] - p[1]) < 5; if (T.end) return ['', null];
+    const d = A.train.door(p); if (d && near(d, 9)) return ['Get on the train', () => T.board()];
+    if (T.look) return ['Step back', () => T.stop()]; if (T.q.view === 1 && near([EASEL[0] - 2, EASEL[1], EASEL[2]], 5.5)) return ['Look through the frame', () => T.start()];
+    if (T.fill >= 0) return ['Take it away', () => { const v = T.fill; T.fill = -1; if (v < .86) toast('Not full yet', 'Only a few sips. Try again.', 2800); else { T.q.water = 2; toast('Full to the brim', 'And cold. Somebody will be glad.', 3000); if (this.snd.ctx && this.snd.on) this.snd.chime(4); this.keep(); } }];
+    if (T.q.water === 1 && near([POT[0] + 4, POT[1], POT[2]], 9)) return ['Hold the bottle under the water', () => { T.fill = 0; }];
+    return f ? [`Talk to ${TOWNFOLK[f.i - FIRST].name}`, () => this.talk(f)] : ['', null];
+  }
+  update(dt, live, vis) { this.goal(); super.update(dt, live, vis); $('act').classList.toggle('pour', this.trip.fill >= 0); }
+  marker() { return this.known.has('estação') && !this.trip.end ? [137, 72, 60] : null; }
+  book() { sheet('My notebook', b => { const n = this.known.size, T = this.trip; b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); if (T.kept.length) b.append(el('h3', '', 'Things you were given'), T.shelf()); const l = el('dl', 'words'); for (const k of this.known) l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); b.append(l);
+    b.append(sure('Back to the last tram stop', 'The afternoon in Sintra starts again. You keep your words and what you were given. Go back to the stop?', 'Start the afternoon again', 'Keep playing', () => { shut(); T.warned = T.shown = false; T.white(() => T.again()); }), sure('Back to Azenhas do Mar', 'The village by the sea is built again, which takes a moment. The tram will bring you back here. Leave Sintra?', 'Leave Sintra', 'Stay', () => { shut(); T.home(); })); }); }
+}

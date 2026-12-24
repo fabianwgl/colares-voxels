@@ -1,5 +1,5 @@
 // The way back to Lisbon: talking to people, learning words, and the steps that lead to the tram.
-import { WORDS, FOLK, PEOPLE, GUARD, LINES, REPLIES, SHOW, THOUGHTS, parse, now } from './words.js';
+import { WORDS, FOLK, RIDERS, STREET, PEOPLE, GUARD, LINES, REPLIES, SHOW, THOUGHTS, parse, now } from './words.js';
 import { $, toast, sheet, shut, sheetOpen, sure } from './ui.js';
 import { STOP } from './tram.js';
 
@@ -10,11 +10,13 @@ let pen; const width = (t, px) => { pen ??= document.createElement('canvas').get
 export class Story {
   constructor({ g, S, snd, keep, save, board, touch, trip }) {
     Object.assign(this, { g, S, snd, keep, board, touch, trip }); const s = save || {}; this.step = s.step | 0; this.seen = !!s.seen; this.known = new Set((s.known || []).filter(k => WORDS[k])); this.heard = new Set((s.heard || []).filter(k => WORDS[k])); if (this.step === 4 || this.step === 5) this.step = this.known.has('escola') ? 4 : this.known.has('elétrico') ? (this.heard.has('escola') ? 3 : 2) : +this.heard.has('elétrico'); /* older versions skipped steps */ this.back = this.step; this.view = null; this.who = null; this.quiet = 0; this.th = null; this.peek = null; this.goalKey = ''; this.actKey = ''; this.sayKey = '';
-    for (const i of s.met || []) { const f = g.actors.folk[i] || trip.person(i - FOLK.length); if (f) f.met = true; } if (this.step === 6) g.actors.tram.call(); this.goal();
-    $('say').append(el('em')); $('act').onclick = () => { this.actFn?.(); $('act').blur(); }; $('look').onclick = () => { this.look(); $('look').blur(); };
+    for (const i of s.met || []) { const f = this.person(i); if (f) f.met = true; } if (this.step === 6) g.actors.tram.call(); this.goal();
+    if (!$('say').querySelector('em')) $('say').append(el('em')); $('act').onclick = () => { this.actFn?.(); $('act').blur(); }; $('look').onclick = () => { this.look(); $('look').blur(); };
   }
-  state() { return { step: this.step === 5 ? this.back : this.step, seen: this.seen, known: [...this.known], heard: [...this.heard], met: [...this.g.actors.folk, ...this.trip.riders.l, ...this.trip.street.l].filter(f => f.met).map(f => f.i) }; }
-  restart() { this.step = 0; this.seen = false; this.known.clear(); this.heard.clear(); for (const f of [...this.g.actors.folk, ...this.trip.riders.l, ...this.trip.street.l]) { f.met = false; f.saying = null; } this.g.actors.tram.keep = false; this.goal(); this.keep(); }
+  state() { return { step: this.step === 5 ? this.back : this.step, seen: this.seen, known: [...this.known], heard: [...this.heard], met: this.all.filter(f => f.met).map(f => f.i) }; }
+  get all() { return [...this.g.actors.folk, ...this.trip.riders.l, ...this.trip.street.l]; }
+  person(i) { return this.g.actors.folk[i] || this.trip.person(i - FOLK.length); }
+  restart() { this.step = 0; this.seen = false; this.known.clear(); this.heard.clear(); for (const f of this.all) { f.met = false; f.saying = null; } this.g.actors.tram.keep = false; this.goal(); this.keep(); }
   unknown() { const l = [...this.heard].filter(k => !this.known.has(k)); return l[random() * l.length | 0]; }
   learned() { const l = [...this.known]; return l[random() * l.length | 0]; }
 
@@ -57,7 +59,7 @@ export class Story {
   key(c) { if (c === 'KeyF' || c === 'Enter' && !this.view) { this.use(); return true; } if (c === 'KeyZ') { this.look(); return true; } if (c === 'KeyB') { this.book(); return true; } const n = /^(?:Digit|Numpad)([1-9])$/.exec(c); if (n && this.view) { this.view[n[1] - 1]?.(); return true; } if (c === 'Escape' && this.view) { this.close(); return true; } return false; }
 
   // ---------- notebook ----------
-  book() { sheet('My notebook', b => { const n = this.known.size; b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); const l = el('dl', 'words'); for (const k of this.known) { l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); } b.append(l); if (this.step || n) b.append(sure('Start the story again', n ? `The story goes back to the beginning, and your notebook will be empty (${n} ${n === 1 ? 'word' : 'words'}). Start again?` : 'The story goes back to the beginning. Start again?', 'Start again', 'Keep playing', () => { shut(); this.restart(); this.count(); this.S.replay?.(); })); }); }
+  book() { sheet('My notebook', b => { const n = this.known.size; b.append(el('p', '', n ? `${n} of ${new Set([...this.known, ...[...FOLK, ...RIDERS, ...STREET].flatMap(f => f.teaches)]).size} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); const l = el('dl', 'words'); for (const k of this.known) { l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); } b.append(l); if (this.step || n) b.append(sure('Start the story again', n ? `The story goes back to the beginning, and your notebook will be empty (${n} ${n === 1 ? 'word' : 'words'}). Start again?` : 'The story goes back to the beginning. Start again?', 'Start again', 'Keep playing', () => { shut(); this.restart(); this.count(); this.S.replay?.(); })); }); }
 
   // ---------- a closer look at a cat ----------
   look() { if (this.sit) { this.sit(); return; } const c = this.peek ? null : this.cat; this.peek = c || null; }
@@ -67,15 +69,18 @@ export class Story {
   hurry(v, late) { const k = v === null ? -1 : Math.round(v * 200); if (k === this.lineK) return; this.lineK = k; const s = document.body; s.classList.toggle('fast', v !== null); s.classList.toggle('late', !!late); if (v !== null) for (const e of [$('say'), $('talk')]) e.style.setProperty('--left', v.toFixed(3)); }
   update(dt, live, vis) {
     const { actors: A, pl } = this.g, riding = !!this.g.ride, f = !live ? null : riding ? this.g.riders && this.trip.near : A.talk, T = A.tram; if (this.view && (!live || (this.still ? !this.still() : f !== this.who))) this.close(); const far = this.view && this.who?.out ? this.trip : null; this.hurry(far ? far.left : null, far && this.who.late);
-    let label = '', key = 'F', fn = null; if (live && !this.view) { const d = T.here && !riding ? T.door() : null; if (this.step >= 6 && d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 10 && Math.abs(d[1] - pl.p[1]) < 7) { label = 'Climb aboard'; fn = () => this.door(); } else if (f) { label = `Talk to ${PEOPLE[f.i].name}`; fn = () => this.talk(f); } }
+    const [label, fn] = live && !this.view ? this.offer(f, riding) : ['', null], key = 'F';
     this.actFn = fn; if (label !== this.actKey) { this.actKey = label; const a = $('act'); a.hidden = !label; if (label) { a.replaceChildren(); if (!this.touch()) a.append(el('kbd', '', key)); a.append(el('span', '', label)); } }
     // cats
     let c = null, cd = this.peek ? 30 : 17; for (const q of A.cats.l) { const d = hypot(q.x - pl.p[0], q.z - pl.p[2]) + Math.abs(q.y - pl.p[1]); if (d < cd && (!this.peek || q === this.peek)) { cd = d; c = q; } } if (!live || f || riding) c = null; this.cat = c; if (this.peek && !c) this.peek = null; const car = riding && live && !this.view ? this.S.car : null, bench = car && this.trip.bench(); this.sit = car && (car.seat || bench) ? () => car.sit(car.seat ? null : bench) : null; const lk = this.sit ? (car.seat ? 'Stand up' : 'Sit down') : c ? (this.peek ? 'Step back' : 'Look closer') : ''; if (lk !== this.lookKey) { this.lookKey = lk; const b = $('look'); b.hidden = !lk; if (lk) { b.replaceChildren(); if (!this.touch()) b.append(el('kbd', '', 'Z')); b.append(el('span', '', lk)); } }
-    if (this.step === 6) { const m = A.folk[GUARD]; if (T.here && (m.saying === LINES.ticket || m.saying === LINES.coming)) m.saying = LINES.here; this.goal(); if (T.here !== this.stood) { this.stood = T.here; if (this.view && this.who === m) this.menu(); } } this.think(dt, live && !riding && !f && !this.peek, vis);
+    if (this.step === 6 && A.folk[GUARD]) { const m = A.folk[GUARD]; if (T.here && (m.saying === LINES.ticket || m.saying === LINES.coming)) m.saying = LINES.here; this.goal(); if (T.here !== this.stood) { this.stood = T.here; if (this.view && this.who === m) this.menu(); } } this.think(dt, live && !riding && !f && !this.peek, vis);
   }
+  // What the big button does here: [its text, what happens].
+  offer(f, riding) { const T = this.g.actors.tram, { pl } = this.g, d = T.here && !riding ? T.door() : null; if (this.step >= 6 && d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 10 && Math.abs(d[1] - pl.p[1]) < 7) return ['Climb aboard', () => this.door()]; return f ? [`Talk to ${PEOPLE[f.i].name}`, () => this.talk(f)] : ['', null]; }
+  get thoughts() { return THOUGHTS; }
   // Thoughts hang in the air where they were said, trail after the walker and fade.
   think(dt, live, vis) {
-    const { pl } = this.g, e = $('think'); this.quiet = live ? this.quiet + dt : 0; if (!this.th) { if (this.quiet > 12 && pl.speed > 3 && !$('place').classList.contains('on')) { let t = ''; for (let k = 0; k < 24 && !t; k++) { const q = THOUGHTS[random() * THOUGHTS.length | 0]; const v = q(this); if (v && v !== this.last) t = v; } if (t) { this.last = t; this.th = { p: [pl.p[0], pl.vy + 7.6, pl.p[2]], l: 0, L: 3.6 + t.length * .055 }; e.textContent = t; e.hidden = false; } this.quiet = -4 - random() * 9; } return; }
+    const { pl } = this.g, e = $('think'); this.quiet = live ? this.quiet + dt : 0; if (!this.th) { if (this.quiet > 12 && pl.speed > 3 && !$('place').classList.contains('on')) { let t = ''; for (let k = 0; k < 24 && !t; k++) { const l = this.thoughts, q = l[random() * l.length | 0], v = q(this); if (v && v !== this.last) t = v; } if (t) { this.last = t; this.th = { p: [pl.p[0], pl.vy + 7.6, pl.p[2]], l: 0, L: 3.6 + t.length * .055 }; e.textContent = t; e.hidden = false; } this.quiet = -4 - random() * 9; } return; }
     const h = this.th; h.l += dt; const k = 1 - Math.exp(-(.35 + h.l * .16) * dt), to = [pl.p[0], pl.vy + 7.6, pl.p[2]]; for (let i = 0; i < 3; i++) h.p[i] += (to[i] - h.p[i]) * k; h.p[1] += dt * .12; const far = hypot(h.p[0] - to[0], h.p[2] - to[2]); if (far > 42) h.L = min(h.L, h.l + .7); if (!live) h.L = min(h.L, h.l + .3); const q = vis(h.p);
     if (q && (q[0] < -40 || q[1] < 20 || q[0] > innerWidth + 40 || q[1] > innerHeight + 20)) h.L = min(h.L, h.l + .4); if (h.l > h.L || !q) { this.th = null; e.hidden = true; return; } e.style.opacity = min(1, h.l / .35, (h.L - h.l) / 1.1).toFixed(3); e.style.transform = `translate(-50%, -100%) translate(${q[0].toFixed(1)}px, ${(q[1] - 6).toFixed(1)}px)`;
   }

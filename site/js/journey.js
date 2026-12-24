@@ -22,6 +22,7 @@ export class Land {
   }
   // The tram goes on from somewhere else: the work there comes first.
   aim(s) { if (this.state !== 1 || abs(this.job.from - s) < 40) return; this.job.from = s; this.worker?.postMessage({ from: s }); }
+  stop() { this.worker?.terminate(); this.worker = this.gen = null; this.wait.length = 0; this.at = null; this.state = 9; }
   // Take over what has arrived: a little per frame while somebody is watching.
   pump(budget) {
     if (this.gen) { const t = performance.now(); while (performance.now() - t < (budget > 2e6 ? 60 : 6)) { const r = this.gen.next(); if (r.done) { this.gen = null; break; } if (r.value) this.wait.push(r.value); } }
@@ -92,7 +93,7 @@ export class Ride {
   // Under the white: the tram stands at the last stop, as if it had just come in with everybody on board.
   jump() { const T = this.tram, last = this.last; this.quick = false; this.snd2?.stop(); this.snd2 = null; this.slow = this.left = 1; this.zoom = 0; this.outer = null; this.dim.classList.remove('on'); T.s = last.s; T.v = T.acc = 0; T.t = last.wait; T.done = true; T.pose(); this.riders.reset(last.s - 5); const c = this.S.car = new Cabin(); c.x = 0; c.z = -7.9; c.look = (last.side || 1) * 1.05; this.S.rideT = 4; this.told = true; this.name = ''; this.t = 0; this.phase = 'load'; }
   // The one place where every ride ends, whole or skipped: the tram stands in Sintra and nobody is talking. The next chapter starts here instead of the last page.
-  arrive() { this.S.over = true; this.phase = 'end'; this.story.ending(() => this.leave()); }
+  arrive() { this.S.over = true; this.phase = 'end'; if (this.sintra) { this.sintra(); return; } this.story.ending(() => this.leave()); }
   enter() { this.phase = 'in'; this.t = 0; this.street.fill(this.team, this.land.at?.stands || []); this.cam.fly = null; this.S.land = true; this.tram.hold = false; this.g.riders = this.riders; this.g.street = this.street; this.snd2 = new RideSound(this.snd); if (this.tram.done) this.snd2.bell(); this.white(0); this.story.goalKey = null; this.story.goal(); this.keep(); }
   // Back to the village, from the last page or on request.
   leave() { if (this.phase === 'out') return; this.phase = 'out'; this.t = 0; this.white(1); this.snd2?.stop(); this.snd2 = null; }

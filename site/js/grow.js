@@ -13,7 +13,7 @@ export function grower(put) {
   let seed = 1; const rr = () => { seed = imul(seed ^ seed >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; const t = imul(seed ^ seed >>> 12, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) / 4294967296; };
   const ball = (X, Y, Z, r, m) => { const q = ceil(r); for (let c = -q; c <= q; c++) for (let b = -q; b <= q; b++) for (let a = -q; a <= q; a++) if (a * a + b * b + c * c <= r * r + .3) put(X + a, Y + b, Z + c, m, true); };
   // A limb from one point to another, thinner towards its end, sagging or arching by `bow`.
-  const limb = (p, q, r0, r1, bow = 0, m = M.TRUNK) => { const n = max(1, ceil(hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 1.2)), wx = (rr() - .5) * 3, wz = (rr() - .5) * 3; for (let k = 0; k <= n; k++) { const t = k / n, s = sin(t * PI); ball(p[0] + (q[0] - p[0]) * t + wx * s, p[1] + (q[1] - p[1]) * t + bow * s, p[2] + (q[2] - p[2]) * t + wz * s, r0 + (r1 - r0) * t, m); } };
+  let bark = M.TRUNK; const limb = (p, q, r0, r1, bow = 0, m = bark) => { const n = max(1, ceil(hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 1.2)), wx = (rr() - .5) * 3, wz = (rr() - .5) * 3; for (let k = 0; k <= n; k++) { const t = k / n, s = sin(t * PI); ball(p[0] + (q[0] - p[0]) * t + wx * s, p[1] + (q[1] - p[1]) * t + bow * s, p[2] + (q[2] - p[2]) * t + wz * s, r0 + (r1 - r0) * t, m); } };
   // One pad of leaves: a loose, dark heart and a skin of small sprigs that stick out, brighter towards the light.
   const pad = (X, Y, Z, rx, ry, T, o = {}) => {
     const { low = -.35, thick = .55, spot = 0, spotM = 0, dim = 0 } = o, core = .64, cx = ceil(rx * core), cy = ceil(ry * core);
@@ -27,7 +27,7 @@ export function grower(put) {
   // Broad tree: a trunk, two or three heavy limbs, thinner branches, and pads of leaves spread evenly over a dome.
   // B is the foot of the tree, H the height of the crown's underside and R its radius, all in small voxels.
   const crown = (B, H, R, sd, o) => {
-    seed = sd | 1; const T = o.tones, w = o.trunk, P4 = o.pad * 4, a0 = rr() * TAU, lx = (rr() - .5) * o.lean, lz = (rr() - .5) * o.lean, F = [B[0] + lx, B[1] + H * o.fork, B[2] + lz], C = [B[0] + lx * 1.4, B[1] + H, B[2] + lz * 1.4], hubs = [];
+    seed = sd | 1; bark = o.bark || M.TRUNK; const T = o.tones, w = o.trunk, P4 = o.pad * 4, a0 = rr() * TAU, lx = (rr() - .5) * o.lean, lz = (rr() - .5) * o.lean, F = [B[0] + lx, B[1] + H * o.fork, B[2] + lz], C = [B[0] + lx * 1.4, B[1] + H, B[2] + lz * 1.4], hubs = [];
     limb(B, F, w, w * .8); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + rr(); limb([B[0], B[1] + 5, B[2]], [B[0] + cos(a) * w * 2, B[1] + 1, B[2] + sin(a) * w * 2], w * .6, .8); }
     for (let k = 0; k < o.limbs; k++) { const a = a0 + (k + (rr() - .5) * .4) / o.limbs * TAU, d = R * (.34 + rr() * .14), h = [C[0] + cos(a) * d, C[1] + R * o.rise * .18, C[2] + sin(a) * d]; limb(F, h, w * .7, w * .36, -w * .8); hubs.push(h); }
     const n = max(5, rd((R / P4) ** 2 * o.fill)); for (let k = 0; k < n; k++) {

@@ -14,7 +14,8 @@ export function wallFrame(fine, f, x0, y, z0, x1, z1) {
     : f === 'n' ? (a, b, k, A, B, K, m) => fine.box(X1 - A, Y + b, Z0 + k, X1 - a, Y + B, Z0 + K, m, k < 0)
     : f === 'e' ? (a, b, k, A, B, K, m) => fine.box(X1 - K, Y + b, Z1 - A, X1 - k, Y + B, Z1 - a, m, k < 0)
     : (a, b, k, A, B, K, m) => fine.box(X0 + k, Y + b, Z0 + a, X0 + K, Y + B, Z0 + A, m, k < 0);
-  return { L, f, box, dot: (u, v, k, m) => box(u, v, k, u + 1, v + 1, k + 1, m) };
+  const at = (u, v, k) => f === 's' ? fine.get(X0 + u, Y + v, Z1 - 1 - k) : f === 'n' ? fine.get(X1 - 1 - u, Y + v, Z0 + k) : f === 'e' ? fine.get(X1 - 1 - k, Y + v, Z1 - 1 - u) : fine.get(X0 + k, Y + v, Z0 + u);
+  return { L, f, at, box, dot: (u, v, k, m) => box(u, v, k, u + 1, v + 1, k + 1, m) };
 }
 
 // ---------- openings ----------

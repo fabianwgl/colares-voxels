@@ -10,13 +10,13 @@ export const POSTCARD = { eye: [222, 101, 626], yaw: 0, pitch: -10.6 }; // where
 // ---------- small maths kit ----------
 export function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const h2 = (x, z) => { let h = Math.imul(x, 374761393) + Math.imul(z, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
-const h3 = (x, y, z) => { let h = Math.imul(x, 374761393) + Math.imul(y, 1440662683) + Math.imul(z, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+export const h3 = (x, y, z) => { let h = Math.imul(x, 374761393) + Math.imul(y, 1440662683) + Math.imul(z, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 export function n2(x, z) { const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); const a = h2(xi, zi), b = h2(xi + 1, zi), c = h2(xi, zi + 1), d = h2(xi + 1, zi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
-function n3(x, y, z) { const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), u = x - xi, v = y - yi, w = z - zi; const L = (a, b, t) => a + (b - a) * t; const f = (i, j, k) => h3(xi + i, yi + j, zi + k); return L(L(L(f(0, 0, 0), f(1, 0, 0), u), L(f(0, 1, 0), f(1, 1, 0), u), v), L(L(f(0, 0, 1), f(1, 0, 1), u), L(f(0, 1, 1), f(1, 1, 1), u), v), w); }
+export function n3(x, y, z) { const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), u = x - xi, v = y - yi, w = z - zi; const L = (a, b, t) => a + (b - a) * t; const f = (i, j, k) => h3(xi + i, yi + j, zi + k); return L(L(L(f(0, 0, 0), f(1, 0, 0), u), L(f(0, 1, 0), f(1, 1, 0), u), v), L(L(f(0, 0, 1), f(1, 0, 1), u), L(f(0, 1, 1), f(1, 1, 1), u), v), w); }
 export const fbm = (x, z, o = 4) => { let s = 0, a = .5, f = 1, t = 0; for (let i = 0; i < o; i++) { s += a * n2(x * f, z * f); t += a; a *= .5; f *= 2.03; } return s / t; };
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
-const sstep = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
-function inPoly(p, x, z) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
+export const sstep = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+export function inPoly(p, x, z) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
 export function curve(pts, step = 1) { // Catmull-Rom through points of any dimension, evenly sampled
   const o = []; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)]; const n = Math.max(1, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step)); for (let k = 0; k < n; k++) { const t = k / n, a = t * t, b = a * t; o.push(p1.map((_, d) => .5 * (2 * p1[d] + (p2[d] - p0[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * a + (3 * p1[d] - p0[d] - 3 * p2[d] + p3[d]) * b))); } } o.push(pts[pts.length - 1]); return o; }
 
@@ -74,7 +74,7 @@ export const PLACES = [
   { n: 'Azenha', t: 'It gave the village its name', x: 262, z: 374, r: 16 },
   { n: 'Rua da Falésia', t: 'White houses in a row over the drop', x: 262, z: 326, r: 36 },
   { n: 'Ponta', t: 'From here on, only the Atlantic', x: 172, z: 316, r: 26 },
-  { n: 'Capela', t: 'White walls, blue edges and a bell', x: 384, z: 156, r: 36 },
+  { n: 'Capela', t: 'Small, whitewashed and quiet', x: 384, z: 156, r: 36 },
   { n: 'Escola', t: 'The house with the round porch', x: 458, z: 374, r: 30 },
   { n: 'Vinhas de Colares', t: 'Cane fences keep the salt wind out', x: 470, z: 118, r: 44 },
   { n: 'Trilho da Arriba', t: 'North of the last houses, close to the edge', x: 154, z: 190, r: 36 },

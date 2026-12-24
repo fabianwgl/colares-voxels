@@ -40,7 +40,8 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Left:** A11, a straight seam on the coast outside the map.
 - **Publishing:** every iteration goes live. The findings of the tester are the next work list, not a condition ("push on every iteration").
 - **Third round:** the repairs hold, and three full rides ran without errors. The tester is not satisfied yet: B1 (the head of the person you talk to on board dissolves into dots) and B3 (seated, the window sill hides people outside).
-- **State on 24 December:** repairs for B1 to B4 and the ride part of B5 are written (33f8201, on the branch of the ride), but not fully tested and not live.
+- **Repaired since:** B1 to B4 and the ride part of B5, live.
+- **Next:** a fourth round of the tester.
 - **Handovers:** one for each topic in `tools/out/handover`, on the user's machine only.
 - **Questions for the user:**
   - Should Sr. Alberto sell the ticket to somebody who has not learned a single word?
@@ -72,7 +73,7 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Wanted:** looking ahead from the moving tram, nothing visibly jumps from coarse to fine.
 - **Options to compare:** fine detail from further away, more of it in the direction of travel, a soft change from coarse to fine instead of a jump, changing small pieces at different moments, and preparing the next stretch earlier.
 - **Limit:** 16.7 ms per frame at 2560 x 1440, and phones.
-- **State on 24 December, not live:** built (0daed1c). Nine of ten test cases are calm. In one street the shadow of some plants still appears in a single frame. A fix is described in the handover, but not tried. Speed still has to be measured on a quiet machine.
+- **State:** live. Nine of ten test cases are calm. **Left:** in one street the shadow of some plants still appears in a single frame, and speed has to be measured on a quiet machine.
 
 ### 32. Sintra: from the tram to the train before sunset
 
@@ -80,25 +81,28 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Meant:** a new chapter on foot after the ride. The time runs from afternoon to sunset, and the player notices it by the light. It ends at the train.
 - **Our own choice:** whoever comes too late loses nothing for good and can try again from the arrival, with the words already learned.
 - **Plan:** the map and the guide for the look are finished. The tram ends in the old town, as it did until the 1950s, and its rails lead through the town to the train station.
-- **State on 24 December, not live:** a first version runs from the tram to the train on its own branch (21e5251), behind the switch `?sintra`. Its test still fails in eight places.
+- **State:** merged into the game, open only with `?dev` in the address. Players do not see it yet. Its test still fails in eight places.
   - Works in the test: the warm box.
   - Cannot be finished yet: the painting and the water.
   - Not done: walking the whole way, frame times, phones, and checking that the village is unchanged.
-- **Before it is published:** squash the older commits of that branch, because they contain the names of real shops.
+- **Seen since:** on an upright phone the buttons in the top bar are squeezed together in Sintra.
 - **First version:** the whole way with the main landmarks and three side quests: a warm box from the pastry shop to the station, the missing chimney in a painting, and water for a hiker. Shops get invented names.
 - **Questions for the user:**
   - Too late for the train: does it leave, and the player tries again from the arrival with their words, or does it wait just before sunset?
   - Is about 12 minutes until the last light right?
   - Does the chapter end when the train leaves?
 
+## Done
+
+### 34. Jump to Azenhas, the tram or Sintra for testing
+
+- **Asked:** "Please add the option to jump to Azenhas or the tram or Sintra for easy testing."
+- **How:** with `?dev` in the address, the title has three buttons, and the red signpost in the top bar (key J) opens the same choice. Every jump starts playing by itself. Words and tiles stay, Sintra starts its afternoon anew. The step `leap` tests all jumps.
+
 ### 33. A fast way to skip the tram ride
 
 - **Asked:** "Also add a fast option to skip the tram line."
-- **Meant:** straight to Sintra when boarding, or at any moment during the ride.
-- **State on 24 December, not live:** built (056981b). It works at the door, on board, in a talk and at a stop. After a reload its test failed. The likely cause, a long wait for the land, is shortened in 33f8201, but the test has not been repeated.
-- **Next:** merge main, fix the plant shadows (31), repair the test, and publish 26 (B1 to B5), 31 and 33 together.
-
-## Done
+- **How:** the question at the door offers the ride or the way straight to Sintra. On board there is a Skip button (key K, View on a gamepad). It works at a stop, during a talk and after a reload.
 
 ### 30. A smooth tram ride
 

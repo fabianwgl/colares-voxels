@@ -17,7 +17,7 @@ export function parapets(c) {
 }
 
 // ---------- house builder ----------
-function roof(c, x0, z0, x1, z1, y, type, slope, old, wall) {
+export function roof(c, x0, z0, x1, z1, y, type, slope, old, wall) {
   const { set } = c, X0 = x0 - 1, Z0 = z0 - 1, X1 = x1 + 1, Z1 = z1 + 1, mx = old ? M.OLDX : M.ROOFX, mz = old ? M.OLDZ : M.ROOFZ, KX = (X1 - X0 - 1) >> 1, KZ = (Z1 - Z0 - 1) >> 1;
   for (let z = Z0; z < Z1; z++) for (let x = X0; x < X1; x++) {
     const kx = Math.min(x - X0, X1 - 1 - x), kz = Math.min(z - Z0, Z1 - 1 - z), inside = x >= x0 && x < x1 && z >= z0 && z < z1;
@@ -58,8 +58,8 @@ export function house(c, o) {
   };
   const balcony = (f, u0, u1, v) => { parts.push({ t: 'balc', f, u0, u1, v }); for (let u = u0; u <= u1; u++) for (let k = 1; k <= 3; k++) { put(f, u, v, -k, M.EAVE); if (k === 3 || u === u0 || u === u1) { put(f, u, v + 3, -k, M.IRON); if ((u + k) % 2) { put(f, u, v + 1, -k, M.IRON); put(f, u, v + 2, -k, M.IRON); } } } };
   const step = o.gap || 8;
-  for (const f of o.sides || 'snew') for (let k = 0; k < fl; k++) {
-    const L = F[f][0], n = Math.max(1, Math.floor((L - 2) / step)), di = f === front && k === 0 && !o.noDoor ? (o.door ?? (R() * n | 0)) : -1, v = k * 9;
+  for (const f of o.sides ?? 'snew') for (let k = 0; k < fl; k++) {
+    if (o.shop && f === front && !k) continue; const L = F[f][0], n = Math.max(1, Math.floor((L - 2) / step)), di = f === front && k === 0 && !o.noDoor ? (o.door ?? (R() * n | 0)) : -1, v = k * 9;
     for (let q = 0; q < n; q++) {
       const mid = (q + .5) * L / n;
       if (q === di) { if (open(f, Math.round(mid), 2)) door(f, Math.round(mid - 2)); }

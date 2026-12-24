@@ -34,7 +34,7 @@ const TI = new Uint8Array(512), TW = new Float32Array(512);
 for (let i = 0; i < 64; i++) { const p = [i & 3, i >> 2 & 3, i >> 4].map(v => (v + .5) / 4 - .5); for (let k = 0; k < 8; k++) { let w = 1; const n = p.map((v, q) => { const far = k >> q & 1; w *= far ? Math.abs(v) : 1 - Math.abs(v); return far ? Math.sign(v) : 0; }); TI[i * 8 + k] = (n[0] + 1) + (n[1] + 1) * 3 + (n[2] + 1) * 9; TW[i * 8 + k] = w; } }
 
 export function* detail(world, fine, pack) {
-  tables(); const { W, H, D, SEA, vox, gh, gf, lock, warp, seaOk } = world, N = W * D, DX = H, DZ = W * H, s = new Uint8Array(64), O = new Float32Array(27), S = new Uint8Array(64 * 6);
+  tables(); const { W, H, D, SEA, vox, gh, gf, lock, warp, seaOk, rail } = world, N = W * D, DX = H, DZ = W * H, s = new Uint8Array(64), O = new Float32Array(27), S = new Uint8Array(64 * 6);
   const nz = (X, Y, Z) => NZ[X & 63 | (Y & 63) << 6 | (Z & 63) << 12], hs = (X, Y, Z) => HS[X & 63 | (Y & 63) << 6 | (Z & 63) << 12];
   const taken = (x, y, z) => { const k = fine.at(x, y, z); return k >= 0 && fine.blk[k] !== 0; };
   const store = (x, y, z, a, off, air) => { const p = pack.add(a, off); if (p < 0 && air) return; const k = fine.at(x, y, z, true); if (k >= 0) fine.blk[k] = p < 0 ? GONE : -1 - p; };
@@ -72,6 +72,7 @@ export function* detail(world, fine, pack) {
           case 9: { off = 1; if ((X + Z) % 11 === 0) { off = 0; m0 = M.JOINT; } else if (r < 40) m0 = M.CAP; break; }
           case 10: { if ((X & 1) + (Z & 1) === 0 && r < 60) off = -1; break; }
         }
+        if (rail && rail[i] >> a + c * 4 & 1) { off = 0; m0 = M.RAIL; }
         let t = Math.round(hb * 4 + off) - Y0; if (t < 1) t = 1; if (t > 19) t = 19; topH[c * 4 + a] = t; if (t < low) low = t; if (t > high) high = t;
         for (let b = 0; b < t; b++) S[(b >> 2) * 64 + a + ((b & 3) << 2) + (c << 4)] = b === t - 1 || (k === 1 && b === t - 2 && r > 90) ? m0 : b < 4 ? under : b >= t - 2 && k > 3 ? (off < 0 ? m0 : m) : soil;
         for (let q = 0; q < grow; q++) S[(t + q >> 2) * 64 + a + ((t + q & 3) << 2) + (c << 4)] = tip && q === grow - 1 ? tip : gm0;

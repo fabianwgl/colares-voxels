@@ -17,11 +17,11 @@ export function hills(x, z) {
 // The cliff steps back in ledges instead of standing as one wall. Far away, where the blocks are large, over a wider strip, or every block becomes a pillar with a dark side.
 export const scarp = (h, x, z, wide) => { const e = x - coastX(z) + (n2(x * .09, z * .09) - .5) * 10, w = (12 + 26 * n2(z * .013, 4.2)) * wide, f = Math.min(1, Math.max(0, e / w)), st = 5 + 4 * n2(z * .03, 9.1); if (f >= 1) return h; const v = 15 + (h - 15) * Math.pow(f, .62); return Math.min(h, Math.floor(v / st) * st + (v % st) * .25); };
 // Ground height at any point outside the village; near the border it follows the village's own ground.
-export function country({ W, D, gh }, x, z, near) { const cx = Math.min(W - 3, Math.max(2, x)), cz = Math.min(D - 3, Math.max(2, z)), d = Math.hypot(x - cx, z - cz); if (!(x > coastX(z) || (d < 60 && x > W / 2))) return 0; const far = scarp(hills(x, z), x, z, near ? 1 : 4); return near ? mix(gh[(cz | 0) * W + (cx | 0)], far, ss(10, 260, d)) : far; }
+export function country({ W, D, gh, hills: own }, x, z, near) { const cx = Math.min(W - 3, Math.max(2, x)), cz = Math.min(D - 3, Math.max(2, z)), d = Math.hypot(x - cx, z - cz); if (own) return near ? mix(gh[(cz | 0) * W + (cx | 0)], own(x, z), ss(10, 260, d)) : own(x, z); /* Sintra has its own hills and no coast */ if (!(x > coastX(z) || (d < 60 && x > W / 2))) return 0; const far = scarp(hills(x, z), x, z, near ? 1 : 4); return near ? mix(gh[(cz | 0) * W + (cx | 0)], far, ss(10, 260, d)) : far; }
 export const LAY = []; for (let y = 0, k = 0; y < 1400; k++) { const n = 2 + Math.floor(h2(k, 7) * 5), r = h2(k, 13), soft = r < .3; for (let j = 0; j < n; j++) LAY[y++] = { soft, m: soft ? M.ROCK4 : r < .5 ? M.ROCK3 : r < .8 ? M.ROCK2 : M.ROCK1 }; } const clampi = v => Math.max(0, Math.min(1399, Math.round(v)));
 // One square ring of country. Heights are worked out first, so trees and houses may cross from one tile of the mesh to the next.
 const ring = (world, cell, x0, z0, nx, nz, hole, near, trees) => {
-  const close = cell <= 4, out = [], P = 60, E = 9, T = new Int16Array(nx * nz), { round, hypot, max, min, abs, ceil, floor } = Math;
+  const woods = world.woods || 0, close = cell <= 4, out = [], P = 60, E = 9, T = new Int16Array(nx * nz), { round, hypot, max, min, abs, ceil, floor } = Math;
   const tr = world.track, rail = (x, z) => tr ? tr.bed(x, z) : 99, h = (x, z) => { let v = country(world, x, z, near); const q = close && v ? rail(x, z) : 99; return q < 26 ? mix(tr.level(x, z) - cell - .3, v, ss(5.5, 24, q)) : v; };
   const inHole = (x, z) => x + cell > hole[0] && x < hole[2] && z + cell > hole[1] && z < hole[3];
   for (let Z = 0; Z < nz; Z++) for (let X = 0; X < nx; X++) { const x = x0 + X * cell, z = z0 + Z * cell; T[Z * nx + X] = inHole(x, z) ? 0 : ceil(h(x + cell / 2, z + cell / 2) / cell); }
@@ -30,7 +30,7 @@ const ring = (world, cell, x0, z0, nx, nz, hole, near, trees) => {
   const OAK = [M.LEAFLO, M.BUSH1, M.BUSH2];
   // Where a pine, an oak or a shrub stands on the near rings, and which ground lies in its shade.
   const shade = new Uint8Array(close ? nx * nz : 0), built = new Uint8Array(close ? nx * nz : 0), taken = (X, Z, R) => { const q = ceil(R / cell); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) if (X + u >= 0 && Z + v >= 0 && X + u < nx && Z + v < nz && built[(Z + v) * nx + X + u]) return true; return false; }, plant = (X, Z, t, r) => {
-    const x = x0 + X * cell, z = z0 + Z * cell, high = t * cell > 330, wood = n2(x * .012 + 9, z * .012), c = r * 5000 % 1; let kind = '', R = 0;
+    const x = x0 + X * cell, z = z0 + Z * cell, high = t * cell > 330, wood = n2(x * .012 + 9, z * .012) + (woods && woods(x, z)), c = r * 5000 % 1; let kind = '', R = 0;
     if (high) { if (wood > .5 && r > .9) { kind = 'oak' + (c * 2 | 0); R = 5 + c * 2; } }
     else if (r > (tiny ? .9983 : .9935) || (wood > .6 && r > (tiny ? .991 : .965))) { const o = c > .84; kind = o ? 'oak' + (r * 7e4 % 2 | 0) : 'pine' + (r * 7e4 % 3 | 0); R = o ? 5.5 + r * 777 % 2 : 9.5 + r * 777 % 5; }
     else if (r > (tiny ? .986 : .95) && (wood > .36 || (tiny && past(x, z) < 40))) { kind = 'bush' + (r * 7e4 % 3 | 0); R = 2.6 + r * 333 % 2.4; }
@@ -52,11 +52,11 @@ const ring = (world, cell, x0, z0, nx, nz, hole, near, trees) => {
       for (let k = 0; k < d; k++) for (let i = 0; i < w; i++) {
         const t = at(px + i, pz + k); if (!t) continue; const X = px + i, Z = pz + k, x = x0 + X * cell, z = z0 + Z * cell, dry = fbm(x * .004, z * .004 + 3, 3), high = t * cell > 330, r = h2(X * 7 + 3, Z * 11);
         const low = close ? min(at(X - 1, Z), at(X + 1, Z), at(X, Z - 1), at(X, Z + 1)) : t, dip = close ? n2(x * .02, z * .02) * 14 : n2(x * .004, z * .004) * 14; for (let y = y0; y < t; y++) { const L = LAY[clampi(y * cell + dip)]; if (close && y >= low && y < t - 2 && y * cell > 18 && L.soft) continue; set(i, y, k, y > t - 1 - k1 ? M.GRASSDRY : L.m); }
-        const wood = n2(x * .012 + 9, z * .012), e = (r - .5) * .07; set(i, t - 1, k, t * cell < 24 ? M.SAND : high ? (wood + e > .34 ? (r > .6 ? M.BUSH2 : M.BUSH1) : n2(x * .02, z * .02 + 5) + e > .6 ? M.ROCK4 : M.BUSH3) : wood + e > .62 ? M.BUSH2 : dry + e > .56 ? (r > .8 ? M.PATHHI : M.GRASSDRY) : dry + e > .44 ? (r > .75 ? M.TUFT : M.GRASS) : r > .7 ? M.BUSH3 : M.GRASS); if (close && shade[Z * nx + X] && t * cell >= 24) set(i, t - 1, k, r > .6 ? M.BUSH1 : M.ICE1);
+        const wood = n2(x * .012 + 9, z * .012) + (woods && woods(x, z)), e = (r - .5) * .07; set(i, t - 1, k, t * cell < 24 ? M.SAND : high ? (wood + e > .34 ? (r > .6 ? M.BUSH2 : M.BUSH1) : n2(x * .02, z * .02 + 5) + e > .6 ? M.ROCK4 : M.BUSH3) : wood + e > .62 ? M.BUSH2 : dry + e > .56 ? (r > .8 ? M.PATHHI : M.GRASSDRY) : dry + e > .44 ? (r > .75 ? M.TUFT : M.GRASS) : r > .7 ? M.BUSH3 : M.GRASS); if (close && shade[Z * nx + X] && t * cell >= 24) set(i, t - 1, k, r > .6 ? M.BUSH1 : M.ICE1);
         if (tiny && !high && t * cell > 40 && past(x, z) > 30 && rail(x, z) > 8) { const p = n2(x * .011 + 60, z * .011 + 30); if (p > .66 && !built[Z * nx + X] && dry < .6 && Z % 4 === 0 && r > .16) { set(i, t, k, r > .5 ? M.VINE : M.BUSH2); if (r > .4) set(i, t + 1, k, r > .7 ? M.LEAFHI : M.VINE); } } // vines in rows
       }
       for (let k = -E; k < d + E; k++) for (let i = -E; i < w + E; i++) { // whatever stands on the ground
-        const X = px + i, Z = pz + k, t = at(X, Z); if (!t || t * cell <= 26) continue; const x = x0 + X * cell, z = z0 + Z * cell, r = h2(X * 3 + cell, Z * 5), high = t * cell > 330; if ((r < .9 && r > .06) || past(x, z) < 40) continue; const wood = n2(x * .012 + 9, z * .012);
+        const X = px + i, Z = pz + k, t = at(X, Z); if (!t || t * cell <= 26) continue; const x = x0 + X * cell, z = z0 + Z * cell, r = h2(X * 3 + cell, Z * 5), high = t * cell > 330; if ((r < .9 && r > .06) || past(x, z) < 40) continue; const wood = n2(x * .012 + 9, z * .012) + (woods && woods(x, z));
         if (high) { if (!close && wood > .5 && r > .9) blob(set, get, i, t, k, 1.1, 1, OAK, X); continue; }
         if (homes(X, Z, t, r)) { if (!close) { set(i, t, k, M.WHITE); set(i, t + 1, k, r * 7919 % 1 > .5 ? M.TILE1 : M.TILE2); set(i + 1, t, k, M.WHITE); set(i + 1, t + 1, k, M.TILE1); } continue; }
         if (!close) { if (r > .965 || (wood > .6 && r > .9)) blob(set, get, i, t, k, 1.2, 1.1, OAK, X); continue; }
@@ -81,5 +81,6 @@ export function canopy(land) {
     const x = l.x + ((a & 511) - 1) * l.cell, z = l.z + ((a >>> 17 & 1023) - 1) * l.cell, y = l.y + (a >>> 9 & 255) * l.cell, x1 = x + ((b & 63) + 1) * l.cell, z1 = z + ((b >>> 6 & 63) + 1) * l.cell;
     for (let j = Math.max(0, Math.floor((z - Z0) / C)), j1 = Math.min(nz, Math.ceil((z1 - Z0) / C)); j < j1; j++) for (let i = Math.max(0, Math.floor((x - X0) / C)), i1 = Math.min(nx, Math.ceil((x1 - X0) / C)); i < i1; i++) if (top[j * nx + i] < y) top[j * nx + i] = y; } }
   for (const [, x, y, z, , , r, h] of land.trees || []) for (let j = Math.floor((z - r - Z0) / C); j <= (z + r - Z0) / C; j++) for (let i = Math.floor((x - r - X0) / C); i <= (x + r - X0) / C; i++) if (i >= 0 && j >= 0 && i < nx && j < nz) top[j * nx + i] = Math.max(top[j * nx + i], y + h);
-  return (x, z) => { const i = Math.floor((x - X0) / C), j = Math.floor((z - Z0) / C); return i < 0 || j < 0 || i >= nx || j >= nz ? 0 : top[j * nx + i]; };
+  return over(top);
 }
+export function over(top) { const X0 = -320, Z0 = -320, C = 4, nx = 288, nz = 320, f = (x, z) => { const i = Math.floor((x - X0) / C), j = Math.floor((z - Z0) / C); return i < 0 || j < 0 || i >= nx || j >= nz ? 0 : top[j * nx + i]; }; f.map = top; return f; }

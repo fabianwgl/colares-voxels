@@ -66,7 +66,7 @@ The whole game works with a gamepad alone. The signs on the screen name its butt
 | D-pad left and right | Camera distance |
 | D-pad up, down | Postcard view, time of day |
 
-While developing, a red restart icon in the top bar (key R) takes you back to the title with an empty save. It shows only on your own machine or home network, or with `?dev` in the address.
+While developing, a red signpost in the top bar (key J) jumps straight to Azenhas do Mar, the tram ride or Sintra, and the title has the same three buttons. Key R takes you back to the title with an empty save. They show only on your own machine or home network, or with `?dev` in the address. Sintra is not finished: with `?dev` the tram ride leads into it, without it the ride ends as before.
 
 ## Publishing
 
