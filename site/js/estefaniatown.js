@@ -5,6 +5,7 @@ import { house } from './village.js';
 import { kit } from './sintrakit.js';
 import { townHouse } from './estefaniafronts.js';
 import { buildMarks } from './estefaniamarks.js';
+import { buildOpen } from './estefaniaopen.js';
 import { MARKS, HOUSES, WALLS, ROADS } from './estefaniaplan.js';
 
 const BUILT = [...MARKS, ...HOUSES], { abs, max, min, hypot, floor, round, sin, cos, PI } = Math;
@@ -14,7 +15,7 @@ export function* buildEstefania(c) {
   walls(c); yield [.42, 'Building the avenue'];
   yield* buildMarks(c, T);
   for (const h of HOUSES) { if (!townHouse(c, T, h)) house(c, { ...h, wall: name(h.wall), trim: 'STONEF', pil: 1, frame: 'STONEF', gap: 7, roof: h.fl > 3 ? 'flat' : 'gz' }); if (++n % 8 === 0) yield [.42 + .2 * n / HOUSES.length, 'Building the avenue']; }
-  ends(c, T);
+  yield* buildOpen(c, T); ends(c, T);
 }
 // Colours have the name of the village or the one of estefaniacolors.js.
 const name = n => n in M ? n : Object.keys(M).find(k => M[k] === K[n]);
