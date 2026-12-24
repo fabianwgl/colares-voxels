@@ -1,0 +1,10 @@
+// WIP, never finished a run: compares the people of 20000 rides with an older version and counts the words by day and at night. node tools/castcheck.mjs <this folder> <folder of the old version> <json file with the stops of the line (world.track.stops)>
+import fs from 'node:fs';
+const root = process.argv[2], S = await import(root + '/site/js/street.js'), W = await import(root + '/site/js/words.js'), O = await import(process.argv[3] + '/site/js/street.js'), OW = await import(process.argv[3] + '/site/js/words.js');
+const { layLine } = await import(root + '/site/js/line.js'); const stops = JSON.parse(fs.readFileSync(process.argv[4]));
+const { parse, RIDERS, STREET, FOLK, LINES } = W; let same = 0, N = 20000, lon = 0, homes = {}, un = [{}, {}], cnt = [0, 0];
+const ev = new Set([LINES.check, LINES.shown, LINES.next, LINES.end, ...LINES.bye, ...LINES.late].flatMap(l => parse(l).map(q => q[1]).filter(Boolean)));
+const say = (f, n) => [...(n && f.night || f.say).map(q => typeof q === 'string' ? q : q[2]), f.goes, n && f.dark?.does || f.does].filter(Boolean).flatMap(l => parse(l).map(q => q[1]).filter(Boolean));
+for (let i = 1; i <= N; i++) { const a = S.cast(i * 7919, stops), b = O.cast(i * 7919, stops), k = o => o.riders.map(r => r.id).join() + '|' + o.out.map(q => q.f.id + q.n).join(); if (k(a) === k(b)) same++; if (S.lonely([...a.riders, ...a.out.map(o => o.f)]).length) lon++;
+  for (const n of [0, 1]) { const all = [...a.riders, ...a.out.map(o => o.f)].filter(f => !(n && f.dark?.home)), t = new Set(all.flatMap(f => f.teaches)); const u = new Set([...all.flatMap(f => say(f, n)), ...ev]); let bad = 0; for (const w of u) if (!t.has(w)) { un[n][w] = (un[n][w] || 0) + 1; bad++; } cnt[n] += bad; if (n) { const c = a.out.filter(o => !o.f.dark?.home).length; homes[c] = (homes[c] || 0) + 1; } } }
+console.log('same people as before', same, 'of', N, ' rides with a word nobody else says', lon, '\noutside at night', homes, '\nused but not taught on the ride, on average: day', cnt[0] / N, 'night', cnt[1] / N, '\nday', JSON.stringify(un[0]), '\nnight', JSON.stringify(un[1]));
