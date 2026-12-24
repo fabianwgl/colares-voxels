@@ -1,6 +1,6 @@
-// The light changes as slowly as in the game, or the bounced light of the evening before would still lie there.
 // The Volta machine and the empties in the village, as the game shows them: from the camera of the player and from close by, by day, at sunset and at night. Fails when one of them is missing, or when the walker can stand inside the machine.
 // VIEWS=play,close picks views, DAYS=1,3 the times of day (0 to 3 is morning, afternoon, sunset, night). --touch --size 390x844 --dpr 3 for a phone. PLAIN=1 starts without the test link: then nothing of it may be there.
+// The light changes as slowly as in the game, or the bounced light of the evening before would still lie there.
 export const query = process.env.PLAIN ? '' : '?dev';
 export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && (navigator.maxTouchPoints > 0 || innerWidth < 900) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
 // free camera: eye, what it looks at, opening angle

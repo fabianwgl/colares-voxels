@@ -15,7 +15,7 @@ export const SPOTS = {
   azenhas: {
     machine: { x: 410.5, y: 81, z: 321, r: 0 },
     empties: [
-      { k: 'can', x: 251.5, y: 25, z: 430.5, r: .7 }, { k: 'small', x: 221.5, y: 25, z: 419.5, r: 2.2 }, { k: 'soft', x: 271.5, y: 38, z: 408.5, r: 0, up: 1 }, { k: 'large', x: 306.5, y: 38, z: 401.5, r: 1.1 }, { k: 'small', x: 252.5, y: 46, z: 374.5, r: 0, up: 1 },
+      { k: 'can', x: 251.5, y: 25, z: 430.5, r: .7 }, { k: 'small', x: 221.5, y: 25, z: 419.5, r: 2.2 }, { k: 'soft', x: 271.5, y: 38, z: 408.5, r: 0, up: 1 }, { k: 'large', x: 306.5, y: 38, z: 401.5, r: 1.1 }, { k: 'small', x: 249.5, y: 46, z: 374.5, r: 0, up: 1 },
       { k: 'can', x: 434.5, y: 64, z: 429.5, r: 2.6 }, { k: 'large', x: 253.5, y: 79, z: 326.5, r: 0, up: 1 }, { k: 'soft', x: 306.5, y: 79, z: 326.5, r: -.5 }, { k: 'can', x: 418.5, y: 81, z: 326.5, r: 0, up: 1 }, { k: 'small', x: 462.5, y: 86, z: 386.5, r: -1 },
     ],
   },
@@ -85,6 +85,6 @@ export class Empties {
   // The nearest one that is still there within `reach` of p, or nothing. take() removes it from the world and gives its kind back.
   near(p, reach = 2.6) { let best = null, d = reach; for (const e of this.l) { const q = e.got ? 1e9 : hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z); if (q < d) { d = q; best = e; } } return best; }
   take(e) { e.got = true; return e.k; }
-  // Every four seconds a short white glint for whoever is within nine metres.
-  draw(b, near, t, p, eye) { for (const e of this.l) if (!e.got && near(e.x, e.z, 260)) { b.put('e' + e.k, e.at); const a = (t / 4 + e.i * .37) % 1 * 4 / .45; if (a < 1 && hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z) < 30) { const s = sin(a * PI), dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1; b.put('glint', mk(e.x + dx / l * .7, e.top + dy / l * .7, e.z + dz / l * .7, Math.atan2(dx, dz), 1.5 * s, -Math.asin(dy / l), a * .8), null, 1.45, false) /* from 1.5 on it would be drawn as a cloud, dark */; } } }
+  // Every four seconds a short white glint for whoever is within fifteen metres.
+  draw(b, near, t, p, eye) { for (const e of this.l) if (!e.got && near(e.x, e.z, 260)) { b.put('e' + e.k, e.at); const a = (t / 4 + e.i * .37) % 1 * 4 / .45; if (a < 1 && hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z) < 48) { const s = sin(a * PI), dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1; b.put('glint', mk(e.x + dx / l * .7, e.top + dy / l * .7, e.z + dz / l * .7, Math.atan2(dx, dz), 1.5 * s, -Math.asin(dy / l), a * .8), null, 1.45, false); } } } // the glow stays below 1.5: from there on the shader draws a cloud, dark
 }
