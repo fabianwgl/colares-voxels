@@ -1,6 +1,7 @@
 // Page furniture around the canvas: tile panel, toasts, speech, map and help sheets.
 import { MATS } from './materials.js';
 import { NAME, sign, symbol } from './logo.js';
+import { euros } from './purse.js';
 
 export const $ = id => document.getElementById(id);
 $('sign').innerHTML = sign();
@@ -17,6 +18,9 @@ export function panel(el, has) { if (!el.children.length) for (let k = 0; k < 12
 let placeT = 0, foundT = 0, waitT = 0;
 export function toast(name, text, ms = 3600) { clearTimeout(waitT); if ($('found').classList.contains('on')) { waitT = setTimeout(() => toast(name, text, ms), 500); return; } const p = $('place'); p.firstElementChild.textContent = name; p.lastElementChild.textContent = text; p.classList.add('on'); clearTimeout(placeT); placeT = setTimeout(() => p.classList.remove('on'), ms); }
 export function found(has, k, n) { panel($('foundPanel'), i => has(i) && i !== k); const f = $('found'); f.lastElementChild.textContent = n === 12 ? 'The panel is whole again' : `Tile ${n} of 12`; $('place').classList.remove('on'); f.classList.add('on'); setTimeout(() => panel($('foundPanel'), has), 420); clearTimeout(foundT); foundT = setTimeout(() => f.classList.remove('on'), 3400); }
+
+// Bag and purse, from the first empty on: how many empties, and how much money in coins. A number that grows hops.
+let purseKey = ''; export function wallet(P) { const k = P.used ? `${P.bag.length}|${P.cents}` : ''; if (k === purseKey) return; const [n, c] = purseKey ? purseKey.split('|').map(Number) : [-1, -1]; purseKey = k; const e = $('purse'), [a, b] = e.querySelectorAll('b'); e.hidden = !k; if (!k) return; a.textContent = P.bag.length; b.textContent = euros(P.cents); e.setAttribute('aria-label', `Empties in the bag: ${P.bag.length}. Money: ${euros(P.cents)}`); for (const [q, up] of [[a, P.bag.length > n], [b, P.cents > c]]) if (up && n >= 0) { q.classList.remove('up'); void q.offsetWidth; q.classList.add('up'); } }
 
 // ---------- sheets ----------
 let opener = null, onShut = null;
@@ -39,14 +43,15 @@ export function drawMap(world) { // view from straight above, light from the nor
   g.putImageData(im, 0, 0); maps.set(world, c); return c;
 }
 // `town` is for the places on foot in Sintra: { n: the name of the place, out: the streets that lead on into the next place }.
-export function mapSheet(world, me, yaw, tiles, go, town) {
-  sheet('Map', b => {
-    const p = document.createElement('p'); p.textContent = go ? 'Pick a place to go there. There is a lost tile inside each dashed circle.' : world.name === 'sintra' ? 'The old town of Sintra, and the way through it.' : `${town.n}, and the way through it.`; const m = document.createElement('div'); m.className = 'map'; const names = document.createElement('div'); names.className = 'places'; const s = drawMap(world), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); m.append(c);
+export function mapSheet(world, me, yaw, tiles, go, town, note) {
+  const volta = !town && world.props.find(p => p.n === 'volta'); sheet('Map', b => {
+    const p = document.createElement('p'); p.textContent = go ? 'Pick a place to go there. There is a lost tile inside each dashed circle.' + (note ? ' ' + note : '') : world.name === 'sintra' ? 'The old town of Sintra, and the way through it.' : `${town.n}, and the way through it.`; const m = document.createElement('div'); m.className = 'map'; const names = document.createElement('div'); names.className = 'places'; const s = drawMap(world), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); m.append(c);
     const at = (e, x, z) => { e.style.left = `${x / world.W * 100}%`; e.style.top = `${z / world.D * 100}%`; m.append(e); return e; };
     for (const t of tiles) { const e = document.createElement('i'); e.className = t.got ? 'got' : 'area'; const keep = (v, n) => Math.min(Math.max(v, 35), n - 35); /* a whole circle, never cut by the edge */ if (t.got) at(e, t.x, t.z); else at(e, keep(t.x + Math.sin(t.i * 5.1) * 18, world.W), keep(t.z + Math.cos(t.i * 3.7) * 18, world.D)); }
     for (const [i, q] of [...world.places, ...(town ? town.out : [])].entries()) { const e = document.createElement('button'), l = document.createElement('span'), r = document.createElement('button'); r.append(Object.assign(document.createElement('b'), { textContent: i + 1 }), q.n); r.onclick = () => go?.(q); names.append(r); l.dataset.n = i + 1; l.textContent = q.n; e.append(l); e.title = q.t; e.onclick = () => go?.(q); at(e, Math.min(Math.max(q.x, 60), world.W - 74), Math.min(Math.max(q.z, 14), world.D - 26)); }
+    if (volta) at(Object.assign(document.createElement('i'), { className: 'volta', innerHTML: '<svg viewBox="0 0 24 24"><path d="M10 3h4v4.500l2 3V20a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9.500l2-3zM8 13h8M8 17h8"/></svg>' }), volta.x, volta.z);
     const e = at(document.createElement('i'), me[0], me[2]); e.className = 'me'; e.style.transform = `translate(-50%, -50%) rotate(${yaw}rad)`; b.append(p, m, names); // low screens show numbers on the map and the names next to it
-    const M = m.getBoundingClientRect(), me0 = e.getBoundingClientRect(), set = [], done = [{ x0: me0.left, x1: me0.right, y: me0.top, h: me0.height }]; for (const q of m.querySelectorAll('button')) { let r = q.firstElementChild.getBoundingClientRect(); const dx = Math.max(0, M.left - r.left) - Math.max(0, r.right - M.right); if (dx) { q.style.marginLeft = `${dx}px`; r = q.firstElementChild.getBoundingClientRect(); } set.push({ q, x0: r.left, x1: r.right, y: r.top, h: r.height + 4 }); } // labels that would cover each other step down
+    const M = m.getBoundingClientRect(), me0 = e.getBoundingClientRect(), set = [], done = [{ x0: me0.left, x1: me0.right, y: me0.top, h: me0.height }]; if (volta) { const v = m.querySelector('.volta').getBoundingClientRect(); done.push({ x0: v.left, x1: v.right, y: v.top, h: v.height }); } for (const q of m.querySelectorAll('button')) { let r = q.firstElementChild.getBoundingClientRect(); const dx = Math.max(0, M.left - r.left) - Math.max(0, r.right - M.right); if (dx) { q.style.marginLeft = `${dx}px`; r = q.firstElementChild.getBoundingClientRect(); } set.push({ q, x0: r.left, x1: r.right, y: r.top, h: r.height + 4 }); } // labels that would cover each other step down
     for (const l of set.sort((u, v) => u.y - v.y)) { const y0 = l.y; for (let k = 0; k < 8; k++) { const c = done.find(o => l.x0 < o.x1 + 2 && l.x1 > o.x0 - 2 && l.y < o.y + o.h && l.y + l.h > o.y); if (!c) break; l.y = c.y + c.h; } done.push(l); if (l.y !== y0) l.q.style.marginTop = `${l.y - y0}px`; }
   });
 }
