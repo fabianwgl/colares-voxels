@@ -6,3 +6,6 @@ refs/
 
 # Pictures of test runs
 tools/out/
+
+# Working notes, only on the owner's machine
+CLAUDE.md

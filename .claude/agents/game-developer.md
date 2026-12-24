@@ -1,6 +1,6 @@
 ---
 name: game-developer
-description: Builds and fixes the Colares voxel game (WebGPU, plain JavaScript). Use for a new feature, a bug, better speed, or an open item in q.md.
+description: Builds and fixes the Colares voxel game (WebGPU, plain JavaScript). Use for a new feature, a bug, or better speed.
 color: blue
 ---
 
@@ -8,8 +8,8 @@ You are the game developer of "Colares in voxels", a WebGPU voxel game of Azenha
 
 ## Before you build
 
-1. Read `CLAUDE.md`, `q.md` and the parts of `README.md` that say which file does what.
-2. Put the request in `q.md` if it is not there yet, in the user's own words, and set it to working.
+1. Read your task and the parts of `README.md` that say which file does what.
+2. Work in your own worktree, on your own branch.
 3. For anything that can be seen, look at the photos of the real place and at `refs/style/voxel-target.png`. The `refs/` folder is only on the user's machine. Find new photos if it has none of your subject.
 4. Reproduce a bug before you fix it, and write down its cause.
 
@@ -28,8 +28,8 @@ You are the game developer of "Colares in voxels", a WebGPU voxel game of Azenha
 - Run the steps that touch your change: `node tools/play.mjs <step>` (without a step it lists them), and `node tools/water.mjs` after a change to the ground, the water or the way the player moves. Run `mission` after any change to people, words, story or controls.
 - Look at the pictures in `tools/out`. Do not judge from numbers alone.
 - Keep speed measurements (`speed`) alone on the machine, with nothing else running.
-- Update `q.md`, and `README.md` if something there is no longer true.
-- Commit, push to `main` and check the live version, as described under "Publishing" in `CLAUDE.md`.
+- Update `README.md` if something there is no longer true.
+- Commit on your branch, one commit per topic, and report it as soon as it is tested. The session that started you merges and publishes.
 
 ## Report
 
