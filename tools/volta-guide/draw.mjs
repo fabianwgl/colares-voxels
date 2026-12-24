@@ -1,0 +1,36 @@
+// Draws the pictures of the Volta guide: node tools/volta-guide/draw.mjs [sintra] <folder> [what ...]. Calculated drawings, not the running game: no textures, no loose things such as pots and tables.
+// Without `sintra`: machine, empties, signs and Azenhas do Mar. With it: Sintra.
+import fs from 'node:fs'; import path from 'node:path'; import { w, SINTRA, args, dir } from '../place.mjs'; import { machine, EMPTIES, SIGNS, CHOSEN, bake, MATS, M } from './models.mjs'; import { scene, shot, save, place, LIGHT } from './render.mjs'; import { SPOTS } from './spots.mjs';
+const { words, wide } = await import(dir + '/font.js'), [out, ...what] = args, want = n => !what.length || what.includes(n); fs.mkdirSync(out, { recursive: true });
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), page = (W, H, c = '#f3f1ea') => { const d = Buffer.alloc(W * H * 3), q = hex(c); for (let i = 0; i < W * H; i++) d.set(q, i * 3); return { w: W, h: H, d }; };
+const box = (p, x, y, a, b, c) => { const q = hex(c); for (let j = Math.max(0, y | 0); j < Math.min(p.h, y + b); j++) for (let i = Math.max(0, x | 0); i < Math.min(p.w, x + a); i++) p.d.set(q, (j * p.w + i) * 3); };
+const paste = (p, s, x, y) => { for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) if (x + i < p.w && y + j < p.h) p.d.set(s.d.subarray((j * s.w + i) * 3, (j * s.w + i) * 3 + 3), ((y + j) * p.w + x + i) * 3); };
+// The letters of the game have no K, W, Y, 5, 6, 8, comma: drawn here.
+const MORE = { K: '#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#', W: '#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#', Y: '#...#|#...#|.#.#.|..#..|..#..|..#..|..#..', 5: '#####|#....|####.|....#|....#|#...#|.###.', 6: '.###.|#....|#....|####.|#...#|#...#|.###.', 8: '.###.|#...#|#...#|.###.|#...#|#...#|.###.', ',': '..|..|..|..|..|.#|#.', '/': '....#|....#|...#.|..#..|.#...|#....|#....', ':': '.|.|#|.|#|.|.' };
+const text = (p, s, x, y, k = 2, c = '#22262b') => { for (const ch of s.toUpperCase()) { const m = MORE[ch]; let n; if (m) { const f = m.split('|'); n = f[0].length; f.forEach((r, j) => [...r].forEach((v, i) => v === '#' && box(p, x + i * k, y + j * k, k, k, c))); } else { words(ch, (i, j) => box(p, x + i * k, y + (6 - j) * k, k, k, c)); n = wide(ch); } x += (n + 1) * k; } return x; };
+const fig = { name: 'fig', size: [22, 66, 12], o: [11, 0, 6], s: 1 / 12, fill(set, get, b) { b(4, 0, 3, 10, 28, 9, M.DBLUE); b(12, 0, 3, 18, 28, 9, M.DBLUE); b(3, 28, 2, 19, 50, 10, M.CLOTHW); b(0, 28, 3, 3, 49, 9, M.CLOTHW); b(19, 28, 3, 22, 49, 9, M.CLOTHW); b(5, 51, 1, 17, 64, 11, M.LEATHER || M.LEATHERD); b(5, 60, 0, 17, 66, 12, M.WOODD); } }; // as tall as the player, only for the size
+const L = LIGHT;
+
+if (!SINTRA && want('machine')) {
+  const m = bake(machine()), one = scene(null, [place(m, 0, 0, 0)]), px = 126, p = page(1840, 940); // 126 dots of the picture for one world voxel
+  const f = shot(one, { at: [0, 2.75, 1], yaw: 0, pitch: 0, dist: 30, ortho: 750 / px, w: 460, h: 750 }, L.flat, 3), s = shot(one, { at: [1, 2.75, 1.1], yaw: -Math.PI / 2, pitch: 0, dist: 30, ortho: 750 / px, w: 330, h: 750 }, L.flat, 3), o = shot(scene(null, [place(m, 0, 0, 0), place(bake(fig), 2.9, 0, 1.6, .2)]), { at: [1.2, 2.7, 1], yaw: -.55, pitch: -.22, dist: 14, fov: .46, w: 860, h: 750 }, L.flat, 3);
+  paste(p, f, 70, 110); paste(p, s, 540, 110); paste(p, o, 930, 110); text(p, 'FRONT', 70, 30, 4); text(p, 'SIDE', 560, 30, 4); text(p, 'BESIDE THE PLAYER, 1.65 M', 930, 30, 4);
+  const y0 = 110 + 375 + 2.75 * px, x0 = 70 + 230 - 1.625 * px; for (let k = 0; k <= 22; k++) box(p, 40, y0 - k * px / 4 - 1, k % 4 ? 10 : 22, 2, '#a03020'); box(p, 40, y0 - 5.5 * px, 2, 5.5 * px, '#a03020'); for (let k = 0; k <= 13; k++) box(p, x0 + k * px / 4 - 1, y0 + 12, 2, k % 4 ? 10 : 22, '#a03020');
+  text(p, '13 CUBES, 97.5 CM', 120, 890, 3); text(p, '9 CUBES, 67.5 CM', 560, 890, 3); text(p, '22 CUBES HIGH, 165 CM   1 CUBE 7.5 CM', 930, 890, 3); save(out + '/machine.png', p);
+}
+if (!SINTRA && want('empties')) {
+  const p = page(1500, 900), all = EMPTIES.map(bake), sc = scene(null, [...all.map((e, i) => place(e, i * 1.7 - 3.6, 0, 0)), ...all.map((e, i) => place(e, i * 1.7 - 3.6, 0, 2.6, .7, true)), place(bake(fig), 3.6, 0, .4, -.2)]);
+  paste(p, shot(sc, { at: [.2, 1.6, .8], yaw: 0, pitch: -.3, dist: 18, fov: .42, w: 1500, h: 760 }, L.flat, 2), 0, 0); ['CAN', 'SMALL', 'SOFT', 'LARGE'].forEach((t, i) => text(p, `${t}  ${EMPTIES[i].size[1]} DOTS, ${(EMPTIES[i].size[1] * 2.5).toFixed(1)} CM`, 40 + i % 2 * 740, 790 + (i > 1 ? 45 : 0), 3)); save(out + '/empties.png', p);
+}
+if (!SINTRA && want('signs')) { const p = page(1360, 560); Object.keys(SIGNS).forEach((k, i) => { const x0 = 60 + i * 430; if (k === CHOSEN) box(p, x0 - 14, 86, 406, 406, '#c8452f'); SIGNS[k]((x, y, m) => box(p, x0 + x * 18, 100 + (20 - y) * 18, 18, 18, MATS[m].hex)); text(p, k === CHOSEN ? `${k}  CHOSEN` : k, x0, 30, 4); }); save(out + '/signs.png', p); }
+
+// ---------- in the world ----------
+const S = SPOTS[SINTRA ? 'sintra' : 'azenhas'], name = SINTRA ? 'sintra' : 'azenhas', vm = place(bake(machine()), S.machine.x, S.machine.y, S.machine.z, S.machine.r), K = Object.fromEntries(['can', 'small', 'soft', 'large'].map((k, i) => [k, bake(EMPTIES[i])])), lay = S.empties.map((s, i) => place(K[s.k], s.x, s.y, s.z, i * 1.9 + .4, i % 3 !== 1)), sc = scene(w, [vm, ...lay]), who = (x, y, z, r = 0) => place(bake(fig), x, y, z, r);
+if (want('place')) { const m = S.machine, a = [m.x, m.y + 2.7, m.z + 1], n = scene(w, [vm, ...lay, who(m.x + 3.4, m.y, m.z + 4, 2.4)]); // near, from the normal distance, and at night
+  save(`${out}/${name}-machine-near.jpg`, shot(n, { at: a, yaw: .5, pitch: -.3, dist: 24, w: 1280, h: 720 }, L.afternoon)); save(`${out}/${name}-machine-normal.jpg`, shot(n, { at: a, yaw: .5, pitch: -.61, dist: 92, w: 1280, h: 720 }, L.afternoon)); save(`${out}/${name}-machine-night.jpg`, shot(n, { at: a, yaw: .5, pitch: -.3, dist: 24, w: 960, h: 540 }, L.night)); }
+if (want('seen')) { const s = S.empties[0], n = scene(w, [vm, ...lay, who(s.x + 5, s.y, s.z + 5, 2)]); save(`${out}/${name}-empty-normal.jpg`, shot(n, { at: [s.x + 3, s.y + 3, s.z + 3], yaw: SINTRA ? .4 : -.4, pitch: -.61, dist: 92, w: 1920, h: 1080 }, L.afternoon)); }
+if (want('map')) { // from above, north on top; red points with numbers are the empties, the blue square is the machine
+  const { W, D, H, vox } = w, k = 2, p = page(W * k, D * k), T = [...S.empties.map(s => [s.x, s.z])];
+  for (let z = 1; z < D - 1; z++) for (let x = 1; x < W - 1; x++) { const top = (x, z) => { let y = H - 1; while (y > 0 && !vox[(z * W + x) * H + y]) y--; return y; }, y = top(x, z), m = MATS[vox[(z * W + x) * H + y]], q = Math.max(.6, Math.min(1.25, 1 + (y - top(x - 1, z - 1)) * .06)), c = hex(m?.hex || '#808080').map(v => Math.min(255, (v * .75 + 60) * q)); for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) p.d.set(c, ((z * k + j) * p.w + x * k + i) * 3); }
+  const mark = (x, z, t, c) => { box(p, x * k - 6, z * k - 6, 12, 12, '#ffffff'); box(p, x * k - 4, z * k - 4, 8, 8, c); const n = t.length * 12 + 4; box(p, x * k + 8, z * k - 9, n, 18, '#ffffff'); text(p, t, x * k + 11, z * k - 7, 2, c); };
+  S.empties.forEach((s, i) => mark(s.x, s.z, String(i + 1), s.more ? '#7a4a9a' : '#c02818')); mark(S.machine.x, S.machine.z, 'VOLTA', '#0a5a9a'); save(`${out}/${name}-map.png`, p); }
