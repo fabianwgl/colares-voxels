@@ -20,7 +20,7 @@ export const PLACES = [
   { n: 'Fonte Mourisca', t: 'A horseshoe of stone from 1922', x: 360, z: 236, r: 16 },
   { n: 'Rio do Porto', t: 'The bottom of the valley', x: 152, z: 272, r: 26 },
   { n: 'Câmara Municipal', t: 'The tower with the painted spire', x: 104, z: 164, r: 34 },
-  { n: 'Estação', t: 'Red and white stripes, since 1887', x: 132, z: 60, r: 36 },
+  { n: 'Estação', t: 'Red and white stripes, since 1887', x: 152, z: 60, r: 48 },
   { n: 'São Martinho', t: 'The church below the last stop', x: 120, z: 560, r: 26 },
   { n: 'Fonte da Pipa', t: 'Four pictures in blue and white, and a basin', x: 258, z: 556, r: 18 },
 ];
@@ -43,7 +43,7 @@ export function* generateSintra() {
   const rank = { stairs: 0, path: 1, lane: 2, road: 3 }, rail = new Uint16Array(N); // which small voxels of a column carry a tram rail
   for (const r of [...ROADS].sort((a, b) => rank[a.kind] - rank[b.kind])) {
     const best = new Map(), pts = curve(r.p, .5); for (const q of pts) for (let z = floor(q[1] - r.r); z <= q[1] + r.r; z++) for (let x = floor(q[0] - r.r); x <= q[0] + r.r; x++) { if (!inb(x, z)) continue; const d = hypot(x + .5 - q[0], z + .5 - q[1]); if (d > r.r) continue; const i = I(x, z), b = best.get(i); if (!b || d < b[0]) best.set(i, [d, q[2]]); }
-    for (const [i, [d, y]] of best) { gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; const e = r.r - d; gm[i] = r.kind === 'road' ? (e < 1.7 ? M.CALC : M.COBBLED) : r.kind === 'lane' ? (e < 1 ? M.COBBLED : M.COBBLE) : r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : M.PATH; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; }
+    for (const [i, [d, y]] of best) { gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; const e = r.r - d; gm[i] = r.kind === 'road' ? (e < 1.2 ? M.PAVE : M.COBBLED) : r.kind === 'lane' ? (e < 1 ? M.COBBLED : M.COBBLE) : r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : M.PATH; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; }
   }
   { // the rails lie flush in the setts, 6.5 voxels apart
     const line = tramLine(); for (let k = 0; k + 1 < line.length; k++) { const [x, z] = line[k], [u, v] = line[k + 1], l = hypot(u - x, v - z) || 1; for (const s of [-3.25, 3.25]) { const X = floor((x - (v - z) / l * s) * 4), Z = floor((z + (u - x) / l * s) * 4); if (X >= 0 && Z >= 0 && X < W * 4 && Z < D * 4) rail[(Z >> 2) * W + (X >> 2)] |= 1 << (X & 3) + ((Z & 3) << 2); } } }
@@ -73,7 +73,7 @@ export function* generateSintra() {
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = new Uint8Array(N); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, name: 'sintra' };
+  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, name: 'sintra', leafy: 1 };
 }
 
 // The middle of the track from the last stop to the station, evenly spaced, as [x, z, y].
