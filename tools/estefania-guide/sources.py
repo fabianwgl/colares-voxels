@@ -37,7 +37,11 @@ o.write('''
 ## Google Maps, looked at on 24 December 2026
 Only looked at in the browser, nothing downloaded. Open a place: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=LAT,LON&heading=H (put in the numbers). Pictures: Google Street View and visitors, all rights reserved. From above: Google, Airbus, CNES, Maxar.
 
-Pages used for the facts: https://visitsintra.travel (tram, travesseiros), https://www.ernstkers.nl (history and kilometres of the line), https://moovitapp.com (list of stops), https://www.timeout.pt (tram, pastry shops), https://lifecooler.com (shop Dona Estefânia).
+Pages used for the facts:
+- Line, stop, history: https://visitsintra.travel/en/discover/sintra-tram and https://visitsintra.travel/sintra-antiga/14-eletrico, https://www.ernstkers.nl/blog/sintra-trams/, https://www.timeout.pt/lisboa/pt/noticias/electrico-de-sintra-retoma-circulacao-ate-a-praia-das-macas-a-23-de-maio-052226
+- Stops: https://moovitapp.com/index/en/public_transit-lines-Lisboa-2460-1380943, OpenStreetMap relation 3058709
+- Travesseiros: https://visitsintra.travel/en/eat-drink/regional-flavours/travesseiros, https://www.timeout.com/lisbon/restaurants/piriquita, https://www.timeout.pt/lisboa/pt/noticias/esta-e-a-primeira-casa-de-queijadas-e-travesseiros-de-sintra-com-fabrico-a-vista-020420, https://lifecooler.com/artigo/atividades/dona-estefnia/519950
+
 
 | What is seen | Latitude, longitude, heading |
 |---|---|
