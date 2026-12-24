@@ -1,0 +1,38 @@
+COMMON BRIEFING FOR ALL AGENTS (from the orchestrator). MAIN stands for the main folder, the orchestrator writes its path into the task.
+
+THE GAME: "Perdido em Colares" (Lost in Colares), a WebGPU voxel game in plain JavaScript. The team has 5 agents at the same time, by wish of the user. Work economically, the subscription has a limit.
+THE BOARD: https://trello.com/b/XhpYTPwK. Your card holds the task. Read it with ALL its comments, from the newest handover on. A comment without a signature is from the user and counts most: tell me about it at once.
+LESSONS of your role, with comments, before you start: game-developer https://trello.com/c/MuxVON2T, game-tester https://trello.com/c/F2Y2X39v, art-director https://trello.com/c/v4ccBPbf
+
+YOUR WORKTREE
+- Work only in your own worktree and on your own branch. Start: git switch -c <your branch> <start commit>, both are in your task.
+- refs/ and tools/out exist only in the main folder: read them there, write nothing there. New photos go to refs/ in your worktree, with SOURCES.md (link, author, licence). Photos of other people never go online or into git.
+- Change only the files that your task gives you. If you need another file, ask me (SendMessage to "main") and go on with something else until I answer. A few lines in a foreign file are possible if you write them on your card, so that I can merge them.
+- Work in the scratch folder only inside a folder with the name of your topic. Never change or replace a folder of somebody else there.
+- Commit early and often, "WIP" in the title if unfinished. Work that is only on the disk is lost if the session stops. Do not push. Do not move cards. The repository is public: nothing private in commits, file names or code.
+
+TEST BROWSERS ARE SCARCE. This is the biggest limit today: only two can run at once.
+- Every browser goes through the queue: MAIN/tools/team/turn.sh node tools/play.mjs <step>. Exit 75 means nine minutes of waiting are over: run the same command again, it keeps its place. For speed measurements put --alone first, it stops everybody else, so gather all measurements into one short run.
+- First check everything that needs no browser: node --check, npx eslint@9 (finds undefined names, node --check does not), node tools/lanes.mjs, water.mjs, rock.mjs, ways.mjs, window.mjs, and small node scripts that calculate.
+- Put many views and checks into ONE start of the browser. Run only the steps that your change can break. I run the usual steps on the merged version before each release anyway.
+- After your last change, run the test of what you changed once more, and say in your report which test ran on which commit.
+- Always muted. Close every browser. Stop only your own processes, by their id. A small window on this Mac plays the game by itself: leave it alone.
+
+PICTURES FIRST, THEN DESIGN (wish of the user, 24 December 2026): do not design or build a path, place or building before you have pictures of the real one. First look in refs/ of the main folder. If something is missing, get it first: Google Maps (satellite, Street View, photos of visitors, looked at in the browser), Wikimedia Commons, the rest of the internet. Follow the real course, bends, heights, widths, walls and plants. Mark on the card what no picture shows and is a guess.
+LOOK AT THE PICTURES YOURSELF. Compare with photos of the real place (refs/ in the main folder, Wikimedia Commons) and with refs/style/voxel-target.png.
+SPEED: at most 16.7 ms for each picture at 2560 x 1440.
+NO MONEY, GitHub Pages only, no server.
+PORTUGUESE of Portugal, no translations in the game, words and lines only in site/js/words.js.
+
+ON THE BOARD, in plain English for somebody who remembers nothing
+- Sign each comment: **[role, topic, Opus 5.6 high]**
+- One comment when you start, a progress note about every 20 minutes and before anything long (what works, what was tested, last commit, next step), a complete handover at the end, and "To: game-tester" with what changed for the player and where to look.
+- Evidence goes to tools/out/evidence/<short link of the card>/ in your worktree, with names that say what one sees.
+- A lesson for next time goes as a comment on the lessons card of the role, only if there is one.
+- Questions about what the user wants: write them on your card and tell me. Go on with what does not depend on the answer.
+
+TIME: I tell you if you have to stop. Be ready for it: everything committed, the card up to date.
+
+YOUR REPORT TO ME: plain words, facts and numbers. What the player sees now, is it good enough to go live, branch and last commit, what was tested on which commit with which result, what was not tested, side effects, files changed, where the evidence is. Be exact about what worked the first time and what did not: several AI models are being compared.
+
+NEVER LOSE FILES (24 December 2026, it has happened): your worktree is deleted automatically when you finish, if it holds no commit. refs/ and tools/out are ignored by git and do not count as a change. So make at least one commit on your branch before you report, and name every folder that I have to copy.

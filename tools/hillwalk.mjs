@@ -1,0 +1,7 @@
+// Walks the path of the trial hill up and down without a browser: node tools/hillwalk.mjs [folder of the game]
+import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const dir = path.join(path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site')), 'js'), js = f => import(pathToFileURL(`${dir}/${f}.js`)); const { generateHill, WAY, FOOT, TOP } = await js('hill'), { Player } = await js('player');
+const g = generateHill(); let r; while (!(r = g.next()).done); const w = r.value; let bad = 0; for (const [name, from, line] of [['up', FOOT, WAY.slice(8, -8)], ['down', TOP, WAY.slice(8, -8).reverse()]]) {
+  const p = new Player(w, ...from), DT = 1 / 60; let t = 0, k = 0, still = 0, way = 0; while (k < line.length - 1 && still < 2) { const q = line[Math.min(line.length - 1, k + 6)], dx = q[0] - p.p[0], dz = q[1] - p.p[2], l = Math.hypot(dx, dz) || 1, was = [...p.p]; p.update(DT, { x: dx / l, z: dz / l, run: false, jump: false }, 0); t += DT; const m = Math.hypot(p.p[0] - was[0], p.p[2] - was[2]); way += m; still = m < .01 ? still + DT : 0; while (k < line.length - 1 && Math.hypot(line[k][0] - p.p[0], line[k][1] - p.p[2]) < 3) k++; }
+  const ok = k >= line.length - 1; if (!ok) bad++; console.log(name, ok ? 'arrived' : `stuck at ${p.p.map(v => v.toFixed(1))}`, `${t.toFixed(0)} s on foot, ${(way * .3).toFixed(0)} m, from height ${from[1]} to ${p.p[1].toFixed(0)}`);
+} process.exit(bad ? 1 : 0);

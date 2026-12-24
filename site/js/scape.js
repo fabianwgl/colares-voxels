@@ -3,7 +3,10 @@
 // Runs in a worker (scapework.js), so it must not touch the page.
 import { M } from './materials.js';
 import { n2, fbm, h2, W, D } from './world.js';
+import { pack } from './mesh.js';
 import { coastX, hills, scarp, LAY } from './land.js';
+import { hills as serra } from './sintra.js';
+import { W as TW, D as TD } from './sintraplan.js';
 
 const { floor, round, abs, min, max, hypot, ceil, exp } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
@@ -27,10 +30,11 @@ export const ZONES = [
   { n: 'valley', from: [6, 120], g: 'wood', rough: 6, L: [[6, -1], [34, -1], [48, -5], [120, 4]], R: [[6, -1], [9, 1], [13, 4], [40, 16], [120, 42]] },
   { n: 'ribeira', from: [7, -170], g: 'town', rough: 2, L: [[6, -1], [36, -1], [60, 2], [140, 22]], R: [[6, -1], [64, -1], [76, 6], [120, 22], [200, 52]] },
   { n: 'climb', from: [7, 190], g: 'wood', rough: 6, L: [[6, -1], [33, -1], [42, -6], [120, -16]], R: [[6, -1], [7.5, -.6], [9.5, 4], [13, 7], [40, 18], [140, 44]] },
-  { n: 'sintra', from: [9, -270], g: 'town', rough: 1, L: [[6, -1], [36, -1], [70, 3], [160, 10]], R: [[6, -1], [34, -1], [60, 6], [160, 30]] },
+  { n: 'gate', from: [8, 70], g: 'town', rough: 2, L: [[6, -1], [34, -1], [60, 3], [160, 10]], R: [[6, -1], [14, -1], [30, -3], [60, -6], [160, -10]] },
+  { n: 'sintra', from: [9, 0], g: 'wood', rough: 1, L: [[6, -1]], R: [[6, -1]] }, // only the woods around the old town, which has its own ground, see towncut.js
 ];
 // The road beside the line: middle of its 20 voxels at a distance from the track, from [stop, voxels after it] on. It crosses the rails where the sign changes.
-const ROAD = [[0, 0, -210], [1, -470, -120], [1, -330, -22], [1, -290, -22], [1, -240, 22], [2, 250, 22], [2, 330, -22], [4, -230, -22], [4, -78, -23], [4, -24, 35], [4, 190, 35], [4, 250, 22], [6, -210, 22], [6, -130, -22], [9, -40, -22], [9, 200, -22]];
+const ROAD = [[0, 0, -210], [1, -470, -120], [1, -330, -22], [1, -290, -22], [1, -240, 22], [2, 250, 22], [2, 330, -22], [4, -230, -22], [4, -78, -23], [4, -24, 35], [4, 190, 35], [4, 250, 22], [6, -210, 22], [6, -130, -22], [8, 40, -22], [8, 150, -90], [8, 230, -2000]];
 export const ROADW = 10;
 // Streams under the line: [stop, voxels after it, depth, half width of the water]
 export const STREAMS = [[1, 262, 11, 5], [6, 0, 17, 6]];
@@ -41,7 +45,9 @@ const line2 = (t, a) => { if (a <= t[0][0]) return t[0][1]; for (let k = 1; k < 
 // way: { n, x, z, y } points of the line and height of the rails, `stops` with their place on it, `inside`: where it leaves the village grid, gh: ground of the village
 export function survey(way) {
   const { n, x: px, z: pz, y: py, stops, inside, gh } = way, at = ([k, o]) => clamp(round(stops[k].s + o), 0, n - 1), zones = ZONES.map(z => ({ ...z, s: at(z.from) })), roads = ROAD.map(([k, o, c]) => [stops[k].s + o, c]), streams = STREAMS.map(([k, o, deep, w]) => ({ s: at([k, o]), deep, w }));
-  zones[0].s = 0;
+  zones[0].s = 0; const T = way.town, [tx, ty, tz] = T.at; zones[zones.length - 1].s = T.from;
+  // how far a place is from the old town of Sintra, and the ground there; around it the hills are those of the next chapter
+  const off = (x, z) => hypot(max(tx - x, 0, x - tx - TW), max(tz - z, 0, z - tz - TD)), old = (x, z) => T.ground().gh[clamp(floor(z - tz), 0, TD - 1) * TW + clamp(floor(x - tx), 0, TW - 1)] + ty;
   // nearest point of the line on a raster of 8 voxels, spread outwards from the line in two sweeps
   const C = 8, X0 = -2400, Z0 = -2400, nx = 1200, nz = 950, idx = new Int32Array(nx * nz).fill(-1), dist = (k, x, z) => (px[k] - x) ** 2 + (pz[k] - z) ** 2;
   for (let i = 0; i < n; i++) { const c = floor((pz[i] - Z0) / C) * nx + floor((px[i] - X0) / C); if (idx[c] < 0) idx[c] = i; }
@@ -63,7 +69,7 @@ export function survey(way) {
   const bluff = (x, z) => { const b = z - D + 2; if (b < 0 || b > 110 || x < 3 || x > 350) return 0; const g = gh[(D - 3) * W + floor(x)]; if (g < 17) return 0; const w = (14 + 46 * n2(x * .035 + 3, z * .02 + 7) + 12 * n2(x * .13, z * .13)) * (.45 + g / 130) * ss(350, 290, x), f = 1 - b / max(1, w); if (f <= 0) return 0; const st = 5 + 5 * n2(x * .03, 9.1), v = 13 + (g - 13) * f ** .55 + (n2(x * .08, z * .08) - .5) * 9 * ss(0, 12, b); return min(g + 1, max(0, floor(v / st) * st + (v % st) * .3)); };
   // Height of the ground at any place, 0 in the sea. `o` is near(x, z).
   const height = (x, z, o, c = 1) => { // c is the size of a block there: fine ripples only where they can be drawn
-    const { i, d, a } = o, e = x - coastX(z), cliff = bluff(x, z); if (e <= 0) return cliff; const L = py[i], q = water(i, a); let h = a < 430 ? L + side(i, d) : 0; if (a > 150) { const f = far(x, z, d, a); h = a < 430 ? mix(h, f, ss(150, 420, a)) : f; }
+    const t = off(x, z); if (t === 0) return old(x, z); const { i, d, a } = o, e = x - coastX(z), cliff = bluff(x, z); if (e <= 0) return cliff; const L = py[i], q = water(i, a); let h = a < 430 ? L + side(i, d) : 0; if (a > 150) { const f = far(x, z, d, a); h = a < 430 ? mix(h, f, ss(150, 420, a)) : f; }
     const rc = roadC[i], rd = abs(d - rc), flat = rd < 16 ? ss(16, ROADW + 1.5, rd) : 0; if (a > 11 && flat < 1) h += (n2(x * .06, z * .06) + n2(x * .021 + 7, z * .021) * 1.6 - 1.3) * zones[zi[i]].rough * ss(11, 60, a) * (1 - flat); if (a > 9 && flat < .5 && !(a < 40 && zones[zi[i]].pave && d * zones[zi[i]].pave > 0)) {
       const near = ss(9, 20, a) * (1 - flat * 2), g = zones[zi[i]].g; h += ((c < 2 ? n2(x * .39 + 3, z * .39) * 1.3 - .65 : 0) + (n2(x * .13, z * .13 + 4) - .5) * (c < 4 ? 1.8 : 1)) * near;
       // rock breaks through on open slopes: ledges of uneven height that begin and end in the grass
@@ -71,7 +77,8 @@ export function survey(way) {
     } // rough ground: without it every slope is a flight of stairs
     if (flat > 0) h = mix(h, L - 1, flat * ss(260, 120, a)); if (q) { const v = abs(i - q.s + (n2(d * .05, q.s) - .5) * 8); h = min(h, L - q.deep + max(0, v - q.w) * 1.15 + (v < q.w ? 0 : .6)); }
     if (e < 90) h = a < 40 ? h : scarp(h, x, z, 1); if (h < 17 && e > 2) h = max(h, 14.6 + min(2.6, e * .05)); if (a < 6 && !(q && abs(i - q.s) < 26)) h = L - 1.05;
-    const cx = clamp(x, 2, W - 3), cz = clamp(z, 2, D - 3), b = hypot(x - cx, z - cz); if (b < 150 && x > 330) { const g = gh[(cz | 0) * W + (cx | 0)], k = ss(4, 150, b); h = a < 6 ? h : mix(g, h, max(k, ss(1, 26, b) * (1 - ss(40, 130, a)), 1 - ss(6, 30, a))); } if (a > 40) h = max(h, cliff); return h; };
+    const cx = clamp(x, 2, W - 3), cz = clamp(z, 2, D - 3), b = hypot(x - cx, z - cz); if (b < 150 && x > 330) { const g = gh[(cz | 0) * W + (cx | 0)], k = ss(4, 150, b); h = a < 6 ? h : mix(g, h, max(k, ss(1, 26, b) * (1 - ss(40, 130, a)), 1 - ss(6, 30, a))); } if (a > 40) h = max(h, cliff);
+    if (t < 1100 && a >= 6) { const own = max(ss(600, 1100, t), i < T.from ? 1 - ss(90, 300, a) : 0) * ss(1, 60, t); if (own < 1) h = mix(mix(old(x, z), serra(x - tx, z - tz) + ty, ss(2, 130, t)) + (n2(x * .06, z * .06) - .5) * 5 * ss(2, 30, t), h, own); } return h; };
   // What lies on top: `r` is a random number of the place.
   const top = (x, z, h, o, r) => {
     const { i, d, a } = o, zn = zones[zi[i]], g = zn.g, rc = roadC[i], rd = abs(d - rc), town = g === 'town', q = water(i, a), e = (r - .5) * .1, t = n2(x * .19 + 5, z * .19); if (q && h < py[i] - q.deep + .5) return M.POND; if (rd < ROADW && a < 230) return rd < .5 && i % 16 < 7 ? M.LINE : M.ASPHALT; if (rd < ROADW + 1 && a < 230) return town ? M.CURB : M.EARTH;
@@ -82,7 +89,7 @@ export function survey(way) {
     if (g === 'dry') return p + e > .68 ? (t + e > .6 ? M.PATHHI : M.PATH) : w + p * .4 + e > .62 ? M.GRASSDRY : t + e > .74 ? M.TUFTDRY : p > .3 ? M.GRASSDRY : M.MEADOW;
     if (g === 'pine') return p + e > .58 ? M.PINESAND : t + e > .66 ? M.WOODFLOOR : M.NEEDLE; if (g === 'vine') return p + e > .55 ? M.PINESAND : w + e > .5 ? M.GRASSDRY : M.MEADOW;
     if (g === 'wood') return a < 13 && h > py[i] ? (t + e > .5 ? M.BANK1 : M.BANK2) : r > .95 ? M.FALLEN2 : p + e > .55 ? M.FERN : p + e > .3 ? M.WOODFLOOR : M.BUSH1; return p + e > .62 ? M.GRASSDRY : w + e > .48 ? M.MEADOW : M.GRASS; };
-  return { ...way, zones, streams, near, height, top, zone, roadC, wide, at, water };
+  return { ...way, zones, streams, near, height, top, zone, roadC, wide, at, water, off };
 }
 
 // ---------- faces ----------
@@ -99,17 +106,17 @@ export function plan(sv, levels) {
 // One tile. A block belongs to this level when the block of the next level around it is near enough, and no finer level has it.
 export function tile(sv, levels, t) {
   const { c, r } = levels[t.l], up = levels[t.l + 1]?.c || c, fine = t.l ? levels[t.l - 1].r : -1, N = P + 2, H = new Int16Array(N * N), T = new Uint8Array(N * N), S = new Uint8Array(N * N), own = new Uint8Array(N * N); let lo = 32000, any = 0;
-  for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const X = (t.X + x - 1) * c, Z = (t.Z + z - 1) * c, cx = X + c / 2, cz = Z + c / 2, k = z * N + x, o = sv.near(cx, cz), u = up === c ? o.a : sv.near(floor(X / up) * up + up / 2, floor(Z / up) * up + up / 2).a, h = sv.height(cx, cz, o, c); own[k] = h > 0 && u < r && o.a >= fine && !(cx > 0 && cx < W && cz > 0 && cz < D) ? 1 : 0;
+  for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const X = (t.X + x - 1) * c, Z = (t.Z + z - 1) * c, cx = X + c / 2, cz = Z + c / 2, k = z * N + x, o = sv.near(cx, cz), u = up === c ? o.a : sv.near(floor(X / up) * up + up / 2, floor(Z / up) * up + up / 2).a, h = sv.height(cx, cz, o, c); own[k] = h > 0 && u < r && o.a >= fine && !(cx > 0 && cx < W && cz > 0 && cz < D) && sv.off(cx, cz) > 0 ? 1 : 0;
     H[k] = h > 0 ? max(1, round(h / c)) : 0; if (own[k]) { any = 1; lo = min(lo, H[k]); const q = h2(X / c * 7 + 3, Z / c * 11); T[k] = sv.top(cx, cz, h, o, q); S[k] = o.a < 60 && T[k] !== M.POND ? 1 : 0; } }
   if (any && c < 4) for (let z = 1; z <= P; z++) for (let x = 1; x <= P; x++) { const k = z * N + x, m = T[k]; if (!own[k] || S[k] > 1 || even(m) || m === M.CURB || m === M.POND || m === M.BAYSAND || m === M.SANDWET || m === M.BALLAST) continue; const y = H[k], drop = (y - min(H[k - 1] || y, H[k + 1] || y, H[k - N] || y, H[k + N] || y)) * c, X = t.X + x, Z = t.Z + z; if (drop >= 2.5 && h2(X * 3, Z * 5) > .22 || drop >= 4) T[k] = LAY[clamp(y * c, 0, 1399)].m === M.ROCK4 ? M.ROCK3 : LAY[clamp(y * c, 0, 1399)].m; }
   if (!any) return null; const skirt = ceil(7 / c) + 1; for (let k = 0; k < N * N; k++) if (!own[k] && H[k]) H[k] = max(0, H[k] - (H[k] * c > 26 ? skirt : 2)); for (let z = 1; z <= P; z++) for (let x = 1; x <= P; x++) for (const q of [z * N + x - 1, z * N + x + 1, z * N - N + x, z * N + N + x]) if (own[z * N + x]) lo = min(lo, max(H[q], H[z * N + x] - 200)); lo = max(0, lo - 1);
   const out = new Out(), key = new Int32Array(P * P), h = (x, z) => H[z * N + x]; let hi = 0;
   // looking up
   for (let z = 0; z < P; z++) for (let x = 0; x < P; x++) { const k = (z + 1) * N + x + 1; if (!own[k]) { key[z * P + x] = 0; continue; } const y = H[k], sill = y + (even(T[k]) ? 1 : 0), f = q => H[q] > sill ? 1 : 0, w = f(k - 1), e = f(k + 1), n = f(k - N), s = f(k + N), ao = (a, b, d) => a && b ? 0 : 3 - a - b - d; hi = max(hi, y); key[z * P + x] = 1 + T[k] + (ao(w, n, f(k - N - 1)) | ao(e, n, f(k - N + 1)) << 2 | ao(w, s, f(k + N - 1)) << 4 | ao(e, s, f(k + N + 1)) << 6) * 256; }
-  for (let z = 0; z < P; z++) for (let x = 0; x < P;) { const k0 = z * P + x, v = key[k0]; if (!v) { x++; continue; } const y = h(x + 1, z + 1), ao = v - 1 >> 8, same = (X, Z) => key[Z * P + X] === v && h(X + 1, Z + 1) === y; let w = 1, d = 1; if (ao === 255) { while (x + w < P && same(x + w, z)) w++; grow: while (z + d < P) { for (let q = 0; q < w; q++) if (!same(x + q, z + d)) break grow; d++; } } for (let b = 0; b < d; b++) key.fill(0, k0 + b * P, k0 + b * P + w); out.push(x | y - lo - 1 << 9 | z << 17 | 2 << 27, w - 1 | d - 1 << 6 | (v - 1 & 255) << 12 | ao << 20); x += w; }
+  for (let z = 0; z < P; z++) for (let x = 0; x < P;) { const k0 = z * P + x, v = key[k0]; if (!v) { x++; continue; } const y = h(x + 1, z + 1), ao = v - 1 >> 8, same = (X, Z) => key[Z * P + X] === v && h(X + 1, Z + 1) === y; let w = 1, d = 1; if (ao === 255) { while (x + w < P && same(x + w, z)) w++; grow: while (z + d < P) { for (let q = 0; q < w; q++) if (!same(x + q, z + d)) break grow; d++; } } for (let b = 0; b < d; b++) key.fill(0, k0 + b * P, k0 + b * P + w); out.push(pack(x, y - lo - 1, z, 2), w - 1 | d - 1 << 6 | (v - 1 & 255) << 12 | ao << 20); x += w; }
   // the four sides of every step: the first block in the colour of its top, rock or earth below, darker at the foot
   for (const [dir, dx, dz] of [[0, 1, 0], [1, -1, 0], [4, 0, 1], [5, 0, -1]]) for (let a = 0; a < P; a++) for (let b = 0; b < P;) {
     const at = q => dx ? (q + 1) * N + a + 1 : (a + 1) * N + q + 1, k = at(b), y1 = H[k], y0 = H[k + dx + dz * N]; if (!own[k] || y0 >= y1) { b++; continue; } let w = 1; while (b + w < P && own[at(b + w)] && H[at(b + w)] === y1 && H[at(b + w) + dx + dz * N] === y0 && T[at(b + w)] === T[k]) w++;
-    const face = (v, n, m, ao) => { const [X, Z] = dx ? [a, b] : [b, a]; out.push(X | v - lo << 9 | Z << 17 | dir << 27, w - 1 | n - 1 << 6 | m << 12 | ao << 20); }, low = 1 | 1 << 2 | 3 << 4 | 3 << 6, step = 2 | 2 << 2 | 3 << 4 | 3 << 6, m1 = T[k], soil = S[k] ? (m1 === M.ASPHALT || m1 === M.LINE ? M.ASPHALT : m1 === M.CURB || m1 === M.COBBLE || m1 === M.COBBLEG || m1 === M.COBBLEW ? M.CURB : m1 === M.BANK1 || m1 === M.BANK2 ? M.BANK2 : M.EARTH) : 0; let v = max(y0, lo); if (c > 2 && (y1 - v) <= 2) face(v, y1 - v, m1, low); else if (y1 - v === 1) face(v, 1, soil && soil !== M.EARTH && !even(m1) ? soil : m1, even(m1) ? 255 : step); else { const ly = v; for (; v < y1 - 1;) { const L = LAY[clamp(round(v * c), 0, 1399)]; let n = 1; if (v > ly) while (v + n < y1 - 1 && n < 60 && LAY[clamp(round((v + n) * c), 0, 1399)].m === L.m) n++; face(v, n, soil && y1 - v < 3 ? soil : L.m, v === ly ? low : 255); v += n; } face(v, 1, m1, 255); } b += w; }
+    const face = (v, n, m, ao) => { const [X, Z] = dx ? [a, b] : [b, a]; out.push(pack(X, v - lo, Z, dir), w - 1 | n - 1 << 6 | m << 12 | ao << 20); }, low = 1 | 1 << 2 | 3 << 4 | 3 << 6, step = 2 | 2 << 2 | 3 << 4 | 3 << 6, m1 = T[k], soil = S[k] ? (m1 === M.ASPHALT || m1 === M.LINE ? M.ASPHALT : m1 === M.CURB || m1 === M.COBBLE || m1 === M.COBBLEG || m1 === M.COBBLEW ? M.CURB : m1 === M.BANK1 || m1 === M.BANK2 ? M.BANK2 : M.EARTH) : 0; let v = max(y0, lo); if (c > 2 && (y1 - v) <= 2) face(v, y1 - v, m1, low); else if (y1 - v === 1) face(v, 1, soil && soil !== M.EARTH && !even(m1) ? soil : m1, even(m1) ? 255 : step); else { const ly = v; for (; v < y1 - 1;) { const L = LAY[clamp(round(v * c), 0, 1399)]; let n = 1; if (v > ly) while (v + n < y1 - 1 && n < 60 && LAY[clamp(round((v + n) * c), 0, 1399)].m === L.m) n++; face(v, n, soil && y1 - v < 3 ? soil : L.m, v === ly ? low : 255); v += n; } face(v, 1, m1, 255); } b += w; }
   return { q: out.d.slice(0, out.n), c, x: t.X * c, y: lo * c, z: t.Z * c, box: [t.X * c, lo * c, t.Z * c, (t.X + P) * c, (hi + 1) * c, (t.Z + P) * c], s: t.s };
 }

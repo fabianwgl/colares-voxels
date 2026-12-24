@@ -33,17 +33,16 @@ export const TRACE = /* wgsl */`
 @group(1) @binding(3) var<storage, read> mic: array<vec4u>;
 @group(1) @binding(4) var<uniform> mu: MU;
 @group(1) @binding(5) var blueT: texture_2d<f32>;
-const WD = vec3i(512, 176, 640);
 struct Hit { t: f32, n: vec3f, m: u32, c: vec3i }; // distance or -1, face normal, material, small voxel
 
 fn recAt(w: vec4u, bit: u32) -> u32 { let hi = bit >= 32u; let word = select(w.x, w.y, hi); let one = 1u << (bit & 31u); return rec[w.z + countOneBits(word & (one - 1u)) + select(0u, countOneBits(w.x), hi)]; }
-fn filled(p: vec3f) -> bool { let v = vec3i(floor(p)); if (any(vec3u(v) >= vec3u(WD))) { return false; } let e = textureLoad(topT, v >> vec3u(2u), 0).x; if (e < 256u) { return e > 127u; } let w = brk[e - 256u]; let q = vec3u(v) & vec3u(3u); let b = q.x | (q.y << 2u) | (q.z << 4u); return ((select(w.x, w.y, b >= 32u) >> (b & 31u)) & 1u) == 1u; }
+fn filled(p: vec3f) -> bool { let v = vec3i(floor(p)); if (any(vec3u(v) >= vec3u(f.box.xyz))) { return false; } let e = textureLoad(topT, v >> vec3u(2u), 0).x; if (e < 256u) { return e > 127u; } let w = brk[e - 256u]; let q = vec3u(v) & vec3u(3u); let b = q.x | (q.y << 2u) | (q.z << 4u); return ((select(w.x, w.y, b >= 32u) >> (b & 31u)) & 1u) == 1u; }
 // see: rays may pass through whatever hides the player. big: past this distance only whole voxels are tested.
 fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, px: vec2f, big: f32) -> Hit {
   // the hole only opens where there is air beside the player, so it never shows the inside of a cliff
   var see = open; if (open) { let a = f.ply.xyz - o; let L = length(a); see = !filled(o + dir * (L * L / max(dot(dir, a), 1e-3))); }
   let d = select(dir, vec3f(1e-6), abs(dir) < vec3f(1e-6)); let inv = 1.0 / d; let ai = abs(inv); let pos = d > vec3f(0.0); let st = select(vec3i(-1), vec3i(1), pos); let up = select(vec3f(0.0), vec3f(1.0), pos);
-  var h: Hit; h.t = -1.0; let ta = -o * inv; let tb = (vec3f(WD) - o) * inv; let lo = min(ta, tb); let hi = max(ta, tb);
+  let WD = f.box.xyz; var h: Hit; h.t = -1.0; let ta = -o * inv; let tb = (vec3f(WD) - o) * inv; let lo = min(ta, tb); let hi = max(ta, tb);
   var t = max(max(lo.x, max(lo.y, lo.z)), tmin); let te = min(min(hi.x, min(hi.y, hi.z)), tmax); if (t >= te) { return h; }
   var v = clamp(vec3i(floor(o + d * t)), vec3i(0), WD - 1); let ex = lo.x >= t; let ey = !ex && lo.y >= t; var nm = vec3<bool>(ex, ey, !(ex || ey));
   for (var i = 0; i < 160; i++) {
@@ -85,11 +84,11 @@ fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, px: vec2f, big:
   return h;
 }
 fn fineSolid(c: vec3i) -> f32 { // is there a small voxel here
-  let v = c >> vec3u(2u); if (any(vec3u(v) >= vec3u(WD))) { return 0.0; } let e = textureLoad(topT, v >> vec3u(2u), 0).x; if (e < 256u) { return 0.0; }
+  let v = c >> vec3u(2u); if (any(vec3u(v) >= vec3u(f.box.xyz))) { return 0.0; } let e = textureLoad(topT, v >> vec3u(2u), 0).x; if (e < 256u) { return 0.0; }
   let w = brk[e - 256u]; let q = vec3u(v & vec3i(3)); let bit = q.x | (q.y << 2u) | (q.z << 4u); if (((select(w.x, w.y, bit >= 32u) >> (bit & 31u)) & 1u) == 0u) { return 0.0; }
   let r = recAt(w, bit); if ((r & 0x80000000u) == 0u) { return 1.0; } let u = vec3u(c & vec3i(3)); let ub = u.x | (u.y << 2u) | (u.z << 4u); let A = mic[(r & 0x7fffffffu) * 2u]; return f32((select(A.x, A.y, ub >= 32u) >> (ub & 31u)) & 1u);
 }
-fn bigSolid(v: vec3i) -> f32 { if (any(vec3u(v) >= vec3u(WD))) { return 0.0; } let b = v >> vec3u(2u); let k = u32((b.z * 128 + b.x) * 44 + b.y) * 2u; let l = vec3u(v & vec3i(3)); return f32((occ[k + (l.z >> 1u)] >> (l.x + ((l.z & 1u) << 4u) + (l.y << 2u))) & 1u); }
+fn bigSolid(v: vec3i) -> f32 { if (any(vec3u(v) >= vec3u(f.box.xyz))) { return 0.0; } let b = v >> vec3u(2u); let k = u32((b.z * f.grid.x + b.x) * f.grid.y + b.y) * 2u; let l = vec3u(v & vec3i(3)); return f32((occ[k + (l.z >> 1u)] >> (l.x + ((l.z & 1u) << 4u) + (l.y << 2u))) & 1u); }
 fn cornerAo(a: f32, b: f32, c: f32) -> f32 { return select(1.0 - (a + b + c) * 0.3333, 0.0, a + b > 1.5); }
 // Classic voxel occlusion: darkness at the four corners of a face, blended across it.
 fn faceDark(c: vec3i, n: vec3i, uv: vec2f, fine: bool) -> f32 {

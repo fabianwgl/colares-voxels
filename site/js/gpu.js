@@ -30,8 +30,8 @@ export const boxIn = (F, x0, y0, z0, x1, y1, z1) => { for (const p of F) if (p[0
 
 export const inView = (g, F, eye) => { const b = g.box; if (!b) return true; if (g.far) { const x = Math.max(b[0] - eye[0], 0, eye[0] - b[3]), y = Math.max(b[1] - eye[1], 0, eye[1] - b[4]), z = Math.max(b[2] - eye[2], 0, eye[2] - b[5]); if (x * x + y * y + z * z > g.far * g.far) return false; } return boxIn(F, ...b); };
 
-// The blur of the distance: its radius as a part of the picture's height (the view angle goes with the height, so upright phones get the same blur as a computer), and [where it begins, how far behind that it has half its strength] in voxels: outside the fine place, and ahead of the eye on the tram. The sea gets a part of it.
-const LENS = .01, FAR = { place: [1, 30], ride: [130, 260] }, SEASOFT = .3;
+// The blur of the distance: its radius as a part of the picture's height (the view angle goes with the height, so upright phones get the same blur as a computer), and [where it begins, how far behind that it has half its strength] in voxels: outside the fine place, and ahead of the eye on the tram. The sea gets a part of it. OWN is for walking, around the player: sharp up to here, half the strength this far behind that, and how much the distance to the sides and to the front counts. Close by the view is wide, and a wide lens blurs less.
+const LENS = .01, FAR = { place: [1, 30], ride: [130, 260] }, SEASOFT = .3, OWN = [40, 150, .3, .6];
 export async function createGpu(canvas, data, opts) {
   if (!navigator.gpu) throw new Error('no WebGPU'); const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!adapter) throw new Error('no adapter');
   const dev = await adapter.requestDevice(), mobile = opts.mobile, errs = [], SN = NUM.SN = mobile ? 128 : 256;
@@ -41,16 +41,15 @@ export async function createGpu(canvas, data, opts) {
   const buf = (d, usage) => { const b = dev.createBuffer({ size: Math.max(16, (typeof d === 'number' ? d : d.byteLength) + 3 & ~3), usage: usage | U.COPY_DST }); if (typeof d !== 'number') dev.queue.writeBuffer(b, 0, d); return b; };
 
   // resources
-  const frameD = new Float32Array(16 * 4 + 9 * 4 + 32 + 16 * 2 + 4 * 4 + 16 * 2), frameB = buf(frameD.byteLength, U.UNIFORM), md = new Float32Array(512 * 4); const paints = () => MATS.forEach((m, i) => { md.set([...m.rgb, m.jit, m.pat, m.gloss, m.glow, /Z$/.test(m.name) ? 1 : 0], i * 8); }); paints();
+  const frameD = new Float32Array(16 * 4 + 9 * 4 + 32 + 16 * 2 + 4 * 4 + 16 * 2 + 4 * 3), frameI = new Int32Array(frameD.buffer), frameB = buf(frameD.byteLength, U.UNIFORM), md = new Float32Array(512 * 4); const paints = () => MATS.forEach((m, i) => { md.set([...m.rgb, m.jit, m.pat, m.gloss, m.glow, /Z$/.test(m.name) ? 1 : 0], i * 8); }); paints();
   const matB = buf(md, U.UNIFORM);
   const smT = dev.createTexture({ size: [opts.shadow, opts.shadow], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING }), dmT = dev.createTexture({ size: [1024, 1024], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING });
   const lmS = mobile ? 2048 : 4096, lmT = dev.createTexture({ size: [lmS, lmS], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING }); // sun map that travels with the tram
   const wmS = mobile ? 1536 : 3072, wmT = [0, 1].map(() => dev.createTexture({ size: [wmS, wmS], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING })); // a wide one for the distance: one is in use while the next is drawn, a part in every frame
-  const giT = dev.createTexture({ size: [S.GX, S.GY, S.GZ * 6], dimension: '3d', format: 'rgba8unorm', usage: T.STORAGE_BINDING | T.TEXTURE_BINDING });
   const lin = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' }), cmp = dev.createSampler({ compare: 'less', magFilter: 'linear', minFilter: 'linear' });
   const NQ = 16384, ix = new Uint16Array(NQ * 6); for (let i = 0; i < NQ; i++) ix.set([0, 1, 2, 2, 1, 3].map(k => k + i * 4), i * 6); const ixB = buf(ix, U.INDEX);
   let instCap = 4096, instB = buf(instCap * 64, U.STORAGE);
-  const gpB = buf(32, U.UNIFORM), seaB = buf(SN * SN * 7 * 16, U.STORAGE), postB = buf(160, U.UNIFORM);
+  const gpB = buf(32, U.UNIFORM), seaB = buf(SN * SN * 7 * 16, U.STORAGE), postB = buf(192, U.UNIFORM);
 
   const blueT = dev.createTexture({ size: [64, 64], format: 'r8unorm', usage: T.COPY_DST | T.TEXTURE_BINDING }); dev.queue.writeTexture({ texture: blueT }, BLUE, { bytesPerRow: 64 }, [64, 64]);
   const muD = new Float32Array(16 + 8 * 4), muB = buf(muD.byteLength, U.UNIFORM);
@@ -76,16 +75,16 @@ export async function createGpu(canvas, data, opts) {
   const gf = B(lf, frameB), gS = B(lq, seaB), gSc = B(ls, seaB);
 
   // ---------- one world at a time ----------
-  // Everything that belongs to a world: its faces, the nested grids for the ray marcher, the light volume and the models. `load` puts another one in its place, the old one is let go first.
+  // Everything that belongs to a world: its faces, the nested grids for the ray marcher, the light volume and the models. `load` puts another one in its place, which may have another size, and the old one is let go first.
   let world, mesh, stat, seaTiles, nCell, own = [], modB, gQ, gW, gStat, gInst, g00, g0, gGi, gOut, gMa, sunKey = '', dry = false;
   const gi = { at: 0, iter: 0, ready: 0, passes: 0 };
   function load(d) {
     if (d.paint) { d.paint(); paints(); dev.queue.writeBuffer(matB, 0, md); } for (const o of own) o.destroy(); const buf1 = (...a) => { const b = buf(...a); own.push(b); return b; }, tex3 = (size, format, a, bytesPerRow) => { const t = dev.createTexture({ size, dimension: '3d', format, usage: T.COPY_DST | T.TEXTURE_BINDING }); own.push(t); dev.queue.writeTexture({ texture: t }, a, { bytesPerRow, rowsPerImage: size[1] }, size); return t.createView(); }; own = [];
-    ({ world, mesh, stat, seaTiles } = d); const { light, fine } = d; dry = !d.sea; nCell = light.cells.length; sunKey = ''; seen = still = 0; Object.assign(gi, { at: 0, iter: 0, ready: 0, passes: 0 });
+    ({ world, mesh, stat, seaTiles } = d); const { light, fine } = d; const { bx, by, bz } = light; frameI.set([world.W, world.H, world.D, 0, bx, by, bz, 0], 212); frameD.set([bx, by, bz, 0], 220); dry = !d.sea; nCell = light.cells.length; sunKey = ''; seen = still = 0; Object.assign(gi, { at: 0, iter: 0, ready: 0, passes: 0 });
     for (const k of ['q', 'i', 's', 'w']) { road[k]?.destroy(); road[k] = null; } Object.assign(road, { cap: 0, n: 0, cap2: 0, cap3: 0, cap4: 0, g: null, gs: null, gw: null, use: 0, wm: null, wn: null, lm: null });
     const quadB = buf1(mesh.quads, U.STORAGE), watB = buf1(mesh.water.length ? mesh.water : new Uint32Array(4), U.STORAGE), occB = buf1(light.occ, U.STORAGE), statB = buf1(stat.data.length ? stat.data : new Float32Array(16), U.STORAGE), cellB = buf1(light.cells, U.STORAGE), accB = buf1(light.cells.length * 96, U.STORAGE); modB = buf1(d.modelQuads, U.STORAGE);
     const lampD = new Float32Array(Math.max(1, world.lamps.length) * 4); world.lamps.forEach((l, i) => lampD.set([l[0] + .5, l[1] + .5, l[2] + .5, l[3] || 1], i * 4)); const lampB = buf1(lampD, U.STORAGE), brkB = buf1(fine.brk, U.STORAGE), recB = buf1(fine.rec, U.STORAGE), micB = buf1(fine.mic, U.STORAGE);
-    const colV = tex3([S.GX, S.GY, S.GZ], 'rgba8unorm', light.col, S.GX * 4), topV = tex3([fine.bx, fine.by, fine.bz], 'r32uint', fine.top, fine.bx * 4);
+    const giT = dev.createTexture({ size: [bx, by, bz * 6], dimension: '3d', format: 'rgba8unorm', usage: T.STORAGE_BINDING | T.TEXTURE_BINDING }), colV = tex3([bx, by, bz], 'rgba8unorm', light.col, bx * 4), topV = tex3([fine.bx, fine.by, fine.bz], 'r32uint', fine.top, fine.bx * 4); own.push(giT);
     const seaT = dev.createTexture({ size: dry ? [4, 4] : [world.W, world.D + 160], format: 'rgba16float', usage: T.COPY_DST | T.TEXTURE_BINDING }); own.push(seaT); if (!dry) { dev.queue.writeTexture({ texture: seaT }, halfs(d.sea), { bytesPerRow: world.W * 8 }, [world.W, world.D]); dev.queue.writeTexture({ texture: seaT, origin: [0, world.D] }, halfs(d.south), { bytesPerRow: world.W * 8 }, [world.W, 160]); }
     g00 = wmT.map(w => B(l0, frameB, matB, smT.createView(), dmT.createView(), cmp, giT.createView(), lin, occB, colV, seaT.createView(), lmT.createView(), w.createView())); g0 = g00[0]; gQ = B(lq, quadB); gW = B(lq, watB); gStat = B(li, modB, statB); gInst = B(li, modB, instB); gGi = B(lg, cellB, accB, lampB, gpB); gOut = B(lo, cellB, accB, gpB, giT.createView()); gMa = B(lm, topV, brkB, recB, micB, muB, blueT.createView());
   }
@@ -147,7 +146,7 @@ export async function createGpu(canvas, data, opts) {
     const pass = (view, pl, bg) => { const q = e.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }] }); q.setPipeline(pl); q.setBindGroup(0, bg); q.draw(3); q.end(); };
     tg.dn.forEach((v, i) => pass(v, pDown, tg.bd[i])); for (const [v, b] of tg.bu) pass(v, pUp, b);
     const lens = s.blur || 0, vx = [vp[0], vp[4], vp[8]], vy = [vp[1], vp[5], vp[9]], qx = vx.reduce((a, v) => a + v * v, 0), qy = vy.reduce((a, v) => a + v * v, 0), out = Math.hypot(Math.max(-eye[0], eye[0] - world.W, 0), Math.max(-eye[2], eye[2] - world.D, 0));
-    dev.queue.writeBuffer(postB, 0, new Float32Array([s.exposure, s.bloom ?? .07, H * (s.lens ?? LENS) / 2, lens, s.vignette ?? .32, s.sat ?? .95, s.time % 64, s.sharp ?? .16, ...(s.tint || [1, 1, 1]), s.show || 0, ...eye, ride ? 1 : 0, vp[3], vp[7], vp[11], 20 + out * 1.2, ...vx.map(v => v / qx), 0, ...vy.map(v => v / qy), 0, world.W, world.D, ...(s.range || FAR.place), ...(s.range2 || FAR.ride), s.waves ?? SEASOFT, 0, ...(s.giant || [0, -1e5, 0, 1])])); if (lens) { pass(tg.half, pHalf, tg.lh); pass(tg.disc, pDisc, tg.ld); } pass(ctx.getCurrentTexture().createView(), pPost, tg.gp); dev.queue.submit([e.finish()]); if (turn) { road.use ^= 1; road.wm = road.wn; g0 = g00[road.use]; } /* the finished wide map is used from the next frame on */
+    dev.queue.writeBuffer(postB, 0, new Float32Array([s.exposure, s.bloom ?? .07, H * (s.lens ?? LENS) / 2, lens, s.vignette ?? .32, s.sat ?? .95, s.time % 64, s.sharp ?? .16, ...(s.tint || [1, 1, 1]), s.show || 0, ...eye, ride ? 1 : 0, vp[3], vp[7], vp[11], 20 + out * 1.2, ...vx.map(v => v / qx), 0, ...vy.map(v => v / qy), 0, world.W, world.D, ...(s.range || FAR.place), ...(s.range2 || FAR.ride), s.waves ?? SEASOFT, 0, ...(s.giant || [0, -1e5, 0, 1]), ...(s.focus || [0, 0, 0, 0]), ...(s.own || [OWN[0], OWN[1] * Math.max(1, (s.fy || 0) / .5), OWN[2], OWN[3]])])); if (lens) { pass(tg.half, pHalf, tg.lh); pass(tg.disc, pDisc, tg.ld); } pass(ctx.getCurrentTexture().createView(), pPost, tg.gp); dev.queue.submit([e.finish()]); if (turn) { road.use ^= 1; road.wm = road.wn; g0 = g00[road.use]; } /* the finished wide map is used from the next frame on */
     if (!wait) { wait = true; const t0 = performance.now(); dev.queue.onSubmittedWorkDone().then(() => { busy += (performance.now() - t0 - busy) * .12; wait = false; }, () => {}); } // how long the chip needs for a frame
   }
   load(data); return { kind: 'webgpu', load, clear() { for (const o of own) o.destroy(); own = []; }, get ms() { return busy; }, dev, render, giStep, gi, errs, roadAdd, get stats() { return { ...stats, W, H, gi: gi.iter, cells: nCell }; }, info: adapter.info || {} };

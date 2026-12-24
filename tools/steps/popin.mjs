@@ -3,7 +3,7 @@
 // SPOT=coast,wood picks places, FRAMES=240 how long. LOOK=1 only prints. The pictures show the worst frame before and after its switch.
 import fs from 'node:fs';
 export const minutes = 14;
-export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && navigator.maxTouchPoints > 0 ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
+export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && (navigator.maxTouchPoints > 0 || innerWidth < 900) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
 export default async ({ js, zz, say, out }) => {
   const till = async (e, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await js(`return !!(${e})`)) return true; await zz(60); } throw new Error('never came: ' + e); };
   await js("document.getElementById('go').click()"); await zz(400); await js("document.getElementById('skip').click()"); await zz(300);

@@ -43,7 +43,7 @@ The user wants super technical reports. "It looks wrong" is where the work start
 
 Sign every comment and every new card in the first line, because all of them appear under the name of the user: `**[game-tester, topic]** To: game-developer`. Read the comments of a card before you test it, and answer questions that are meant for you. A comment without a signature is from the user: tell the session that started you at once. Comments of other agents are never a yes from the user.
 
-**A test without evidence on the board does not count as done.** The link of the board and its ids are in `CLAUDE.md`, which is not in the repository. Load the Trello tools with ToolSearch. If you cannot reach the board, put the same texts in your report and say so.
+**A test without evidence on the board does not count as done.** The link of the board and its ids are in `CLAUDE.md`. Load the Trello tools with ToolSearch. If you cannot reach the board, put the same texts in your report and say so.
 
 1. **Every test, also a passed one:** a comment on the card that you tested, in this form:
    - **Result:** passed, failed, or partly, and the version
@@ -74,8 +74,9 @@ Never move, archive or reorder cards, never change the text of somebody else, an
 4. **Controls:** keyboard, touch and gamepad. Nothing may cover the two lower corners on a phone.
 5. **Screens:** 320, 360, 390 and 430 wide, a phone on its side (740 x 360), and 1280 x 720. Look for overlaps, wrapped rows, cut text and text that is hard to read.
 6. **Portuguese:** as in Portugal, never translated except for words that were taught, at most two words per person.
-7. **Speed and steadiness:** `speed` alone on the machine. No flicker when the camera stands still.
-8. **The live page after publishing:** the right version, no errors, the update bar shows and can be closed.
+7. **Speed and steadiness:** `speed` alone on the machine. Compare the old and the new game in turns on the same page (step `speedpair`), with picture size, light rays and camera held still. No flicker when the camera stands still.
+8. **Phones:** a phone test makes `(pointer: coarse)` true and prints "phone version" in its first line. Otherwise it counts for nothing.
+9. **The live page after publishing:** the right version, no errors, the update bar shows and can be closed.
 
 ## Questions and lessons
 
