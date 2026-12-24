@@ -450,22 +450,49 @@ export const BLOOM = FULL + /* wgsl */`
 @fragment fn down(i: VO) -> @location(0) vec4f { let p = 1.0 / vec2f(textureDimensions(src)); var c = textureSampleLevel(src, lin, i.uv, 0.0) * 0.25; for (var k = 0; k < 4; k++) { let o = vec2f(f32(k & 1) * 2.0 - 1.0, f32(k >> 1) * 2.0 - 1.0); c += min(textureSampleLevel(src, lin, i.uv + o * p, 0.0), vec4f(40.0, 40.0, 40.0, 1e5)) * 0.1875; } return c; }
 @fragment fn up(i: VO) -> @location(0) vec4f { let p = 1.0 / vec2f(textureDimensions(src)); var c = vec4f(0.0); for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { c += textureSampleLevel(src, lin, i.uv + vec2f(f32(x), f32(y)) * p, 0.0) * f32((2 - abs(x)) * (2 - abs(y))) / 16.0; } } return vec4f(c.rgb * 0.62 + textureSampleLevel(add, lin, i.uv, 0.0).rgb * 0.38, 1.0); }
 `;
-export const POST = FULL + /* wgsl */`
-struct P { a: vec4f, b: vec4f, tint: vec4f }; // exposure, bloom, focus distance, blur; vignette, saturation, time, sharpen
+// How far out of focus a point is, 0 to 1. The place with the fine voxels is always sharp. The coarse land around it goes soft with every step away from its edge, on the tram with the distance from the eye.
+const FOCUS = /* wgsl */`
+struct P { a: vec4f, b: vec4f, tint: vec4f, eye: vec4f, fw: vec4f, rx: vec4f, ry: vec4f, box: vec4f }; // exposure, bloom, radius of the blur in pixels of the half picture, blur 0-1; vignette, saturation, time, sharpen; tint; eye, riding or not; the rays through the picture; size of the fine place in x and z, where the blur begins and where it is full
+fn soft(uv: vec2f, dist: f32, u: P) -> f32 {
+  if (u.eye.w > 0.5) { return smoothstep(u.box.z, u.box.w, dist) * u.a.w; }
+  let n = uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let p = u.eye.xyz + normalize(u.fw.xyz + u.rx.xyz * n.x + u.ry.xyz * n.y) * min(dist, 60000.0);
+  let o = max(max(-p.x, p.x - u.box.x), max(-p.z, p.z - u.box.y)); return smoothstep(u.box.z, u.box.w, o) * u.a.w;
+}
+`;
+// The blur of a lens for the distance, in half the size: first the picture with its blur in alpha, where only what is out of focus counts, then a round disc of samples. Something sharp never bleeds into it.
+export const LENS = FULL + FOCUS + /* wgsl */`
+override TAPS: i32 = 48;
+@group(0) @binding(0) var src: texture_2d<f32>;
+@group(0) @binding(1) var lin: sampler;
+@group(0) @binding(2) var<uniform> u: P;
+@fragment fn half(i: VO) -> @location(0) vec4f {
+  let hi = vec2i(textureDimensions(src)) - 1; let ip = vec2i(i.pos.xy) * 2; var c = vec3f(0.0); var w = 0.0; var k = 0.0;
+  for (var q = 0; q < 4; q++) { let at = min(ip + vec2i(q & 1, q >> 1), hi); let s = textureLoad(src, at, 0); let f = soft((vec2f(at) + 0.5) / vec2f(textureDimensions(src)), s.a, u); let g = f + 1e-3; c += min(s.rgb, vec3f(14.0)) * g; w += g; k += f; }
+  return vec4f(c / w, k * 0.25);
+}
+@fragment fn disc(i: VO) -> @location(0) vec4f {
+  let px = 1.0 / vec2f(textureDimensions(src)); let me = textureSampleLevel(src, lin, i.uv, 0.0); let R = u.a.z; let top = select(me.a * 1.5, 1.0, me.a < 0.02); // behind an edge the blur is continued, for the pixels right beside it
+  var c = me.rgb * 1e-3; var w = 1e-3;
+  for (var k = 0; k < TAPS; k++) { let r = sqrt((f32(k) + 0.5) / f32(TAPS)) * R; let a = f32(k) * 2.39996323; let s = textureSampleLevel(src, lin, i.uv + vec2f(cos(a), sin(a)) * r * px, 0.0); let g = clamp(min(s.a, top) * R - r + 1.0, 0.0, 1.0) * smoothstep(0.0, 0.05, s.a) * (1.0 + 0.6 * dot(s.rgb, vec3f(0.33))); c += s.rgb * g; w += g; }
+  return vec4f(c / w, me.a);
+}
+`;
+export const POST = FULL + FOCUS + /* wgsl */`
 @group(0) @binding(0) var src: texture_2d<f32>;
 @group(0) @binding(1) var lin: sampler;
 @group(0) @binding(2) var blm: texture_2d<f32>;
-@group(0) @binding(3) var half1: texture_2d<f32>;
-@group(0) @binding(4) var half2: texture_2d<f32>;
-@group(0) @binding(5) var<uniform> u: P;
+@group(0) @binding(3) var blur: texture_2d<f32>;
+@group(0) @binding(4) var<uniform> u: P;
 fn tone(x0: vec3f) -> vec3f { // filmic shoulder, keeps sunlit whites clean and roofs saturated
   let x = max(x0, vec3f(0.0)); let l = dot(x, vec3f(0.2126, 0.7152, 0.0722)); let c = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14); let lt = (l * (2.51 * l + 0.03)) / (l * (2.43 * l + 0.59) + 0.14); return mix(x * lt / max(l, 1e-4), c, 0.72);
 }
 @fragment fn fs(i: VO) -> @location(0) vec4f {
   let px = 1.0 / vec2f(textureDimensions(src)); let s = textureSampleLevel(src, lin, i.uv, 0.0); var c = s.rgb;
-  let coc = clamp(abs(s.a - u.a.z) / max(s.a, 1.0) * u.a.w * smoothstep(0.0, 0.35, abs(s.a - u.a.z) / u.a.z), 0.0, 1.0);
   if (u.b.w > 0.0) { let q = textureSampleLevel(src, lin, i.uv + vec2f(px.x, 0.0), 0.0).rgb + textureSampleLevel(src, lin, i.uv - vec2f(px.x, 0.0), 0.0).rgb + textureSampleLevel(src, lin, i.uv + vec2f(0.0, px.y), 0.0).rgb + textureSampleLevel(src, lin, i.uv - vec2f(0.0, px.y), 0.0).rgb; c = max(c + (c - q * 0.25) * u.b.w / (1.0 + dot(c, vec3f(0.6))), vec3f(0.0)); }
-  if (coc > 0.01) { let b1 = textureSampleLevel(half1, lin, i.uv, 0.0).rgb; let b2 = textureSampleLevel(half2, lin, i.uv, 0.0).rgb; c = mix(mix(c, b1, clamp(coc * 2.0, 0.0, 1.0)), b2, clamp(coc * 2.0 - 1.0, 0.0, 1.0)); }
+  if (u.a.w > 0.0) { // the sharpest neighbour decides, so the edge of something near keeps its smooth outline
+    var k = soft(i.uv, s.a, u); for (var q = 0; q < 4 && k > 0.0; q++) { let o = i.uv + vec2f(select(0.0, f32(q) * 2.0 - 1.0, q < 2), select(f32(q) * 2.0 - 5.0, 0.0, q < 2)) * px; k = min(k, soft(o, textureSampleLevel(src, lin, o, 0.0).a, u)); }
+    if (k > 0.0) { c = mix(c, textureSampleLevel(blur, lin, i.uv, 0.0).rgb, smoothstep(0.02, 0.3, k)); }
+  }
   c = mix(c, textureSampleLevel(blm, lin, i.uv, 0.0).rgb, u.a.y); let v = i.uv * 2.0 - 1.0; c *= 1.0 - u.b.x * smoothstep(0.35, 1.75, dot(v, v)); c = tone(c * u.a.x * u.tint.rgb);
   let l = dot(c, vec3f(0.2126, 0.7152, 0.0722)); c = mix(vec3f(l), c, u.b.y); c = mix(c * vec3f(0.97, 1.0, 1.045), c * vec3f(1.025, 1.0, 0.97), smoothstep(0.08, 0.7, l));
   c = select(1.055 * pow(max(c, vec3f(0.0)), vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308)); let k = clamp(c, vec3f(0.0), vec3f(1.0)); c = mix(k, k * k * (3.0 - 2.0 * k), 0.3); let g = fract(52.9829189 * fract(dot(i.pos.xy + u.b.z * 5.0, vec2f(0.06711056, 0.00583715)))); return vec4f(c + (g - 0.5) / 255.0, 1.0);
