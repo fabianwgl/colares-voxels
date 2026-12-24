@@ -9,8 +9,8 @@ export function kit(c) {
   const { fine, set, get, col, box, inb, I, lock, gh, gf, gm, W, H } = c, late = f => c.late.push(f);
   // Level ground that belongs to a building.
   const claim = (x0, z0, x1, z1, y, m, l = 7) => { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (inb(x, z)) { const i = I(x, z); col(x, z, y, min(H, y + 60), 0); for (let v = y - 1; v > 0 && (v > y - 4 || !get(x, v, z)); v--) set(x, v, z, M.STONE2); if (m) set(x, y - 1, z, m); gh[i] = gf[i] = y; gm[i] = m || M.STONE2; lock[i] = l; } };
-  // A solid block with its foundation, from y0 to y1.
-  const body = (x0, z0, x1, z1, y0, y1, m, foot = m) => { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (inb(x, z)) { const i = I(x, z); col(x, z, y0, y1, m); for (let v = y0 - 1; v > 0 && (v > y0 - 6 || !get(x, v, z)); v--) set(x, v, z, foot); gh[i] = gf[i] = y0; lock[i] = 7; } };
+  // A solid block from y0 to y1 with its foundation. A storey that sticks out over the one below has none: foot 0.
+  const body = (x0, z0, x1, z1, y0, y1, m, foot = m) => { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (inb(x, z)) { const i = I(x, z); col(x, z, y0, y1, m); if (!foot) continue; for (let v = y0 - 1; v > 0 && (v > y0 - 6 || !get(x, v, z)); v--) set(x, v, z, foot); gh[i] = gf[i] = y0; lock[i] = 7; } };
   const wall = (f, x0, y, z0, x1, z1) => wallFrame(fine, f, x0, y, z0, x1, z1);
   // A roof of tiles over a body whose walls end at y.
   const cover = (x0, z0, x1, z1, y, type, slope, old, m, line) => { const t = roof(c, x0, z0, x1, z1, y, type, slope, old, m); late(() => { for (let z = z0 - 1; z <= z1; z++) for (let x = x0 - 1; x <= x1; x++) if ((x < x0 || z < z0 || x >= x1 || z >= z1) && get(x, y - 1, z) === M.EAVE) fine.wipe(x, y - 1, z, x + 1, y, z + 1); tiles(c, x0, z0, x1, z1, y, type, slope, old, m); for (const f of type === 'gx' ? 'sn' : type === 'gz' ? 'ew' : 'snew') cornice(wall(f, x0, y - 12, z0, x1, z1), 48, line || M.MULLION); }); return t; };

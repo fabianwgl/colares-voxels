@@ -13,7 +13,7 @@ export const PADS = [
   { n: 'Largo Gregório d\'Almeida', p: [[158, 350], [204, 350], [204, 370], [170, 390], [158, 390]], y: 90, top: 'COBBLE', side: 'STONE2' },
   { n: 'Largo do Bico', p: [[222, 336], [262, 312], [290, 326], [262, 366], [226, 372]], y: 88, top: 'COBBLE', side: 'STONE2' },
   { n: 'Miradouro da Ferraria', p: [[262, 394], [288, 394], [288, 412], [262, 412]], y: 107, top: 'CALC', side: 'STONE2' },
-  { n: 'Fonte Mourisca', p: [[356, 222], [372, 226], [366, 246], [350, 250]], y: 86, top: 'CALC', side: 'STONE2' },
+  { n: 'Fonte Mourisca', p: [[356, 221], [372, 221], [372, 251], [350, 251]], y: 86, top: 'CALC', side: 'STONE2' },
   { n: 'Largo Virgílio Horta', p: [[86, 132], [122, 132], [122, 196], [86, 200]], y: 60, top: 'CALC', side: 'STONE2' },
   { n: 'station forecourt', p: [[118, 14], [142, 14], [142, 108], [118, 108]], y: 67, top: 'CALC', side: 'STONE2' },
   { n: 'platforms', p: [[142, 10], [232, 10], [232, 112], [142, 112]], y: 67, top: 'PAVE', side: 'STONE2' },

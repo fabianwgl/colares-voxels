@@ -97,7 +97,7 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Asked:** "The areas farther away that are more squared and low poly must be blurred with camera bokeh, so it looks less present."
 - **Meant:** the detailed place around the player stays sharp. The coarse land outside it gets a soft, round camera blur that grows with the distance, in Azenhas do Mar, on the tram ride and in Sintra.
 - **Watch:** no halos around sharp things in front, no blur on people or signs, 16.7 ms per frame at 2560 x 1440, and phones.
-- **Now:** being built.
+- **Now:** a first version works. Several agents tune and check it before it goes live.
 
 ## Done
 
