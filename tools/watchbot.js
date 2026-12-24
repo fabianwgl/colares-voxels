@@ -45,8 +45,8 @@ export default async function bot(o) {
       const up = l.slice(i, i + 4).find(q => q.jump); if (pl.ground && up && hypot(up[0] - p[0], up[2] - p[2]) < 2.6 || (late > 1.6 && pl.ground && (now() * 2 | 0) % 2)) C.input.jump = true; if (late > 1.2) look = 0; if (late > 5) { still(); return 'stuck'; }
     } };
   // Goes to a place [x, y, z]. `at` may be a function, for people who walk about.
-  const walk = async (at, r, dy, name, there) => {
-    const place = () => typeof at === 'function' ? at() : at; let last = ''; for (let n = 0; n < 5; n++) { if (there?.()) return true; const l = await route(place(), r, dy, n > 1); if (!l) { last = 'no way found'; if (n > 1) break; continue; } const a = await follow(l, there); if (a === 'away') return false; if (a === 'there') { const q = place(), p = C.g.pl.p; if (there ? there() : hypot(q[0] - p[0], q[2] - p[2]) < r + 2.5) return true; last = 'arrived, but it does not count'; await sleep(.3); } else last = 'stuck on the way'; }
+  const walk = async (at, r, dy, name, there, tries = 5) => {
+    const place = () => typeof at === 'function' ? at() : at; let last = ''; for (let n = 0; n < tries; n++) { if (there?.()) return true; const l = await route(place(), r, dy, n > 1); if (!l) { last = 'no way found'; if (n > 1) break; continue; } const a = await follow(l, there); if (a === 'away') return false; if (a === 'there') { const q = place(), p = C.g.pl.p; if (there ? there() : hypot(q[0] - p[0], q[2] - p[2]) < r + 2.5) return true; last = 'arrived, but it does not count'; if (tries < 9) await sleep(.3); } else last = 'stuck on the way'; }
     trouble(`${name}: ${last}`); // help it over the obstacle, and go on
     const [x, y, z] = place(), { pl } = C.g; for (let d = max(1, r - 2); d < r + 4; d++) for (let k = 0; k < 16; k++) { const X = x + sin(k * .393) * d, Z = z + cos(k * .393) * d, Y = C.g.actors.floor(X, Z, round(y)); if (Y !== null && abs(Y - y) < 3 && !pl.hit(X, Y, Z)) { C.move(X, Y, Z, atan2(x - X, z - Z)); await sleep(.8); return !there || there(); } } return false;
   };
@@ -57,7 +57,7 @@ export default async function bot(o) {
   const chat = async (f, extra) => {
     if (!talking()) { await sleep(.5); await key('KeyF'); } if (!talking()) return false; const who = C.story.who; say(`Talking to ${PEOPLE[who.i].name}`); await sleep(1.4); if (extra) await extra(who);
     for (let n = 0; n < 4 && talking() && await choose(/^\d?(What does “|How do you say “)/); n++); if (talking()) await choose(/How do I get|Where does the tram stop|Where are you going|What are you doing/, 2.4); if (talking()) await choose(/Goodbye/, .4); return true; };
-  const visit = async (f, extra) => { const name = PEOPLE[f.i].name; say(`Walking to ${name}`); const near = () => C.g.actors.talk === f && act() === `Talk to ${name}`; if (!await walk(() => [f.x + .5, f.y, f.z + .5], 4.5, 3, name, near)) { if (C.S.mode === 'play') trouble(`${name}: nobody to talk to`); return false; } still(); return chat(f, extra); };
+  const visit = async (f, extra) => { const name = PEOPLE[f.i].name; say(`Walking to ${name}`); const near = () => C.g.actors.talk === f && act() === `Talk to ${name}`; if (!await walk(() => [f.x + .5, f.y, f.z + .5], f.path ? 3 : 4.5, 3, name, near, f.path ? 14 : 5)) { if (C.S.mode === 'play') trouble(`${name}: nobody to talk to`); return false; } still(); return chat(f, extra); };
   const nearest = l => { const p = C.g.pl.p; return l.sort((a, b) => a.d - b.d)[0]; }, dist = (x, y, z) => { const p = C.g.pl.p; return hypot(x - p[0], z - p[2]) + 2.5 * abs(y - p[1]); }, skip = new Set();
   const page = async (code, name, s = 2.6) => { say(name); await key(code); await wall(s * 1000); if (sheetOn()) $('shut').click(); await wall(250); };
 
