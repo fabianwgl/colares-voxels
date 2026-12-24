@@ -6,8 +6,8 @@ import { E } from './castlecolors.js';
 const { abs, max, min, hypot, floor, round, sqrt, atan2, PI } = Math;
 const X0 = 48, X1 = 88, Z0 = 8, Z1 = 56, Y = 59, EAVE = 22, TX = 75, TZ = 40, TH = 34; // body, floor, height of the side wall, corner and height of the tower up to the bell
 
-export function church(c, T, S) {
-  const { col, fine, late, h2, n2, set, I, lock } = c, YEL = E.MARIA;
+export function church(c, T) {
+  const { col, fine, late, h2, n2, set, I, lock, gh, gm } = c, YEL = E.MARIA;
   T.body(X0, Z0, X1, Z1 - 3, Y, Y + EAVE, YEL, M.STONE2); T.body(X0, Z1 - 3, X1, Z1, Y, Y + EAVE, YEL, M.STONE2);
   T.cover(X0, Z0, X1, Z1 - 3, Y + EAVE, 'gz', .38, 1, YEL, E.MARIALO);
   // Outline of the front in small voxels: two sides that sink outwards, the middle with its curved gable.
@@ -52,16 +52,18 @@ export function church(c, T, S) {
     for (let a = -8; a <= 8; a++) for (let b = -8; b <= 8; b++) { const lobe = min(hypot(abs(a) - 2.6, b), hypot(a, abs(b) - 2.6)); if (lobe < 5) G.box(37 + a, 56 + b, lobe < 3 ? 0 : -1, 38 + a, 57 + b, lobe < 3 ? 2 : 1, lobe < 3 ? 0 : E.LIME2); if (lobe < 3) G.dot(37 + a, 56 + b, 2, abs(a) < 1 || abs(b) < 1 ? E.LIME2 : M.EYE); }
     for (const u of [82, 130]) { for (let v = 50; v < 80; v++) { G.box(u, v, 0, u + 4, v + 1, 2, 0); G.box(u, v, 2, u + 4, v + 1, 3, (v + u) % 5 < 1 ? M.IRON : (v >> 2) % 3 ? E.TILEG : E.OLDGREEN); } G.box(u + 1, 80, 0, u + 3, 81, 2, 0); G.box(u + 1, 80, 2, u + 3, 81, 3, E.TILEG); }
     portal(G, 106, 8, { half: [16, 12, 9], deep: [-3, 0, 2, 4], door: 30, spring: 34, wide: 19, shoulder: 34, tip: 58, cols: 1, side: 1 }, c);
+    // the yard: brown sand trodden flat, dark where the rain stays
+    for (let z = 9; z < 64; z++) for (let x = 88; x < 114; x++) { const i = I(x, z), y = gh[i]; if (lock[i] !== 1 || gm[i] !== M.PATH || fine.has(x, y - 1, z)) continue; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const X = x * 4 + a, Z = z * 4 + b, n = n2(X * .035, Z * .05 + 4) * .75 + n2(X * .17, Z * .17) * .25 + h2(X, Z) * .08; fine.box(X, y * 4 - 4, Z, X + 1, y * 4, Z + 1, n > .69 ? M.EARTH : n > .6 ? E.STAIN : h2(Z, X) > .9 ? M.PATHHI : M.PATH, true); } }
     // sacristy
     const A = T.wall('s', X1, Y + 2, 8, 106, 20), Q = A.L; damp(A, 0, Q, 0); damp(T.wall('e', X1, Y + 2, 8, 106, 20), 0, 48, 0); blocks(A, Q - 9, Q, 0, 38, 1, [E.GRAN3, E.GRAN2]); blocks(T.wall('e', X1, Y + 2, 8, 106, 20), 0, 7, 0, 38, -1, [E.GRAN3, E.GRAN2]);
     T.hole(A, 32, 0, 11, 23, { kind: 'flat', fw: 3, deep: 3, fill: M.DRED, bar: M.DREDD, bars: 9, frame: E.GRAN2, sill: 0 }); for (const u of [12, 55]) T.hole(A, u, 21, 6, 14, { kind: 'flat', fw: 2, deep: 4, fill: M.EYE, bar: 0, frame: E.GRAN2, sill: 0 });
-    const tile = (u, v) => (u + v) % 3 === 0 ? E.AZUL1 : (u + v) & 1 ? M.WHITE : E.TILEG; for (let v = 27; v < 41; v++) A.dot(37, v, -1, tile(37, v)); for (let u = 33; u < 42; u++) for (const v of [36, 37]) A.dot(u, v, -1, tile(u, v)); for (let b = 0; b < 3; b++) for (let u = 34 + b; u < 41 - b; u++) A.dot(u, 27 + b, -1, tile(u, b)); for (const v of [38, 39, 40]) A.dot(38, v, -1, tile(38, v));
+    const tile = (u, v) => (u + v) % 3 === 0 ? E.OLDGREEN : (u + v) & 1 ? E.LIME2 : E.LICHO; for (let v = 27; v < 41; v++) A.dot(37, v, -1, tile(37, v)); for (let u = 33; u < 42; u++) for (const v of [36, 37]) A.dot(u, v, -1, tile(u, v)); for (let b = 0; b < 3; b++) for (let u = 34 + b; u < 41 - b; u++) A.dot(u, 27 + b, -1, tile(u, b)); for (const v of [38, 39, 40]) A.dot(38, v, -1, tile(38, v));
     for (let x = 88; x < 107; x++) fine.box(x * 4, (Y + 2) * 4, 80, x * 4 + 4, (Y + 2) * 4 + 1, 85, E.LIME2); // a row of flat stones along the walls
     for (let z = 20; z < 53; z++) fine.box(352, (Y + 2) * 4, z * 4, 357, (Y + 2) * 4 + 1, z * 4 + 4, z & 1 ? E.LIME2 : E.GRAN1);
   });
 
   // Rain: black runs from the ledges down, wide and thin ones, and the yellow is darker below them.
-  function weather(F, u0, u1, top, bottom, seed, line) { for (let u = u0; u < u1; u++) { const a = n2(u * .13, seed) * .75 + n2(u * .45, seed + 3) * .35, t = line(u); if (a < .5) continue; const len = (a - .5) * 2.6 * (top - bottom) * (.75 + h2(u, seed) * .5); for (let v = t; v > max(bottom, t - len); v--) { if (F.at(u, v, 0) !== YEL) continue; const k = (t - v) / len; if (h2(u, v) < k * .7) continue; F.dot(u, v, 0, k < .55 && a > .6 ? E.STAIN : E.MARIALO); } } }
+  function weather(F, u0, u1, top, bottom, seed, line) { for (let u = u0; u < u1; u++) { const a = n2(u * .13, seed) * .75 + n2(u * .45, seed + 3) * .35, t = line(u); if (a < .47) continue; const len = (a - .47) * 3.2 * (top - bottom) * (.75 + h2(u, seed) * .5); for (let v = t; v > max(bottom, t - len); v--) { if (F.at(u, v, 0) !== YEL) continue; const k = (t - v) / len; if (h2(u, v) < k * .7) continue; F.dot(u, v, 0, k < .6 && a > .56 ? (a > .64 && k < .4 ? E.BLANKDK : E.STAIN) : E.MARIALO); } } }
   function damp(F, u0, u1, v0) { for (let u = u0; u < u1; u++) { const h = 3 + n2(u * .11, 5) * 9; for (let v = v0; v < v0 + h; v++) if (F.at(u, v, 0) === YEL && h2(u, v) > (v - v0) / h * .7) F.dot(u, v, 0, h2(u + 9, v) > .5 ? E.STAIN : E.MARIALO); for (let v = v0; v < 86; v++) if (F.at(u, v, 0) === YEL && n2(u * .05, v * .05 + 9) * .7 + n2(u * .21, v * .21) * .22 + h2(u, v + 3) * .12 > .72) F.dot(u, v, 0, E.MARIALO); } }
   // Corner stones, long and short in turn; s: the side where their ends are ragged.
   function blocks(F, u0, u1, v0, v1, s, C) { for (let v = v0; v < v1; v++) { const k = floor((v - v0) / 6), cut = k & 1 ? 3 : 0, m = (v - v0) % 6 === 5 ? E.LIME3 : C[floor(h2(k, u0 + 3) * C.length)]; F.box(s < 0 ? u0 - 1 : u0 + cut, v, -1, s < 0 ? u1 - cut : u1 + 1, v + 1, 1, m); } }

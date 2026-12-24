@@ -12,13 +12,13 @@ import { ROADS, HOUSES } from './castleplan.js';
 const { abs, max, min, hypot, floor, round, sin, cos, sqrt, atan2, PI } = Math;
 
 export function* buildWay(c) {
-  const { I, inb, gh, gf, gm, lock, set, get, col, curve, taken, h2, n2, late, fine } = c, T = kit(c), S = mason(c), at = Object.fromEntries(HOUSES.map(h => [h.n, h]));
+  const { I, gh, gf, gm, lock, set, col, curve, taken, h2, n2, late } = c, T = kit(c), S = mason(c), at = Object.fromEntries(HOUSES.map(h => [h.n, h]));
   // Points beside a way: name, side (1 right, -1 left, going up), distance from its middle, from and to in voxels along it.
   const ways = Object.fromEntries(ROADS.map(r => { let s = 0; const q = curve(r.p, .5); return [r.n, q.map((p, i) => { const a = q[max(0, i - 1)], b = q[min(q.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; if (i) s += hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]); return [s, p[0], p[1], p[2], -(b[1] - a[1]) / l, (b[0] - a[0]) / l]; })]; }));
   const side = (n, k, d, a, b) => ways[n].filter(q => q[0] >= a && q[0] <= b).map(([, x, z, y, nx, nz]) => [x + nx * k * d, z + nz * k * d, y]);
-  const UP = 'Calçada dos Clérigos', TRI = 'Rua da Trindade', RAMP = 'Rampa do Castelo', STEPS = 'Escadinhas de São Miguel', PATH = 'Caminho de Santa Maria', WOOD = 'steps to the first bend';
+  const UP = 'Calçada dos Clérigos', TRI = 'Rua da Trindade', RAMP = 'Rampa do Castelo', PATH = 'Caminho de Santa Maria', WOOD = 'steps to the first bend';
 
-  yield [.35, 'Building the way to the castle']; church(c, T, S); yield [.36, 'Building the way to the castle'];
+  yield [.35, 'Building the way to the castle']; church(c, T); yield [.36, 'Building the way to the castle'];
 
   // --- São Miguel: once a church, today a tall blank wall beside eleven steps, and behind it a low building with grass on its roof ---
   { const x0 = 87, x1 = 103, z0 = 129, z1 = 151, y0 = 86, top = 112, X0 = x0 * 4, X1 = x1 * 4, Z0 = z0 * 4, Z1 = z1 * 4, Y1 = top * 4; for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { const i = I(x, z); lock[i] = 7; gh[i] = gf[i] = top; gm[i] = M.GRASS; }
@@ -131,7 +131,7 @@ function things(c, T, S, ways) {
     const post = (x, z, h, m) => { const X = floor(x * 4), Z = floor(z * 4), Y = ground(x, z); f.box(X, Y, Z, X + 1, Y + h, Z + 1, m); return [X, Y, Z]; };
     { const [X, Y, Z] = post(83, 67.4, 26, M.EYE); for (const v of [14, 18, 22]) { f.box(X - 9, Y + v, Z, X, Y + v + 3, Z + 1, M.CLOTHW); f.box(X - 7, Y + v + 1, Z - 1, X - 1, Y + v + 2, Z, M.IRON); } }
     { const [X, Y, Z] = post(114.9, 85.1, 15, M.WOODD); for (let k = 0; k < 12; k++) f.box(X - 9 + k, Y + 11 - (k > 1 ? 0 : -1), Z - 1, X - 8 + k, Y + 14 - (k > 1 ? 0 : 1), Z, M.WOOD); f.box(X - 11, Y + 12, Z - 1, X - 9, Y + 13, Z, E.LICHO); }
-    { const [X, Y, Z] = post(124.6, 88.2, 24, M.ZINC); for (const v of [16, 20]) f.box(X - 12, Y + v, Z, X + 2, Y + v + 3, Z + 1, M.CLOTHW); }
+    { const [X, Y, Z] = post(124.6, 88.2, 24, M.ZINC); for (const v of [16, 20]) { f.box(X - 12, Y + v, Z, X + 2, Y + v + 3, Z + 1, M.CLOTHW); for (const s of [0, 1]) f.box(X - 10, Y + v + 1, Z - 1 + s * 2, X - 1, Y + v + 2, Z + s * 2, M.IRON); } }
     { const [X, Y, Z] = post(92.4, 60.8, 11, E.TRAINR); f.box(X - 1, Y, Z - 1, X + 2, Y + 8, Z + 2, E.TRAINR); f.box(X - 2, Y + 5, Z, X + 3, Y + 7, Z + 1, E.TRAINR); f.box(X, Y + 8, Z, X + 1, Y + 10, Z + 1, E.TRAINR); } // hydrant
     // green containers below the church
     for (const x of [48.4, 51.6]) { const X = floor(x * 4), Z = 57 * 4, Y = gh[I(floor(x + 1), 58)] * 4; f.box(X, Y + 2, Z, X + 11, Y + 13, Z + 10, M.SHUTG); f.box(X - 1, Y + 13, Z - 1, X + 12, Y + 15, Z + 11, M.DGREEN); for (const a of [1, 9]) for (const b of [1, 8]) f.box(X + a, Y, Z + b, X + a + 1, Y + 2, Z + b + 1, M.EYE); }
