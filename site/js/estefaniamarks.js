@@ -23,7 +23,7 @@ function glazed(c, x0, z0, x1, z1, y) {
   for (let Z = Z0; Z < Z1; Z++) for (let X = X0; X < X1; X++) { const k = min(X - X0, X1 - 1 - X, Z - Z0, Z1 - 1 - Z); if (k > 5) { if (X > X0 + 5 && X < X1 - 7 && Z > Z0 + 5 && Z < Z1 - 6) X = X1 - 7; continue; } for (let v = y * 4 - 1; v < y * 4 + 7; v++) { const m = f.get(X, v, Z); if (m >= M.TILE1 && m <= M.TILEU || m === M.RIDGE || m === M.MOSS || m === M.CAP) f.set(X, v, Z, m === M.TILEU && k < 2 ? M.WHITE : (X + Z >> 2) % 5 ? E.TGREEN : E.TGREEN2); } }
 }
 // White lattice between posts: u0 to u1 along a wall frame, foot v, k its depth. `rise` lets it climb with a stair, in small voxels up for each one along.
-function lattice(F, u0, u1, v, k, rise = 0, h = 13) {
+export function lattice(F, u0, u1, v, k, rise = 0, h = 13) {
   for (let u = u0; u < u1; u++) { const o = v + round((u - u0) * rise), q = (u - u0) % 14; for (let b = 0; b < h; b++) { const solid = b < 2 || b > h - 3 || q < 3 || b < 4 || b > h - 5 || q === 3 || q === 13; if (solid || (b & 1) || !(q & 1)) F.box(u, o + b, k, u + 1, o + b + 1, k + 2, M.WHITE); } F.box(u, o + h, k - 1, u + 1, o + h + 1, k + 3, q < 3 || !rise ? M.WHITE : E.STUCCO); }
 }
 
@@ -113,7 +113,64 @@ function lastStop(c, T) {
   for (const s of [-6.6, 6.4]) { const [x, z] = at(s, .4).map(floor), g = topOf(x, z), tub = () => T.turned(x + .5, z + .5, g, g + 2.5, (t, v) => v === 3 || v === 8 ? 1.12 : .86 + .24 * sin(t * PI), (v, a) => v === 3 || v === 8 ? M.IRON : v > 8 ? M.WOODD : floor(a * 4) & 1 ? M.WOOD : M.WOODD); for (let v = 0; v < 2; v++) set(x, g + v, z, M.WOOD); T.late(() => { f.wipe(x, g, z, x + 1, g + 3, z + 1); tub(); }); c.beds.push([x, z, g + 2.4, 1.1]); }
 }
 
+// ---------- stone rails, lamps, flags ----------
+// A stone rail with round balusters along a wall frame, u0 to u1, foot v, depth k, with a pier at both ends and every six voxels.
+export function balustrade(F, u0, u1, v, k, m = E.STUCCO, h = 14) {
+  F.box(u0, v, k - 1, u1, v + 2, k + 3, m); F.box(u0, v + h - 2, k - 1, u1, v + h, k + 3, m); const n = max(1, round((u1 - u0) / 26)), step = (u1 - u0 - 4) / n;
+  for (let q = 0; q <= n; q++) { const a = round(u0 + q * step); F.box(a, v, k - 1, a + 4, v + h + 1, k + 3, m); if (q < n) for (let u = a + 5; u < round(u0 + (q + 1) * step) - 1; u += 3) { F.box(u, v + 2, k, u + 1, v + h - 2, k + 2, m); F.box(u - (u > a + 5 ? 1 : 0), v + 4, k, u + 1, v + 7, k + 2, m); } }
+}
+// A pole with a white globe on it.
+function globe(c, T, x, z, h = 9) { const y = c.topOf(floor(x), floor(z)); c.set(floor(x), y, floor(z), M.WHITE); c.lamps.push([x, y + h, z]); T.late(() => { c.fine.wipe(floor(x), y, floor(z), floor(x) + 1, y + 1, floor(z) + 1); T.turned(x, z, y, y + h - .5, (_, v) => v < 3 ? .5 : .2, M.WHITE); T.turned(x, z, y + h - .75, y + h + 1.5, t => sqrt(max(0, 1.12 - (t * 2 - 1) ** 2)) * .95, M.LAMP); c.box(floor(x) - 1, y + h - 1, floor(z) - 1, floor(x) + 2, y + h + 2, floor(z) + 2, 0); }); }
+// Three flags on white poles that hang almost still.
+function flags(c, T, x, z, dz, list) { const y = c.topOf(floor(x), floor(z)), f = c.fine; T.late(() => { for (const [k, col] of list.entries()) { const Z = z + k * dz; T.turned(x, Z, y, y + 24, () => .2, M.WHITE); for (let u = 0; u < 13; u++) for (let v = 0; v < 16; v++) { const drop = floor(u * .9), d = round(1.4 * sin(u * .7 + k)); f.box(floor(x * 4) + 1 + d, (y + 23) * 4 - v - drop, floor(Z * 4) + 1 + (u >> 1), floor(x * 4) + 2 + d, (y + 23) * 4 - v - drop + 1, floor(Z * 4) + 2 + (u >> 1), col(u, v)); } } }); }
+
+// ---------- the museum MU.SA ----------
+// The old casino: two yellow wings on a white, banded ground floor, two bays with a large round window, and a middle with a round gable. Along the front u runs from the south end to the north end.
+function museum(c, T) {
+  const { x: x0, z: z0, y, w, d } = MARKS[1], x1 = x0 + w, z1 = z0 + d, W = E.STUCCO, D = E.STUCCOD, Y = E.MUSA, f = c.fine, { set } = c, top = y + 30, a = z1 - 69, b = z1 - 17, X = x1 + 2, R = seeded(19);
+  T.body(x0, z0, x1, z1, y, y + 12, W); T.body(x0, z0, x1, z1, y + 12, top, Y, 0); T.body(x1, a, X, b, y, y + 12, W); T.body(x1, a, X, b, y + 12, top + 2, Y, 0); T.body(x1 - 3, a, x1, b, top, top + 2, Y, 0);
+  T.cover(x0, z0, x1 - 3, z1, top, 'hip', .24, 0, Y, W); T.cover(x1 - 3, z0, x1, a, top, 'gz', .3, 0, Y, W); T.cover(x1 - 3, b, x1, z1, top, 'gz', .3, 0, Y, W);
+  // the steps from the pavement to the terrace
+  for (let z = 166; z < 187; z++) for (let x = 357; x < 361; x++) { const i = c.I(x, z), t = y + 356 - x; if (c.gh[i] < t) { c.col(x, z, c.gh[i], t, M.STEP); c.gh[i] = c.gf[i] = t; c.gm[i] = M.STEP; c.lock[i] = 3; } }
+  // the stone rail around the terrace, as high as a chair
+  const rails = [[356, 131, 357, 166], [356, 187, 357, 217], [302, 130, 357, 131]]; for (const [p, q, P, Q] of rails) for (let z = q; z < Q; z++) for (let x = p; x < P; x++) for (let v = 0; v < 3; v++) set(x, y + v, z, W);
+  T.late(() => {
+    for (const [p, q, P, Q] of rails) f.wipe(p, y, q, P, y + 4, Q); for (const [q, Q] of [[131, 166], [187, 217]]) balustrade(T.wall('e', 350, y, q, 357, Q), 0, (Q - q) * 4, 0, 1); balustrade(T.wall('n', 302, y, 130, 357, 135), 0, 220, 0, 1); for (const z of [165, 187]) { const G = T.wall('e', 350, y, z, 357, z + 1); G.box(-1, 0, -2, 5, 20, 5, W); G.box(-2, 20, -3, 6, 22, 6, D); T.urn(355.6, z + .5, y + 5.5, W, .8); c.box(354, y + 4, z - 1, 358, y + 9, z + 2, 0); } // what stands on the rail is only drawn, or it would be a ladder
+    const F = T.wall('e', x0, y, z0, x1, z1), C = T.wall('e', x0, y, a, X, b), N = T.wall('n', x0, y, z0, x1, z1), S = T.wall('s', x0, y, z0, x1, z1), B = T.wall('w', x0, y, z0, x1, z1);
+    const bands = (G, u0, u1) => { for (let v = 7; v < 44; v += 6) G.box(u0, v, 0, u1, v + 1, 1, D); G.box(u0, 0, -1, u1, 5, 0, D); G.box(u0, 46, -2, u1, 49, 0, W); G.box(u0, 49, -1, u1, 50, 0, D); };
+    // a row of tall windows between slim pillars in one white frame
+    const gallery = (G, u, v, n, h = 38) => { const L = n * 12 + 2; G.box(u - 3, v - 3, -1, u + L + 3, v + h + 3, 2, W); G.box(u - 4, v - 5, -3, u + L + 4, v - 3, 0, W); G.box(u - 4, v + h + 3, -3, u + L + 4, v + h + 5, 0, W); for (let k = 0; k < n; k++) { T.hole(G, u + 2 + k * 12, v, 10, h, { kind: 'flat', frame: 0, sill: 0, bars: 13, deep: 3 }); if (k) G.box(u + k * 12, v, -2, u + k * 12 + 2, v + h, 0, W); } };
+    const arch = (G, u, v, wd, h, o = {}) => T.hole(G, u, v, wd, h, { frame: W, fw: 2, deep: 3, bars: 9, sill: 0, ...o });
+    for (const G of [N, S, B]) { bands(G, 0, G.L); T.blocks(G, W, 50, 116, 7, 7); const n = floor(G.L / 38); for (let k = 0; k < n; k++) { const u = round((k + .5) * G.L / n) - 6; arch(G, u, 6, 12, 22); T.hole(G, u, 60, 12, 30, { kind: 'flat', frame: W, fw: 2, bars: 10 }); } }
+    // the wings
+    for (const o of [0, 276]) { bands(F, o, o + 68); for (const u of o ? [o + 61, o + 9 - 9] : [0, 61]) F.box(u, 50, -1, u + 7, 116, 0, W); for (const u of [8, 28, 48]) arch(F, o + u, 5, 12, 21); gallery(F, o + 9, 57, 4); F.box(o, 112, -1, o + 68, 116, 0, W); }
+    // middle and bays: u counts from the south end of the part that stands forward
+    bands(C, 0, 208); C.box(0, 118, -3, 208, 121, 0, W); C.box(0, 114, -1, 208, 118, 0, W);
+    for (const o of [8, 148]) {
+      for (const [u, q] of [[o + 5, 8], [o + 19, 14], [o + 39, 8]]) T.hole(C, u, 3, q, 34, { kind: 'flat', frame: W, fw: 2, sill: 0, bars: 11 });
+      const cx = o + 26; for (let v = 0; v < 26; v++) for (let u = 0; u < 52; u++) { const r = hypot(u + .5 - 26, v); if (r < 26 && r > 21) C.box(o + u, 79 + v, r > 24 || r < 22 ? -3 : -2, o + u + 1, 80 + v, 1, r > 24 || r < 22 ? W : D); } for (const u of [o, o + 47]) C.box(u, 50, -2, u + 5, 79, 1, W);
+      arch(C, o + 6, 51, 40, 28, { frame: 0, bars: 13, deep: 4 }); for (const u of [o + 17, o + 33]) C.box(u, 51, 1, u + 2, 98, 4, W); C.box(o + 6, 78, 1, o + 46, 81, 4, W); C.box(cx - 4, 100, -4, cx + 4, 108, 0, W); // the great window and its keystone
+      for (let u = -4; u < 56; u++) { const q = abs(u + .5 - 26), t = 121 + round(q < 9 ? 15 - q * q * .05 : q < 20 ? 10 + 2 * cos((q - 9) / 11 * PI) - (q - 9) * .5 : 4 + max(0, 24 - q) * .2); C.box(o + u, 118, 0, o + u + 1, t, 5, W); C.box(o + u, t, -2, o + u + 1, t + 2, 6, W); } // the curved top
+      for (let v = 0; v < 14; v++) for (let u = -9; u < 9; u++) if (hypot((u + .5) / 8, (v - 6) / 7) < 1) C.box(cx + u, 118 + v, -2, cx + u + 1, 119 + v, 0, hypot((u + .5) / 5, (v - 6) / 4.4) < 1 ? E.BEIGE : W);
+    }
+    // the middle: three doors between columns of stone, three round windows above
+    C.box(70, 1, 0, 138, 40, 9, 0); C.box(70, 1, 9, 138, 40, 10, M.GLASSLIT); C.box(70, 0, 0, 138, 1, 10, M.STEP); C.box(70, 40, 0, 138, 41, 10, W); for (let u = 70; u < 138; u++) if ((u - 70) % 11 === 0 || u > 136) C.box(u, 1, 8, u + 1, 40, 9, E.GRAN3); C.box(70, 27, 8, 138, 29, 9, E.GRAN3); C.box(96, 1, 8, 112, 27, 9, M.GLASS); for (const u of [70, 88, 116, 134]) { C.box(u, 1, 1, u + 4, 40, 5, E.STSTONE); C.box(u - 1, 1, 0, u + 5, 4, 6, D); C.box(u - 1, 36, 0, u + 5, 40, 6, D); }
+    for (const u of [76, 98, 120]) arch(C, u, 51, 12, 24, { fw: 3 }); C.box(70, 92, -1, 138, 94, 0, W);
+    // balcony of stone along the middle and the bays
+    for (const [u, U] of [[4, 64], [72, 136], [144, 204]]) { C.box(u, 41, -10, U, 44, 0, W); C.box(u + 1, 40, -9, U - 1, 41, 0, D); for (let q = u + 4; q < U - 4; q += 16) { C.box(q, 34, -7, q + 3, 40, 0, W); C.box(q, 30, -3, q + 3, 34, 0, W); } balustrade(C, u, U, 44, -9, W, 12); for (const q of [u, U - 2]) C.box(q, 44, -8, q + 2, 56, 0, W); }
+    // the round gable with the statue in its window
+    for (let v = 0; v < 38; v++) for (let u = 0; u < 72; u++) { const r = hypot(u + .5 - 36, v - 4), i = hypot(u + .5 - 36, v - 12); if (r < 33 || v < 6) { const edge = r > 29, ring = i > 14 && i < 18; C.box(68 + u, 118 + v, edge ? -4 : ring ? -3 : -1, 69 + u, 119 + v, 6, edge || ring ? W : Y); if (i < 14) C.box(68 + u, 118 + v, -1, 69 + u, 119 + v, 5, 0), C.box(68 + u, 118 + v, 5, 69 + u, 119 + v, 6, u === 36 || v === 12 || u === 28 || u === 44 ? W : M.GLASSLIT); } }
+    for (const [u, v, U, V] of [[101, 120, 107, 122], [102, 122, 104, 128], [105, 122, 107, 127], [102, 128, 107, 134], [103, 134, 106, 137], [97, 132, 102, 134], [94, 134, 98, 136], [107, 131, 112, 133], [110, 133, 112, 138]]) C.box(u, v, -1, U, V, 2, E.GRAN3);
+    // four pillars with urns, and the pink banners in front of them
+    for (const u of [0, 60, 140, 200]) { C.box(u, 0, -3, u + 8, 130, 0, W); for (let v = 6; v < 130; v += 6) C.box(u, v, -3, u + 8, v + 1, -2, D); C.box(u - 1, 128, -4, u + 9, 131, 4, W); C.box(u, 131, -3, u + 8, 140, 4, W); C.box(u - 1, 140, -4, u + 9, 142, 5, W); T.urn(X + .25, b - (u + 4) / 4, y + 35.5, D, 1.15); C.box(u, 12, -5, u + 8, 106, -4, E.BANNER); C.box(u, 12, -5, u + 8, 30, -4, E.VIOLET); for (let v = 13; v < 30; v++) for (let q = 0; q < 8; q++) if ((q * 2 + v >> 2) % 3 === 0) C.box(u + q, v, -5, u + q + 1, v + 1, -4, [E.BANNER, M.CLOTHY, M.TEAL][(v >> 2) % 3]); C.box(u, 106, -5, u + 8, 108, -2, M.IRON); words('MUSA', (p, q) => { C.box(u + 7 - q, 68 + p, -6, u + 8 - q, 69 + p, -5, M.WHITE); }); }
+  });
+  // in front of it: olive trees in white boxes, globes of light, a cube of granite, flags
+  c.olives = []; for (const z of [158.5, 193.5]) { const p = 353, q = floor(z); for (let v = 0; v < 2; v++) c.box(p - 1, y, q - 1, p + 2, y + 2, q + 2, M.WHITE); T.late(() => { f.wipe(p - 1, y, q - 1, p + 2, y + 2, q + 2); for (const s of 'snew') { const G = T.wall(s, p - 1, y, q - 1, p + 2, q + 2); G.box(0, 0, 0, 12, 9, 1, M.WHITE); for (let u = 2; u < 10; u++) for (let v = 2; v < 7; v++) if ((u + v) & 1) G.box(u, v, 0, u + 1, v + 1, 1, E.GRAN3); G.box(-1, 8, -1, 13, 9, 1, M.WHITE); } f.box(p * 4 - 3, y * 4 + 1, q * 4 - 3, p * 4 + 7, y * 4 + 8, q * 4 + 7, M.EARTH); }); c.olives.push([p, q, y + 2]); }
+  for (const z of [163.5, 189.5]) globe(c, T, 354.5, z); flags(c, T, 354, 200, 3, [(u, v) => hypot(u - 6, v - 8) > 3.4 && hypot(u - 6, v - 8) < 4.6 && (u + v) & 1 ? M.CLOTHY : M.DBLUE, (u, v) => hypot(u - 5, v - 8) < 2.4 ? M.CLOTHY : u < 5 ? M.SHUTG : M.CLOTHR, (u, v) => v < 5 || v > 11 ? E.VIOLET : M.CLOTHW]);
+  { const p = 350, q = 139; c.box(p, y, q, p + 4, y + 4, q + 4, E.GRAN2); T.late(() => { const G = T.wall('e', p, y, q, p + 4, q + 4), H = T.wall('n', p, y, q, p + 4, q + 4); for (let u = 0; u < 16; u++) for (let v = 5; v < 15; v++) { if (v - 5 < u - 3 && v < 14) { if ((u + v) & 1) G.box(u, v, 0, u + 1, v + 1, 1, E.GRAN3); G.box(u, v, 0, u + 1, v + 1, (u - v) % 3 ? 2 : 1, 0); } } H.box(0, 5, 0, 16, 6, 1, E.GRAN3); f.box(p * 4 - 1, y * 4, q * 4 - 1, p * 4 + 17, y * 4 + 5, q * 4 + 17, E.GRAN2); }); }
+}
+
 export function* buildMarks(c, T) {
-  vilaAlda(c, T); lastStop(c, T); yield [.41, 'Building the avenue'];
-  for (const h of MARKS.slice(1)) T.body(h.x, h.z, h.x + h.w, h.z + h.d, h.y, h.y + h.fl * 12, M[h.wall] ?? E[h.wall]);
+  vilaAlda(c, T); lastStop(c, T); yield [.41, 'Building the avenue']; museum(c, T); yield [.415, 'Building the avenue'];
+  for (const h of MARKS.slice(2)) T.body(h.x, h.z, h.x + h.w, h.z + h.d, h.y, h.y + h.fl * 12, M[h.wall] ?? E[h.wall]);
 }

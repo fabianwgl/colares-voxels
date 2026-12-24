@@ -16,6 +16,7 @@ export function* plantEstefania(c) {
   for (const [x, z, h, r] of [[62, 72, 9, 7], [86, 91, 10, 8], [107, 101, 9, 7], [124, 104, 10, 8], [142, 91, 9, 7], [158, 63, 10, 8], [169, 51, 9, 7], [218, 30, 9, 7], [235, 25, 10, 8], [252, 22, 9, 7], [268, 29, 10, 8], [283, 38, 9, 7], [298, 47, 10, 8], [316, 57, 10, 8], [331, 66, 11, 9]]) if (inb(x, z)) plane(x, z, h, r);
   for (const [x, z, h, r] of [[378, 566, 8, 6], [378, 586, 9, 6], [378, 606, 8, 6], [378, 625, 9, 6]]) plane(x, z, h, r);
   yield [.73, 'Planting the plane trees'];
+  for (const [x, z, y] of c.olives) { g.crown([x * 4 + 2, y * 4 - 1, z * 4 + 2], 13, 13, x * z, { lean: 5, fork: .7, limbs: 3, trunk: 1.5, pad: 1.1, fill: 1.5, rise: .8, under: .3, flat: .8, spot: 0, tones: TONES.olive, bark: M.PLANE3 }); done(M.BUSH3, M.PLANE3); }
   // --- beds and tubs ---
   for (const [k, [x, z, y, s = 1.7]] of c.beds.entries()) if (s < 1.5 || k % 2 === 0) shrub(x, y - .2, z, s, k % 3 ? TONES.fresh : TONES.green, k % 4 ? {} : { spot: .08, spotM: M.FRED });
 }

@@ -3,6 +3,7 @@ import { M } from './materials.js';
 import { E as K } from './estefaniacolors.js';
 import { house } from './village.js';
 import { kit } from './sintrakit.js';
+import { townHouse } from './estefaniafronts.js';
 import { buildMarks } from './estefaniamarks.js';
 import { MARKS, HOUSES, WALLS, ROADS } from './estefaniaplan.js';
 
@@ -12,7 +13,7 @@ export function* buildEstefania(c) {
   const T = kit(c); let n = 0;
   walls(c); yield [.42, 'Building the avenue'];
   yield* buildMarks(c, T);
-  for (const h of HOUSES) { house(c, { ...h, wall: name(h.wall), trim: 'STONEF', pil: 1, frame: 'STONEF', gap: 7, roof: h.fl > 3 ? 'flat' : 'gz' }); if (++n % 8 === 0) yield [.42 + .2 * n / HOUSES.length, 'Building the avenue']; }
+  for (const h of HOUSES) { if (!townHouse(c, T, h)) house(c, { ...h, wall: name(h.wall), trim: 'STONEF', pil: 1, frame: 'STONEF', gap: 7, roof: h.fl > 3 ? 'flat' : 'gz' }); if (++n % 8 === 0) yield [.42 + .2 * n / HOUSES.length, 'Building the avenue']; }
   ends(c, T);
 }
 // Colours have the name of the village or the one of estefaniacolors.js.
