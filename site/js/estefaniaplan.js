@@ -20,10 +20,10 @@ export const PADS = [
   { n: 'small garden', p: [[312, 8], [386, 8], [386, 44], [366, 44], [340, 40], [312, 24]], y: 53, top: 'LAWN', side: 'STONE2' },
   { n: 'Largo Dr. António José de Almeida', p: box(340, 26, 402, 122), y: rise, top: 'ASPHALT', side: 'STONE2' },
   { n: 'forecourt of the last stop', p: [[316, 68], [334, 74], [352, 66], [360, 72], [360, 117], [316, 117]], y: rise, over: 1, top: 'COBBLE', side: 'STONE2' },
-  { n: 'Avenida Heliodoro Salgado', p: [[357, 118], [402, 118], [402, 248], [380, 248], [380, 225], [357, 225]], y: rise, top: 'ASPHALT', side: 'STONE2' },
-  { n: 'corner of the avenue', p: box(348, 219, 382, 225), y: rise, top: 'COBBLE', side: 'STONE2' },
+  { n: 'Avenida Heliodoro Salgado', p: [[357, 118], [402, 118], [402, 248], [380, 248], [380, 231], [357, 231]], y: rise, top: 'ASPHALT', side: 'STONE2' },
   { n: 'terrace of the museum', p: box(284, 130, 357, 219), y: 68, top: 'COBBLE', side: 'STONEF' },
-  { n: 'Praça Dr. Francisco Sá Carneiro', p: [[196, 116], [290, 116], [290, 214], [276, 214], [276, 141], [196, 141]], y: 63, top: 'COBBLE', side: 'STONE2' },
+  { n: 'lane behind the theatre, and the passage', p: [[196, 116], [290, 116], [290, 196], [276, 196], [276, 134], [196, 134]], y: 63, top: 'COBBLE', side: 'STONE2' },
+  { n: 'Praça Dr. Francisco Sá Carneiro', p: [[196, 187], [290, 187], [290, 219], [296, 219], [296, 224], [196, 224]], y: 63, top: 'COBBLE', side: 'STONE2' },
   { n: 'terrace of Vila Alda', p: [[306, 88], [320, 88], [320, 101], [324, 101], [324, 110], [320, 110], [320, 117], [306, 117]], y: 60, top: 'CALC', side: 'STONE2' },
   { n: 'street without cars', p: box(380, 246, 404, 420), y: rise, top: 'CALC', side: 'STONE2' },
   { n: 'Largo Afonso de Albuquerque', p: box(380, 418, 442, 447), y: rise, top: 'CALC', side: 'STONE2' },
@@ -39,6 +39,7 @@ export const ROADS = [
   { n: 'Rua Veiga da Cunha', kind: 'road', r: 4.4, side: 'STONE2', p: [[400, 55, 54], [430, 55, 55], [462, 53, 57], [490, 46, 59], [514, 40, 60]] },
   { n: 'Rua Tomé de Barros Queirós', kind: 'road', r: 4.6, side: 'STONE2', p: [[400, 113, 56.4], [430, 113, 58], [466, 113, 61], [492, 118, 64], [514, 128, 66]] },
   { n: 'Rua General Alves Roçadas', kind: 'road', r: 6, side: 'STONE2', p: [[362, 124, 58], [346, 124, 59], [320, 124, 61], [300, 124, 63], [270, 124, 63], [236, 124, 63], [200, 124, 63]] },
+  { n: 'Rua Câmara Pestana', kind: 'road', r: 5.6, side: 'STONE2', p: [[388, 224.6, 66.9], [366, 224.6, 66.8], [340, 224.8, 66], [312, 226, 64.4], [292, 229, 63.2], [270, 230, 63], [236, 230, 63], [196, 230, 63]] },
   { n: 'Avenida Dr. Desidério Cambournac', kind: 'road', r: 5.4, side: 'STONE2', p: [[392, 241, 69], [404, 241, 69], [440, 241, 69.6], [476, 240, 70], [514, 236, 68]] },
   { n: 'Rua Dr. Alfredo da Costa', kind: 'road', r: 5, side: 'STONE2', p: [[392, 441, 74], [420, 441, 74], [446, 441, 74], [476, 440, 75], [514, 432, 76]] },
   { n: 'Alameda dos Combatentes da Grande Guerra', kind: 'road', r: 3.4, side: 'STONE2', p: [[380, 508, 66.4], [360, 508, 66], [310, 508, 66], [262, 508, 66], [240, 507, 67], [214, 502, 69]] },
@@ -51,12 +52,13 @@ export const WAYS = [
   { n: 'street without cars', r: 11, p: [[392, 250], [392, 300], [392, 350], [392, 416]].map(q => [...q, rise(q[1])]) },
   { n: 'Avenida Dr. Miguel Bombarda', r: 9, p: [[392, 446], [392, 500], [390, 560], [388, 628], [386, 638]].map(q => [...q, rise(q[1])]) },
   { n: 'Jardim da Correnteza', r: 7, p: [[374, 532, 66], [340, 532, 66], [300, 532, 66], [268, 532, 66]] },
-  { n: 'Praça Dr. Francisco Sá Carneiro', r: 7, p: [[284, 126, 63], [283, 160, 63], [283, 204, 63]] },
+  { n: 'passage under the bridge of glass', r: 6, p: [[283, 126, 63], [283, 160, 63], [283, 208, 63]] },
+  { n: 'Praça Dr. Francisco Sá Carneiro', r: 6, p: [[283, 217, 63], [250, 217, 63], [214, 217, 63]] },
 ];
 // Where one can go no further, for a reason that is seen: kind, middle x z, direction, half the width. The tram opens those that lie on its rails.
 const Q = Math.PI / 2;
 export const ENDS = [
-  ['works', 213, 31, Q, 19.5], ['works', 402, 9, .28, 7.5], ['van', 461.6, 53, Q, 5], ['works', 468, 113, Q, 5], ['van', 474, 240, Q, 6], ['works', 474, 440, Q, 5.4], ['works', 262.5, 508, Q, 4], ['iron', 405.5, 303.5, Q, 3], ['iron', 198, 124, Q, 6.4], ['iron', 283, 212.5, 0, 6.6],
+  ['works', 213, 31, Q, 19.5], ['works', 402, 9, .28, 7.5], ['van', 461.6, 53, Q, 5], ['works', 468, 113, Q, 5], ['van', 474, 240, Q, 6], ['works', 474, 440, Q, 5.4], ['works', 262.5, 508, Q, 4], ['iron', 405.5, 303.5, Q, 3], ['iron', 198, 124, Q, 6.4], ['works', 204, 230, Q, 6.4],
 ];
 // Walls that close what lies between the houses: kind, points, height above the ground beside it.
 export const WALLS = [
@@ -65,22 +67,24 @@ export const WALLS = [
   { k: 'stone', h: 8, p: [[427, 50], [472, 46]] }, { k: 'stone', h: 8, p: [[427, 60], [472, 58]] }, { k: 'stone', h: 8, p: [[427, 107], [472, 108]] }, { k: 'stone', h: 8, p: [[425, 118], [472, 119]] },
   { k: 'stone', h: 8, p: [[428, 234], [478, 233]] }, { k: 'stone', h: 8, p: [[438, 248], [478, 247]] }, { k: 'stone', h: 8, p: [[438, 417], [443, 417], [443, 435], [478, 434]] }, { k: 'stone', h: 8, p: [[427, 447], [478, 446]] },
   { k: 'stone', h: 7, p: [[404, 480], [404, 495]] }, { k: 'white', h: 7, p: [[404, 495], [404, 625]] },
-  { k: 'stone', h: 8, p: [[313, 69], [316, 70], [316, 86]], gate: 78 }, { k: 'white', h: 8, p: [[319, 87], [306, 87], [306, 91]] }, { k: 'stone', h: 6, p: [[197, 116], [264, 116]] }, { k: 'stone', h: 6, p: [[198, 116], [198, 118]] }, { k: 'stone', h: 6, p: [[198, 131], [198, 142]] }, { k: 'stone', h: 10, p: [[347, 218], [347, 226]] },
+  { k: 'stone', h: 8, p: [[313, 69], [316, 70], [316, 86]], gate: 78 }, { k: 'white', h: 8, p: [[319, 87], [306, 87], [306, 91]] }, { k: 'stone', h: 6, p: [[197, 116], [264, 116]] }, { k: 'stone', h: 6, p: [[198, 116], [198, 118]] }, { k: 'stone', h: 6, p: [[198, 131], [198, 135]] }, { k: 'stone', h: 7, p: [[197, 186], [197, 238], [212, 238]] }, { k: 'stone', h: 8, p: [[286, 238], [300, 235], [320, 232], [346, 231]] },
   { k: 'white', h: 8, p: [[379, 270], [379, 277]] }, { k: 'white', h: 8, p: [[379, 462], [379, 467]] }, { k: 'stone', h: 6, p: [[379, 484], [379, 486], [375, 486], [375, 504], [358, 504]] }, { k: 'stone', h: 6, p: [[277, 504], [250, 504]] },
   { k: 'garden', h: 5, p: [[263, 512], [258, 512], [258, 554], [375, 554]] }, { k: 'stone', h: 6, p: [[375, 555], [375, 639]] },
 ];
 // Buildings: lowest corner x z, width along x, depth along z, ground, floors of nine voxels, front (n low z, s high z, w low x, e high x), wall. The fronts are measured in pictures, depths and backs are guesses.
 const h = (n, x0, z0, x1, z1, y, fl, wall, front, o = {}) => ({ n, x: x0, z: z0, w: x1 - x0, d: z1 - z0, y, fl, wall, front, ...o });
-export const MARKS = [h('Vila Alda', 262, 90, 308, 117, 60, 2, 'CONEW', 'e'), h('MU.SA', 290, 133, 348, 219, 68, 2, 'HALL', 'e'), h('Centro Cultural Olga Cadaval', 190, 141, 276, 214, 63, 3, 'PALOCH', 'n')];
+export const MARKS = [h('Vila Alda', 262, 90, 308, 117, 60, 2, 'CONEW', 'e'), h('MU.SA', 290, 133, 348, 219, 68, 2, 'HALL', 'e'), h('Centro Cultural Olga Cadaval', 190, 134, 276, 196, 63, 3, 'PALOCH', 's')];
 export const HOUSES = [
   // around the last stop and up the avenue, on the left
   h('cream house with three dormers', 402, 28, 428, 50, 53, 3, 'CREAM', 'w'), h('yellow house with the green awning', 402, 60, 428, 86, 54, 2, 'HALL', 'w'), h('white house with the steep roof', 402, 88, 428, 108, 55, 2, 'WHITE', 'w'),
   h('pharmacy', 402, 118, 426, 134, 58, 2, 'CREAM', 'w'), h('orange block', 402, 134, 432, 169, 61, 4, 'FLATS', 'w'), h('bank', 402, 169, 434, 199, 65, 3, 'PLASTG', 'w'), h('cream corner', 402, 199, 430, 235, 66, 3, 'CREAM', 'w'),
+  // on the square of the theatre
+  h('square 1', 212, 237, 236, 256, 63, 3, 'CREAM', 'n'), h('square 2', 236, 237, 262, 256, 63, 3, 'WHITE', 'n'), h('square 3', 262, 237, 286, 256, 63, 2, 'ROSE', 'n'),
   // the street without cars, on the left
   h('white block with the round corner', 404, 247, 440, 268, 71, 4, 'WHITE', 'w'), h('ochre block', 404, 268, 436, 287, 71, 4, 'OCHRE', 'w'), h('pale blue house', 404, 287, 428, 301, 71, 2, 'SAGE', 'w'), h('pale yellow old house', 404, 306, 428, 318, 71, 2, 'HALL', 'w'),
   h('pink houses', 404, 318, 430, 343, 71, 2, 'ROSE', 'w'), h('cream house with round balconies', 404, 343, 430, 362, 71, 3, 'CREAM', 'w'), h('pink and white corner', 404, 362, 440, 417, 72, 2, 'ROSE', 'w'), h('white block with a stone rail', 404, 448, 428, 481, 72, 3, 'WHITE', 'w'),
   // and on the right
-  h('beige block', 346, 225, 380, 249, 68, 3, 'OLDROSE', 'e'), h('cream shop', 350, 249, 380, 271, 71, 2, 'CREAM', 'e'), h('old house with wooden lace', 346, 276, 380, 293, 71, 3, 'PALOCH', 'e'), h('yellow house with the butcher', 346, 293, 380, 314, 71, 3, 'OCHRE', 'e'),
+  h('beige block', 346, 231, 380, 249, 68, 3, 'OLDROSE', 'e'), h('cream shop', 350, 249, 380, 271, 71, 2, 'CREAM', 'e'), h('old house with wooden lace', 346, 276, 380, 293, 71, 3, 'PALOCH', 'e'), h('yellow house with the butcher', 346, 293, 380, 314, 71, 3, 'OCHRE', 'e'),
   h('low shop', 352, 314, 380, 329, 71, 1, 'WHITE', 'e'), h('tiled house', 350, 329, 380, 345, 71, 2, 'AZW', 'e'), h('pale green house', 350, 345, 380, 361, 71, 2, 'PALOCH', 'e'), h('concrete grid', 346, 361, 380, 375, 71, 4, 'PLASTG', 'e'),
   h('stone front', 346, 375, 380, 392, 72, 3, 'STSTONE', 'e'), h('white palace front', 330, 392, 380, 419, 72, 1, 'WHITE', 'e'), h('low white shops', 346, 419, 380, 463, 74, 1, 'WHITE', 'e'), h('white house with blue doors', 352, 466, 380, 485, 70, 2, 'WHITE', 'e'),
   // beside the garden, and the goods shed of the station

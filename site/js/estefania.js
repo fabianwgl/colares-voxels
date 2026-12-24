@@ -13,7 +13,7 @@ const { floor, round, hypot, abs, max, min } = Math;
 export const PLACES = [
   { n: 'Vila Alda', t: 'Where the rails of the tram end', x: 338, z: 92, r: 26 },
   { n: 'MU.SA', t: 'The old casino, full of pictures', x: 364, z: 176, r: 30 },
-  { n: 'Praça Dr. Francisco Sá Carneiro', t: 'The square of the theatre', x: 250, z: 128, r: 30 },
+  { n: 'Praça Dr. Francisco Sá Carneiro', t: 'The square of the theatre', x: 246, z: 214, r: 32 },
   { n: 'Avenida Heliodoro Salgado', t: 'Shops, cafés and no cars', x: 392, z: 320, r: 60 },
   { n: 'Largo Afonso de Albuquerque', t: 'The highest point of the way', x: 400, z: 432, r: 20 },
   { n: 'Jardim da Correnteza', t: 'Black and white waves above the valley', x: 316, z: 532, r: 44 },
@@ -77,7 +77,10 @@ function surfaces({ I, gm, lock }) {
   const put = (x0, z0, x1, z1, m) => { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (lock[I(x, z)]) gm[I(x, z)] = M[m]; }, line = (x, z0, z1, m) => put(x, z0, x + 1, z1, m);
   // the avenue in front of the museum
   put(357, 122, 363, 219, 'COBBLE'); line(363, 122, 219, 'CURB'); put(377, 128, 382, 214, 'COBBLE'); line(376, 128, 214, 'CURB'); line(382, 128, 214, 'CURB'); put(376, 127, 383, 128, 'CURB'); put(376, 214, 383, 215, 'CURB');
-  put(396, 122, 402, 235, 'COBBLE'); line(395, 122, 235, 'CURB'); put(363, 218, 381, 219, 'CURB'); for (let z = 170; z < 182; z++) for (const x of [364, 366, 368, 370, 372, 374, 384, 386, 388, 390, 392, 394]) if (x !== 394) put(x, z, x + 1, z + 1, 'LINE');
+  put(396, 122, 402, 235, 'COBBLE'); line(395, 122, 235, 'CURB'); put(357, 218, 363, 219, 'CURB'); put(357, 230, 380, 231, 'CURB');
+  // the square of the theatre: bands of pale stone cross its cobbles
+  for (let z = 196; z < 224; z++) for (let x = 197; x < 296; x++) if (gm[I(x, z)] === M.COBBLE && lock[I(x, z)] === 1) { const a = (x + z * 1.6) % 26, b = (x - z * 1.6 + 520) % 26; if (a < 1.3 || b < 1.3 || z === 223) gm[I(x, z)] = M.CALC; }
+  put(276, 132, 277, 196, 'CURB'); put(289, 134, 290, 219, 'CURB'); for (let z = 170; z < 182; z++) for (const x of [364, 366, 368, 370, 372, 374, 384, 386, 388, 390, 392, 394]) if (x !== 394) put(x, z, x + 1, z + 1, 'LINE');
   // the square: an oval island, a pavement in front of the houses
   for (let z = 56; z < 104; z++) for (let x = 364; x < 394; x++) { const d = hypot((x + .5 - 379) / 11, (z + .5 - 80) / 22); if (d < 1) gm[I(x, z)] = d > .9 ? M.CURB : M.COBBLE; }
   for (const [a, b] of [[28, 50], [60, 108]]) { put(397, a, 402, b, 'COBBLE'); line(396, a, b, 'CURB'); }

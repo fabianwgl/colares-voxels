@@ -172,5 +172,50 @@ function museum(c, T) {
 
 export function* buildMarks(c, T) {
   vilaAlda(c, T); lastStop(c, T); yield [.41, 'Building the avenue']; museum(c, T); yield [.415, 'Building the avenue'];
-  for (const h of MARKS.slice(2)) T.body(h.x, h.z, h.x + h.w, h.z + h.d, h.y, h.y + h.fl * 12, M[h.wall] ?? E[h.wall]);
+  theatre(c, T);
+}
+
+// ---------- the theatre, Centro Cultural Olga Cadaval ----------
+// The old cinema: a pale yellow front with two gables that curl like waves, white pillars between them, the tall white house of the stage on the left, a porch of glass, and before it a gate of dark concrete. A bridge of glass leads over the passage to the museum.
+function theatre(c, T) {
+  const { x: x0, z: z0, y, w, d } = MARKS[2], x1 = x0 + w, z1 = z0 + d, Y = E.THEATRE, W = E.STUCCO, D = E.STUCCOD, G = E.GRAN3, f = c.fine, R = seeded(61), s = { R, frame: D, wall: Y, shut: 0 };
+  // [first x, last x, depth of the front, height]
+  const P = { stage: [x0, x0 + 26, z1 - 8, 27], west: [x0 + 26, x0 + 38, z1, 31], mid: [x0 + 38, x0 + 60, z1 - 3, 27], east: [x0 + 60, x0 + 72, z1, 31], side: [x0 + 72, x1, z1 - 1, 23] }, sides = {};
+  T.body(x0, z0, x1, z1 - 8, y, y + 23, Y); for (const [k, [a, b, z, h]] of Object.entries(P)) { T.body(a, z0 + 6, b, z, y, y + h, k === 'stage' ? W : Y); for (let q = z0 + 7; q < z - 1; q++) for (let p = a + 1; p < b - 1; p++) c.set(p, y + h - 1, q, G); }
+  T.body(x0 + 2, z0 + 8, x0 + 28, z1 - 14, y + 27, y + 43, W, 0); T.body(x0 + 2, z0 + 8, x0 + 44, z1 - 20, y + 27, y + 36, W, 0); // the house of the stage
+  // the bridge to the museum
+  c.box(x1, y + 11, 176, 290, y + 12, 182, W); c.box(x1, y + 12, 176, 290, y + 18, 182, M.GLASS); c.box(x1, y + 18, 176, 290, y + 19, 182, W);
+  // the porch and the gate of concrete
+  const px = x0 + 41, gx = x0 + 34, gz = z1 + 7; c.box(px, y, z1 - 3, px + 16, y + 9, z1 + 3, M.GLASS); for (const a of [gx, gx + 11]) for (const b of [gz, gz + 9]) c.box(a, y, b, a + 3, y + 15, b + 3, G); c.box(gx, y + 15, gz, gx + 14, y + 17, gz + 12, G);
+  T.late(() => {
+    for (const [k, [a, b, z, h]] of Object.entries(P)) sides[k] = T.wall('s', a, y, z0, b, z); const { stage: St, west, mid: C, east, side: Sd } = sides, top = (F, h, m = G) => { F.box(-1, h * 4 - 2, -2, F.L + 1, h * 4, 0, m); F.box(0, h * 4 - 9, -1, F.L, h * 4 - 8, 0, m); };
+    // the middle: windows between white pillars that end in a grey capital, the name above
+    C.box(0, 0, -1, C.L, 5, 0, G); for (let k = 0; k < 4; k++) for (const v of [12, 21]) windowAt(C, s, { u: 1 + k * 6 - (k > 1 ? 1 : 0), v: v - 1, w: 3, h: 4, lit: R() < .6 });
+    for (let k = 0; k < 3; k++) { const u = 18 + k * 23; C.box(u, 34, -2, u + 6, 92, 0, W); C.box(u + 2, 38, -2, u + 4, 88, -1, E.PALEBLUE ?? M.AZW); C.box(u - 1, 88, -3, u + 7, 96, 0, D); C.box(u + 1, 90, -4, u + 5, 95, -3, G); }
+    top(C, 27, D); words('OLGA CADAVAL', (a, b) => C.box(8 + a, 98 + b - 0, -1, 9 + a, 99 + b, 0, G));
+    // two gables: a frame of two flat pillars carries a hood that curls down at both ends
+    for (const F of [west, east]) {
+      F.box(0, 0, -1, F.L, 5, 0, G); for (const v of [5, 17, 24]) T.hole(F, 16, v * 4 - (v === 5 ? 4 : 0), 16, 18, { kind: 'flat', frame: v === 5 ? D : E.STUCCOD, fw: 2, bars: 20, deep: 3 });
+      for (const u of [6, 37]) { F.box(u, 30, -3, u + 5, 116, 0, W); F.box(u + 2, 34, -4, u + 3, 112, -3, D); F.box(u - 1, 28, -4, u + 6, 34, 0, D); }
+      F.box(22, 93, -2, 26, 112, 0, W); F.box(17, 97, -2, 31, 100, 0, W);
+      for (let u = -3; u < F.L + 3; u++) { const a = abs(u + .5 - F.L / 2), t = 118 + round(a < 12 ? 20 - a * a * .055 : a < 21 ? 12 - (a - 12) * .9 : 4 + (a - 21) * .5); F.box(u, 114, 0, u + 1, t, 10, a < 26 ? Y : W); F.box(u, t - (a < 21 ? 4 : 3), -4, u + 1, t + 1, 12, W); if (a < 21 && a > 3) F.box(u, t - 7, -2, u + 1, t - 5, 0, D); if (a < 5) F.box(u, t + 1, -4, u + 1, t + 4, 6, W); }
+    }
+    // the lower block on the right: a blind white window, two small ones above it
+    Sd.box(0, 0, -1, Sd.L, 5, 0, G); top(Sd, 23); Sd.box(12, 14, -1, 43, 62, 0, W); Sd.box(26, 14, -3, 29, 62, -1, W); Sd.box(10, 11, -3, 45, 14, 0, D); for (const u of [13, 30]) T.hole(Sd, u, 63, 12, 14, { kind: 'flat', frame: D, fw: 1, bars: 20 }); Sd.box(10, 78, -2, 45, 80, 0, D);
+    { const a = 46, b = 26; Sd.box(a, b, -1, a + 9, b + 8, 0, M.AZB); Sd.box(a + 1, b + 1, -1, a + 8, b + 7, 0, M.AZW); for (let u = 2; u < 7; u += 1) for (const v of [2, 4]) if (u !== 4) Sd.box(a + u, b + v, -1, a + u + 1, b + v + 1, 0, M.AZB); } // the plate with the name of the square
+    // the stage: slabs of pale stone, dark edges, a tall window over the side door, the programme on a grey cloth
+    const slabs = (F, h) => { for (let v = 7; v < h * 4; v += 8) for (let u = 0; u < F.L; u++) if (F.at(u, v, 0) === W) F.dot(u, v, 0, D); for (let v = 0; v < h * 4; v++) for (let u = (floor(v / 8) & 1) * 9; u < F.L; u += 18) if (F.at(u, v, 0) === W) F.dot(u, v, 0, D); };
+    slabs(St, 27); top(St, 27); St.box(8, 8, -1, 34, 100, 0, D); for (let v = 14; v < 94; v += 7) for (let u = 11; u < 32; u++) { const k = floor(v / 7) * 5 + (u > 21 ? 3 : 0); if (u !== 21 && (u - 11) % 10 < 8) St.dot(u, v, -1, (u - 11) % 10 < 2 ? [M.TEAL, M.PLUM, M.CLOTHB, M.OCHRE][k & 3] : R() < .75 ? G : D); } T.hole(St, 60, 1, 22, 26, { kind: 'flat', frame: D, bars: 27, deep: 4, bar: G }); T.hole(St, 64, 36, 14, 58, { kind: 'flat', frame: 0, bars: 14, deep: 3, bar: G }); St.box(58, 29, -10, 86, 31, 0, G); St.box(70, 31, -3, 72, 100, 0, G);
+    for (const [g, a, b, c0, d0, h0] of [['s', x0 + 2, z0 + 8, x0 + 28, z1 - 14, 43], ['e', x0 + 2, z0 + 8, x0 + 28, z1 - 14, 43], ['w', x0 + 2, z0 + 8, x0 + 28, z1 - 14, 43], ['n', x0 + 2, z0 + 8, x0 + 28, z1 - 14, 43], ['s', x0 + 2, z0 + 8, x0 + 44, z1 - 20, 36], ['e', x0 + 2, z0 + 8, x0 + 44, z1 - 20, 36]]) { const F = T.wall(g, a, y, b, c0, d0); slabs(F, h0); F.box(-1, h0 * 4 - 3, -2, F.L + 1, h0 * 4, 0, G); }
+    // the other sides
+    for (const [g, n] of [['n', 6], ['e', 4], ['w', 3]]) { const F = T.wall(g, x0, y, z0, x1, z1 - 8); F.box(0, 0, -1, F.L, 5, 0, G); F.box(-1, 90, -2, F.L + 1, 92, 0, G); F.box(0, 82, -1, F.L, 83, 0, G); for (let k = 0; k < n; k++) { const u = round((k + .5) * F.L / n) - 7; if (g === 'e' && k === 1) continue; for (const v of [10, 46]) T.hole(F, u, v, 14, 22, { kind: 'flat', frame: D, bars: 11, deep: 3 }); } }
+    { const F = T.wall('n', x0, y, z0, x1, z1 - 8), u = 150; F.box(u - 3, 0, -1, u + 27, 36, 0, D); T.hole(F, u, 1, 24, 32, { kind: 'flat', frame: 0, sill: 0, bars: 40, deep: 3, fill: M.DREDD, bar: M.DRED }); }
+    // the bridge: a floor and a roof of white metal, panes between thin posts
+    f.wipe(x1, y + 11, 176, 290, y + 19, 182); f.box(x1 * 4, (y + 11) * 4 + 1, 176 * 4, 290 * 4, (y + 12) * 4, 182 * 4, W); f.box(x1 * 4, (y + 18) * 4, 176 * 4 - 1, 290 * 4, (y + 18) * 4 + 2, 182 * 4 + 1, M.ZINC); for (const Z of [176 * 4, 182 * 4 - 1]) for (let X = x1 * 4; X < 290 * 4; X++) { const post = (X - x1 * 4) % 11 === 0; f.box(X, (y + 12) * 4, Z, X + 1, (y + 18) * 4, Z + 1, post ? W : M.GLASS); for (const v of [0, 9, 17, 23]) f.box(X, (y + 12) * 4 + v, Z, X + 1, (y + 12) * 4 + v + 1, Z + 1, W); }
+    // the porch: panes in white metal under a round roof
+    f.wipe(px, y, z1 - 3, px + 16, y + 9, z1 + 3); { const A = px * 4, B = A + 64, Z = (z1 + 3) * 4, V = y * 4; for (let X = A; X < B; X++) { const post = (X - A) % 16 < 1 || X === B - 1, bow = round(27 + 7 * sin((X - A) / 63 * PI)); f.box(X, V, Z - 1, X + 1, V + 27, Z, post ? W : M.GLASS); f.box(X, V, Z - 1, X + 1, V + 2, Z, W); f.box(X, V + 26, Z - 2, X + 1, V + 28, Z + 1, W); f.box(X, V + bow, (z1 - 3) * 4, X + 1, V + bow + 1, Z + 1, (X - A) % 8 === 0 ? W : M.GLASS); if (X > A + 2 && X < B - 3 && !post && (X - A & 31) < 14 && (X - A & 31) > 3) f.box(X, V + 6, Z - 3, X + 1, V + 22, Z - 2, [M.PLUM, M.TEAL][X - A >> 5 & 1]); } for (const X of [A, B - 1]) for (let Q = (z1 - 3) * 4; Q < Z; Q++) f.box(X, V, Q, X + 1, V + 27, Q + 1, (Q & 7) === 0 || Q === Z - 1 ? W : M.GLASS); f.box(A, V, (z1 - 3) * 4, B, V + 1, Z, M.STEP); f.box(A + 1, V + 1, (z1 - 3) * 4, B - 1, V + 26, (z1 - 3) * 4 + 1, M.GLASSLIT); }
+    // the gate: four slanting pillars of dark concrete, a frame on them, a pointed roof of metal in its middle
+    f.wipe(gx, y, gz, gx + 14, y + 17, gz + 12); for (const [a, i] of [[gx, 1], [gx + 11, -1]]) for (const [b, j] of [[gz, 1], [gz + 9, -1]]) for (let v = 0; v < 60; v++) { const t = v < 6 ? 0 : round((v - 6) * .045), A = a * 4 + (i > 0 ? 0 : t), B = b * 4 + (j > 0 ? 0 : t); f.box(A, y * 4 + v, B, A + 12 - t, y * 4 + v + 1, B + 12 - t, (v + a) % 13 === 0 ? M.SLATE : G); }
+    f.box(gx * 4, y * 4 + 60, gz * 4, (gx + 14) * 4, y * 4 + 66, (gz + 12) * 4, G); f.box((gx + 2) * 4, y * 4 + 60, (gz + 2) * 4, (gx + 12) * 4, y * 4 + 66, (gz + 10) * 4, 0); for (let k = 0; k < 13; k++) { const X = (gx + 2) * 4 + k, Z = (gz + 2) * 4 + k, A = (gx + 12) * 4 - k, B = (gz + 10) * 4 - k; for (const [a, b, A1, B1] of [[X, Z, A, Z + 1], [X, B - 1, A, B], [X, Z, X + 1, B], [A - 1, Z, A, B]]) f.box(a, y * 4 + 66 + k, b, A1, y * 4 + 67 + k, B1, k % 4 === 0 ? M.ZINC : M.GLASS); }
+  });
 }
