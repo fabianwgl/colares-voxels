@@ -20,6 +20,15 @@
 ### computer-unknown-controller-keep-or-start-again
 ![computer-unknown-controller-keep-or-start-again](computer-unknown-controller-keep-or-start-again.jpg)
 
+### held-trigger-b2-phone-controls
+![held-trigger-b2-phone-controls](held-trigger-b2-phone-controls.jpg)
+
+### held-trigger-b4-phone-bar
+![held-trigger-b4-phone-bar](held-trigger-b4-phone-bar.jpg)
+
+### held-trigger-b5-sideways-controls
+![held-trigger-b5-sideways-controls](held-trigger-b5-sideways-controls.jpg)
+
 ### phone-buttons-hidden-says-how-to-bring-them-back
 ![phone-buttons-hidden-says-how-to-bring-them-back](phone-buttons-hidden-says-how-to-bring-them-back.jpg)
 
@@ -49,6 +58,36 @@
 
 ### sideways-controls-page-with-new-version-buttons
 ![sideways-controls-page-with-new-version-buttons](sideways-controls-page-with-new-version-buttons.jpg)
+
+### tester-computer-all-set
+![tester-computer-all-set](tester-computer-all-set.jpg)
+
+### tester-computer-bar-while-walking
+![tester-computer-bar-while-walking](tester-computer-bar-while-walking.jpg)
+
+### tester-computer-controls-page
+![tester-computer-controls-page](tester-computer-controls-page.jpg)
+
+### tester-computer-question-1
+![tester-computer-question-1](tester-computer-question-1.jpg)
+
+### tester-computer-same-twice
+![tester-computer-same-twice](tester-computer-same-twice.jpg)
+
+### tester-computer-taught-controller-bar
+![tester-computer-taught-controller-bar](tester-computer-taught-controller-bar.jpg)
+
+### tester-phone-320-question-and-bar
+![tester-phone-320-question-and-bar](tester-phone-320-question-and-bar.jpg)
+
+### tester-phone-390-pad-and-bar
+![tester-phone-390-pad-and-bar](tester-phone-390-pad-and-bar.jpg)
+
+### tester-phone-390-question
+![tester-phone-390-question](tester-phone-390-question.jpg)
+
+### tester-phone-740-question
+![tester-phone-740-question](tester-phone-740-question.jpg)
 
 ### village-talking-to-Sr-Joaquim-with-controller
 ![village-talking-to-Sr-Joaquim-with-controller](village-talking-to-Sr-Joaquim-with-controller.jpg)
