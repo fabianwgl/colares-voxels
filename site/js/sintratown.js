@@ -91,6 +91,12 @@ function volta(c, T) {
 
 // ---------- where streets end ----------
 // Pillars with an iron gate, a locked wooden door in a wall, or a street that is being repaired. The voxels stop the player, the small ones are what is seen.
+// The lanes of the old town are paved from wall to wall: whatever free ground lies between a lane and the house next to it becomes part of the lane.
+const NARROW = ['Rua das Padarias', 'Arco do Terreirinho', 'Rua da Ferraria', 'Rua do Arco do Teixeira', 'Beco da Judiaria', 'Escadinhas Félix Nunes', 'Rua da Fonte da Pipa', 'Rua da Pendôa'];
+export function wallToWall(c) {
+  const { ROADS, curve, inb, I, lock, gm, gh, get, set, h2 } = c; for (const r of ROADS) if (NARROW.includes(r.n)) { const P = curve(r.p, .5); for (let k = 1; k < P.length; k++) { const [x, z] = P[k], [a, b] = P[k - 1], l = Math.hypot(x - a, z - b) || 1; for (const s of [-1, 1]) {
+    const gap = []; for (let d = r.r; d < r.r + 9; d += .5) { const X = Math.floor(x - (z - b) / l * s * d), Z = Math.floor(z + (x - a) / l * s * d); if (!inb(X, Z)) break; const i = I(X, Z); if (lock[i] === 7) { for (const [i, X, Z] of gap) { const y = Math.round(gh[i]); if (get(X, y, Z)) continue; gm[i] = h2(X * 3, Z * 5) > .8 ? M.COBBLED : M.COBBLE; set(X, y - 1, Z, gm[i]); lock[i] = 1; } break; } if (lock[i]) { if (gap.length) break; } else gap.push([i, X, Z]); } } } }
+}
 export const ENDS = [ // kind, middle x z, direction, half the width
   ['iron', 182, 633, 0, 7], ['iron', 254.5, 633, 0, 6], ['iron', 505, 201, PI / 2, 7], ['iron', 77, 6, 0, 7], ['iron', 240, 6, 0, 5], ['iron', 128.5, 6, 0, 8], // the edges of the map
   ['works', 154, 367, 0, 5], ['works', 212, 353, 0, 4.5], ['works', 97.5, 199, 0, 6], ['works', 348, 229, PI / 2, 4], ['iron', 384, 179, PI / 2, 4.5], // the valley and the park open later
