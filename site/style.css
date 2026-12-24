@@ -111,6 +111,7 @@ body.film #film { opacity: 1; visibility: visible; }
 #stick.run { border-color: var(--gold); }
 #jump { position: absolute; right: calc(20px + var(--r)); bottom: calc(26px + var(--b)); width: 76px; height: 76px; border-radius: 50%; display: none; place-items: center; color: var(--cobalt); background: rgba(248, 246, 240, .9); box-shadow: inset 0 0 0 3px rgba(248, 246, 240, 1), inset 0 0 0 5px rgba(31, 79, 163, .6), 0 4px 16px rgba(8, 26, 60, .3); touch-action: none; }
 /* a talk through the window: the edges close in, and a line shows how much time is left */
+.veil p { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font: 400 26px/1.3 "Yeseva One", Georgia, serif; color: var(--cobalt); opacity: 0; transition: opacity .5s; } .veil p.on { opacity: 1; }
 .dim { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.1s; box-shadow: inset 0 0 min(24vw, 260px) rgba(8, 20, 48, .62); } .dim.on { opacity: 1; transition-duration: .5s; }
 #say em, #talk::before { display: none; content: ''; position: absolute; left: 12px; right: 12px; height: 4px; border-radius: 2px; background: var(--cobalt); transform: scaleX(var(--left, 1)); transform-origin: left; } #say em { bottom: 5px; } #talk::before { top: 7px; height: 5px; }
 body.fast #say em, body.fast #talk::before { display: block; } body.fast #talk strong { margin-top: 5px; } body.fast #say { padding-bottom: 16px; transition: opacity .8s; } body.late #say { opacity: .72; } body.late #say em, body.late #talk::before { background: #c9402b; animation: hurry .7s ease-in-out infinite alternate; } @keyframes hurry { to { opacity: .45; } }
@@ -166,6 +167,7 @@ body.touch #stick.on { opacity: 1; }
   #hud { left: calc(8px + var(--l)); right: calc(8px + var(--r)); --h: 36px; top: calc(8px + var(--t)); gap: 6px; flex-wrap: wrap; }
   #hud nav { flex: 1 1 0; min-width: 0; gap: 4px; } #hud nav button, #hud #bBook { flex: 1 1 0; min-width: 0; max-width: 56px; padding: 0; } #hud #bSkip { flex: 0 0 auto; max-width: none; padding: 0 8px 0 11px; }
   #bookN:not(:empty) { position: absolute; top: -5px; right: -4px; min-width: 19px; padding: 0 4px; font-size: 12px; line-height: 19px; text-align: center; color: var(--ink); background: var(--gold); border-radius: 10px; }
+  body.ride #hud:has(#goal:not([hidden])) nav { flex-basis: 100%; } /* the counter is gone on the tram: without this the goal would squeeze into the row of the buttons */
   #goal { order: 3; max-width: none; flex: 1 0 100%; min-height: 30px; font-size: 13.5px; } #hud #dev { order: 4; min-width: 40px; height: auto; min-height: 30px; align-self: stretch; } #hud:has(#dev:not([hidden])) #goal { flex-basis: calc(100% - 46px); }
   #film::after { height: 25vh; } #film p { width: 90vw; bottom: 15vh; font-size: 18px; } #film button { bottom: calc(14px + var(--b)); }
   #hud #count { padding: 0 9px 0 5px; gap: 6px; } .mini { width: 30px; } #countText { word-spacing: -.18em; } #talk { padding: 12px; bottom: calc(10px + var(--b)); }

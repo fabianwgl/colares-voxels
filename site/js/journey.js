@@ -1,5 +1,5 @@
 // The ride to Sintra: loads the land along the line bit by bit, picks what can be seen from the tram, and leads through the chapter from boarding to arrival.
-import { landscape } from './scapework.js';
+import { landscape, BACK as BEHIND } from './scapework.js';
 import { mat, boxIn, frustum } from './gpu.js';
 import { Cabin, FLOOR, EYE } from './cabin.js';
 import { Riders, BENCH } from './riders.js';
@@ -32,7 +32,7 @@ export class Land {
   // Middle and size of every bin of things.
   box() { const { start, f, stride } = this.at; this.bins = []; for (let b = 0; b + 1 < start.length; b++) { if (start[b] === start[b + 1]) continue; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let k = start[b]; k < start[b + 1]; k++) { const o = k * stride, r = f[o + 6]; for (let q = 0; q < 3; q++) { lo[q] = min(lo[q], f[o + q] - r); hi[q] = max(hi[q], f[o + q] + r); } } this.bins.push({ a: start[b], b: start[b + 1], box: [...lo, ...hi], s: b * this.at.bin }); } }
   // Is everything there that can be seen near this point of the line?
-  ready(s) { if (this.state === 2 && !this.wait.length) return true; if (!this.at || !(abs(this.near - s) < 40)) return false; const { m } = this.at; for (const b of this.bins) if (b.s > s - 260 && b.s < s + 520) for (let k = b.a; k < b.b; k++) if (!this.models[m[k]]) return false; return true; }
+  ready(s) { if (this.state === 2 && !this.wait.length) return true; if (!this.at || !(abs(this.near - s) < 40)) return false; const { m } = this.at; for (const b of this.bins) if (b.s >= this.near - BEHIND && b.s < s + 520) for (let k = b.a; k < b.b; k++) if (!this.models[m[k]]) return false; return true; }
   // Collect everything within `reach` of `eye` and inside the planes `F`. Placed relative to `org`; `less` is the detail level for a sun map, always the same one, so that a shadow keeps its shape. `part` of [this, of so many] takes only some of it.
   collect(to, eye, F, reach, org, less, part, way) {
     const { f, m, stride } = this.at, used = to === this.out ? this.list : to === this.sun ? this.sunList : this.wideList; used.length = 0; const [ex, ey, ez] = eye, sun = less > 0, wx = way ? way[0] : 0, wz = way ? way[1] : 0;
@@ -76,10 +76,10 @@ const WINDOWS = [-9.8, -6.6, -3.3, 0, 3.3, 6.6, 9.8]; // the middle of the openi
 // Phases: 'door' the camera goes to the open door, 'load' white until the land is there, 'in' on the way, 'end' the last page is open.
 const BACK = [459.5, 83, 354.5, 1.2], EARS = [0, 1, 1.4, 2, 3, 4, 4.6, 5, 6, 7]; // where the player stands after the ride, and the sound of each stop as a place of ridesound.js
 export class Ride {
-  constructor(o) { Object.assign(this, o); this.phase = ''; this.riders = new Riders(o.track); this.street = new Street(o.track); this.seed ||= 1; this.slow = 1; this.left = 1; this.zoom = 0; this.snd2 = null; this.dim = document.createElement('div'); this.dim.className = 'dim'; document.getElementById('view').after(this.dim); this.btn = document.getElementById('bSkip'); } // g, S, cam, land, snd, story, veil, calm, move, mode, keep, track
+  constructor(o) { Object.assign(this, o); this.phase = ''; this.riders = new Riders(o.track); this.street = new Street(o.track); this.seed ||= 1; this.slow = 1; this.left = 1; this.zoom = 0; this.snd2 = null; this.dim = document.createElement('div'); this.dim.className = 'dim'; document.getElementById('view').after(this.dim); this.btn = document.getElementById('bSkip'); this.wait = document.createElement('p'); this.wait.textContent = 'Laying the rails to Sintra'; this.veil.classList.add('veil'); this.veil.append(this.wait); } // g, S, cam, land, snd, story, veil, calm, move, mode, keep, track
   get tram() { return this.g.actors.tram; }
   get last() { const l = this.tram.k.stops; return l[l.length - 1]; }
-  white(v) { this.veil.style.opacity = v; }
+  white(v) { this.veil.style.opacity = v; if (!v) this.wait.classList.remove('on'); }
   begin() { const T = this.tram; this.S.rideT = 0; this.g.ride = true; T.rider = true; T.leave(); T.t = 7; T.hold = true; T.done = false; this.S.car = new Cabin(); this.team = cast(this.seed, T.k.stops); this.riders.reset(T.s, this.team.riders); this.slow = this.left = 1; this.zoom = 0; this.t = 0; this.told = false; this.quick = false; this.name = ''; this.land.aim(T.s); this.mode('ride'); }
   // Getting on: the camera comes to the door, everything turns white for a moment, and we are inside.
   // `quick` goes straight to Sintra: through the same door, but out at the other end of the line.
@@ -96,7 +96,7 @@ export class Ride {
   enter() { this.phase = 'in'; this.t = 0; this.street.fill(this.team, this.land.at?.stands || []); this.cam.fly = null; this.S.land = true; this.tram.hold = false; this.g.riders = this.riders; this.g.street = this.street; this.snd2 = new RideSound(this.snd); if (this.tram.done) this.snd2.bell(); this.white(0); this.story.goalKey = null; this.story.goal(); this.keep(); }
   // Back to the village, from the last page or on request.
   leave() { if (this.phase === 'out') return; this.phase = 'out'; this.t = 0; this.white(1); this.snd2?.stop(); this.snd2 = null; }
-  quit() { this.slow = 1; this.dim.classList.remove('on'); this.snd2?.stop(); this.snd2 = null; this.phase = ''; this.S.land = false; this.S.over = false; this.g.ride = false; this.g.riders = this.g.street = null; this.S.kept = 0; }
+  quit() { this.slow = 1; this.wait.classList.remove('on'); this.dim.classList.remove('on'); this.snd2?.stop(); this.snd2 = null; this.phase = ''; this.S.land = false; this.S.over = false; this.g.ride = false; this.g.riders = this.g.street = null; this.S.kept = 0; }
   pose(asp) {
     const T = this.tram; if (this.phase !== 'door') return this.S.car.pose(T.root(), (asp < 1 ? 1.32 : 1.12) * (1 - .2 * this.zoom)); const [x, y, z] = T.door(), c = Math.cos(T.yaw), s = Math.sin(T.yaw), eye = [x - c * 5.5, y + FLOOR + EYE - .6, z + s * 5.5], d = [T.x + s * 8.6 - eye[0], T.y + FLOOR + 3.6 - eye[1], T.z + c * 8.6 - eye[2]], l = hypot(...d), dir = d.map(v => v / l); return { eye, dir, yaw: Math.atan2(dir[0], -dir[2]), pitch: Math.asin(dir[1]), fy: 1, near: .2 };
   }
@@ -115,7 +115,7 @@ export class Ride {
     const T = this.tram, c = this.S.car, R = this.riders, F = this.phase; this.t += dt; this.btn.hidden = F !== 'in' || T.done;
     if (F === 'door') { T.hold = true; const t = this.calm ? 1.9 : 0; if (this.t > 1.62 - t) this.white(1); if (this.t > 1.95 - t && this.t > .35) { this.t = 0; this.cam.fly = null; this.phase = 'load'; if (this.quick) this.jump(); } }
     else if (F === 'skip') { if (this.t > .34) this.jump(); }
-    else if (F === 'load') { T.hold = true; if (this.land.ready(T.s) && this.t > .1 || this.t > 25) this.enter(); }
+    else if (F === 'load') { T.hold = true; if (this.t > .8) this.wait.classList.add('on'); /* a slow machine still builds the land: say so */ if (this.land.ready(T.s) && this.t > .1 || this.t > 25) this.enter(); }
     else if (F === 'out') { if (this.t > .34) { this.quit(); this.g.actors.newTram(); this.move(...BACK); this.mode('play'); this.cam.close(2); this.story.goalKey = null; this.story.goal(); this.keep(); setTimeout(() => this.white(0), 160); } return; }
     if (this.phase === 'in' || this.phase === 'end') {
       const talk = this.story.view && this.story.who?.st ? this.story.who : null, out = talk?.out ? talk : null, who = out ? null : talk; let goal = 1;
@@ -123,9 +123,11 @@ export class Ride {
       if (out) {
         if (out !== this.outer) { this.outer = out; this.pane = WINDOWS.reduce((a, b) => abs(b - c.z) < abs(a - c.z) ? b : a); this.talkT = 0; this.rung = false; this.left = 1; this.loose = 0; this.way = 1e9; } this.talkT += dt; const way = this.way = min(this.way, max(0, out.along - CHAT.level)), rest = min(CHAT.time - this.talkT, T.v > .1 ? (out.along - way - CHAT.end) / CHAT.roll : 99); this.left = min(this.left, clamp(rest / CHAT.time * 1.12, 0, 1)); out.late = this.left < CHAT.hurry; if (out.late && !this.rung) { this.rung = true; this.snd2?.bell(2); out.wave = 9; }
         goal = clamp((CHAT.roll + way * CHAT.close) / max(.1, T.v), CHAT.least, way > 1 ? 1 : CHAT.most); { const r = (3.2 - CHAT.lean) / max(2, abs(out.side) - CHAT.lean); c.reach = [Math.sign(out.side) * CHAT.lean, clamp((this.pane - (out.along + c.z) * r) / (1 - r), max(-10.6, c.z - 3.6), min(10.6, c.z + 3.6))]; } if (raw.look[0] || raw.look[1]) this.loose = 1.4; else this.loose -= dt; const [hx, hy, hz] = this.street.head(out), [sx, sy] = this.beside(1.12), ex = c.x + c.lean, ez = out.along - c.leanZ, d = max(2, hypot(out.side - ex, ez)); if (this.loose <= 0) c.aim = [Math.atan2(out.side - ex, ez) + sx, clamp(Math.atan2(hy - 1.6 - T.y - FLOOR - EYE + c.low * .85, d) - sy, -1, .5)]; if (this.left <= 0) this.story.close();
-      } else { this.outer = null; const b = talk ? null : this.street.byeing; if (b?.bye > CHAT.wave && c.reach && !raw.m) goal = clamp(CHAT.roll / max(.1, T.v), CHAT.most, 1); else c.reach = null; }
+      } else { this.outer = null; const b = talk ? null : this.street.byeing; if (b?.bye > CHAT.wave && c.reach && !raw.m) goal = clamp(CHAT.roll / max(.1, T.v), CHAT.most, 1); else c.reach = who ? c.reach : null; }
       this.slow += (goal - this.slow) * (1 - Math.exp(-(goal < this.slow ? CHAT.down : CHAT.up) * dt)); if (goal === 1 && this.slow > .995) this.slow = 1; this.zoom += ((out && !this.calm ? 1 : 0) - this.zoom) * (1 - Math.exp(-3 * dt)); this.dim.classList.toggle('on', !!out); const wd = dt * this.slow;
-      if (who && who !== this.faced) { const h = R.head(who, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]); c.aim = [Math.atan2(who.x - c.x, who.z - c.z), clamp((h[1] - 1.1 - FLOOR - EYE + c.low * .85) / max(1.2, hypot(who.x - c.x, who.z - c.z)), -.7, .3)]; } this.faced = who;
+      // a talk on board: the head goes to where the face is free, and the face stays in the part of the screen that the answers leave free, until the player looks around
+      if (who) { if (who !== this.faced) { c.reach = R.view(who, c); this.free = false; } if (raw.look[0] || raw.look[1]) this.free = true; if (!this.free) { const h = R.head(who, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]), dx = who.x - c.x - c.lean, dz = who.z - c.z - c.leanZ, [sx, sy] = this.beside(innerWidth < innerHeight ? 1.32 : 1.12); c.aim = [Math.atan2(dx, dz) + sx, clamp(Math.atan2(h[1] - R.chin(who) - FLOOR - EYE + c.low * .85, max(1.2, hypot(dx, dz))) - sy, -1, .5)]; } } this.faced = who;
+      if (talk) this.bowed = true; else if (this.bowed && !this.street.byeing) { this.bowed = false; if (!raw.look[1]) c.aim = [c.look, -.04]; } // and up again afterwards
       const v = T.v * .3, still = { x: 0, z: 0, m: 0, look: raw.look }; c.update(dt, open ? { ...still, look: [0, 0] } : talk ? still : raw, [[1.6, 10.3, .9], ...R.folk]);
       R.update(wd, T, c, this.S.day, who, this.g.actors.ev); this.street.update(wd, dt, T, c, this.S.day, out, this.g.actors.ev); if (!this.told && this.t > 22) { this.told = true; this.story.goal(); }
       let k = 1; const st = T.k.stops; while (k < st.length - 1 && st[k].s < T.s) k++; const u = clamp((T.s - st[k - 1].s) / (st[k].s - st[k - 1].s), 0, 1), at = T.at && T.at !== st[0] ? T.at.name : ''; if (at && at !== this.name) { this.name = at; toast(at, '', 4200); }
