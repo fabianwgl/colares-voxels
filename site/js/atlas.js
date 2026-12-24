@@ -29,7 +29,7 @@ export const START = 'sintra'; // where the chapter begins, at the `at` of that 
 const town = (name, ...at) => ({ in: 'sintra', gate: ENDS.find(e => e[5] === name).slice(1, 5), at });
 export const PASSAGES = {
   station: [town('station', 128.5, 67, 24, 0), { in: 'estefania', far: 130, ...est.STATION }], // the street in front of the railway station, to Estefânia
-  saldanha: [town('saldanha', 488, 125, 212, -2), { in: 'castle', ...castle.SALDANHA }], // Rua Marechal Saldanha, uphill to the castle
+  saldanha: [town('saldanha', 488, 125, 212, -.9), { in: 'castle', ...castle.SALDANHA }], // Rua Marechal Saldanha, uphill to the castle
   pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'hill', ...hill.ENDS.side }], // Rua Consiglieri Pedroso, to Regaleira
 };
 // The passages somebody may use: a developer all of them, everybody else those between two places that are open.
