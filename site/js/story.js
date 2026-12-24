@@ -5,6 +5,8 @@ import { STOP } from './tram.js';
 
 const { hypot, min, floor, random } = Math, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 // 0 lost, 1 heard of the elétrico, 2 knows it is a tram, 3 heard "escola", 4 knows it is the school, 5 the tram man asks, 6 has a ticket, 7 on the tram
+// How wide a text is, to let a long meaning reach over the gaps beside a short word.
+let pen; const width = (t, px) => { pen ??= document.createElement('canvas').getContext('2d'); pen.font = `600 ${px}px ${getComputedStyle(document.body).fontFamily}`; return pen.measureText(t).width; };
 export class Story {
   constructor({ g, S, snd, keep, save, board, touch, trip }) {
     Object.assign(this, { g, S, snd, keep, board, touch, trip }); const s = save || {}; this.step = s.step | 0; this.seen = !!s.seen; this.known = new Set((s.known || []).filter(k => WORDS[k])); this.heard = new Set((s.heard || []).filter(k => WORDS[k])); if (this.step === 4 || this.step === 5) this.step = this.known.has('escola') ? 4 : this.known.has('elétrico') ? (this.heard.has('escola') ? 3 : 2) : +this.heard.has('elétrico'); /* older versions skipped steps */ this.back = this.step; this.view = null; this.who = null; this.quiet = 0; this.th = null; this.peek = null; this.goalKey = ''; this.actKey = ''; this.sayKey = '';
@@ -17,7 +19,7 @@ export class Story {
   learned() { const l = [...this.known]; return l[random() * l.length | 0]; }
 
   // ---------- text with words that open up as they are learned ----------
-  text(box, line) { box.replaceChildren(); for (const [t, k] of parse(line)) { if (!k) box.append(t); else if (this.known.has(k)) { const r = el('ruby', 'w on', t); r.append(el('rt', '', WORDS[k][1])); box.append(r); } else box.append(el('i', 'w', t)); } return box; }
+  text(box, line) { box.replaceChildren(); const l = parse(line), on = i => l[i] && this.known.has(l[i][1]), close = (i, d) => on(i + d) || (l[i + d]?.[0].length < 3 && on(i + 2 * d)); for (const [i, [t, k]] of l.entries()) { if (!k) box.append(t); else if (this.known.has(k)) { const r = el('ruby', 'w on', t), m = WORDS[k][1], e = Math.min(9, (width(m, 12) - width(t, 17)) / 2 - 2); r.append(el('rt', '', m)); if (e > 0) { if (!close(i, -1)) r.style.marginLeft = -e + 'px'; if (!close(i, 1)) r.style.marginRight = -e + 'px'; } box.append(r); } else box.append(el('i', 'w', t)); } return box; }
   speech(f) { // fills the bubble, returns a key that changes with its content
     const L = now(f.saying || f.say[f.line], this.S.day), key = `${f.i}:${L.word || L}:${this.known.size}`; if (key === this.sayKey) return; this.sayKey = key; const [b, s] = $('say').children;
     if (L.word) { b.textContent = WORDS[L.word][0]; s.textContent = WORDS[L.word][1]; if (WORDS[L.word][2]) s.append(el('small', '', WORDS[L.word][2])); $('say').classList.add('teach'); return; } $('say').classList.remove('teach'); this.text(b, L); const ks = parse(L).map(q => q[1]).filter(Boolean); for (const k of ks) if (!this.heard.has(k)) { this.heard.add(k); this.keep(); } s.textContent = '';

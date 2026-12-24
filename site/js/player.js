@@ -39,10 +39,13 @@ export class Player {
   move(a, d) {
     const p = this.p, o = p[a]; p[a] += d; if (!this.hit(p[0], p[1], p[2])) return true;
     if (this.ground || this.coy > 0 || this.water) for (const u of this.water ? [1.001, 2.001, 3.001] : [1.001]) if (!this.hit(p[0], p[1] + u, p[2])) { p[1] += u; return true; }
+    if (!this.water && (this.ground || this.coy > 0) && this.stair(Math.floor(p[1]) + 2) && !this.hit(p[0], p[1] + 2.001, p[2])) { p[1] += 2.001; return true; }
     // Out of the water over an edge: push against it for a moment and climb, up to 2.6 voxels above the surface.
     if (this.wet > 0) { this.leaned = true; if (this.lean > 14) for (let y = Math.floor(p[1]) + 1.001; y <= this.wet + 2.6; y++) if (!this.hit(p[0], y, p[2])) { p[1] = y; this.v[1] = 0; this.lean = 0; return true; } }
     p[a] = o; this.v[a] = 0; return false;
   }
+  // Steep stairs have steps of two voxels, and so have some corners where streets meet. Only the ground of a street or stair counts, so nobody walks up walls, roofs or rock.
+  stair(top) { const { W, lock, gh } = this.w, [x, y, z] = this.p, r = this.r; let any = false; if (!lock) return false; for (let k = Math.floor(z - r); k <= Math.floor(z + r); k++) for (let i = Math.floor(x - r); i <= Math.floor(x + r); i++) if (SOLID[this.cell(i, top - 1, k)]) { const c = k * W + i; if ((lock[c] !== 3 && lock[c] !== 2) || gh[c] !== top) return false; any = true; } return any; }
   // Boats at sea drift and turn, so they are no voxels: whoever touches a hull is put back beside it, on the nearest free side.
   hulls() {
     const p = this.p; for (const o of this.w.boats) { const a = Math.cos(o.yaw), b = Math.sin(o.yaw), dx = p[0] - o.px, dz = p[2] - o.z, u = dx * a - dz * b, w = dx * b + dz * a, X = 3.4 + this.r, Z = 8.6 + this.r; if (Math.abs(u) >= X || Math.abs(w) >= Z) continue;
@@ -60,6 +63,7 @@ export class Player {
     const oy = p[1]; p[1] += v[1] * dt; this.ground = false;
     if (this.hit(p[0], p[1], p[2])) { if (v[1] <= 0) { p[1] = Math.floor(p[1]) + 1; if (this.hit(p[0], p[1], p[2])) p[1] = oy; if (!was && v[1] < -14) this.landed = Math.min(1, -v[1] / 50); this.ground = true; this.jumped = false; } else p[1] = oy; v[1] = 0; }
     else if (was && !this.jumped && v[1] <= 0 && this.hit(p[0], p[1] - 1.05, p[2])) { p[1] = Math.floor(p[1] - 1.05) + 1; if (this.hit(p[0], p[1], p[2])) p[1] = oy; else { this.ground = true; v[1] = 0; } }
+    else if (was && !this.jumped && v[1] <= 0 && this.w.lock?.[(p[2] | 0) * this.w.W + (p[0] | 0)] === 3 && this.hit(p[0], p[1] - 2.05, p[2])) { p[1] = Math.floor(p[1] - 2.05) + 1; if (this.hit(p[0], p[1], p[2])) p[1] = oy; else { this.ground = true; v[1] = 0; } } // and down the same steps without falling
     this.air = this.ground || this.water ? 0 : this.air + dt; 
     if (this.ground && !depth) { this.safeT += dt; if (this.safeT > .4) { this.safeT = 0; this.safe = [...p]; } }
   }

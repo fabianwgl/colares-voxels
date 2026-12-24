@@ -29,3 +29,15 @@ Added 2026-12-23.
 
 - **First chapter, being built now:** find the old tram from Azenhas do Mar to Sintra.
 - **Later:** the rest of the way, from Sintra to Lisbon.
+
+## 3. Weather that changes on the way to Sintra
+
+Added 2026-12-23.
+
+**The idea:** on the side of Azenhas do Mar, on the way to Sintra, there is a sort of mist: slightly foggy, but sunny. On the other side of Sintra the weather is different. It changes on the way, because Sintra has its own microclimate.
+
+**To decide when we start:**
+
+- Where along the line the weather changes, and how quickly.
+- What the weather on the Sintra side is: thicker fog, low cloud, drizzle, or clear.
+- Whether it is always like this or differs from ride to ride, and what it does at sunset and at night.

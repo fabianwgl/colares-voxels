@@ -203,9 +203,18 @@ export function buildLandmarks(c) {
   const poles = [[[196, 292], [232, 252], [280, 248], [322, 212], [356, 192], [410, 194], [440, 210], [462, 250], [480, 290], [474, 330], [430, 330], [388, 318], [352, 314]], [[410, 194], [431, 150], [424, 100], [404, 40], [402, 4]], [[430, 330], [438, 384], [434, 424], [440, 470], [424, 530], [380, 562], [323, 577], [274, 602]]];
   const tops = new Map(); for (const line of poles) { const pts = []; for (const [x, z] of line) { const k = x + ',' + z; if (!tops.has(k)) { const y = topOf(x, z); col(x, z, y, y + 26, M.WOODD); for (let a = -2; a <= 2; a++) set(x + a, y + 24, z, M.WOODD); tops.set(k, [x + .5, y + 25, z + .5]); lock[I(x, z)] = 7; } pts.push(tops.get(k)); } for (let i = 0; i < pts.length - 1; i++) props.push({ t: 'wire', a: pts[i], b: pts[i + 1] }); }
   for (const [x, z, r, cc] of [[384, 334, 1.75, 'CLOTHW'], [402, 338, 1.9, 'CLOTHB'], [356, 317, 1.6, 'CLOTHR'], [451, 329, 2.49, 'CLOTHY'], [404, 200, 1.9, 'CLOTHW'], [420, 96, .2, 'CLOTHR']]) P('car', x, topOf(x, z), z, r, { c: cc });
-  for (const [x, z] of [[212, 320], [230, 320], [236, 320], [262, 320], [280, 320], [299, 320], [320, 320], [208, 347], [222, 347], [170, 332], [186, 330], [262, 352], [296, 352], [248, 235], [272, 235], [344, 204], [381, 172], [394, 172], [404, 323], [428, 323]]) { const y = topOf(x, z); if (y < 150) P('pot', x + .5, y, z + .5, R() * 6, { k: R() * 3 | 0 }); }
+  for (const [x, z] of [[212, 320], [230, 320], [236, 320], [262, 320], [280, 320], [299, 320], [320, 320], [208, 347], [222, 347], [170, 332], [186, 330], [262, 350], [296, 352], [248, 235], [272, 235], [344, 204], [381, 172], [394, 172], [404, 323], [428, 323]]) { const y = topOf(x, z); if (y < 150) P('pot', x + .5, y, z + .5, R() * 6, { k: R() * 3 | 0 }); }
   P('table', 246, 79, 321, 0); P('parasol', 246, 79, 321, 0, { c: 'CLOTHW' }); P('table', 292, 79, 321, 0); P('laundry', 212, 74, 349, 0, { n: 12 }); P('laundry', 300, 77.5, 345, 0, { n: 10 }); P('laundry', 316, 107, 240, 1.57, { n: 9 });
   // Beach
   for (const [x, z, r, cc] of [[222, 490, .3, 'CLOTHR'], [232, 506, -.2, 'CLOTHB'], [216, 520, .5, 'CLOTHY'], [210, 548, .1, 'CLOTHW']]) { const y = topOf(x, z); P('parasol', x, y, z, 0, { c: cc }); P('towel', x + 5, y, z + 1, r, { c: cc }); }
-  P('boat', 242, topOf(242, 486), 486, 2.2, { c: 'CLOTHB' }); P('board', 236, topOf(236, 478), 478, .2); P('board', 239, topOf(239, 478), 478, .1, { c: 'CLOTHY' });
+  P('boat', 242, topOf(242, 486), 486, 2.2, { c: 'CLOTHB' }); P('board', 236, topOf(236, 473), 473, .2); P('board', 238, topOf(238, 483), 483, .1, { c: 'CLOTHY' });
+}
+
+// Last of all, when every wall and rock stands: small repairs, so nothing that is built by chance moves.
+export function mend(c) {
+  const { I, H, W, vox, fine, get, gh, gm, h2, lock } = c, put = (x, y, z, m) => { vox[I(x, z) * H + y] = m; const k = fine.at(x, y, z); if (k >= 0) fine.blk[k] = 0; };
+  // The beach stairs come out between the rocks: a cleft, narrow at the sand and wider above.
+  for (let z = 470; z < 488; z++) for (let x = 236; x < 247; x++) { const i = I(x, z), a = Math.abs(z + .5 - 479); if (vox[i * H + 17] === M.STEP || gh[i] < 18) continue; for (let y = 18; y < 40; y++) if (a < 2.3 + (y - 18) * .22 + h2(x * 3 + (y >> 1), z) * .9) put(x, y, z, 0); if (!get(x, 18, z) && a < 2.6) { for (let y = 14; y < 18; y++) put(x, y, z, M.SAND); gh[i] = 18; gm[i] = M.SAND; } }
+  // The slit around the row of houses below the terrace lane is closed. It was two voxels wide, and whoever got in was out of sight under the roofs.
+  for (let z = 332; z < 351; z++) for (let x = 297; x < 322; x++) { const i = I(x, z); if ((z > 333 && x > 298 && x < 320) || gh[i] > 60) continue; const e = x === 321 ? Math.max(76, gh[I(322, z)] + 3) : 76; for (let y = 56; y < e; y++) put(x, y, z, y < e - 1 || x === 321 ? M.WHITE : M.TERRA); gh[i] = e; gm[i] = M.TERRA; lock[i] = 7; }
 }
