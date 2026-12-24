@@ -15,7 +15,7 @@ struct Frame {
   glow: vec4f,   // colour around the sun, star amount
   ply: vec4f,    // player chest, see-through on or off
   res: vec4f,    // width, height, bounce light ready 0-1, quality 0-2
-  sea: array<vec4f, 8>, // ring origin x z, cell size, unused
+  sea: array<vec4f, 8>, // ring origin x z, cell size; w of the first one: soft light from everywhere, for the narrow lanes of Sintra
   rvp: mat4x4f, lm: mat4x4f, // the view for things placed relative to org, and the sun map of the tram ride
   org: vec4f,    // origin of moving things: the eye during the ride, else zero. w: riding or not
   car: array<vec4f, 3>, // from there to the inside of the tram: x across, y up, z along
@@ -74,7 +74,7 @@ const AXES = array<vec3f, 6>(vec3f(1, 0, 0), vec3f(-1, 0, 0), vec3f(0, 1, 0), ve
 ` + NOISE + SKY + /* wgsl */`
 fn giDir(p: vec3f, k: u32) -> vec4f { if (any(p < vec3f(-3.0)) || any(p > G * 4.0 + 3.0)) { return vec4f(0.0); } let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0); }
 fn hemi(n: vec3f) -> vec3f { return mix(f.gnd.rgb * 1.2, mix(f.hor.rgb, f.zen.rgb, 0.55), n.y * 0.5 + 0.5); }
-fn unpackGi(s: vec4f, n: vec3f) -> vec3f  { let c = s.rgb / max(s.a, 0.02); return mix(hemi(n) * 0.75, c * c * GMAX, clamp(s.a * 5.0, 0.0, 1.0) * f.res.z); }
+fn unpackGi(s: vec4f, n: vec3f) -> vec3f  { let c = s.rgb / max(s.a, 0.02); return mix(hemi(n) * 0.75, c * c * GMAX, clamp(s.a * 5.0, 0.0, 1.0) * f.res.z) + hemi(n) * f.sea[0].w; }
 fn ambient(p: vec3f, n: vec3f) -> vec3f { // smooth normals blend three directions
   let w = n * n; let q = p + n * 1.6;
   return unpackGi(giDir(q, select(1u, 0u, n.x > 0.0)) * w.x + giDir(q, select(3u, 2u, n.y > 0.0)) * w.y + giDir(q, select(5u, 4u, n.z > 0.0)) * w.z, n);

@@ -13,7 +13,7 @@ export const RULES = { light: 720, grace: 150, late: 'leaves' };
 export const LATE = .5; // from here on people speak of the evening
 export const CARD = { eye: [262, 158, 236], yaw: 2.93, pitch: -.24 }; // the picture behind the title: over the valley to the palace
 const DUSK = mixTime(TIMES.afternoon, TIMES.sunset, .75), GOLD = mixTime(TIMES.afternoon, TIMES.sunset, .4), HIGH = { ...TIMES.afternoon, sunDir: [-.35, .71, .61] };
-const STEPS = [HIGH, TIMES.afternoon, GOLD, DUSK, TIMES.sunset], HOURS = [17, 18.25, 19, 19.5, 20]; // the clock on the tower tells the same time as the light
+const STEPS = [[HIGH, .3, 1.08], [TIMES.afternoon, .3, 1.1], [GOLD, .33, 1.2], [DUSK, .35, 1.32], [TIMES.sunset, .36, 1.42]].map(([t, fill, e]) => ({ ...t, fill, exposure: t.exposure * e, zen: t.zen.map((v, i) => v * [1, 1.06, 1.12][i]) })), HOURS = [17, 18.25, 19, 19.5, 20]; // the clock on the tower tells the same time as the light
 const EASEL = [269.5, 107, 402.5], POT = [369, 86, 236], CONES = [[44, 318], [58, 327]], WARM = 240; // Helena's easel, the basin of the fountain, the two towers of the kitchen, how long pastry stays warm
 
 // The day here never jumps: its light is a function of how much of the time is gone.
@@ -38,7 +38,7 @@ export class Town {
   miss() { this.stop(); this.end = 'missed'; this.t = 0; this.train.leave(); this.whistle(); }
   whistle() { const s = this.snd; if (s.ctx && s.on) { s.tone(620, .5, .1, 'square'); s.tone(466, .8, .1, 'square', .1); } }
   // The camera on the platform while the train takes the player away.
-  view(asp) { const z = TRACK.z[0] + 8, eye = [181.5, 74.5, z + 46], at = [193, 73.5, z - 24 - min(18, this.train.off * .12)], d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 }; }
+  view(asp) { const z = TRACK.z[0] + 8, eye = [187, 74.5, z + 46], at = [193, 73.5, z - 24 - min(18, this.train.off * .12)], d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 }; }
   page(title, text, b1, f1, b2, f2) { let f = f1; sheet(title, b => { for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f()); }
   shelf() { const l = el('ul', 'kept'); for (const k of this.kept) { const i = el('li'); i.append(el('i', `k-${k}`), el('span', '', QUESTS[k].keep)); l.append(i); } return l; }
   words() { const n = this.story.known.size; return `${n} ${n === 1 ? 'word' : 'words'}`; }
