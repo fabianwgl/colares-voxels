@@ -56,18 +56,18 @@ export const WAYS = [
 // Where one can go no further, for a reason that is seen: kind, middle x z, direction, half the width. The tram opens those that lie on its rails.
 const Q = Math.PI / 2;
 export const ENDS = [
-  ['works', 213, 32.5, Q, 15], ['works', 402, 9, .28, 7.5], ['van', 462, 53, Q, 5], ['works', 468, 113, Q, 5], ['van', 474, 240, Q, 6], ['works', 474, 440, Q, 5.4], ['works', 262.5, 508, Q, 4], ['iron', 198, 124, Q, 6.4], ['iron', 283, 212.5, 0, 6.6],
+  ['works', 213, 31, Q, 19.5], ['works', 402, 9, .28, 7.5], ['van', 461.6, 53, Q, 5], ['works', 468, 113, Q, 5], ['van', 474, 240, Q, 6], ['works', 474, 440, Q, 5.4], ['works', 262.5, 508, Q, 4], ['iron', 405.5, 303.5, Q, 3], ['iron', 198, 124, Q, 6.4], ['iron', 283, 212.5, 0, 6.6],
 ];
 // Walls that close what lies between the houses: kind, points, height above the ground beside it.
 export const WALLS = [
   { k: 'stone', h: 6, along: 'Avenida Nunes de Carvalho', off: -9, x: [210, 312] }, { k: 'stone', h: 6, along: 'Eléctrico de Sintra', off: 5.4, x: [209, 313] }, // both sides of the way of the tram
-  { k: 'stone', h: 6, p: [[312, 31], [312, 8], [396, 7]] }, { k: 'stone', h: 6, p: [[409, 10], [404, 28]] }, { k: 'stone', h: 6, p: [[403, 85], [403, 89]] },
-  { k: 'stone', h: 6, p: [[427, 50], [466, 47]] }, { k: 'stone', h: 6, p: [[427, 60], [466, 59]] }, { k: 'stone', h: 6, p: [[427, 107], [472, 108]] }, { k: 'stone', h: 6, p: [[425, 118], [472, 119]] },
-  { k: 'stone', h: 6, p: [[428, 234], [478, 233]] }, { k: 'stone', h: 6, p: [[438, 248], [478, 247]] }, { k: 'stone', h: 6, p: [[438, 417], [443, 417], [443, 435], [478, 434]] }, { k: 'stone', h: 6, p: [[427, 447], [478, 446]] },
+  { k: 'stone', h: 6, p: [[312, 31], [312, 8], [396, 7]] }, { k: 'stone', h: 8, p: [[409, 10], [404, 28]] }, { k: 'stone', h: 8, p: [[403, 85], [403, 89]] },
+  { k: 'stone', h: 8, p: [[427, 50], [472, 46]] }, { k: 'stone', h: 8, p: [[427, 60], [472, 58]] }, { k: 'stone', h: 8, p: [[427, 107], [472, 108]] }, { k: 'stone', h: 8, p: [[425, 118], [472, 119]] },
+  { k: 'stone', h: 8, p: [[428, 234], [478, 233]] }, { k: 'stone', h: 8, p: [[438, 248], [478, 247]] }, { k: 'stone', h: 8, p: [[438, 417], [443, 417], [443, 435], [478, 434]] }, { k: 'stone', h: 8, p: [[427, 447], [478, 446]] },
   { k: 'stone', h: 7, p: [[404, 480], [404, 495]] }, { k: 'white', h: 7, p: [[404, 495], [404, 625]] },
-  { k: 'stone', h: 6, p: [[313, 69], [316, 70], [316, 87]], gate: 78 }, { k: 'stone', h: 6, p: [[197, 116], [264, 116]] }, { k: 'stone', h: 6, p: [[198, 116], [198, 142]] }, { k: 'stone', h: 7, p: [[347, 218], [347, 226]] },
+  { k: 'stone', h: 6, p: [[313, 69], [316, 70], [316, 87]], gate: 78 }, { k: 'stone', h: 6, p: [[316, 87], [306, 87], [306, 91]] }, { k: 'stone', h: 6, p: [[197, 116], [264, 116]] }, { k: 'stone', h: 6, p: [[198, 116], [198, 118]] }, { k: 'stone', h: 6, p: [[198, 131], [198, 142]] }, { k: 'stone', h: 7, p: [[347, 218], [347, 226]] },
   { k: 'white', h: 8, p: [[379, 270], [379, 277]] }, { k: 'white', h: 8, p: [[379, 462], [379, 467]] }, { k: 'stone', h: 6, p: [[379, 484], [379, 486], [375, 486], [375, 504], [358, 504]] }, { k: 'stone', h: 6, p: [[277, 504], [250, 504]] },
-  { k: 'garden', h: 5, p: [[258, 512], [258, 554], [375, 554]] }, { k: 'stone', h: 5, p: [[375, 555], [375, 639]] },
+  { k: 'garden', h: 5, p: [[263, 512], [258, 512], [258, 554], [375, 554]] }, { k: 'stone', h: 5, p: [[375, 555], [375, 639]] },
 ];
 // Buildings: lowest corner x z, width along x, depth along z, ground, floors of nine voxels, front (n low z, s high z, w low x, e high x), wall. The fronts are measured in pictures, depths and backs are guesses.
 const h = (n, x0, z0, x1, z1, y, fl, wall, front, o = {}) => ({ n, x: x0, z: z0, w: x1 - x0, d: z1 - z0, y, fl, wall, front, ...o });
