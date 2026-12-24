@@ -31,11 +31,13 @@ const BOTTLE = 'M6 1h4v2h-1v2h1v1h1v9h-6v-9h1v-1h1v-2h-1z', ICON = {
 };
 
 export class Town {
-  constructor(o) { this.place = 'sintra'; Object.assign(this, o); this.clock = PLACES[this.place].clock; const s = this.save || {}; this.u = clamp(+s.u || 0, 0, 1); this.riders = { l: [], shown: true }; this.street = { l: [] }; this.told = !!s.told; this.q = { ...(s.q || {}) }; this.heat = clamp(+s.heat || 0, 0, WARM); this.kept = (s.kept || []).filter(k => QUESTS[k]); this.end = ''; this.t = 0; this.slow = 1; this.phase = ''; this.done = !!s.done; this.look = 0; this.fk = 0; this.fill = -1; this.stage = this.part; this.day(); } // g, S, cam, snd, veil, calm, move, mode, keep, save, home, spot, place: its name in atlas.js, visit
+  constructor(o) { this.place = 'sintra'; Object.assign(this, o); this.clock = PLACES[this.place].clock; const { came, ...s } = this.save || {}; this.save = s; this.came = came; this.warned = !!came?.warned; this.u = came ? clamp(came.u, 0, 1 + (RULES.grace - 2) / RULES.light) : clamp(+s.u || 0, 0, 1); this.riders = { l: [], shown: true }; this.street = { l: [] }; this.told = !!s.told; this.q = { ...(s.q || {}) }; this.heat = clamp(+s.heat || 0, 0, WARM); this.kept = (s.kept || []).filter(k => QUESTS[k]); this.end = ''; this.t = 0; this.slow = 1; this.phase = ''; this.done = !!s.done; this.look = 0; this.fk = 0; this.fill = -1; this.stage = this.part; this.day(); } // g, S, cam, snd, veil, calm, move, mode, keep, save, home, spot, place: its name in atlas.js, visit
   get part() { return min(4, floor(this.u * 4 + 1e-6)); }
   get card() { return PLACES[this.place].card; }
   // What is saved, and what goes along through a passage. What another place or a newer version has put there stays in it.
   state() { return { ...this.save, on: 1, place: this.place, u: +this.u.toFixed(4), pos: [...this.g.pl.safe, +this.g.pl.yaw.toFixed(2)], told: this.told, q: this.q, heat: Math.round(this.heat), kept: this.kept, done: this.done }; }
+  // The same for a walk through a passage, with what no saved game keeps: the last train goes on waiting where it was, its warning does not sound again, and the goal is not news. Whoever opens a saved game after sunset gets the whole `grace` again.
+  along() { return { ...this.state(), came: { u: this.u, warned: !!this.warned, goal: this.story.goalKey } }; }
   person(i) { return this.g.actors.folk.find(f => f.i === i); }
   get talk() { return null; }
   get train() { return this.g.actors.train; }
@@ -115,7 +117,7 @@ export class TownStory extends Story {
   goal() {
     const T = this.trip, q = k => this.known.has(k), miss = ['comboio', 'pôr do sol', 'estação'].find(k => this.heard.has(k) && !q(k)); let t;
     if (T.look) t = 'Turn until the missing piece is inside the frame.'; else if (!T.told) t = 'The end of the line, but Lisbon is still far away. Talk to the people at the stop.'; else if (q('comboio') && q('estação')) t = q('pôr do sol') ? 'Go to the station and catch the last train before sunset.' : this.heard.has('pôr do sol') ? 'Go to the station. And what does “pôr do sol” mean?' : 'Go to the station, where the train is.'; else t = miss ? `What does “${miss}” mean? Find someone who can teach you that word.` : 'Which way to Lisbon? Ask the people around you.';
-    if (T.g.pl && T.place === 'sintra' && T.told && hypot(T.g.pl.p[0] - 186, T.g.pl.p[2] - 60) < 44 && !T.end) t = q('comboio') ? 'Get on the train.' : t; if (T.end) t = ''; if (t === this.goalKey) return; this.goalKey = t; const e = $('goal'); e.hidden = !t; e.textContent = t; e.classList.remove('new'); void e.offsetWidth; e.classList.add('new');
+    if (T.g.pl && T.place === 'sintra' && T.told && hypot(T.g.pl.p[0] - 186, T.g.pl.p[2] - 60) < 44 && !T.end) t = q('comboio') ? 'Get on the train.' : t; if (T.end) t = ''; if (T.came) { this.goalKey = T.came.goal; T.came = null; } if (t === this.goalKey) return; this.goalKey = t; const e = $('goal'); e.hidden = !t; e.textContent = t; e.classList.remove('new'); void e.offsetWidth; e.classList.add('new');
   }
   need() { if (!this.trip.told) return ''; return ['comboio', 'pôr do sol', 'estação'].find(k => this.heard.has(k) && !this.known.has(k)) || ''; }
   helps(i) { const k = this.need(), p = TOWNFOLK[i - FIRST]; return !this.trip.told ? i === FIRST : !!k && p.teaches.includes(k); }
