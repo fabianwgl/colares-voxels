@@ -496,7 +496,7 @@ fn tone(x0: vec3f) -> vec3f { // filmic shoulder, keeps sunlit whites clean and 
   let q0 = textureSampleLevel(src, lin, i.uv + vec2f(px.x, 0.0), 0.0); let q1 = textureSampleLevel(src, lin, i.uv - vec2f(px.x, 0.0), 0.0); let q2 = textureSampleLevel(src, lin, i.uv + vec2f(0.0, px.y), 0.0); let q3 = textureSampleLevel(src, lin, i.uv - vec2f(0.0, px.y), 0.0);
   c = max(c + (c - (q0 + q1 + q2 + q3).rgb * 0.25) * u.b.w / (1.0 + dot(c, vec3f(0.6))), vec3f(0.0));
   if (u.a.w > 0.0) { // a pixel on an edge holds something near and something far: w is the share of the near one, which stays sharp, and the rest comes from the blur
-    let lo = min(s.a, min(min(q0.a, q1.a), min(q2.a, q3.a))); let hi = max(s.a, max(max(q0.a, q1.a), max(q2.a, q3.a))); let kf = smoothstep(0.02, 0.3, soft(i.uv, lo, u)); let kn = smoothstep(0.02, 0.3, soft(i.uv, hi, u)); var k = 0.0;
+    let lo = min(s.a, min(min(q0.a, q1.a), min(q2.a, q3.a))); let hi = max(s.a, max(max(q0.a, q1.a), max(q2.a, q3.a))); let kf = smoothstep(0.02, 0.3, soft(i.uv, lo, u)); var kn = kf; if (hi > lo * 1.01) { kn = smoothstep(0.02, 0.3, soft(i.uv, hi, u)); } var k = 0.0;
     if (max(kf, kn) > 0.0) {
       let w = clamp((s.a - lo) / max(hi - lo, 1e-7), 0.0, 1.0); k = mix(kf, kn, w); var front = q0; if (q1.a > front.a) { front = q1; } if (q2.a > front.a) { front = q2; } if (q3.a > front.a) { front = q3; }
       c = mix(c, mix(front.rgb, c, w), smoothstep(0.1, 0.4, kf - kn)); c = mix(c, textureSampleLevel(blur, lin, i.uv, 0.0).rgb, k);
