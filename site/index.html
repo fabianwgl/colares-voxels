@@ -50,6 +50,7 @@
 
 <div id="hud">
   <button id="count" aria-label="Lost tiles found"><span class="panel mini" id="miniPanel" aria-hidden="true"></span><b id="countText">0 / 12</b></button>
+  <p id="purse" role="img" hidden><svg viewBox="0 0 24 24"><path d="M10 3h4v4.500l2 3V20a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9.500l2-3zM8 13h8M8 17h8"/></svg><b></b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M15 8.700a4.300 4.300 0 1 0 0 6.600M7.800 11h5M7.800 13.200h4.500"/></svg><b></b></p>
   <p id="goal" role="status" hidden></p>
   <button id="dev" title="Jump to a part of the game (J), restart (R)" aria-label="Jump to a part of the game" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h6l2.500 2.200L18 9.500h-6M12 11.500H6l-2.500 2.200L6 16h6"/></svg></button>
   <button id="bAuto" title="The game plays itself (P)" aria-label="Auto: the game plays itself" hidden>Auto</button>
@@ -68,6 +69,7 @@
 <div id="found" aria-live="polite"><div class="panel" id="foundPanel" aria-hidden="true"></div><p></p></div>
 <div id="say" hidden><b lang="pt-PT"></b><span></span></div>
 <p id="think" hidden></p>
+<b id="till" aria-hidden="true" hidden></b>
 <div id="talk" role="dialog" aria-label="Conversation" hidden></div>
 <div id="acts"><button id="look" hidden></button><button id="act" hidden></button></div>
 <div id="film" aria-live="polite"><b class="board" lang="pt-PT">Azenhas do Mar</b><p></p><button id="skip">Skip</button></div>

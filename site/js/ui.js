@@ -1,6 +1,7 @@
 // Page furniture around the canvas: tile panel, toasts, speech, map and help sheets.
 import { MATS } from './materials.js';
 import { NAME, sign, symbol } from './logo.js';
+import { euros } from './purse.js';
 
 export const $ = id => document.getElementById(id);
 $('sign').innerHTML = sign();
@@ -17,6 +18,9 @@ export function panel(el, has) { if (!el.children.length) for (let k = 0; k < 12
 let placeT = 0, foundT = 0, waitT = 0;
 export function toast(name, text, ms = 3600) { clearTimeout(waitT); if ($('found').classList.contains('on')) { waitT = setTimeout(() => toast(name, text, ms), 500); return; } const p = $('place'); p.firstElementChild.textContent = name; p.lastElementChild.textContent = text; p.classList.add('on'); clearTimeout(placeT); placeT = setTimeout(() => p.classList.remove('on'), ms); }
 export function found(has, k, n) { panel($('foundPanel'), i => has(i) && i !== k); const f = $('found'); f.lastElementChild.textContent = n === 12 ? 'The panel is whole again' : `Tile ${n} of 12`; $('place').classList.remove('on'); f.classList.add('on'); setTimeout(() => panel($('foundPanel'), has), 420); clearTimeout(foundT); foundT = setTimeout(() => f.classList.remove('on'), 3400); }
+
+// Bag and purse, from the first empty on: how many empties, and how much money in coins. A number that grows hops.
+let purseKey = ''; export function wallet(P) { const k = P.used ? `${P.bag.length}|${P.cents}` : ''; if (k === purseKey) return; const [n, c] = purseKey ? purseKey.split('|').map(Number) : [-1, -1]; purseKey = k; const e = $('purse'), [a, b] = e.querySelectorAll('b'); e.hidden = !k; if (!k) return; a.textContent = P.bag.length; b.textContent = euros(P.cents); e.setAttribute('aria-label', `Empties in the bag: ${P.bag.length}. Money: ${euros(P.cents)}`); for (const [q, up] of [[a, P.bag.length > n], [b, P.cents > c]]) if (up && n >= 0) { q.classList.remove('up'); void q.offsetWidth; q.classList.add('up'); } }
 
 // ---------- sheets ----------
 let opener = null, onShut = null;
