@@ -51,5 +51,6 @@ export default async o => {
     await errs('climb');
   }
   if (ONLY.includes('extra')) await (await import('./passextra.mjs')).default({ ...o, check, key, tap, till, setup, up, here, put, ready, town, film, trace, now, arrive, errs, NAMES });
+  if (ONLY.includes('out')) await (await import('./passout.mjs')).default({ ...o, check, key, tap, till, setup, up, here, put, ready, town, film, trace, now, arrive, errs, NAMES });
   if (bad.length) throw new Error(`${bad.length} times not as expected`);
 };
