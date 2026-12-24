@@ -2,9 +2,72 @@
 const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '');
 
+// Controllers. Browsers put the sticks and buttons of well-known ones into one standard order and say so (mapping "standard"). For the others the player shows once which is which, and this browser remembers it.
+const PADS = 'colares-pads', FAR = .5, SIGN = [1, -1, 1, -1]; // a saved stick says which way was asked for: left stick right and forward, right stick right and up
+export const STEPS = [['b0', 'Press the button for jumping and for picking an answer'], ['a1', 'Push the left stick forward'], ['a0', 'Push the left stick to the right'], ['a2', 'Push the right stick to the right'], ['a3', 'Push the right stick up'], ['b2', 'Press the button for talking'], ['b1', 'Press the button for closing'], ['b12', 'Press up on the cross'], ['b13', 'Press down on the cross'], ['b14', 'Press left on the cross'], ['b15', 'Press right on the cross'], ['b9', 'Press the button for the list of controls'], ['b8', 'Press the button for the map'], ['b7', 'Press the button for running'], ['b3', 'Press the button for sitting down, or a closer look at a cat'], ['b4', 'Press the button for the notebook'], ['b5', 'Press the button for the lost tiles']];
+const down = p => p.buttons.flatMap((b, i) => b.pressed ? [i] : []);
+const pull = (s, p) => { if (s.b !== undefined) return p.buttons[s.b]?.pressed ? 1 : 0; const v = p.axes[s.a] ?? s.rest; if (Math.abs(s.rest) > 1.05) return Math.abs(v - s.v) < .15 ? 1 : 0; return Math.max(-1, Math.min(1, (v - s.rest) / (s.v - s.rest))); }; // some crosses are one axis that rests outside -1 to 1 and has a value for each direction
+const same = (a, b) => a.b !== undefined ? a.b === b.b : a.a === b.a && Math.abs(a.v - b.v) < .2;
+
+// One lesson: a step is taken when the button or stick has been let go of again, or has been held for a moment.
+export class Lesson {
+  constructor() { this.again(); }
+  again() { this.i = 0; this.map = {}; this.base = this.held = this.seen = this.wait = null; this.note = ''; }
+  get over() { return this.i >= STEPS.length; }
+  skip() { if (!this.over) { this.i++; this.note = ''; this.base = this.held = null; } }
+  // returns 'keep' when the player has said that all is right
+  feed(p, now) {
+    const pressed = down(p), axes = [...p.axes], on = s => s.b !== undefined ? pressed.includes(s.b) : Math.abs(axes[s.a] - s.rest) > .25, w = this.wait;
+    if (w) { if (on(w.s) && now - w.t < 8000) return; this.wait = null; } // a stick that is still held must not count for the next step
+    if (!this.base) { const q = this.seen; if (!q || axes.some((v, i) => Math.abs(v - q.axes[i]) > .15) || pressed.join() !== q.down.join()) this.seen = { axes, down: pressed, t: now }; else if (now - q.t > 250) this.base = { axes, down: new Set(pressed) }; return; } // wait until everything is still
+    const b = this.base; for (const i of b.down) if (!pressed.includes(i)) b.down.delete(i);
+    let h = this.held;
+    if (!h) { const i = pressed.find(i => !b.down.has(i)), a = axes.findIndex((v, k) => Math.abs(v - b.axes[k]) > FAR); if (i !== undefined) this.held = { s: { b: i }, t: now }; else if (a >= 0) this.held = { s: { a, rest: b.axes[a], v: axes[a] }, t: now }; return; }
+    const s = h.s; if (s.a !== undefined && Math.abs(s.rest) <= 1.05 && Math.abs(axes[s.a] - s.rest) > Math.abs(s.v - s.rest)) s.v = axes[s.a];
+    if (on(s) && now - h.t < 4000) return;
+    this.base = this.held = this.seen = null; if (on(s)) this.wait = { s, t: now }; return this.take(s);
+  }
+  take(s) {
+    const jump = this.map.b0; this.note = '';
+    if (this.over) { if (jump && same(s, jump)) return 'keep'; if (this.map.b1 && same(s, this.map.b1)) this.again(); return; }
+    const key = STEPS[this.i][0]; if (jump && same(s, jump)) { this.skip(); return; }
+    if (Object.values(this.map).some(o => same(s, o))) { this.note = 'That one already does something else.'; return; }
+    if (key[0] === 'a' && s.a === undefined) { this.note = 'That was a button. Push a stick.'; return; }
+    if (key === 'b0' && s.b === undefined) { this.note = 'That was a stick. Press a button.'; return; }
+    this.map[key] = s; this.i++;
+  }
+}
+
+export class Pads {
+  constructor(list = () => navigator.getGamepads?.() || [], store) { this.list = list; this.store = store; this.seen = new Map(); this.live = []; this.active = null; this.off = new Set(); this.busy = null; this.maps = {}; try { this.store ||= localStorage; this.maps = JSON.parse(this.store.getItem(PADS)) || {}; } catch { /* storage may be blocked */ } }
+  save(id, map) { this.maps[id] = map; this.off.delete(id); try { this.store.setItem(PADS, JSON.stringify(this.maps)); } catch { /* storage may be blocked */ } }
+  usable(p) { return p.mapping === 'standard' || !!this.maps[p.id]; }
+  // The controller that was touched last is the one that counts.
+  scan() {
+    let found = []; try { found = [...this.list()].filter(p => p && p.connected && (p.axes.length >= 2 || p.buttons.length >= 8)); } catch { /* blocked by the frame */ }
+    this.live = found.map((p, i) => ({ p, k: p.index ?? i })); const moved = [];
+    for (const { p, k } of this.live) {
+      let s = this.seen.get(k); if (!s || s.id !== p.id) this.seen.set(k, s = { id: p.id, base: p.axes.map(v => Math.abs(v) < FAR ? 0 : v), down: new Set(), far: new Set() });
+      const pressed = down(p), far = p.axes.flatMap((v, i) => Math.abs(v - s.base[i]) > FAR ? [i] : []); if (pressed.some(i => !s.down.has(i)) || far.some(i => !s.far.has(i))) moved.push(k); s.down = new Set(pressed); s.far = new Set(far);
+    }
+    for (const k of this.seen.keys()) if (!this.live.some(l => l.k === k)) this.seen.delete(k);
+    if (moved.length && !moved.includes(this.active)) this.active = moved[0];
+    if (!this.live.some(l => l.k === this.active)) this.active = null;
+  }
+  // The one in use, as the browser gives it. While nobody has touched one: the first that is at rest and whose order is known.
+  raw() { const a = this.live.find(l => l.k === this.active) || this.live.find(({ p }) => this.usable(p) && this.translate(p).axes.slice(0, 4).every(v => Math.abs(v) < FAR)); return a?.p || null; }
+  translate(p) {
+    const m = p.mapping === 'standard' ? null : this.maps[p.id]; if (!m || m.same) return p;
+    const axes = [0, 1, 2, 3].map(k => m['a' + k] ? SIGN[k] * pull(m['a' + k], p) : 0), buttons = Array.from({ length: 17 }, (_, i) => { const v = m['b' + i] ? Math.max(0, pull(m['b' + i], p)) : 0; return { pressed: v > .5, value: v }; });
+    return { id: p.id, index: p.index, mapping: 'standard', connected: true, axes, buttons };
+  }
+  // Always in the standard order, or nothing: a controller that has not been shown yet must not do the wrong thing.
+  current() { const p = this.raw(); return p && this.usable(p) && p.id !== this.busy ? this.translate(p) : null; }
+}
+
 export class Input {
   constructor(view, stick, jump, on) {
-    this.keys = new Set(); this.look = [0, 0]; this.zoom = 1; this.jump = false; this.joy = null; this.eyes = new Map(); this.pinch = 0; this.on = on; this.stick = stick; this.touch = false; this.enabled = false; this.pad = {}; this.R = 52;
+    this.keys = new Set(); this.look = [0, 0]; this.zoom = 1; this.jump = false; this.joy = null; this.eyes = new Map(); this.pinch = 0; this.on = on; this.stick = stick; this.touch = false; this.enabled = false; this.pad = {}; this.pads = new Pads(); this.R = 52;
     addEventListener('keydown', e => { if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; const btn = document.activeElement?.tagName === 'BUTTON'; if (btn && (e.code === 'Space' || e.code === 'Enter')) return; if (this.enabled && (MOVE[e.code] || e.code === 'Space')) e.preventDefault(); if (!e.repeat) { if (e.code === 'Space') this.jump = true; else on.key?.(e.code); } this.keys.add(e.code); });
     addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => this.clear()); document.addEventListener('visibilitychange', () => document.hidden && this.clear());
     view.addEventListener('contextmenu', e => e.preventDefault());
@@ -31,7 +94,7 @@ export class Input {
   }
   clear() { this.keys.clear(); this.joy = null; this.eyes.clear(); this.pinch = 0; this.show(); }
   show() { const j = this.joy, s = this.stick; s.classList.toggle('on', !!j); if (!j) { s.classList.remove('run'); s.style.transform = ''; s.firstElementChild.style.transform = ''; return; } const d = Math.hypot(j.dx, j.dy), k = Math.min(1, this.R / Math.max(d, 1)); s.style.transform = `translate(${j.x - 60}px, ${j.y - 60}px)`; s.firstElementChild.style.transform = `translate(${j.dx * k}px, ${j.dy * k}px)`; s.classList.toggle('run', d > this.R * 1.12); }
-  gamepad() { try { for (const p of navigator.getGamepads?.() || []) if (p && p.connected && p.axes.length >= 2) return p; } catch { /* blocked by the frame */ } return null; }
+  gamepad() { this.pads.scan(); return this.pads.current(); }
   read(yaw, dt) {
     let sx = 0, sy = 0, run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'); for (const k of this.keys) { const m = MOVE[k]; if (m) { sx += m[0]; sy += m[1]; } }
     const j = this.joy; if (j) { const d = Math.hypot(j.dx, j.dy); if (d > 7) { const m = Math.min(1, (d - 7) / (this.R - 7)); sx += j.dx / d * m; sy -= j.dy / d * m; if (d > this.R * 1.12) run = true; } }
