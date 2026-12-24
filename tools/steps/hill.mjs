@@ -16,6 +16,6 @@ export default async ({ js, cmd, zz, shot, say, site }) => {
   if (process.env.ONLY === 'doors') {
     for (const q of ['?hill', '?sintra&hill']) { await js("localStorage.clear(); localStorage.setItem = () => {}"); await cmd('Page.navigate', { url: site + q }); await zz(1500); for (let i = 0; i < 100 && !await js("return !!window.colares && !document.body.classList.contains('loading')").catch(() => 0); i++) await zz(300); const n = await js("return colares.world.name || 'village'"); say(n === 'hill' ? 'FAIL' : 'ok  ', 'a player with', q, 'gets', n); } return; }
   if (process.env.ONLY === 'pictures') { await go('sintra'); await shot('town'); return; }
-  await js("Object.defineProperty(colares.pace, 's', { get: () => .7, set() {} })"); // the share of rays follows the load of the chip, and its pictures would grow and shrink with it
+  await js("for (const [k, v] of [['s', .7], ['out', 1]]) Object.defineProperty(colares.pace, k, { get: () => v, set() {} })"); // both follow the load of the chip, and its pictures would grow and shrink with them
   for (let i = 1; i <= (process.env.ROUNDS || 5); i++) { await go('sintra'); if (i === 1) await shot('town'); await heap(`old town ${i}`); await go('hill'); await heap(`hill ${i}`); }
 };
