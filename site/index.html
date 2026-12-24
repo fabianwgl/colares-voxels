@@ -44,7 +44,7 @@
     <div id="sign" aria-hidden="true"></div>
   </div>
   <div class="start"><button id="go" class="tile-btn">Start</button></div>
-  <div id="leap" class="leaps" aria-label="Jump to a part of the game" hidden></div>
+  <div id="leap" class="leaps" aria-label="Jump to a part of the game" hidden><button id="tAuto" hidden><b>Auto</b> The game plays itself, from the beginning</button></div>
   <p id="hint"></p>
 </section>
 
@@ -52,6 +52,7 @@
   <button id="count" aria-label="Lost tiles found"><span class="panel mini" id="miniPanel" aria-hidden="true"></span><b id="countText">0 / 12</b></button>
   <p id="goal" role="status" hidden></p>
   <button id="dev" title="Jump to a part of the game (J), restart (R)" aria-label="Jump to a part of the game" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M12 5h6l2.500 2.200L18 9.500h-6M12 11.500H6l-2.500 2.200L6 16h6"/></svg></button>
+  <button id="bAuto" title="The game plays itself (P)" aria-label="Auto: the game plays itself" hidden>Auto</button>
   <nav aria-label="View">
     <button id="bSkip" aria-label="Skip the rest of the ride"><span>Skip</span><svg viewBox="0 0 24 24"><path d="m5 6 7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
     <button id="bBook" aria-label="Notebook with the words you know"><svg viewBox="0 0 24 24"><path d="M12 6.4C10.2 5 7.4 4.5 4 4.7v13.4c3.400-.2 6.200.3 8 1.700 1.800-1.400 4.600-1.900 8-1.700V4.700c-3.400-.2-6.200.3-8 1.700zM12 6.400v13.400"/></svg><b id="bookN"></b></button>
