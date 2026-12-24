@@ -32,7 +32,7 @@ export function lattice(F, u0, u1, v, k, rise = 0, h = 13) {
 // ---------- Vila Alda ----------
 // White, two floors, with a balcony on arches in front, an outside stair, a chimney with a hat like a pagoda, and roof edges of glazed green tiles.
 function vilaAlda(c, T) {
-  const { x: x0, z: z0, y, w, d } = MARKS[0], x1 = x0 + w, z1 = z0 + d, W = E.CONEW, S = E.ROSESTONE, f = c.fine, { set } = c, top = y + 22, R = seeded(7), s = { R, frame: S, wall: W, shut: 0 };
+  const { x: x0, z: z0, y, w, d } = MARKS[0], x1 = x0 + w, z1 = z0 + d, W = E.STUCCO, S = E.ROSESTONE, f = c.fine, { set } = c, top = y + 22, R = seeded(7), s = { R, frame: S, wall: W, shut: 0 };
   T.body(x0, z0, x1, z1, y, top, W); T.cover(x0, z0, x1, z1, top, 'hip', .42, 0, W, M.WHITE);
   c.box(x0 + 8, top - 1, z0 + 14, x0 + 12, top + 9, z0 + 18, W); c.box(x1 - 5, top - 2, z0 + 3, x1, top + 13, z0 + 8, W); // two chimneys
   // the stair along the front and the balcony at its end
@@ -51,6 +51,8 @@ function vilaAlda(c, T) {
     // the round gable over the window, striped green and orange
     for (let v = 0; v < 24; v++) for (let u = 0; u < 46; u++) { const a = u - 22.5, r = hypot(a, v + 2), ang = Math.atan2(v + 2, a), back = floor(v / .42) + 6; if (r < 19) F.box(u, 86 + v, -2, u + 1, 87 + v, back, r > 16.5 ? M.WHITE : W); else if (r < 23 && v < 21) F.box(u, 86 + v, -5, u + 1, 87 + v, back, r < 20 ? M.WHITE : floor((ang / PI) * 30) % 4 === 1 ? E.STRED : E.TGREEN); }
     F.box(6, 84, -3, 40, 86, 0, M.WHITE);
+    { const u = 32, v = 56; F.box(u, v, -1, u + 19, v + 17, 0, E.STUCCOD); F.box(u + 1, v + 1, -2, u + 18, v + 16, -1, M.WHITE); const S3 = { V: '#.##.##.##.#.#.', I: '###.#..#..#.###', L: '#..#..#..#..###', A: '.#.#.#####.##.#', D: '##.#.##.##.###.' }; for (const [r, t] of ['VILA', 'ALDA'].entries()) for (let n = 0; n < 60; n++) if (S3[t[n / 15 | 0]][n % 15] === '#') F.dot(u + 2 + (n / 15 | 0) * 4 + n % 3, v + 14 - r * 7 - (n % 15 / 3 | 0), -3, E.GRAN3); } // the name of the house
+    for (const v of [45, 74]) F.box(0, v, -1, L, v + 1, 0, M.WHITE); for (const u of [0, L - 5]) F.box(u, 7, -1, u + 5, 84, 0, M.WHITE); T.streaks(F, E.STUCCOD, 14, 44, 80, 5); // bands and pillars in the plaster, a little rain
     // door on the balcony, door of the ticket room below
     { const u = U(land - 4) - 9; F.box(u - 3, 40, -1, u + 21, 74, 1, S); T.hole(F, u, 40, 8, 31, { kind: 'flat', frame: 0, sill: 0, bars: 10, deep: 2 }); T.hole(F, u + 10, 40, 8, 31, { kind: 'flat', frame: 0, sill: 0, bars: 10, deep: 2 }); }
     { const u = U(z0 + 9); F.box(u - 2, 0, -1, u + 22, 31, 1, E.GRAN3); T.hole(F, u, 1, 20, 27, { kind: 'flat', frame: 0, sill: 0, bars: 21, deep: 3, bar: E.GRAN3 }); F.box(u + 9, 1, 2, u + 11, 28, 3, E.GRAN3); }
@@ -86,11 +88,15 @@ function lastStop(c, T) {
     for (const [a, b] of [[88, 101], [110, 116]]) f.wipe(319, y, a, 320, y + 4, b);
     for (const [a, b] of [[88, 101], [110, 116]]) { f.box(319 * 4, y * 4 + 12, a * 4, 319 * 4 + 2, y * 4 + 14, b * 4, M.ZINC); for (let z = a; z < b; z += .25) { if (round((z - a) * 4) % 12 === 0) f.box(319 * 4, y * 4, z * 4, 319 * 4 + 2, y * 4 + 12, z * 4 + 1, M.ZINC); else for (const v of [3, 6, 9]) f.box(319 * 4 + 1, y * 4 + v, z * 4, 319 * 4 + 2, y * 4 + v + 1, z * 4 + 1, M.IRON); } }
     // three flags hang down from their poles
-    for (const [k, z] of [88.5, 92.5, 96.5].entries()) { const X = 317 * 4, Z = z * 4, A = y * 4; T.turned(317.25, z + .25, y, y + 26, () => .3, M.DGREEN); f.box(X - 1, A + 100, Z + 2, X + 3, A + 101, Z + 17, M.DGREEN);
-      for (let u = 0; u < 14; u++) for (let v = 0; v < 58; v++) { const low = v < 9 + 5 * sin(u * .32 + k), m = k === 0 ? (low ? M.WHITE : E.VIOLET) : k === 1 ? (low ? E.VIOLET : M.WHITE) : low ? M.LEAFHI : E.PALEFLAG, d = round(1.2 * sin(v * .11 + u * .2 + k)); f.box(X + 1 + d, A + 42 + v, Z + 3 + u, X + 2 + d, A + 43 + v, Z + 4 + u, m); }
-      if (k === 1) words('COLARES', (a, b) => { const u = 3 + b, v = 15 + a, d = round(1.2 * sin(v * .11 + u * .2 + k)); f.box(X + 1 + d, A + 42 + v, Z + 3 + u, X + 3 + d, A + 43 + v, Z + 4 + u, E.GRAN3); }); }
+    for (const [k, z] of [91.5, 95.5, 99.5].entries()) { const X = 317 * 4, Z = z * 4, A = y * 4; T.turned(317.25, z + .25, y, y + 26, () => .3, M.DGREEN); f.box(X - 1, A + 100, Z - 16, X + 3, A + 101, Z, M.DGREEN); // seen from the street they hang to the right of the pole
+      for (let u = 0; u < 14; u++) for (let v = 0; v < 58; v++) { const low = v < 9 + 5 * sin(u * .32 + k), m = k === 0 ? (low ? M.WHITE : E.VIOLET) : k === 1 ? (low ? E.VIOLET : M.WHITE) : low ? M.LEAFHI : E.PALEFLAG, d = round(1.2 * sin(v * .11 + u * .2 + k)); f.box(X + 1 + d, A + 42 + v, Z - 16 + u, X + 2 + d, A + 43 + v, Z - 15 + u, m); }
+      if (k === 1) words('COLARES', (a, b) => { const u = 3 + b, v = 15 + a, d = round(1.2 * sin(v * .11 + u * .2 + k)); f.box(X + 1 + d, A + 42 + v, Z - 16 + u, X + 3 + d, A + 43 + v, Z - 15 + u, E.GRAN3); }); }
   });
   for (const [a, b] of [[88, 101], [110, 116]]) for (let z = a; z < b; z++) for (let v = 0; v < 3; v++) set(319, y + v, z, M.ZINC);
+  // the wall below the terrace is plastered white, with a plinth
+  for (let z = 87; z < 118; z++) for (let x = 306; x < 325; x++) if (gh[I(x, z)] === y) for (const [a, b] of [[1, 0], [0, 1], [0, -1]]) for (let v = y - 7; v < y - 1; v++) { const m = c.get(x, v, z); if ((m === M.STONE || m === M.STONE2) && !c.get(x + a, v, z + b)) set(x, v, z, v < gh[I(x + a, z + b)] + 1 ? E.STUCCOD : M.WHITE); }
+  // a long trough with green plants behind the wires, and one more beside the arches
+  for (let z = 89; z < 100; z++) set(318, y, z, M.WHITE); T.late(() => { f.box(318 * 4, y * 4 + 3, 89 * 4, 319 * 4, y * 4 + 4, 100 * 4, M.EARTH); f.box(318 * 4 - 1, y * 4 + 3, 89 * 4, 318 * 4, y * 4 + 4, 100 * 4, M.CAP); });
 
   // the beam across the end of the rails, yellow and black on two iron posts
   const line = ROADS.find(r => r.tram).p, [ex, ez] = line.at(-1), [px, pz] = line.at(-2), l = hypot(ex - px, ez - pz), ux = (ex - px) / l, uz = (ez - pz) / l, G = round(gh[I(floor(ex), floor(ez))]), cells = new Map();
@@ -110,7 +116,7 @@ function lastStop(c, T) {
   for (let k = 0; k + 1 < tops.length; k++) { let a = tops[k]; for (let e = 1; e <= 4; e++) { const t = [1, 40, 80, 120, 160, 200, 240, 280], [x, z] = side(t[k] + (t[k + 1] - t[k]) * e / 4, 0), b = [x, tops[k][1] + (tops[k + 1][1] - tops[k][1]) * e / 4 - (e < 4 ? .25 : 0), z]; c.props.push({ t: 'wire', a, b, sag: .004 }); a = b; } }
   // a low bed with thick green leaves beside the rails, a bench, and barrels with plants next to the beam
   const bed = new Map(); for (let t = 21; t < 34; t += .3) for (let o = -5.9; o > -8.2; o -= .4) { const [x, z] = side(t, o).map(floor); if (x > 316 && !c.get(x, topOf(x, z), z)) bed.set(x + z * 512, [x, z]); } for (const [x, z] of bed.values()) { set(x, G, z, E.STUCCOD); const edge = [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(([a, b]) => !bed.has(x + a + (z + b) * 512)); T.late(() => { f.box(x * 4, G * 4 + 4, z * 4, x * 4 + 4, G * 4 + 6, z * 4 + 4, M.EARTH); for (const [a, b] of edge) f.box(x * 4 + (a > 0 ? 2 : 0), G * 4 + 4, z * 4 + (b > 0 ? 2 : 0), x * 4 + (a < 0 ? 2 : 4), G * 4 + 8, z * 4 + (b < 0 ? 2 : 4), E.STUCCOD); }); // only the lower half stops the feet, or one could jump from here over the wall behind it
-    c.lock[I(x, z)] = 7; } c.beds = [...bed.values()].map(q => [...q, G + 2]);
+    c.lock[I(x, z)] = 7; } c.beds = [...bed.values()].map(q => [...q, G + 2]); for (let z = 89; z < 100; z += 2) c.beds.push([318, z, y + 1, 1.15 + (z * 7 % 5) * .12, 1]);
   { const [x, z] = side(12, -11); c.props.push({ t: 'bench', x: floor(x), y: topOf(floor(x), floor(z)), z: floor(z), r: Math.atan2(-uz, ux) }); }
   for (const s of [-6.6, 6.4]) { const [x, z] = at(s, .4).map(floor), g = topOf(x, z), tub = () => T.turned(x + .5, z + .5, g, g + 2.5, (t, v) => v === 3 || v === 8 ? 1.12 : .86 + .24 * sin(t * PI), (v, a) => v === 3 || v === 8 ? M.IRON : v > 8 ? M.WOODD : floor(a * 4) & 1 ? M.WOOD : M.WOODD); for (let v = 0; v < 2; v++) set(x, g + v, z, M.WOOD); T.late(() => { f.wipe(x, g, z, x + 1, g + 3, z + 1); tub(); }); c.beds.push([x, z, g + 2.4, 1.1]); }
 }
