@@ -17,9 +17,9 @@ export function hills(x, z) {
 // The cliff steps back in ledges instead of standing as one wall. Far away, where the blocks are large, over a wider strip, or every block becomes a pillar with a dark side.
 const ledge = (h, e, x, z, wide) => { const w = (12 + 26 * n2(z * .013, 4.2)) * wide, f = Math.min(1, Math.max(0, e / w)), st = 5 + 4 * n2(z * .03, 9.1); if (f >= 1) return h; const v = 15 + (h - 15) * Math.pow(f, .62); return Math.min(h, Math.floor(v / st) * st + (v % st) * .25); };
 export const scarp = (h, x, z, wide) => ledge(h, x - coastX(z) + (n2(x * .09, z * .09) - .5) * 10, x, z, wide);
-// Beside the village the coast goes on where the village stops: the foot of its cliff at the southern and at the northern edge, drifting over to the coast of the country.
+// Beside the village the coast goes on where the village stops: the foot of its cliff at the southern and at the northern edge, drifting over to the coast of the country, which it has reached after 310 voxels, so that the sea and the tram ride find the coast where they expect it.
 const FOOT = [115, 183];
-export const footX = z => { const s = z > 320 ? 1 : 0, d = s ? z - 640 : -z; return d <= 0 ? FOOT[s] : coastX(z) + (FOOT[s] - coastX(s ? 640 : 0)) * (1 - ss(0, 150, d)) + (n2(z * .045, 3.7) - .5) * 24 * ss(4, 44, d) + (n2(z * .17, 8.2) - .5) * 9 * ss(2, 18, d); };
+export const footX = z => { const s = z > 320 ? 1 : 0, d = s ? z - 640 : -z; return d <= 0 ? FOOT[s] : coastX(z) + (FOOT[s] - coastX(s ? 640 : 0)) * (1 - ss(0, 150, d)) + ((n2(z * .045, 3.7) - .5) * 24 * ss(4, 44, d) + (n2(z * .17, 8.2) - .5) * 9 * ss(2, 18, d)) * (1 - ss(160, 310, d)); };
 // The last row of the village on both sides as a height profile, and its layers of rock, read back from the finished cubes.
 const brims = new WeakMap(), slope = (x, z) => (n2(x * .014, z * .014) - .5) * 16 + x * .035 - z * .02 + (n2(x * .06, z * .06) - .5) * 3; // the tilt of the layers, as in world.js
 function brim(world) {
