@@ -6,7 +6,7 @@
 // The third entry is an optional note shown when the word is taught.
 export const WORDS = {
   'elétrico': ['o elétrico', 'tram'], paragem: ['a paragem', 'stop'], escola: ['a escola', 'school'], bilhete: ['o bilhete', 'ticket'], 'por favor': ['por favor', 'please'], obrigado: ['obrigado', 'thank you', 'A man says “obrigado”, a woman says “obrigada”.'], onde: ['onde', 'where'], 'boa tarde': ['boa tarde', 'good afternoon', 'From lunch until it gets dark.'],
-  mar: ['o mar', 'sea'], areia: ['a areia', 'sand'], sol: ['o sol', 'sun'], azulejo: ['o azulejo', 'tile', 'The painted, glazed kind you see on walls all over Portugal.'], degraus: ['os degraus', 'steps'], cuidado: ['cuidado', 'careful'], gato: ['o gato', 'cat'],
+  mar: ['o mar', 'sea'], areia: ['a areia', 'sand'], sol: ['o sol', 'sun'], azulejo: ['o azulejo', 'tile', 'The painted, glazed kind you see on walls all over Portugal.'], degraus: ['os degraus', 'steps'], cuidado: ['cuidado', 'careful'], gato: ['o gato', 'cat'], 'máquina': ['a máquina', 'machine', 'In this village: the turquoise one on the main road.'],
   // on the tram to Sintra
   janela: ['a janela', 'window'], praia: ['a praia', 'beach'], ponte: ['a ponte', 'bridge'], rio: ['o rio', 'river'], vinho: ['o vinho', 'wine'], serra: ['a serra', 'mountains', 'Here it means the green Serra de Sintra.'], comboio: ['o comboio', 'train'], 'próxima': ['a próxima', 'next'], 'boa viagem': ['boa viagem', 'have a good trip'], devagar: ['devagar', 'slowly'],
   // along the line, through the window
@@ -18,13 +18,13 @@ export const WORDS = {
 
 // {Boa tarde|boa tarde} turns into "Bom dia" or "Boa noite" when it is time, see `now`; those two are not taught. A line may be a pair: by day, and at night.
 export const FOLK = [
-  { name: 'Sr. Joaquim', id: 'man', x: 190, z: 401, yaw: -.7, teaches: ['areia', 'gato'], say: ['O {mar} hoje está calmo.', 'Vi um {azulejo} na borda da piscina.', '{Por favor|por favor}, não corra ao pé da piscina!'] },
-  { name: 'Dona Amélia', id: 'lady', road: 'terrace lane', y: 79, teaches: ['escola', 'elétrico'], say: ['{Cuidado|cuidado} com os {degraus}!', 'O vento levou doze {azulejos|azulejo}.'] },
+  { name: 'Sr. Joaquim', id: 'man', x: 190, z: 401, yaw: -.7, teaches: ['máquina', 'gato'], say: ['O {mar} hoje está calmo.', 'Vi um {azulejo} na borda da piscina.', '{Por favor|por favor}, não corra ao pé da piscina!'] },
+  { name: 'Dona Amélia', id: 'lady', road: 'terrace lane', y: 79, teaches: ['escola', 'elétrico'], say: ['{Cuidado|cuidado} com os {degraus}!', 'O vento levou doze {azulejos|azulejo}.', 'Cada {garrafa} vazia vale cinquenta cêntimos.'] },
   { name: 'Inês', id: 'girl', x: 374, z: 165, yaw: .5, teaches: ['boa tarde', 'escola'], say: ['Do coreto vê-se o {mar}.', 'Há um {azulejo} em frente à capela.'] },
   { name: 'Duarte', id: 'surfer', x: 233, z: 484, yaw: -1.4, teaches: ['elétrico', 'mar'], say: ['Hoje o {mar} tem boas ondas!', 'Mais a sul, na {areia}, brilha um {azulejo}.'] },
-  { name: 'Sr. Manuel', id: 'man', x: 440, z: 120, y: 117, yaw: -2.2, teaches: ['sol', 'paragem'], say: ['Estas vinhas crescem na {areia}.', 'Do trilho vê-se o {mar} todo.', '{Obrigado|obrigado} pela visita! Já provou o vinho?'] },
-  { name: 'Dona Rosa', id: 'lady', x: 260, z: 374, yaw: .2, teaches: ['azulejo', 'por favor'], say: ['{Boa tarde|boa tarde}! Esta é a azenha.', 'Há um {azulejo} junto às mós.'] },
-  { name: 'Leonor', id: 'girl', road: 'valley road', y: 77, teaches: ['bilhete', 'obrigado'], say: ['Corre comigo até ao {mar}!', 'Ao pé da {escola} há um {azulejo}.'] },
+  { name: 'Sr. Manuel', id: 'man', x: 440, z: 120, y: 117, yaw: -2.2, teaches: ['sol', 'garrafa'], say: ['Estas vinhas crescem na {areia}.', 'Do trilho vê-se o {mar} todo.', '{Obrigado|obrigado} pela visita! Já provou o vinho?'] },
+  { name: 'Dona Rosa', id: 'lady', x: 260, z: 374, yaw: .2, teaches: ['azulejo', 'por favor'], say: ['{Boa tarde|boa tarde}! Esta é a azenha.', 'Há um {azulejo} junto às mós.', 'A {máquina} das {garrafas|garrafa} é na rua principal.'] },
+  { name: 'Leonor', id: 'girl', road: 'valley road', y: 77, teaches: ['bilhete', 'obrigado'], say: ['Corre comigo até ao {mar}!', 'Ao pé da {escola} há um {azulejo}.', 'A {máquina} come {garrafas|garrafa} e dá moedas!'] },
   { name: 'Sr. Tomás', id: 'man', road: 'plateau street', y: 114, teaches: ['degraus', 'onde'], say: [['{Boa tarde|boa tarde}! Que {sol}!', '{Boa tarde|boa tarde}! Amanhã há mais {sol}.'], 'Na ponta, o pôr do {sol} é outra coisa.'] },
   { name: 'Sr. Alberto', id: 'guarda', x: 478, z: 358, y: 86, yaw: Math.PI, teaches: ['paragem', 'cuidado'], say: ['{Cuidado|cuidado} com o {elétrico}!', 'Esta {paragem} é a última.'] },
 ];
@@ -101,30 +101,39 @@ export const QUESTS = {
   water: { who: 'Gonçalo', ask: 'Tenho tanta {sede}! E a minha {garrafa} está vazia.', again: 'Há uma {fonte} lá em cima, {onde} passam os {carris}.', from: 'Sr. Domingos', give: 'Leve {água} consigo. Lá em baixo há sempre alguém com calor.', done: '{Água|água} fresca! Muito {obrigado}! Já posso voltar à {serra}.', keep: 'A pine cone from the woods below the castle' },
 };
 
+// Two favours in the village, by the number of the person in FOLK. Each has two empties to give away, for whoever answers the question. `check` holds the answers: what the player says, and what comes back; the one without an answer of its own is right.
+export const GIFTS = {
+  0: { gives: ['large', 'small'], ask: 'Deixaram aqui duas {garrafas|garrafa} vazias. Para {onde} vão?', check: [['Para o {mar}.', 'Para o {mar}? Nem pensar! Tente outra vez.'], ['Para o {gato}.', 'O {gato} não quer {garrafas|garrafa}! Tente outra vez.'], ['Para a {máquina}.']], done: 'Isso mesmo! Leve-as consigo, {por favor}.' },
+  2: { gives: ['soft', 'small'], ask: 'Apanhei duas {garrafas|garrafa}! Sabes quanto vale cada uma?', check: [['Uma {garrafa} vale cinco euros.', 'Cinco euros custa o {bilhete} do {elétrico}! Tenta outra vez.'], ['Uma {garrafa} vale cinquenta cêntimos.'], ['Uma {garrafa} vale um {gato}.', 'Um {gato}? Quem me dera! Tenta outra vez.']], done: 'Boa! Toma, são para ti. Leva-as à {máquina}!' },
+};
+
 export const LINES = {
   lost: '{Boa tarde|boa tarde}! Precisa de ajuda?',
   lisbon: ['Para Lisboa? Só de {elétrico}, até Sintra.', 'Lisboa? Ui, é longe! Primeiro, o {elétrico} para Sintra.'],
   stop: ['A {paragem} é ao pé da {escola}.', 'O {elétrico} passa junto à {escola}.'],
   where: '{Boa tarde|boa tarde}! Para {onde} vai?',
+  price: 'São cinco euros, {por favor}.', short: 'Ainda não chega. Leve as {garrafas|garrafa} vazias à {máquina}!', again: 'Já tem os cinco euros para o {bilhete}?', // he names the price, sends whoever has too little to the machine, and remembers who has asked
   ticket: 'Aqui está, {obrigado}. O {elétrico} já vem!', coming: 'O {elétrico} já vem. {Cuidado|cuidado}!', here: 'O {elétrico} já chegou. {Boa viagem|boa viagem}!',
   cat: 'Um {gato}? Os {gatos|gato} não pagam {bilhete}!', sea: 'Pois está. Mas para {onde} vai?',
   check: '{Boa tarde|boa tarde}! O seu {bilhete}, {por favor}.', shown: 'Muito {obrigado}. {Boa viagem|boa viagem}!', trip: 'Igualmente! Mas o seu {bilhete}, {por favor}?', next: '{Próxima|próxima} {paragem}: ', halt: '{Estação|estação}!', end: 'Sintra! É a última {paragem}. {Cuidado|cuidado} com o degrau.',
   bye: ['{Boa viagem|boa viagem}!', '{Boa viagem|boa viagem}! E até à volta!'], late: ['O {elétrico} não espera! {Boa viagem|boa viagem}!', 'Lá vai o {elétrico}! {Boa viagem|boa viagem}!'], // when a talk through the window ends, and when the tram has carried the player away
 };
-// What the player can answer the tram man. Only one of them buys a ticket.
+// What the player can answer the tram man. Only one of them asks for a ticket.
 export const REPLIES = [['Um {gato} para Sintra, {por favor}.', 'cat'], ['Um {bilhete} para Sintra, {por favor}.', 'ticket'], ['O {mar} hoje está calmo.', 'sea']];
 // And what to say when Sr. Vítor comes round on the tram.
 export const SHOW = [['{Boa viagem|boa viagem}!', 'trip'], ['Aqui está o {bilhete}.', 'shown'], ['Aqui está o {gato}.', 'cat']];
 
 // Thoughts for a walk without company. Each is a text, or a function of what the player knows that may return nothing.
 export const THOUGHTS = [
-  s => s.step < 2 && 'No battery. No map. Great.', s => s.step < 1 && 'Someone here has to know the way to Lisbon.', s => s.step === 1 && '“Elétrico”… something electric?', s => s.step === 2 && 'A tram! But where does it stop?', s => s.step === 3 && '“Escola”… I have no idea what that is.', s => s.step === 4 && 'School. I think it is that way.', s => s.step === 6 && 'Was that a bell?',
+  s => s.step < 2 && 'No battery. No map. Great.', s => s.step < 1 && 'Someone here has to know the way to Lisbon.', s => s.step === 1 && '“Elétrico”… something electric?', s => s.step === 2 && 'A tram! But where does it stop?', s => s.step === 3 && '“Escola”… I have no idea what that is.', s => s.step === 4 && !s.owing && 'School. I think it is that way.', s => s.step === 6 && 'Was that a bell?',
+  s => s.purse?.bag.length > 0 && 'Clink, clink. That is my bag.', s => s.purse?.bag.length > 5 && 'I sound like a kitchen on wheels.', s => s.owing && s.purse.cents >= 500 && 'I am rich. Well, rich enough for one ride.',
   s => { const k = s.unknown(); return k && `“${k}”… what does that mean?`; }, s => { const k = s.unknown(); return k && `They said “${k}”. I should ask someone.`; }, s => { const k = s.learned(); return k && `“${WORDS[k][0]}”. ${WORDS[k][1][0].toUpperCase() + WORDS[k][1].slice(1)}. Got it.`; }, s => { const k = s.learned(); return k && `${WORDS[k][0]}, ${WORDS[k][0]}, ${WORDS[k][0]}…`; },
   () => 'I keep reaching for my phone.', () => 'I can say “pastel de nata”. That is my whole plan.', () => 'My phone would know what this is called.', () => 'That cat is judging me.', () => 'I could get used to this view.', () => 'So many steps.', () => 'It smells of salt and grilled fish.', () => 'Nobody at home will believe this place.', s => s.step >= 7 && 'One more walk before Sintra.',
 ];
-// In Sintra: s is the story there, s.trip the chapter.
+// In Sintra: s is the story there, s.trip the chapter. The rails lie at the platforms of the station, and only from close by they are in the picture.
+const rails = ([x, , z]) => Math.hypot(Math.max(192 - x, 0, x - 228), Math.max(0, z - 106)) < 40;
 export const TOWN_THOUGHTS = [
-  () => 'So this is where the kings spent their summers.', () => 'It is cooler here. Everything smells of moss.', () => 'Those two white towers look like giant bottles.', () => 'Every wall here has something growing on it.', () => 'I am getting good at being lost.', () => 'There is a castle up there. Of course there is.', s => !s.known.has('estação') && s.trip.told && 'Rails. They have to lead somewhere.', s => s.trip.u > .5 && 'The shadows are getting long.', s => s.trip.u > .75 && 'The light is turning gold.',
+  () => 'So this is where the kings spent their summers.', () => 'It is cooler here. Everything smells of moss.', () => 'Those two white towers look like giant bottles.', () => 'Every wall here has something growing on it.', () => 'I am getting good at being lost.', () => 'There is a castle up there. Of course there is.', s => !s.known.has('estação') && s.trip.told && rails(s.g.pl.p) && 'Rails. They have to lead somewhere.', s => s.trip.u > .5 && 'The shadows are getting long.', s => s.trip.u > .75 && 'The light is turning gold.',
   s => { const k = s.unknown(); return k && `“${k}”… what does that mean?`; }, s => { const k = s.learned(); return k && `${WORDS[k][0]}, ${WORDS[k][0]}, ${WORDS[k][0]}…`; },
 ];
 // What is said at this time of day: 0 morning, 1 afternoon, 2 sunset, 3 night.

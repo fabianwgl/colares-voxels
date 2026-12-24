@@ -4,10 +4,9 @@ import { mk } from './matrix.js';
 import { M } from './materials.js';
 import { words } from './font.js';
 import { slope } from './player.js';
+import { OPEN } from './purse.js';
 
-const { sin, cos, PI, hypot, abs, floor } = Math, S = 1 / 12; // one dot is 2.5 cm, a third of a small voxel of 7.5 cm
-// Until one can collect and return something, only the test link (?dev) shows them. This is stricter than DEV in main.js: a local game without ?dev is what a normal player gets. The checks without a browser always see them.
-export const SHOWN = typeof location === 'undefined' || /[?&]dev\b/.test(location.search);
+const { sin, cos, PI, hypot, abs, floor, min, max } = Math, S = 1 / 12, B = 1 / 11; // one dot of an empty is 2.5 cm, a third of a small voxel of 7.5 cm. Those of the machine are a little larger: it is six whole voxels high, so whoever jumps on its roof stands on it and not above it
 
 // ---------- where they are ----------
 // Machine: the middle of its back at the wall, r turns the front, 0 looks south. Empties: k is the kind, r the way they point, up: stands instead of lying.
@@ -15,17 +14,19 @@ export const SPOTS = {
   azenhas: {
     machine: { x: 410.5, y: 81, z: 321, r: 0 },
     empties: [
-      { k: 'can', x: 251.5, y: 25, z: 430.5, r: .7 }, { k: 'small', x: 221.5, y: 25, z: 419.5, r: 2.2 }, { k: 'soft', x: 271.5, y: 38, z: 408.5, r: 0, up: 1 }, { k: 'large', x: 306.5, y: 38, z: 401.5, r: 1.1 }, { k: 'small', x: 249.5, y: 46, z: 374.5, r: 0, up: 1 },
+      { k: 'can', x: 251.5, y: 25, z: 430.5, r: .7 }, { k: 'small', x: 212.5, y: 25, z: 418.5, r: 2.2 }, { k: 'soft', x: 272.5, y: 38, z: 409.5, r: 0, up: 1 }, { k: 'large', x: 306.5, y: 38, z: 399.5, r: 1.1 }, { k: 'small', x: 249.5, y: 46, z: 374.5, r: 0, up: 1 },
       { k: 'can', x: 434.5, y: 64, z: 429.5, r: 2.6 }, { k: 'large', x: 253.5, y: 79, z: 326.5, r: 0, up: 1 }, { k: 'soft', x: 306.5, y: 79, z: 326.5, r: -.5 }, { k: 'can', x: 418.5, y: 81, z: 326.5, r: 0, up: 1 }, { k: 'small', x: 462.5, y: 86, z: 386.5, r: -1 },
     ],
   },
 };
 // What the machine adds to a world: the thing itself, and a little light in front of its screen after dark.
-export function install(world, at = SPOTS.azenhas.machine) { if (!SHOWN) return world; const [x, , z] = ahead(at, 2.6); world.props.push({ t: 'model', n: 'volta', ...at }); world.lamps.push([x - .5, at.y + 3.6, z - .5, 1.2]); return world; }
+export function install(world, at = SPOTS.azenhas.machine) { if (!OPEN) return world; const [x, , z] = ahead(at, 2.6); world.props.push({ t: 'model', n: 'volta', ...at }); world.lamps.push([x - .5, at.y + 3.6, z - .5, 1.2]); return world; }
 const ahead = (m, d) => [m.x + sin(m.r) * d, m.y, m.z + cos(m.r) * d];
 // Where one stands to use it, as [x, y, z, yaw], and whether somebody at p is close enough and in front.
 export const stand = m => [...ahead(m, 4.2), m.r + PI];
 export const before = (m, p) => { const dx = p[0] - m.x, dz = p[2] - m.z, side = dx * cos(m.r) - dz * sin(m.r), out = dx * sin(m.r) + dz * cos(m.r); return abs(side) < 3 && out > 2 && out < 7 && abs(p[1] - m.y) < 3; };
+// The middle of its round opening, where the empties go in.
+export const mouth = m => [m.x + .23 * cos(m.r) + 2.3 * sin(m.r), m.y + 4.64, m.z - .23 * sin(m.r) + 2.3 * cos(m.r)];
 // The machine is a model without voxels, so stampProps in player.js asks here which cells of the grid it fills. Two of depth and three of width: the round shoulders of the walker keep clear of the rest.
 export function body(m, put) { const X = floor(m.x), Z = floor(m.z); for (let x = X - 3; x <= X + 3; x++) for (let z = Z - 3; z <= Z + 3; z++) { const a = (x + .5 - m.x) * cos(m.r) - (z + .5 - m.z) * sin(m.r), b = (x + .5 - m.x) * sin(m.r) + (z + .5 - m.z) * cos(m.r); if (a > -1.7 && a < 1.7 && b > 0 && b < 2.3) for (let y = 0; y < 6; y++) put(x, m.y + y, z); } }
 
@@ -36,7 +37,7 @@ const SMALL = ['.##.', '.##.', '####', '#..#', '#..#', '####', '####', '#..#', '
 const SIGN = ['bbbbbbbbbbbbbbbbbbbbb', 'byyywwwwwwwwwwwwwyyyb', 'byywwwwwwwwwwwwwwwyyb', 'bywwwbbwwwwwwwwwwwwyb', 'bwwwwbbwwwwwyyyyywwwb', 'bwwwbbbbwwwyybbbyywwb', 'bwwbbbbbbwwybyyyyywwb', 'bwwbbbbbbwwybbbyyywwb', 'bwwllllllwwybyyyyywwb', 'bwwllllllwwyybbbyywwb', 'bwwbbbbbbwwwyyyyywwwb', 'bwwbbbbbbwwwwwwwwwwwb', 'bwwbbbbbbwwwwwbwwwwwb', 'bwwwwwwwwwwwwbbbwwwwb', 'bwwwwbbwwwwwbbbbbwwwb', 'bwwwwbbwwwwwwwbbwwwwb', 'bwwwwbbwwwwwwwbbwwwwb', 'bywwwbbbbbbbbbbbwwwyb', 'byywwbbbbbbbbbbbwwyyb', 'byyywwwwwwwwwwwwwyyyb', 'bbbbbbbbbbbbbbbbbbbbb'];
 function machine(add) {
   const F = 26, V = M.VOLTA, J = M.VOLTAD; // F: the front of the body. Doors and head end at F, what lies deeper is cut into them, what stands out lies in front
-  add('volta', [39, 66, 29], [19.5, 0, 0], S, (set, get, box) => {
+  add('volta', [39, 66, 29], [19.5, 0, 0], B, (set, get, box) => {
     for (const x of [2, 34]) for (const z of [2, F - 5]) box(x, 0, z, x + 3, 1, z + 3, M.SLATE); box(2, 1, 1, 37, 3, F - 2, M.KERBK); // feet, and a dark base that lies further in
     box(0, 3, 0, 39, 66, F, V); for (let y = 3; y < 66; y++) for (const x of [0, 38]) set(x, y, F - 1, 0); for (let x = 0; x < 39; x++) set(x, 65, F - 1, 0); for (let z = 0; z < F; z++) for (const x of [0, 38]) set(x, 65, z, 0); // a body with rounded edges
     box(13, 3, F - 1, 14, 57, F, 0); box(13, 3, F - 2, 14, 57, F - 1, J); box(13, 65, 0, 14, 66, F - 1, J); // the upright joint stops below the word and goes on over the top
@@ -63,15 +64,24 @@ function machine(add) {
     for (let x = 18; x < 34; x += 2) box(x, 65, 3, x + 1, 66, 9, J); // vents on top
   });
 }
-// Empties are turned shapes, two to three times as large as real ones, or nobody would find them from the far camera: the smaller the thing, the more. First how much larger than its dots, then the width, then rows from the foot upwards: how many, radius, material.
+// Empties are turned shapes, about three times as large as real ones, or nobody would find them from the far camera and on a phone: the smaller the thing, the more, but the can stays the smallest. First how much larger than its dots, then the width, then rows from the foot upwards: how many, radius, material.
 const KINDS = {
-  can: [1.4, 6, [1, 2.6, 'ZINC'], [2, 3.2, 'TRAMR'], [2, 3.2, 'CLOTHW'], [3, 3.2, 'TRAMR'], [1, 2.6, 'ZINC']],
-  small: [1.2, 6, [1, 2.6, 'TILEP'], [3, 3.2, 'TILEP'], [5, 3.2, 'AZB'], [2, 3.2, 'TILEP'], [1, 2.6, 'TILEP'], [2, 1.5, 'TILEP'], [2, 1.5, 'AZB']],
-  soft: [1.25, 8, [1, 3.6, 'TILEGR'], [3, 4.2, 'TILEGR'], [1, 4.2, 'CLOTHR'], [6, 4.2, 'CLOTHY'], [1, 4.2, 'CLOTHR'], [1, 3.6, 'TILEGR'], [1, 2.6, 'TILEGR'], [2, 1.5, 'TILEGR'], [2, 2.3, 'CLOTHR']],
-  large: [1.1, 8, [2, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [3, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [2, 4.2, 'TILEP'], [5, 4.2, 'AZW'], [1, 4.2, 'AZB'], [1, 4.2, 'TILEP'], [1, 3.6, 'TILEP'], [1, 2.6, 'TILEP'], [3, 1.5, 'TILEP'], [2, 2.3, 'CLOTHB']],
+  can: [1.75, 6, [1, 2.6, 'ZINC'], [2, 3.2, 'TRAMR'], [2, 3.2, 'CLOTHW'], [3, 3.2, 'TRAMR'], [1, 2.6, 'ZINC']],
+  small: [1.5, 6, [1, 2.6, 'TILEP'], [3, 3.2, 'TILEP'], [5, 3.2, 'AZB'], [2, 3.2, 'TILEP'], [1, 2.6, 'TILEP'], [2, 1.5, 'TILEP'], [2, 1.5, 'AZB']],
+  soft: [1.5625, 8, [1, 3.6, 'TILEGR'], [3, 4.2, 'TILEGR'], [1, 4.2, 'CLOTHR'], [6, 4.2, 'CLOTHY'], [1, 4.2, 'CLOTHR'], [1, 3.6, 'TILEGR'], [1, 2.6, 'TILEGR'], [2, 1.5, 'TILEGR'], [2, 2.3, 'CLOTHR']],
+  large: [1.375, 8, [2, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [3, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [2, 4.2, 'TILEP'], [5, 4.2, 'AZW'], [1, 4.2, 'AZB'], [1, 4.2, 'TILEP'], [1, 3.6, 'TILEP'], [1, 2.6, 'TILEP'], [3, 1.5, 'TILEP'], [2, 2.3, 'CLOTHB']],
 };
 const high = k => KINDS[k].slice(2).reduce((n, r) => n + r[0], 0);
+// What the board under PARAGEM says: where the tram goes, and what that costs.
+const PRICE = ['#####.....###...###......###', '#........#...#.#...#....#...', '#........#..##.#..##...####.', '####.....#.#.#.#.#.#....#...', '....#....##..#.##..#...####.', '#...#..#.#...#.#...#....#...', '.###...#..###...###......###', '......#.....................'];
+function board(add) { // hangs between the posts of the sign, whose 53 dots of width and whose place it takes over (tram.js)
+  const W = 53, D = 5, T = 'SINTRA'; add('fare', [W, 84, D], [W / 2, 0, D / 2], .125, set => {
+    for (let y = 0; y < 26; y++) for (let x = 6; x < W - 6; x++) { const e = min(x - 6, W - 7 - x, y, 25 - y); for (let z = 0; z < D; z++) set(x, 33 + y, z, e < 1 ? M.STONEF : e < 2 ? M.AZB : M.AZW); } for (const x of [12, W - 14]) for (const z of [2]) for (let y = 59; y < 61; y++) { set(x, y, z, M.IRON); set(x + 1, y, z, M.IRON); }
+    let w = 0; words(T, x => { w = max(w, x + 1); }); const a = floor((W - w) / 2), b = floor((W - PRICE[0].length) / 2), both = (x, y, m) => { set(x, y, D - 1, m); set(W - 1 - x, y, 0, m); }; words(T, (x, y) => both(a + x, 48 + y, M.AZB)); art(PRICE, (x, y, m) => both(b + x, 36 + y, m), { '#': M.IRON });
+  });
+}
 export function voltaModels(add) {
+  board(add);
   machine(add); for (const [k, [, w, ...rows]] of Object.entries(KINDS)) add('e' + k, [w, high(k), w], [w / 2, 0, w / 2], S, set => { let y = 0; for (const [n, r, m] of rows) for (let i = 0; i < n; i++, y++) for (let z = 0; z < w; z++) for (let x = 0; x < w; x++) if (hypot(x + .5 - w / 2, z + .5 - w / 2) <= r) set(x, y, z, M[m]); });
   add('glint', [7, 7, 1], [3.5, 3.5, .5], 1 / 7, set => { for (let k = 0; k < 7; k++) { set(3, k, 0, M.SCREEN); set(k, 3, 0, M.SCREEN); } for (const x of [2, 4]) for (const y of [2, 4]) set(x, y, 0, M.SCREEN); });
 }
@@ -79,12 +89,21 @@ export function voltaModels(add) {
 // ---------- the empties of one place ----------
 export class Empties {
   constructor(world, l = SPOTS.azenhas.empties) {
-    this.l = !SHOWN ? [] : l.map((e, i) => { const s = KINDS[e.k][0], w = KINDS[e.k][1] * S * s, h = high(e.k) * S * s, y = e.y + slope(world, e.x, e.y, e.z); // lying ones rest on their side, with their middle on the spot
+    this.t = 0; this.fly = null; this.l = !OPEN ? [] : l.map((e, i) => { const s = KINDS[e.k][0], w = KINDS[e.k][1] * S * s, h = high(e.k) * S * s, y = e.y + slope(world, e.x, e.y, e.z); // lying ones rest on their side, with their middle on the spot
       return { ...e, i, got: false, top: y + (e.up ? h : w), at: e.up ? mk(e.x, y, e.z, e.r, s) : mk(e.x - sin(e.r) * h / 2, y + w / 2, e.z - cos(e.r) * h / 2, e.r, s, PI / 2) }; });
   }
   // The nearest one that is still there within `reach` of p, or nothing. take() removes it from the world and gives its kind back.
   near(p, reach = 2.6) { let best = null, d = reach; for (const e of this.l) { const q = e.got ? 1e9 : hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z); if (q < d) { d = q; best = e; } } return best; }
   take(e) { e.got = true; return e.k; }
-  // Every four seconds a short white glint for whoever is within fifteen metres.
-  draw(b, near, t, p, eye) { for (const e of this.l) if (!e.got && near(e.x, e.z, 260)) { b.put('e' + e.k, e.at); const a = (t / 4 + e.i * .37) % 1 * 4 / .45; if (a < 1 && hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z) < 48) { const s = sin(a * PI), dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1; b.put('glint', mk(e.x + dx / l * .7, e.top + dy / l * .7, e.z + dz / l * .7, Math.atan2(dx, dz), 1.5 * s, -Math.asin(dy / l), a * .8), null, 1.45, false); } } } // the glow stays below 1.5: from there on the shader draws a cloud, dark
+  // The three nearest ones within fifteen metres of p. A parasol, a roof or a wall may hide them from the camera, so story.js draws their glint on the page, above everything.
+  hints(p) { const l = []; for (const e of this.l) { e.star = false; const d = e.got ? 99 : hypot(p[0] - e.x, p[2] - e.z); if (d < 50 && abs(p[1] - e.y) < 12) l.push([d, e]); } return l.sort((a, b) => a[0] - b[0]).slice(0, 3); }
+  // A short turquoise glint, the colour of the machine, for whoever is within thirty metres: every three seconds from far away, once a second close by. It is as large as the camera is far, so it can be seen on a phone too, and the thing itself trembles a little for whoever is next to it.
+  // `fly` is the one on its way from the hand into the machine, `sign` the place of the sign at the tram stop.
+  draw(b, near, t, p, eye, sign) {
+    const dt = max(0, min(.1, t - this.t)); this.t = t; if (OPEN && sign && near(sign[0], sign[2], 300)) b.put('fare', mk(...sign, PI)); if (!p) return;
+    for (const e of this.l) { if (e.got || !near(e.x, e.z, 260)) continue; const d = hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z), T = 1 + 2.2 * max(0, min(1, (d - 14) / 70)); e.f = ((e.f ?? e.i * .37) + dt / T) % 1; const a = e.f * T / .5, s = a < 1 ? sin(a * PI) : 0; b.put('e' + e.k, d < 22 && s ? shake(e.at, sin(a * PI * 6) * .1 * s) : e.at); if (!s || e.star || d > 110) continue; const dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1, big = max(1.3, min(3.6, l / 62)), o = .5 + big * .25; b.put('glint', mk(e.x + dx / l * o, e.top + big * .25 + dy / l * o, e.z + dz / l * o, Math.atan2(dx, dz), big * s, -Math.asin(dy / l), a * .8), [.4, 1.05, 1.15], 1.45, false); } // the glow stays below 1.5: from there on the shader draws a cloud, dark
+    const F = this.fly; if (F) { const u = F.u, k = u * u * (3 - 2 * u), [s, h] = [KINDS[F.k][0], high(F.k) * S], dx = F.to[0] - F.from[0], dz = F.to[2] - F.from[2], r = Math.atan2(dx, dz), tilt = PI / 2 * min(1, u * 2.2), z = s + (.75 - s) * max(0, u - .45) / .55, y = F.from[1] + (F.to[1] - F.from[1]) * k + sin(u * PI) * .9, q = h * z / 2; b.put('e' + F.k, mk(F.from[0] + dx * k * 1.12 - sin(r) * sin(tilt) * q, y - cos(tilt) * q, F.from[2] + dz * k * 1.12 - cos(r) * sin(tilt) * q, r, z, tilt)); }
+  }
 }
+// Turned a little around the upright line through its own foot.
+const shake = (m, a) => { const c = cos(a), s = sin(a), o = [...m]; for (let k = 0; k < 3; k++) { o[k] = c * m[k] + s * m[8 + k]; o[8 + k] = c * m[8 + k] - s * m[k]; } return o; };

@@ -2,7 +2,9 @@
 // It holds the stick, turns the camera and presses the keys, the way a person would, and never changes the story or the world. Whoever touches the controls has them at once: whatever Auto was doing is thrown away, and afterwards it looks anew at what the game is doing and finds a new way.
 // Everything is timed by the clock of the game, so a pause, a slow phone or the double speed does no harm.
 import { SOLID, WATERY } from './materials.js';
-import { PEOPLE } from './words.js';
+import { PEOPLE, GIFTS } from './words.js';
+import { FARE } from './purse.js';
+import { stand } from './volta.js';
 const { hypot, abs, min, max, round, floor, PI, atan2, sin, cos } = Math, wrap = a => atan2(sin(a), cos(a));
 
 // ---------- finding the way: over the same blocks that stop the player ----------
@@ -52,7 +54,7 @@ const WIND = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west'
 // From tools/watch.mjs: tell(type, data), round, words.
 export default function play(h) {
   const { C } = h, $ = id => document.getElementById(id), tell = (type, data = {}) => { try { h.tell?.(type, data); } catch { /* the window is closing */ } }, now = () => C.S.t, touch = () => document.body.classList.contains('touch');
-  let paused = !!h.hold, dead = false, over = false, turn = 0, seen = 0, wake = [], by = '', speed = 1, mem; const troubles = [], forget = () => { mem = { met: new Set(), seen: new Set(), skip: new Set(), done: new Set(), n: 0, extras: 0 }; }; forget();
+  let paused = !!h.hold, dead = false, over = false, turn = 0, seen = 0, wake = [], by = '', speed = 1, mem; const troubles = [], forget = () => { mem = { met: new Set(), seen: new Set(), skip: new Set(), done: new Set(), v: {}, n: 0, extras: 0 }; }; forget();
   // Every wait goes through this gate: it holds while the player has the controls, and then ends whatever was going on.
   const raw = ms => new Promise(r => setTimeout(r, ms)), gate = async () => { if (dead) throw OVER; if (turn === seen) return; await play_(); throw dead ? OVER : AGAIN; }, play_ = async () => { while (paused && !dead) await new Promise(r => wake.push(r)); };
   const wall = ms => raw(ms).then(gate), frame = () => new Promise(r => requestAnimationFrame(r)).then(gate), sleep = async s => { const t = now(); while (now() - t < s) await wall(40); };
@@ -111,10 +113,10 @@ export default function play(h) {
 
   // ---------- talking ----------
   const closeSheet = async () => { if (/To Lisbon|train has left|^Sintra$/.test(sheetName())) return false; await wall(2600); if (sheetOn()) $('shut').click(); await wall(200); return true; };
-  const options = () => [...document.querySelectorAll('#talk .opts button')], choose = async (re, read = 1.9) => { const b = options().find(b => re.test(b.textContent)); if (!b) return false; b.style.outline = '3px solid #ffc53d'; await wall(420); if (!b.isConnected) return false; b.click(); await sleep(read); return true; };
+  const options = () => [...document.querySelectorAll('#talk .opts button')], choose = async (re, read = 1.9) => { const b = typeof re === 'number' ? options()[re] : options().find(b => re.test(b.textContent)); if (!b) return false; b.style.outline = '3px solid #ffc53d'; await wall(420); if (!b.isConnected) return false; b.click(); await sleep(read); return true; };
   // What there is to say to somebody besides asking for words: the ticket, and the three favours of Sintra.
   const extra = async w => {
-    const n = PEOPLE[w.i].name, T = C.town; if (!T) { if (w.i === 8 && C.story.step < 6) { await choose(/gato/, 2.6); await choose(/bilhete/i, 2.6); } if (w.job && !C.ride.riders.shown) { await choose(/gato/, 2.2); await choose(/Aqui está o bilhete/, 2.4); mem.met.delete(w.i); } return; }
+    const n = PEOPLE[w.i].name, T = C.town; if (!T) { const P = C.story.purse, G = P && GIFTS[w.i]; if (w.i === 8 && C.story.step < 6) { if (!C.story.bill) { await choose(/gato/, 2.6); await choose(/bilhete/i, 2.6); } await choose(/^\d?(Pay|Show him|Turn out)/, 3.2); } if (G && !P.gave.includes(n) && await choose(/Can I help/, 2.8)) { const yes = G.check.findIndex(q => !q[1]); await choose(yes ? 0 : 1, 2.8); await choose(yes, 2.8); } if (w.job && !C.ride.riders.shown) { await choose(/gato/, 2.2); await choose(/Aqui está o bilhete/, 2.4); mem.met.delete(w.i); } return; }
     if (n === 'Dona Aurora' && !T.q.box) { await choose(/Can I help/, 2.6); await choose(/castelo/, 2.2); await choose(/estação/, 2.4); } if (n === 'Sr. Abel') await choose(/This box/, 2.8); if (n === 'Helena') await choose(/Is something wrong/, 2.6); if (n === 'Gonçalo') { await choose(/Are you all right/, 2.6); await choose(/this is for you/, 2.8); } };
   const chat = async () => {
     if (!talking()) { await sleep(.5); await key('KeyF'); } if (!talking()) return false; const who = C.story.who; if (!who) { await choose(/Enjoy the ride|Stay on the tram/, .4); if (talking()) await key('Escape'); return true; } // a question of the game itself
@@ -124,16 +126,19 @@ export default function play(h) {
   const nearest = l => l.sort((a, b) => a.d - b.d)[0], dist = (x, y, z) => { const p = C.g.pl.p; return hypot(x - p[0], z - p[2]) + 2.5 * abs(y - p[1]); };
   const page = async (code, name, s = 2.6) => { say(name); if (code === 'help') $('bHelp').click(); else await key(code); await wall(s * 1000); if (sheetOn()) $('shut').click(); await wall(250); }, read = { map: () => page('KeyM', 'Looking at the map'), book: () => page('KeyB', 'Reading the notebook') };
 
+  // Everything out of the bag and into the machine. Answers whether the bag is empty now.
+  const bring = async () => { const P = C.story.purse, m = C.story.vend; if (!P?.bag.length || !m) return true; const [x, y, z] = stand(m), full = () => act() === 'Put the empties in'; say(`Taking ${P.bag.length} empties to the machine`); if (!await walk([x, y, z], 1.8, 3, 'the machine', full)) { trouble('the machine: no button'); return false; } still(); await sleep(.4); await key('KeyF'); const t0 = now(); while (P.bag.length && now() - t0 < 25) await wall(150); await sleep(2.2); if (P.bag.length) trouble(`the machine: ${P.bag.length} empties stay in the bag`); return !P.bag.length; };
+
   // ---------- 1. the village ----------
   const village = async () => {
     const extras = [read.map, read.book, () => page('KeyK', 'Looking at the lost panel'), async () => { say('Taking a picture of the village'); await key('KeyC'); await wall(6500); if (C.S.mode === 'card') await key('KeyC'); await wall(3500); }, () => page('help', 'Reading the controls')];
     while (C.S.mode === 'play' && !C.town) {
-      const A = C.g.actors, l = []; for (const t of A.tiles) if (!t.got && !mem.skip.has('t' + t.i)) l.push({ d: dist(t.x, t.y, t.z), t }); for (const f of A.folk) if (news(f).length && f.i !== 8 && !mem.skip.has('f' + f.i)) l.push({ d: dist(f.x, f.y, f.z), f }); for (const q of C.world.places) if (!mem.seen.has(q.n)) { const y = C.world.top[q.z * C.world.W + q.x]; l.push({ d: dist(q.x, y, q.z) + 12, q, y }); } const w = nearest(l); if (!w) break;
-      if (w.t) { say(`Looking for tile ${A.tiles.filter(t => t.got).length + 1} of 12`); if (!await walk([w.t.x, w.t.y, w.t.z], 1.6, 2, `tile ${w.t.i + 1}`, () => w.t.got)) mem.skip.add('t' + w.t.i); else await sleep(1.6); } else if (w.f) { if (!await visit(w.f)) mem.skip.add('f' + w.f.i); } else { if (dist(w.q.x, w.y, w.q.z) > 14) { say(`Walking to ${w.q.n}`); const l = await route([w.q.x, w.y, w.q.z], 9, 40); if (l) { if (await follow(l) === 'stuck') trouble(`${w.q.n}: stuck on the way`); } else trouble(`${w.q.n}: no way found`); } mem.seen.add(w.q.n); }
+      const A = C.g.actors, l = []; for (const t of A.tiles) if (!t.got && !mem.skip.has('t' + t.i)) l.push({ d: dist(t.x, t.y, t.z), t }); const P = C.story.purse, more = f => A.empties.l.length > 0 && GIFTS[f.i] && !P.gave.includes(PEOPLE[f.i].name), price = f => f.i === 8 && C.story.step < 6 && !P.asked && A.empties.l.length > 0 && P.worth < FARE; for (const e of A.empties.l) if (!e.got && !mem.skip.has('e' + e.i)) l.push({ d: dist(e.x, e.y, e.z), e }); for (const f of A.folk) if ((news(f).length && f.i !== 8 || more(f) || price(f)) && !mem.skip.has('f' + f.i)) l.push({ d: dist(f.x, f.y, f.z), f }); for (const q of C.world.places) if (!mem.seen.has(q.n)) { const y = C.world.top[q.z * C.world.W + q.x]; l.push({ d: dist(q.x, y, q.z) + 12, q, y }); } const w = nearest(l); if (!w) break;
+      if (w.t) { say(`Looking for tile ${A.tiles.filter(t => t.got).length + 1} of 12`); if (!await walk([w.t.x, w.t.y, w.t.z], 1.6, 2, `tile ${w.t.i + 1}`, () => w.t.got)) mem.skip.add('t' + w.t.i); else await sleep(1.6); } else if (w.e) { say('Picking up an empty bottle or can'); if (!await walk([w.e.x, w.e.y, w.e.z], 1.4, 2, `empty ${w.e.i + 1}`, () => w.e.got)) mem.skip.add('e' + w.e.i); else await sleep(.8); } else if (w.f) { if (!await visit(w.f) || (mem.v[w.f.i] = (mem.v[w.f.i] || 0) + 1) > 2) mem.skip.add('f' + w.f.i); } else { if (dist(w.q.x, w.y, w.q.z) > 14) { say(`Walking to ${w.q.n}`); const l = await route([w.q.x, w.y, w.q.z], 9, 40); if (l) { if (await follow(l) === 'stuck') trouble(`${w.q.n}: stuck on the way`); } else trouble(`${w.q.n}: no way found`); } mem.seen.add(w.q.n); }
       if (sheetOn()) await closeSheet(); if (++mem.n % 9 === 0 && C.S.mode === 'play') { say('The time of day changes'); await key('KeyT'); } if (mem.n % 5 === 0 && mem.extras < extras.length && C.S.mode === 'play') await extras[mem.extras++]();
     }
     if (C.S.mode !== 'play' || C.town) return; const f = C.g.actors.folk[8]; if (!mem.told) { mem.told = true; tell('step', { text: `Azenhas do Mar is done: ${C.g.actors.tiles.filter(t => t.got).length} of 12 tiles, ${C.story.known.size} words` }); }
-    if (C.story.step < 6 && !await visit(f)) return; if (C.story.step < 6) { trouble('Sr. Alberto gave no ticket'); await sleep(2); return; }
+    if (C.story.step < 6 && !await bring()) { await sleep(2); return; } if (C.story.step < 6 && !await visit(f)) return; if (C.story.step < 6) { trouble(`Sr. Alberto gave no ticket, ${C.story.purse?.cents} cents in the purse`); await sleep(2); return; }
     const T = C.g.actors.tram; if (!T.here) { say('Walking to the stop'); if (dist(474, 86, 361) > 14) await walk([474, 86, 361], 4, 3, 'the tram stop'); } say('Waiting for the tram'); T.call(); const t0 = now(); while (!T.here && now() - t0 < 120) await wall(200); if (!T.here) { trouble('the tram did not come within two minutes'); return; } await sleep(1); say('Climbing aboard'); if (!await walk(() => T.door(), 6, 5, 'door of the tram', () => act() === 'Climb aboard')) return; still(); await key('KeyF'); await wall(1500); await choose(/Enjoy the ride/, .2); await wall(1500);
   };
 
