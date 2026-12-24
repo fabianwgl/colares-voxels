@@ -123,10 +123,11 @@ def face():
   for x in range(222):
     h=int(6+3*math.sin(x/7)+3*math.sin(x/3.1));p(x,130,1,h+(8 if x>140 else 0),['#4d6a37','#5b7a40','#43602f'])
   # clock tower, behind
-  x=X+146;p(x,o-12,16,30,R2);p(x,o-12,2,30,WG);p(x+14,o-12,2,30,WG);p(x-1,o-42,18,2,WG);G.teeth(x-1,o-44,18,WG);p(x+1,o-44,14,19,R2);p(x+4,o-49,8,8,W2)
+  x=X+146;O=o;p(x,O-12,16,8,R2);o=O-5;p(x,o-12,16,30,R2);p(x,o-12,2,30,WG);p(x+14,o-12,2,30,WG);p(x-1,o-42,18,2,WG);G.teeth(x-1,o-44,18,WG);p(x+1,o-44,14,19,R2);p(x+4,o-49,8,8,W2)
   G.d.ellipse(((x+4)*9,(o-57)*9,(x+12)*9-1,(o-49)*9-1),fill='#ece6d6',outline='#3a3a3a',width=3);G.d.line(((x+8)*9,(o-53)*9,(x+8)*9,(o-56)*9),fill=K2,width=3);G.d.line(((x+8)*9,(o-53)*9,(x+10)*9,(o-52)*9),fill=K2,width=3)
   G.teeth(x+1,o-63,14,WG);[G.win(x+a,o-26,2,5) for a in (5,9)]
   for a in (-1,14): p(x+a,o-58,3,9,R2);p(x+a,o-67,3,3,WG);p(x+a+1,o-70,1,3,WG)
+  o=O
   # yellow wing behind the queen's terrace
   p(X+129,o-14,70,17,Y2);G.teeth(X+129,o-31,70,WG,2,1,3)
   for a in range(134,196,9): G.win(X+a,o-19,3,6)
@@ -256,6 +257,6 @@ def details():
   p(x0+1,b-24,14,18,R2);G.d.ellipse(((x0+4)*11,(b-37)*11,(x0+12)*11,(b-29)*11),fill='#ece6d6',outline='#3a3a3a',width=4);G.d.line(((x0+8)*11,(b-33)*11,(x0+8)*11,(b-36)*11),fill=K2,width=4);G.d.line(((x0+8)*11,(b-33)*11,(x0+10)*11,(b-32)*11),fill=K2,width=4)
   G.teeth(x0+4,b-42,8,WG)
   for a in (-1,14): p(x0+a,b-36,3,9,R2);p(x0+a,b-45,3,2,WG);p(x0+a+1,b-47,1,2,WG)
-  T(143,99.5,'Clock tower: 16 wide, 67 high','four round corner turrets, clock on each side')
+  T(143,99.5,'Clock tower: 16 wide, 58 above its court','four round corner turrets, clock on each side')
   G.im.save(OUT+'/pena-4-parts.png')
 if __name__=='__main__': plan();game();face();details()
