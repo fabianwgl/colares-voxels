@@ -38,7 +38,7 @@ struct Hit { t: f32, n: vec3f, m: u32, c: vec3i }; // distance or -1, face norma
 fn recAt(w: vec4u, bit: u32) -> u32 { let hi = bit >= 32u; let word = select(w.x, w.y, hi); let one = 1u << (bit & 31u); return rec[w.z + countOneBits(word & (one - 1u)) + select(0u, countOneBits(w.x), hi)]; }
 fn filled(p: vec3f) -> bool { let v = vec3i(floor(p)); if (any(vec3u(v) >= vec3u(f.box.xyz))) { return false; } let e = textureLoad(topT, v >> vec3u(2u), 0).x; if (e < 256u) { return e > 127u; } let w = brk[e - 256u]; let q = vec3u(v) & vec3u(3u); let b = q.x | (q.y << 2u) | (q.z << 4u); return ((select(w.x, w.y, b >= 32u) >> (b & 31u)) & 1u) == 1u; }
 // see: rays may pass through whatever hides the player. big: past this distance only whole voxels are tested.
-fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, px: vec2f, big: f32) -> Hit {
+fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, thin: f32, big: f32) -> Hit {
   // the hole only opens where there is air beside the player, so it never shows the inside of a cliff
   var see = open; if (open) { let a = f.ply.xyz - o; let L = length(a); see = !filled(o + dir * (L * L / max(dot(dir, a), 1e-3))); }
   let d = select(dir, vec3f(1e-6), abs(dir) < vec3f(1e-6)); let inv = 1.0 / d; let ai = abs(inv); let pos = d > vec3f(0.0); let st = select(vec3i(-1), vec3i(1), pos); let up = select(vec3f(0.0), vec3f(1.0), pos);
@@ -59,7 +59,7 @@ fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, px: vec2f, big:
       if (((select(w.x, w.y, bit >= 32u) >> (bit & 31u)) & 1u) == 1u) {
         let r = recAt(w, bit);
         if ((r & 0x80000000u) == 0u) {
-          let p = o + d * t; if (!(see && seeThrough(p, px))) { h.t = t; h.n = select(vec3f(0.0), -vec3f(st), nm); h.m = r; h.c = clamp(vec3i(floor(p * 4.0)), v * 4, v * 4 + 3); return h; }
+          let p = o + d * t; if (!(see && seeThrough(p, thin))) { h.t = t; h.n = select(vec3f(0.0), -vec3f(st), nm); h.m = r; h.c = clamp(vec3i(floor(p * 4.0)), v * 4, v * 4 + 3); return h; }
         } else {
           let k = (r & 0x7fffffffu) * 2u; let A = mic[k];
           if (t > big) { // too far to tell small voxels apart
@@ -68,7 +68,7 @@ fn march(o: vec3f, dir: vec3f, tmin: f32, tmax: f32, open: bool, px: vec2f, big:
             let fo = (o - vec3f(v)) * 4.0; let fd = d * 4.0; var u = clamp(vec3i(floor(fo + fd * t)), vec3i(0), vec3i(3)); var tu = (vec3f(u) + up - fo) * inv * 0.25; let au = ai * 0.25; var tt = t; var mm = nm;
             for (var s = 0; s < 10; s++) {
               let ub = u32(u.x | (u.y << 2u) | (u.z << 4u));
-              if (((select(A.x, A.y, ub >= 32u) >> (ub & 31u)) & 1u) == 1u && !(see && seeThrough(o + d * tt, px))) {
+              if (((select(A.x, A.y, ub >= 32u) >> (ub & 31u)) & 1u) == 1u && !(see && seeThrough(o + d * tt, thin))) {
                 let sel = (mic[k + 1u][ub >> 4u] >> ((ub & 15u) * 2u)) & 3u; h.t = tt; h.n = select(vec3f(0.0), -vec3f(st), mm); h.m = (A.z >> (sel * 8u)) & 255u; h.c = v * 4 + u; return h;
               }
               let sx = tu.x < tu.y && tu.x < tu.z; let sy = !sx && tu.y < tu.z; mm = vec3<bool>(sx, sy, !(sx || sy)); tt = min(tu.x, min(tu.y, tu.z)); tu += select(vec3f(0.0), au, mm); u += select(vec3i(0), st, mm);
@@ -122,7 +122,7 @@ fn tint(m: u32, c: vec3i, d: u32, keep: f32, big: f32) -> vec3f {
 }
 // One bounce: what a point sees along a random ray, read from the surface it hits or from the light volume farther out.
 fn gather(p: vec3f, n: vec3f, px: vec2f, big: f32) -> vec3f {
-  let j = hash2(px + 41.0, mu.lod.y % 256.0); let a = j.x * 6.28318; let z = 1.0 - 2.0 * j.y; let s = sqrt(max(1.0 - z * z, 0.0)); let bd = normalize(n * 1.001 + vec3f(s * cos(a), s * sin(a), z)); let q = march(p + n * 0.012 + bd * 0.006, bd, 0.0, mu.lod.w, false, vec2f(0.0), big);
+  let j = hash2(px + 41.0, mu.lod.y % 256.0); let a = j.x * 6.28318; let z = 1.0 - 2.0 * j.y; let s = sqrt(max(1.0 - z * z, 0.0)); let bd = normalize(n * 1.001 + vec3f(s * cos(a), s * sin(a), z)); let q = march(p + n * 0.012 + bd * 0.006, bd, 0.0, mu.lod.w, false, 0.0, big);
   if (q.t < 0.0) { return ambient(p + bd * mu.lod.w, bd); }
   let hp = p + bd * q.t; let k = select(select(4u, 2u, q.n.y != 0.0), 0u, q.n.x != 0.0) + select(1u, 0u, q.n.x + q.n.y + q.n.z > 0.0); let B = mats[q.m * 2u]; var sun = max(dot(q.n, f.sun.xyz), 0.0); if (sun > 0.0) { sun *= sunShadow(hp, q.n); }
   return B.rgb * (f.sunc.rgb * sun + unpackGi(giDir(hp + q.n * 1.5, k), q.n));
@@ -136,14 +136,14 @@ export const MARCH = RAYS + /* wgsl */`
 struct Out { @location(0) a: vec4f, @location(1) t: vec4f, @location(2) l: vec4f }; // colour and corner shade, distance and what was hit, light that still has grain
 @fragment fn fs(i: VO) -> Out {
   var r: Out; r.a = vec4f(0.0); r.t = vec4f(0.0); r.l = vec4f(0.0); let dir = rayDir(i.pos.xy);
-  let h = march(f.cam.xyz, dir, 0.0, 1e5, f.ply.w > 0.5, i.pos.xy + vec2f(mu.lod.y * 3.0, floor(mu.lod.y / 4.0) * 3.0), 0.85 / mu.lod.x); if (h.t < 0.0) { return r; }
+  let h = march(f.cam.xyz, dir, 0.0, 1e5, f.ply.w > 0.5, fract(raster(i.pos.xy) + (mu.lod.y % 4096.0) * 0.41421356), 0.85 / mu.lod.x); if (h.t < 0.0) { return r; }
   let pat = u32(mats[h.m * 2u + 1u].x + 0.5); let road = pat == 18u; // the edges of the small steps of a sloping road count as its surface, and no step throws a shadow on the next: otherwise every slope would have black lines across
   var p = f.cam.xyz + dir * h.t; let n = select(h.n, vec3f(0.0, 1.0, 0.0), road); let ni = vec3i(n); let ax = select(select(2u, 1u, ni.y != 0), 0u, ni.x != 0); let d = ax * 2u + select(1u, 0u, n.x + n.y + n.z > 0.0);
   let fp = p * 4.0; let uvf = select(select(fp.xy, fp.xz, ax == 1u), fp.zy, ax == 0u); let uvb = select(select(p.xy, p.xz, ax == 1u), p.zy, ax == 0u);
   var ao = 1.0; if (h.t < 0.3 / mu.lod.x) { ao = mix(0.42, 1.0, faceDark(h.c, ni, fract(uvf), true)); } let v = h.c >> vec3u(2u); ao *= mix(0.5, 1.0, faceDark(v, ni, fract(uvb), false));
   let px = h.t * mu.lod.x; let far = 0.55 / mu.lod.x - h.t; var light = unpackGi(giDir(p + n * 2.0, d), n); if (mu.lod.w > 0.0) { ao = mix(1.0, ao, 0.55); } else { ao = mix(1.0, ao, 0.72); } if (road) { p.y += 0.27; ao = mix(1.0, ao, 0.35); }
   let leaf = pat == 9u; let nl = dot(n, f.sun.xyz); var sh = 0.0; // sunlight reaching the point, or minus the distance to what blocks it
-  if (nl > 0.0 || leaf) { let j = hash2(i.pos.xy, mu.lod.y % 256.0) - 0.5; let sd = normalize(f.sun.xyz + vec3f(j.x, j.y * 0.5, -j.x * 0.6 + j.y) * mu.op.y); let s0 = p + n * 0.012 + sd * 0.004; let q = march(s0, sd, 0.0, mu.op.z, false, vec2f(0.0), far); if (q.t >= 0.0) { sh = -max(q.t, 0.001); } else { sh = dynShadow(p, n) * cloudShade(p); if (mu.op.z < 900.0) { sh *= sunShadow(s0 + sd * mu.op.z, sd); } } }
+  if (nl > 0.0 || leaf) { let j = hash2(i.pos.xy, mu.lod.y % 256.0) - 0.5; let sd = normalize(f.sun.xyz + vec3f(j.x, j.y * 0.5, -j.x * 0.6 + j.y) * mu.op.y); let s0 = p + n * 0.012 + sd * 0.004; let q = march(s0, sd, 0.0, mu.op.z, false, 0.0, far); if (q.t >= 0.0) { sh = -max(q.t, 0.001); } else { sh = dynShadow(p, n) * cloudShade(p); if (mu.op.z < 900.0) { sh *= sunShadow(s0 + sd * mu.op.z, sd); } } }
   r.a = vec4f(sqrt(clamp(tint(h.m, h.c, d, 1.0 - smoothstep(0.12, 0.42, px), 1.0 - smoothstep(0.4, 1.6, px)), vec3f(0.0), vec3f(1.0))), ao); r.t = vec4f(h.t, f32(h.m + d * 256u), 0.0, 0.0); r.l = vec4f(light, sh); return r;
 }
 `;
@@ -212,7 +212,7 @@ fn history(uv: vec2f) -> vec4f { // sharp bicubic from five bilinear reads
   return max(o / (wm.x * w0.y + w0.x * wm.y + wm.x * wm.y + w3.x * wm.y + wm.x * w3.y), vec4f(0.0));
 }
 @fragment fn fs(i: VO) -> Out {
-  let q = i.uv * mu.sz.xy; let b = vec2i(floor(q)); let hi = vec2i(mu.sz.xy) - 1; var sum = vec4f(0.0); var ws = 0.0; var wm = 0.0; var m1 = vec4f(0.0); var m2 = vec4f(0.0); var near = 1e9; var farT = 0.0; var mine = 0.0; var mip = b; var md = 1e9; let k = 2.3;
+  let q = i.uv * mu.sz.xy; let b = vec2i(floor(q)); let hi = vec2i(mu.sz.xy) - 1; var sum = vec4f(0.0); var ws = 0.0; var wm = 0.0; var m1 = vec4f(0.0); var m2 = vec4f(0.0); var near = 1e9; var farT = 0.0; var mine = 0.0; var mip = b; var md = 1e9; let few = max(1.0, mu.sz.z * mu.sz.z / (mu.sz.x * mu.sz.x)); let k = 2.3 * few; // few: how many pixels of the big picture share one ray. A sample counts by its distance in the big picture, so many small pictures add up to a sharp one
   for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) {
     let ip = clamp(b + vec2i(x, y), vec2i(0), hi); let c = squash(textureLoad(cur, ip, 0)); let t = textureLoad(dst, ip, 0).x; let e = vec2f(ip) + 0.5 + vec2f(mu.rx.w, mu.ry.w) - q; let dd = dot(e, e); let w = exp(-dd * k); sum += c * w; ws += w; wm = max(wm, w); m1 += c; m2 += c * c; if (t > 0.0) { near = min(near, t); farT = max(farT, t); } if (dd < md) { md = dd; mine = t; mip = ip; } } }
   var r: Out; let now = sum / max(ws, 1e-4); r.t = vec4f(select(mine, near, mine <= 0.0 && near < 1e8), 0.0, 0.0, 0.0); if (r.t.x <= 0.0 && now.a <= 0.0) { r.c = vec4f(0.0); r.t.x = 0.0; return r; }
@@ -222,7 +222,7 @@ fn history(uv: vec2f) -> vec4f { // sharp bicubic from five bilinear reads
   if (mu.op.w < 0.5 || pc.w <= 0.0 || any(uv < vec2f(0.0)) || any(uv > vec2f(1.0))) { r.c = unsquash(now); return r; }
   var same = 0.0; if (mine > 0.0) { let was = textureLoad(oldT, clamp(vec2i(floor(uv * mu.sz.zw)), vec2i(0), vec2i(mu.sz.zw) - 1), 0).x; let k2 = was / distance(mu.eye.xyz + dir * r.t.x, mu.pey.xyz); same = 1.0 - smoothstep(0.03, 0.12, abs(k2 - 1.0)); if (abs(k2 - 1.0) < 0.02) { r.t.x *= mix(k2, 1.0, 0.1); } } // a steady depth keeps the line where rock meets water still
   let tiny = same * smoothstep(0.1, 0.4, near * mu.lod.x); // small voxels thinner than a pixel: nine samples do not show the true range, so trust the history more
-  let mean = m1 / 9.0; let dev = sqrt(max(m2 / 9.0 - mean * mean, vec4f(0.0))) * mu.lod.z * (1.0 + tiny * 3.5); let h = clamp(squash(history(uv)), mean - dev, mean + dev); r.c = unsquash(mix(h, now, clamp(mu.op.x * wm, 0.02, 1.0))); return r;
+  let mean = m1 / 9.0; let dev = sqrt(max(m2 / 9.0 - mean * mean, vec4f(0.0))) * mu.lod.z * (1.0 + tiny * 3.5); let h = clamp(squash(history(uv)), mean - dev, mean + dev); r.c = unsquash(mix(h, now, clamp(mu.op.x * sqrt(few) * wm, 0.02 / (few * few), 1.0))); return r;
 }
 `;
 

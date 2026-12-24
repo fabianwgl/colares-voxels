@@ -1,19 +1,22 @@
 // The places for the machine and the empties. x to the east, z to the south, y is the floor. r turns the front: 0 looks to +z (south), -PI/2 to the west. x and z of the machine are the middle of its back, on the wall.
 // The first ones lie on the way that everybody walks anyway; `more` are further away. tip: lies on its side, turn: which way.
+import { SPOTS as GAME } from '../../site/js/volta.js';
 export const SPOTS = {
-  azenhas: {
-    machine: { x: 410.5, y: 81, z: 321, r: 0 },
+  azenhas: { // the game has its own list since it was built, so the checks look at that one
+    machine: GAME.azenhas.machine,
     empties: [
-      { k: 'can', x: 246.5, y: 25, z: 431.5, where: 'promenade beside the sea pool, 13 voxels from the place where the game begins' },
-      { k: 'small', x: 221.5, y: 25, z: 419.5, where: 'promenade, further along, near the straw parasols' },
-      { k: 'soft', x: 271.5, y: 38, z: 406.5, where: 'terrace above the restaurant, at the edge of the tables' },
-      { k: 'large', x: 315.5, y: 40, z: 412.5, where: 'lower end of the valley road, just past the terrace with the pool' },
-      { k: 'small', x: 252.5, y: 46, z: 374.5, where: 'mill terrace, beside the small table' },
-      { k: 'can', x: 420.5, y: 60, z: 433.5, where: 'valley road, in the bend above the stream' },
-      { k: 'large', x: 249.5, y: 79, z: 323.5, where: 'Rua da Falésia, beside the table under the parasol' },
-      { k: 'soft', x: 306.5, y: 79, z: 326.5, where: 'Rua da Falésia, towards the main road, a few steps from the lamp' },
-      { k: 'can', x: 426.5, y: 81, z: 324.5, where: 'beside the crates in front of the tiled house, near the machine' },
-      { k: 'small', x: 462.5, y: 86, z: 386.5, where: 'school yard, near the lamp' },
+      ...[
+        'promenade beside the sea pool, 9 voxels from the place where the game begins',
+        'promenade, further along, near the straw parasols',
+        'terrace above the restaurant, at the edge of the tables',
+        'terrace with the small pool, near its wall to the valley',
+        'mill terrace, beside the small table',
+        'path above the bend of the valley road',
+        'Rua da Falésia, beside the table under the parasol',
+        'Rua da Falésia, towards the main road, a few steps from the lamp',
+        'pavement in front of the crates, a few steps from the machine',
+        'school yard, near the lamp',
+      ].map((where, i) => ({ ...GAME.azenhas.empties[i], where })),
       { k: 'large', x: 229.5, y: 18, z: 494.5, where: 'beach, beside a towel', more: 1 },
       { k: 'soft', x: 372.5, y: 116, z: 159.5, where: 'beside the steps of the bandstand', more: 1 },
       { k: 'can', x: 379.5, y: 116, z: 175.5, where: 'in front of the chapel, beside the stone cross', more: 1 },

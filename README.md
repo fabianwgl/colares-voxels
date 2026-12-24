@@ -80,6 +80,8 @@ There is also a red button **Auto** (key P, a press of the right stick on a game
 
 Sintra is not finished: with `?dev` the tram ride leads into it, without it the ride ends as before.
 
+The Volta machine, which gives money back for empty bottles and cans, stands on the main road of Azenhas do Mar, and ten empties lie around the village. One can only look at them so far. They show only when `?dev` is written in the address, also on your own machine. `node tools/play.mjs volta` takes pictures of all of it (`VIEWS=play,far,close,sheet,empty` and `DAYS=1,2,3` pick some, `PLAIN=1` checks that a normal player sees none of it), and `node tools/volta-guide/places.mjs` checks the spots without a browser.
+
 ## Publishing
 
 Every push to `main` publishes the `site` folder to GitHub Pages. On the way, `tools/stamp.mjs` writes a version into the page, and games that are still open on an older one ask the player to reload. `tools/safe-check.sh` runs before each push and stops it when something private is in the changes.
@@ -96,7 +98,7 @@ Places on foot are joined by passages: whoever walks out at the end of a street 
 
 `?dev&estefania` starts in Estefânia, the newer part of Sintra: from the last tram stop at Vila Alda past the museum and the theatre, through the street without cars and along the garden to the street of the railway station, where the old town begins. `node tools/play.mjs estefania` takes its pictures, some from behind the tourist, some with a free camera from the height of a walking person. `ONLY=street,eye-musa` picks some of them, `VIEW='{"name": [[eye], [target], angle]}'` takes one from anywhere, `U=.5,.98` moves the evening on (at 1 the last train leaves), `PHONE=1` uses the settings of a phone. `node tools/peek.mjs <place> out.png eye=x,y,z at=x,y,z` draws a quick picture of any place in a few seconds without a browser, with plain light and without the land around it.
 
-Did a change of the renderer or of the generators leave everything as it was? `git archive main site | tar -x -C <folder>` gets the old game. `node tools/same.mjs <folder>/site` builds village, old town and the land along the tram line with both versions, without a browser, and compares every number that the graphics chip gets. `node tools/play.mjs unchanged` takes the same views of all three with chance and clock fixed, once with `--site <folder>/site` and once without, and `node tools/differ.mjs <before> <after>` compares the pictures dot by dot. `speedpair` runs several versions in one page, which draw one picture each in turn, and tells whether the new one is slower.
+Did a change of the renderer or of the generators leave everything as it was? `git archive main site | tar -x -C <folder>` gets the old game. `node tools/same.mjs <folder>/site` builds village, old town and the land along the tram line with both versions, without a browser, and compares every number that the graphics chip gets. `node tools/play.mjs unchanged` takes the same views of all three with chance and clock fixed, once with `--site <folder>/site` and once without, and `node tools/differ.mjs <before> <after>` compares the pictures dot by dot. `speedpair` runs several versions in one page, which draw one picture each in turn, and tells whether the new one is slower. `sharp` plays with the settings of a phone and tells whether the ground around the player keeps its detail in the smaller pictures that a phone traces, standing and moving. `node tools/pacecheck.mjs` tries the rule for the size of the picture on imagined devices, without a browser.
 
 Three agents for [Claude Code](https://claude.com/claude-code) know the project: a game developer, a game tester and an art director (`.claude/agents`).
 
@@ -107,10 +109,10 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 - Each voxel can be cut into 4 x 4 x 4 small ones of 7.5 cm. Roof tiles, shutters, paving, rock layers and leaves live in that layer.
 - The village is ray traced through nested grids in WGSL, then a temporal pass smooths the frames.
 - Light bounces are traced too, and spread over many frames.
-- The render resolution drops when the graphics chip cannot keep up, and rises again when it can.
+- The render resolution drops when the graphics chip cannot keep up, and rises again when it can (`pace.js`). Ground and houses are traced with fewer rays first, down to 45 % of the width and height on phones, and the whole picture never gets smaller than 85 % there. Each picture looks at slightly other points, and a point counts by its distance in the big picture, so many small pictures add up to a sharp one. Browsers that show 30 pictures a second to save power are noticed, because there fewer rays would not help.
 - The land along the tram line is far bigger than the village, so it is built in a background worker and drawn as ordinary faces with two sun shadow maps that travel with the tram: a sharp one for the surroundings, and a wide one for the distance that is redrawn in portions over ten frames. Everything there is placed relative to the eye, with up to four levels of detail. A plant or house changes from coarse to fine voxel by voxel while the tram comes closer, never all at once, and the fine zone reaches further ahead than to the sides. The village is ray traced as long as the tram is near it. The last stretch runs through the same old town that the next chapter plays in, on the same rails: the worker builds that world once more and cuts it into pieces with up to three levels of detail.
 - Where the village ends, its cliff goes on without a seam: the country beside it starts with the exact cross-section of the last row of the village and with its layers of rock, read back from the finished voxels, and drifts over to a coarser coast. The first 64 voxels on both sides are as fine as the village itself, on phones too.
-- What is far away is out of focus, like in a tilt-shift photo: the blur gathers a round disc of samples, but never one from something sharp. On foot, in the village and in Sintra, the lens looks at the player: around them all is sharp, and it goes soft evenly with the distance, quickest behind them, more gently in front and to the sides. The rule is the same at every zoom, and far out there is more in the picture that is far from them. On the start screen and the postcard it begins at the edge of the fine voxels, on the tram with the distance from the eye. The sea gets less of it.
+- What is far away is out of focus, like in a tilt-shift photo: the blur gathers a round disc of samples, but never one from something sharp. On foot, in the village and in Sintra, the lens looks at the player: around them all is sharp, and it goes soft evenly with the distance, quickest behind them, more gently in front and to the sides. The sharp area grows with the distance of the camera, because from far away a whole street looks close to the player. On the start screen and the postcard it begins at the edge of the fine voxels, on the tram with the distance from the eye. The sea gets less of it.
 - All sound is synthesised in the page.
 
 | Files in `site/js` | What they do |
@@ -118,7 +120,7 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 | `world.js`, `village.js`, `plants.js`, `grow.js` | Generate the terrain, houses, streets, plants and trees |
 | `fine.js`, `detail.js`, `facade.js`, `extras.js`, `landmarks.js`, `pieces.js` | Cut the 7.5 cm detail |
 | `land.js`, `homes.js` | The country around the village and its houses |
-| `gpu.js`, `march.js`, `shaders.js`, `mesh.js` | The WebGPU renderer |
+| `gpu.js`, `march.js`, `shaders.js`, `mesh.js`, `pace.js` | The WebGPU renderer, and the rule for how large its picture is |
 | `player.js`, `cam.js`, `input.js`, `pad.js` | Walking, camera and controls |
 | `actors.js`, `people.js`, `cats.js`, `models.js` | The walker, villagers, cats, gulls and boats |
 | `tram.js`, `line.js`, `font.js` | The tram and its track; the whole line with its stops, bends, heights and speeds in one table; letters for signs |
@@ -138,6 +140,8 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 | `outside.js` | Who and what is there in a place around the old town, and what the chapter in Sintra does there |
 | `hill.js`, `forest.js` | The trial hill, only for `?dev`: its ground and path, and a forest of a dozen trees that share their voxels. It stands in for the new places until they are built |
 | `town.js`, `townfolk.js` | The chapter in Sintra: light, favours and last page, the people, the train |
+| `volta.js` | The Volta machine and the empties: models, spots, and the functions for finding, taking and returning them |
+| `matrix.js` | The two small matrix functions that place a model |
 | `update.js` | The bar that says a newer version is online |
 | `auto.js` | Auto, the script that plays the game by itself. It is loaded only when it is asked for |
 
