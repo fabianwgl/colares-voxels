@@ -113,7 +113,7 @@ function ends(c, T, S) {
         for (let a = -12; a <= 12; a++) for (let b = -10; b <= 10; b++) { const h = round(6 * (1 - hypot(a / 12, b / 10)) + h2(a + 40, b + 40) * 1.4); if (h > 0) { const X = floor((x + 6) * 4) + a, Z = floor((z + 3) * 4) + b, Y = c.topOf(X >> 2, Z >> 2) * 4; f.box(X, Y, Z, X + 1, Y + h, Z + 1, M.PATHHI); } }
       } else { // the tree: a trunk with ivy from bank to bank, its broken branches, and a tape in red and white
         const Y = y * 4, A = [x * 4 - ux * (half + 3) * 4, z * 4 - uz * (half + 3) * 4], B = [x * 4 + ux * (half + 3) * 4, z * 4 + uz * (half + 3) * 4], P = t => [A[0] + (B[0] - A[0]) * t, Y + 9 + t * 7, A[1] + (B[1] - A[1]) * t]; S.g.limb(P(0), P(1), 5.6, 4.4, 1.5, M.TRUNK); for (let k = 0; k < 9; k++) { const t = .12 + k * .1, q = P(t), a = h2(k, 5) * 6.283, l = 8 + h2(k, 6) * 12; S.g.limb(q, [q[0] + cos(a) * l, q[1] + 3 + h2(k, 7) * 12, q[2] + sin(a) * l], 1.7, .6, 1); }
-        for (let k = 0; k < 14; k++) { const q = P(.06 + k * .068); S.g.pad(q[0] + (h2(k, 1) - .5) * 5, q[1] + 3 + h2(k, 2) * 4, q[2] + (h2(k, 3) - .5) * 5, 5 + h2(k, 4) * 3, 4, k % 3 ? TONES.green : TONES.olive); } S.done(M.BUSH2);
+        for (let k = 0; k < 14; k++) { const q = P(.06 + k * .068); S.g.pad(q[0] + (h2(k, 1) - .5) * 5, q[1] + 3 + h2(k, 2) * 4, q[2] + (h2(k, 3) - .5) * 5, 5 + h2(k, 4) * 3, 4, k % 3 ? TONES.green : TONES.olive); } S.done(M.BUSH2, M.BUSH2);
         const nx = -uz * 2.6, nz = ux * 2.6; for (let s = -half - .4; s <= half + .4; s += .2) { const X = round((x - nx + ux * s) * 4), Z = round((z - nz + uz * s) * 4), V = Y - 8 + 17 - round(2.5 * cos(s / half * PI / 2)); f.box(X, V, Z, X + 1, V + 2, Z + 1, round(s * 1.7 + 40) & 1 ? M.CLOTHR : M.CLOTHW); }
       }
     });
