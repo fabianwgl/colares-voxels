@@ -5,9 +5,12 @@
 # "faces360" stands for ridefaces at phone size. Nothing may be committed on main while it runs.
 R=$1; S=$2; TURN=$3; shift 3; [ $# -gt 0 ] || set -- mission chapter townhands ridefaces popin people ridereload ridetalk faces360 sound
 cd "$R" || exit 1; [ "$(git branch --show-current)" = main ] || { echo "NOT pushed: wrong branch"; exit 1; }
+# The copies of earlier releases go, their logs stay: 26 of them once filled the disk.
+for d in "$S"/s[0-9]*[0-9]; do [ -f "$d/exit.txt" ] && [ ! -L "$d" ] || continue; for x in v p; do [ -d "$d/$x/site" ] && [ ! -L "$d/$x" ] && rm -rf "$d/$x"; done; done
+[ "$(df -k "$S" | awk 'END { print $4 }')" -gt 2000000 ] || { echo "NOT pushed: less than 2 GB free on the disk"; exit 1; }
 C=$(git rev-parse HEAD); L=$S/s$(date +%s); mkdir -p "$L/v"; git archive "$C" site tools | tar -x -C "$L/v"; cd "$L/v" || exit 1; echo "logs in $L"
-want=$((6 + $#))
-for s in lanes water rock ways; do (node tools/$s.mjs sintra > "$L/$s.log" 2>&1; echo "$s exit $?" >> "$L/exit.txt") & done; (node tools/window.mjs > "$L/window.log" 2>&1; echo "window exit $?" >> "$L/exit.txt") & wait
+want=$((8 + $#))
+for s in lanes water rock ways; do (node tools/$s.mjs sintra > "$L/$s.log" 2>&1; echo "$s exit $?" >> "$L/exit.txt") & done; (node tools/window.mjs > "$L/window.log" 2>&1; echo "window exit $?" >> "$L/exit.txt") & for s in castle estefania; do (OPEN=all node tools/jumps.mjs $s > "$L/jumps-$s.log" 2>&1; echo "jumps-$s exit $?" >> "$L/exit.txt") & done; wait
 one() { local name="${2:-$1}" n=0 c; local a=("$1"); [ "$1" = faces360 ] && a=(ridefaces --size 360x780 --touch); while :; do "$TURN" node tools/play.mjs "${a[@]}" > "$L/$name.log" 2>&1; c=$?; [ $c -eq 75 ] && [ $((++n)) -lt 6 ] || break; done; echo "$name exit $c $(date +%T)" >> "$L/exit.txt"; }
 # This computer always counts as a developer's, so a crash that only normal players have would not show in the other checks.
 player() { mkdir -p "$L/p"; cp -R site tools "$L/p/"; if python3 -c 'import sys; p = sys.argv[1]; s = open(p).read(); i = s.index("const DEV = "); j = s.index("|| /[?&]dev", i); assert chr(10) not in s[i:j]; open(p, "w").write(s[:i] + "const DEV = " + s[j + 3:])' "$L/p/site/js/main.js"; then cd "$L/p" && PLAIN=1 one auto player; else echo "player exit 1 not prepared" >> "$L/exit.txt"; fi; }
