@@ -11,7 +11,7 @@ export class Pad {
   }
   use(on) { if (on === this.on) return; this.on = on; document.body.classList.toggle('pad', on); const h = $('hint'); if (on) { this.hint = h.textContent; h.textContent = `Left stick walks, right stick looks, ${this.name('X')} to talk.`; } else h.textContent = this.hint; }
   name(k) { return NAMES.find(n => n[0].test(this.id))?.[1][k] || k; }
-  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by, sit down on the tram'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place.'], [n('Menu'), 'Controls'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
+  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by, sit down on the tram'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place. On the tram: skip the rest of the ride'], [n('Menu'), 'Controls'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
 
   // Before the walking is read: a press that is used here does not make the walker jump as well.
   update(dt) {
@@ -22,8 +22,8 @@ export class Pad {
     else if (mode === 'title' || mode === 'film') { if (hit(A) || hit(MENU) || (mode === 'film' && hit(B))) key('Enter'); }
     else if (mode === 'card') { if (hit(A) || hit(B) || hit(UP)) key('Escape'); }
     else if (mode !== 'play' && mode !== 'ride') { /* nothing to press */ }
-    else if (talk) { const l = $('talk').querySelectorAll('button'); if (hit(DOWN)) this.sel = (this.sel + 1) % l.length; if (hit(UP)) this.sel = (this.sel + l.length - 1) % l.length; if (hit(A)) l[this.sel]?.click(); else if (hit(B) || hit(X)) key('Escape'); }
-    else { used = false; for (const [i, c] of [[X, 'KeyF'], [Y, 'KeyZ'], [LB, 'KeyB'], [VIEW, 'KeyM'], [UP, 'KeyC'], [DOWN, 'KeyT']]) if (hit(i)) { key(c); break; } if (hit(RB)) this.do.tiles(); if (hit(MENU)) this.do.help(); if (down[LEFT]) this.input.zoom *= Math.exp(-1.3 * dt); if (down[RIGHT]) this.input.zoom *= Math.exp(1.3 * dt); }
+    else if (talk) { const l = $('talk').querySelectorAll('button'); if (hit(DOWN)) this.sel = (this.sel + 1) % l.length; if (hit(UP)) this.sel = (this.sel + l.length - 1) % l.length; if (hit(A)) l[this.sel]?.click(); else if (hit(B) || hit(X)) key('Escape'); else if (hit(VIEW) && mode === 'ride') key('KeyK'); }
+    else { used = false; for (const [i, c] of [[X, 'KeyF'], [Y, 'KeyZ'], [LB, 'KeyB'], [VIEW, mode === 'ride' ? 'KeyK' : 'KeyM'], [UP, 'KeyC'], [DOWN, 'KeyT']]) if (hit(i)) { key(c); break; } if (hit(RB)) this.do.tiles(); if (hit(MENU)) this.do.help(); if (down[LEFT]) this.input.zoom *= Math.exp(-1.3 * dt); if (down[RIGHT]) this.input.zoom *= Math.exp(1.3 * dt); }
     if (used && down[A]) this.input.pad.a = true; this.was = down;
   }
   // Sheets: the D-pad goes to the nearest button in that direction, both sticks scroll.
@@ -37,7 +37,7 @@ export class Pad {
   // After the page has been filled in: every sign shows the button of whatever the player holds.
   sign(b, text) { let k = b.querySelector('kbd'); if (text === null) { k?.remove(); return; } if (!k) { k = document.createElement('kbd'); b.prepend(k); } if (k.textContent !== text) { k.textContent = text; k.style.visibility = text ? '' : 'hidden'; } }
   signs() {
-    const on = this.on, keys = !document.body.classList.contains('touch'); for (const [id, p, k] of [['act', 'X', 'F'], ['look', 'Y', 'Z'], ['go', 'A', null], ['skip', 'A', null], ['back', 'B', null]]) this.sign($(id), on ? this.name(p) : keys ? k : null);
+    const on = this.on, keys = !document.body.classList.contains('touch'); for (const [id, p, k] of [['act', 'X', 'F'], ['look', 'Y', 'Z'], ['go', 'A', null], ['skip', 'A', null], ['bSkip', 'View', 'K'], ['back', 'B', null]]) this.sign($(id), on ? this.name(p) : keys ? k : null);
     if (on && sheetOpen()) for (const b of $('sheet').querySelectorAll('button')) b.classList.toggle('at', b === document.activeElement);
     const t = $('talk'); if (t.hidden) { this.menu = null; return; } const l = [...t.querySelectorAll('button')]; if (l[0] !== this.menu) { this.menu = l[0]; this.sel = 0; }
     l.forEach((b, i) => { b.classList.toggle('sel', on && i === this.sel); this.sign(b, on ? (i === this.sel ? this.name('A') : i === l.length - 1 ? this.name('B') : '') : keys && i < 9 ? `${i + 1}` : null); });

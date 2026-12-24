@@ -19,6 +19,7 @@ struct Frame {
   rvp: mat4x4f, lm: mat4x4f, // the view for things placed relative to org, and the sun map of the tram ride
   org: vec4f,    // origin of moving things: the eye during the ride, else zero. w: riding or not
   car: array<vec4f, 3>, // from there to the inside of the tram: x across, y up, z along
+  wm: mat4x4f, wn: mat4x4f, // the wide sun map of the ride that is in use, and the next one while it is drawn
 };
 @group(0) @binding(0) var<uniform> f: Frame;
 `;
@@ -54,6 +55,7 @@ fn haze(c: vec3f, p: vec3f) -> vec3f {
 `;
 
 // Everything a lit surface needs: shadows, bounce light and rays through the voxel grid.
+const NEAR0 = '86.0', NEAR1 = '120.0'; // where the sharp sun map of the ride hands over to the wide one, see SUN in journey.js
 export const LIT = FRAME + /* wgsl */`
 @group(0) @binding(1) var<uniform> mats: array<vec4f, 512>; // two per material: rgb jitter, pattern gloss glow variant
 @group(0) @binding(2) var smT: texture_depth_2d;
@@ -65,6 +67,7 @@ export const LIT = FRAME + /* wgsl */`
 @group(0) @binding(8) var colT: texture_3d<f32>;
 @group(0) @binding(9) var seaT: texture_2d<f32>; // bed height, distance to rock, smooth shore distance, mask
 @group(0) @binding(10) var lmT: texture_depth_2d;
+@group(0) @binding(11) var wmT: texture_depth_2d;
 const G = vec3f(${GX}.0, ${GY}.0, ${GZ}.0);
 const GMAX = 4.0;
 const AXES = array<vec3f, 6>(vec3f(1, 0, 0), vec3f(-1, 0, 0), vec3f(0, 1, 0), vec3f(0, -1, 0), vec3f(0, 0, 1), vec3f(0, 0, -1));
@@ -76,9 +79,15 @@ fn ambient(p: vec3f, n: vec3f) -> vec3f { // smooth normals blend three directio
   let w = n * n; let q = p + n * 1.6;
   return unpackGi(giDir(q, select(1u, 0u, n.x > 0.0)) * w.x + giDir(q, select(3u, 2u, n.y > 0.0)) * w.y + giDir(q, select(5u, 4u, n.z > 0.0)) * w.z, n);
 }
-fn lineShadow(p: vec3f, n: vec3f) -> f32 { // along the line to Sintra the sun map travels with the tram
-  let q = f.lm * vec4f(p + n * 0.16, 1.0); let uv = q.xy * vec2f(0.5, -0.5) + 0.5; let e = max(abs(q.x), abs(q.y)); if (e >= 0.99 || q.z >= 1.0) { return 1.0; }
-  let px = 1.0 / f32(textureDimensions(lmT).x); var s = 0.0; for (var y = 0; y <= 1; y++) { for (var x = 0; x <= 1; x++) { s += textureSampleCompareLevel(lmT, cmp, uv + (vec2f(f32(x), f32(y)) - 0.5) * px * 1.3, q.z); } } return mix(s / 4.0, 1.0, smoothstep(0.86, 0.98, e));
+fn wideShadow(p: vec3f, n: vec3f) -> f32 { // the shade of everything further away
+  let q = f.wm * vec4f(p + n * 1.1, 1.0); let uv = q.xy * vec2f(0.5, -0.5) + 0.5; let e = max(abs(q.x), abs(q.y)); if (e >= 0.99 || q.z >= 1.0) { return 1.0; }
+  let px = 1.0 / f32(textureDimensions(wmT).x); var s = 0.0; for (var y = 0; y <= 1; y++) { for (var x = 0; x <= 1; x++) { s += textureSampleCompareLevel(wmT, cmp, uv + (vec2f(f32(x), f32(y)) - 0.5) * px * 1.3, q.z); } } return mix(s / 4.0, 1.0, smoothstep(0.7, 0.98, e));
+}
+fn lineShadow(p: vec3f, n: vec3f) -> f32 { // along the line to Sintra two sun maps travel with the tram: a sharp one, and a wide one that takes over softly before the sharp one ends
+  let far = smoothstep(${NEAR0}, ${NEAR1}, distance(p.xz, f.cam.xz)); if (far >= 1.0) { return wideShadow(p, n); }
+  let q = f.lm * vec4f(p + n * 0.16, 1.0); let uv = q.xy * vec2f(0.5, -0.5) + 0.5; var s = 1.0;
+  if (max(abs(q.x), abs(q.y)) < 0.995 && q.z < 1.0) { let px = 1.0 / f32(textureDimensions(lmT).x); s = 0.0; for (var y = 0; y <= 1; y++) { for (var x = 0; x <= 1; x++) { s += textureSampleCompareLevel(lmT, cmp, uv + (vec2f(f32(x), f32(y)) - 0.5) * px * 1.3, q.z); } } s = s / 4.0; }
+  if (far <= 0.0) { return s; } return mix(s, wideShadow(p, n), far);
 }
 fn sunShadow(p: vec3f, n: vec3f) -> f32 {
   if (f.org.w > 0.5 && (p.x > 512.0 || p.z > 640.0 || p.z < 0.0)) { return lineShadow(p, n); }
@@ -258,6 +267,8 @@ fn turf(base: vec3f, pat: u32, p: vec3f, d: u32, px: f32) -> vec3f {
 }
 fn shadeModel(i: VO, w: vec3f) -> vec4f {
   if (i.t.w > 0.0005 && i.t.w < 0.002) { let q = vec2u(i.pos.xy) & vec2u(3u); let y = q.x ^ q.y; if (smoothstep(1.5, 2.9, distance(i.wp, f.cam.xyz)) <= f32((y & 1u) * 8u + (q.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((q.x >> 1u) & 1u)) / 16.0 - 0.001) { discard; } } // passengers right in front of the eyes thin out
+  // along the line the coarse and the fine version of a thing change places voxel by voxel, never all at once: both use the raster of the fine one, and each voxel of it belongs to one of them
+  if (i.t.w > 0.005 && i.t.w < 0.03) { let rough = i.t.w > 0.015; let k = (i.t.w - select(0.01, 0.02, rough)) * 250.0; let c = vec3i(floor((i.lp - AXES[i.q.x >> 27u] * select(0.5, 0.25, rough) - 1.0) * select(1.0, 2.0, rough) + 0.01)); if ((h1(c + 5) < k) == rough) { discard; } }
   let px = max(w.x, max(w.y, w.z)); let d = i.q.x >> 27u; let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.lp); let L = distance(i.wp, f.cam.xyz);
   if (i.t.w > 1.5) { // clouds: soft light through big white voxels
     let v = normalize(i.wp - f.cam.xyz); let s = max(dot(i.n, f.sun.xyz), 0.0); let back = pow(max(dot(v, f.sun.xyz), 0.0), 5.0); let rise = smoothstep(0.0, 15.0, i.lp.y); let ao = faceAo(i.q, i.lp);
@@ -279,6 +290,7 @@ export const SHADOW = FRAME + UNPACK + /* wgsl */`
 export const SHADOWM = FRAME + UNPACK + INST + /* wgsl */`
 @vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f { return f.sm * vec4f(place(insts[ii], corner(quads[vi >> 2u], vi & 3u, 0.0)), 1.0); }
 @vertex fn vsDyn(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f { return f.dm * vec4f(place(insts[ii], corner(quads[vi >> 2u], vi & 3u, 0.0)) + f.org.xyz, 1.0); }
+@vertex fn vsWide(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f { return f.wn * vec4f(place(insts[ii], corner(quads[vi >> 2u], vi & 3u, 0.0)), 1.0); }
 @vertex fn vsLine(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f { return f.lm * vec4f(place(insts[ii], corner(quads[vi >> 2u], vi & 3u, 0.0)), 1.0); }
 `;
 
