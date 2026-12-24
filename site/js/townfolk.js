@@ -23,7 +23,7 @@ class Rest {
 // Two carriages at platform one. They leave towards low z, into the tunnel.
 export const TRACK = { x: 194.6, y: 66.25, z: [38, 38 + CAR + .6] };
 export class Train {
-  constructor(world) { this.w = world; this.off = 0; this.v = 0; this.open = 1; this.go = false; this.cells = null; this.stand(); }
+  constructor(world) { this.w = world; this.off = 0; this.v = 0; this.open = 1; this.go = false; this.cells = null; this.stand(); world.wagon = (x, y, z) => !this.go && x > 189.6 && x < 199.6 && y > 65 && y < 78 && z > TRACK.z[0] - CAR / 2 - .5 && z < TRACK.z[1] + CAR / 2 + .5; } // the lens stays out of it
   // Solid while it stands: invisible voxels, taken away when it leaves.
   stand() { if (this.cells) return; const { W, H, vox } = this.w; this.cells = []; for (const c of TRACK.z) for (let z = floor(c - CAR / 2); z < c + CAR / 2; z++) for (let x = 190; x < 199; x++) for (let y = 66; y < 78; y++) { const i = (z * W + x) * H + y; if (!SOLID[vox[i]]) { vox[i] = BLOCK; this.cells.push(i); } } }
   lift() { for (const i of this.cells || []) this.w.vox[i] = 0; this.cells = null; }
@@ -62,7 +62,7 @@ export class TownActors extends Actors {
   }
   late(n) { if (n === (this.isLate || 0)) return; this.isLate = n; for (const f of this.folk) { const say = n > 1 && f.last || n && f.late || f.day; if (say === f.say) continue; f.say = say; f.line = f.near ? 0 : -1; /* whoever is speaking or stands close by goes on with a new sentence */ } }
   update(dt, g) { const k = super.update(dt, g); this.train.update(dt); if (!g.still) this.crowd(dt, g); for (const f of this.folk) if (f.point > 0) this.point(f, dt, g.sun || [-.35, .71, .61]); return k; }
-  draw(b, g) { this.extra = x => { this.train.draw(x, g.stage > 2);
+  draw(b, g) { this.extra = x => { this.train.draw(x, g.stage > 2); if (g.boarder) person(x, 'hero', g.boarder);
     { const h = g.hour || 17, r = mk(154.125, 121.65, 480.125, 0); for (let f = 0; f < 4; f++) { const s = mul(r, mk(0, 0, 0, f * PI / 2)); x.put('hand1', mul(s, mk(0, 0, 4.5, 0, 1, 0, -h / 6 * PI))); x.put('hand2', mul(s, mk(0, 0, 4.58, 0, 1, 0, -(h % 1) * 2 * PI))); } } // the tower clock
     if (g.stage > 1 && g.stage < 4) for (let k = 0; k < (this.small ? 7 : 16); k++) { const a = this.t * (.55 + k % 5 * .06) * (k & 1 ? 1 : -1) + k * 1.7, R = 22 + k % 7 * 6, X = 54 + cos(a) * R + sin(this.t * .23 + k) * 14, Z = 340 + sin(a) * R * 1.2, Y = 146 + k % 6 * 4 + sin(this.t * .9 + k) * 5; x.put('swift', mk(X, Y, Z, -a + (k & 1 ? 0 : PI), 1, 0, (k & 1 ? .5 : -.5) + sin(this.t * 2 + k) * .3), null, 0, false); }
     for (const f of this.walk) if (hypot(f.x - g.pl.p[0], f.z - g.pl.p[2]) < 230) person(x, f.id, { x: f.x, y: f.y, z: f.z, yaw: f.yaw, ph: f.ph, amp: f.amp, hy: 0, br: 0 }); for (const p of g.things || []) x.put(p.n, mk(p.x, p.y + (p.hop ? sin(this.t * 2) * .3 : 0), p.z, p.turn ? this.t * 1.4 : p.r || 0, p.s || 1), p.tint || null, p.em || 0, false); }; return super.draw(b, g); }

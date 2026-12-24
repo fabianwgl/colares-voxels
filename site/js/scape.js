@@ -59,9 +59,11 @@ export function survey(way) {
   // hills beyond the first fields: rolling country to the north, the Serra de Sintra rising in the south
   const far = (x, z, d, a) => { const near0 = ss(500, 1300, hypot(x - 300, z - 520)), roll = (fbm(x * .0023 + 5, z * .0023, 4) - .5), south = ss(260, 1500, d) * (70 + 640 * ss(900, 3300, x)) * (.55 + .8 * fbm(x * .0019, z * .0019 + 8, 4)), own = wide(x, z) + roll * 130 * ss(150, 600, a) + south - ss(200, 900, -d) * 14; return near0 >= 1 ? own : mix(hills(x, z), own, near0); };
   const water = (i, a) => { for (const q of streams) if (abs(i - q.s) < 60 && a < 200) return q; return null; };
+  // The headland where the village ends in the south: a cliff that falls to the sea in ledges, where the line of the coast would leave a straight wall.
+  const bluff = (x, z) => { const b = z - D + 2; if (b < 0 || b > 110 || x < 3 || x > 350) return 0; const g = gh[(D - 3) * W + floor(x)]; if (g < 17) return 0; const w = (14 + 46 * n2(x * .035 + 3, z * .02 + 7) + 12 * n2(x * .13, z * .13)) * (.45 + g / 130) * ss(350, 290, x), f = 1 - b / max(1, w); if (f <= 0) return 0; const st = 5 + 5 * n2(x * .03, 9.1), v = 13 + (g - 13) * f ** .55 + (n2(x * .08, z * .08) - .5) * 9 * ss(0, 12, b); return min(g + 1, max(0, floor(v / st) * st + (v % st) * .3)); };
   // Height of the ground at any place, 0 in the sea. `o` is near(x, z).
   const height = (x, z, o, c = 1) => { // c is the size of a block there: fine ripples only where they can be drawn
-    const { i, d, a } = o, e = x - coastX(z); if (e <= 0) return 0; const L = py[i], q = water(i, a); let h = a < 430 ? L + side(i, d) : 0; if (a > 150) { const f = far(x, z, d, a); h = a < 430 ? mix(h, f, ss(150, 420, a)) : f; }
+    const { i, d, a } = o, e = x - coastX(z), cliff = bluff(x, z); if (e <= 0) return cliff; const L = py[i], q = water(i, a); let h = a < 430 ? L + side(i, d) : 0; if (a > 150) { const f = far(x, z, d, a); h = a < 430 ? mix(h, f, ss(150, 420, a)) : f; }
     const rc = roadC[i], rd = abs(d - rc), flat = rd < 16 ? ss(16, ROADW + 1.5, rd) : 0; if (a > 11 && flat < 1) h += (n2(x * .06, z * .06) + n2(x * .021 + 7, z * .021) * 1.6 - 1.3) * zones[zi[i]].rough * ss(11, 60, a) * (1 - flat); if (a > 9 && flat < .5 && !(a < 40 && zones[zi[i]].pave && d * zones[zi[i]].pave > 0)) {
       const near = ss(9, 20, a) * (1 - flat * 2), g = zones[zi[i]].g; h += ((c < 2 ? n2(x * .39 + 3, z * .39) * 1.3 - .65 : 0) + (n2(x * .13, z * .13 + 4) - .5) * (c < 4 ? 1.8 : 1)) * near;
       // rock breaks through on open slopes: ledges of uneven height that begin and end in the grass
@@ -69,7 +71,7 @@ export function survey(way) {
     } // rough ground: without it every slope is a flight of stairs
     if (flat > 0) h = mix(h, L - 1, flat * ss(260, 120, a)); if (q) { const v = abs(i - q.s + (n2(d * .05, q.s) - .5) * 8); h = min(h, L - q.deep + max(0, v - q.w) * 1.15 + (v < q.w ? 0 : .6)); }
     if (e < 90) h = a < 40 ? h : scarp(h, x, z, 1); if (h < 17 && e > 2) h = max(h, 14.6 + min(2.6, e * .05)); if (a < 6 && !(q && abs(i - q.s) < 26)) h = L - 1.05;
-    const cx = clamp(x, 2, W - 3), cz = clamp(z, 2, D - 3), b = hypot(x - cx, z - cz); if (b < 150 && x > 330) { const g = gh[(cz | 0) * W + (cx | 0)], k = ss(4, 150, b); h = a < 6 ? h : mix(g, h, max(k, ss(1, 26, b) * (1 - ss(40, 130, a)), 1 - ss(6, 30, a))); } return h; };
+    const cx = clamp(x, 2, W - 3), cz = clamp(z, 2, D - 3), b = hypot(x - cx, z - cz); if (b < 150 && x > 330) { const g = gh[(cz | 0) * W + (cx | 0)], k = ss(4, 150, b); h = a < 6 ? h : mix(g, h, max(k, ss(1, 26, b) * (1 - ss(40, 130, a)), 1 - ss(6, 30, a))); } if (a > 40) h = max(h, cliff); return h; };
   // What lies on top: `r` is a random number of the place.
   const top = (x, z, h, o, r) => {
     const { i, d, a } = o, zn = zones[zi[i]], g = zn.g, rc = roadC[i], rd = abs(d - rc), town = g === 'town', q = water(i, a), e = (r - .5) * .1, t = n2(x * .19 + 5, z * .19); if (q && h < py[i] - q.deep + .5) return M.POND; if (rd < ROADW && a < 230) return rd < .5 && i % 16 < 7 ? M.LINE : M.ASPHALT; if (rd < ROADW + 1 && a < 230) return town ? M.CURB : M.EARTH;
