@@ -17,20 +17,22 @@ export class Land {
   constructor(world, gpu, small) { this.w = world; this.gpu = gpu; this.small = small; this.models = []; this.tiles = []; this.wait = []; this.state = 0; this.at = null; this.left = null; this.sunAt = null; this.list = []; this.sunList = []; this.wideList = []; this.next = null; this.wide = { data: new Float32Array(16 * 4096), groups: [], count: 0 }; this.out = { data: new Float32Array(16 * 4096), groups: [], count: 0 }; this.sun = { data: new Float32Array(16 * 4096), groups: [], count: 0, lo: [0, 0, 0], hi: [0, 0, 0] }; }
   // Start the work, with the places near `from` first. Asking twice changes nothing.
   load(from) {
-    if (this.state) return; this.state = 1; const k = this.w.track, job = { way: { n: k.n, x: Float64Array.from(k.p, p => p[0]), z: Float64Array.from(k.p, p => p[1]), y: Float32Array.from(k.y), stops: k.stops.map(q => ({ ...q })), inside: k.inside, gh: this.w.gh }, small: this.small, from }, here = () => { this.worker = null; this.gen = landscape(job); };
+    if (this.state) return; this.state = 1; const k = this.w.track, job = this.job = { way: { n: k.n, x: Float64Array.from(k.p, p => p[0]), z: Float64Array.from(k.p, p => p[1]), y: Float32Array.from(k.y), stops: k.stops.map(q => ({ ...q })), inside: k.inside, gh: this.w.gh }, small: this.small, from }, here = () => { this.worker = null; this.gen = landscape(job); };
     try { const w = this.worker = new Worker(new URL('./scapework.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' }); w.onmessage = e => { if (e.data.t === 'fail') { console.error('[land]', e.data.why); return; } this.wait.push(e.data); }; w.onerror = e => { e.preventDefault?.(); if (!this.at) here(); }; w.postMessage(job); } catch { here(); }
   }
+  // The tram goes on from somewhere else: the work there comes first.
+  aim(s) { if (this.state !== 1 || abs(this.job.from - s) < 40) return; this.job.from = s; this.worker?.postMessage({ from: s }); }
   // Take over what has arrived: a little per frame while somebody is watching.
   pump(budget) {
     if (this.gen) { const t = performance.now(); while (performance.now() - t < (budget > 2e6 ? 60 : 6)) { const r = this.gen.next(); if (r.done) { this.gen = null; break; } if (r.value) this.wait.push(r.value); } }
     let n = 0; while (this.wait.length && n < budget) { const m = this.wait.shift(); if (m.q) n += m.q.byteLength;
       if (m.t === 'places') { this.at = m; this.box(); this.models.length = m.names.length; this.need = m.names.length; } else if (m.t === 'model') { const f = this.gpu.roadAdd(m.q, MOST); if (f < 0) { console.error('[land] no room for', m.name); continue; } this.models[m.i] = { r: m.r, lv: m.lv.map(l => ({ ...l, far2: (l.far * (this.small ? .8 : 1)) ** 2, model: { first: f + l.first, count: l.count }, d: new Float32Array(16 * 16), n: 0 })) }; }
-      else if (m.t === 'tile') { const f = this.gpu.roadAdd(m.q, MOST); if (f >= 0) this.tiles.push({ model: { first: f, count: m.q.length / 2 }, c: m.c, x: m.x, y: m.y, z: m.z, box: m.box, s: m.at }); } if (m.t === 'tile' || m.t === 'none') this.front = m.at; if (m.t === 'done') { this.state = 2; this.worker?.terminate(); this.worker = null; } }
+      else if (m.t === 'tile') { const f = this.gpu.roadAdd(m.q, MOST); if (f >= 0) this.tiles.push({ model: { first: f, count: m.q.length / 2 }, c: m.c, x: m.x, y: m.y, z: m.z, box: m.box, s: m.at }); } if (m.t === 'near') this.near = m.at; if (m.t === 'done') { this.state = 2; this.worker?.terminate(); this.worker = null; } }
   }
   // Middle and size of every bin of things.
   box() { const { start, f, stride } = this.at; this.bins = []; for (let b = 0; b + 1 < start.length; b++) { if (start[b] === start[b + 1]) continue; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let k = start[b]; k < start[b + 1]; k++) { const o = k * stride, r = f[o + 6]; for (let q = 0; q < 3; q++) { lo[q] = min(lo[q], f[o + q] - r); hi[q] = max(hi[q], f[o + q] + r); } } this.bins.push({ a: start[b], b: start[b + 1], box: [...lo, ...hi], s: b * this.at.bin }); } }
   // Is everything there that can be seen near this point of the line?
-  ready(s) { if (this.state === 2 && !this.wait.length) return true; if (!this.at || !(this.front > s + 700)) return false; const { m } = this.at; for (const b of this.bins) if (b.s > s - 260 && b.s < s + 520) for (let k = b.a; k < b.b; k++) if (!this.models[m[k]]) return false; return true; }
+  ready(s) { if (this.state === 2 && !this.wait.length) return true; if (!this.at || !(abs(this.near - s) < 40)) return false; const { m } = this.at; for (const b of this.bins) if (b.s > s - 260 && b.s < s + 520) for (let k = b.a; k < b.b; k++) if (!this.models[m[k]]) return false; return true; }
   // Collect everything within `reach` of `eye` and inside the planes `F`. Placed relative to `org`; `less` is the detail level for a sun map, always the same one, so that a shadow keeps its shape. `part` of [this, of so many] takes only some of it.
   collect(to, eye, F, reach, org, less, part, way) {
     const { f, m, stride } = this.at, used = to === this.out ? this.list : to === this.sun ? this.sunList : this.wideList; used.length = 0; const [ex, ey, ez] = eye, sun = less > 0, wx = way ? way[0] : 0, wz = way ? way[1] : 0;
@@ -74,15 +76,24 @@ const WINDOWS = [-9.8, -6.6, -3.3, 0, 3.3, 6.6, 9.8]; // the middle of the openi
 // Phases: 'door' the camera goes to the open door, 'load' white until the land is there, 'in' on the way, 'end' the last page is open.
 const BACK = [459.5, 83, 354.5, 1.2], EARS = [0, 1, 1.4, 2, 3, 4, 4.6, 5, 6, 7]; // where the player stands after the ride, and the sound of each stop as a place of ridesound.js
 export class Ride {
-  constructor(o) { Object.assign(this, o); this.phase = ''; this.riders = new Riders(o.track); this.street = new Street(o.track); this.seed ||= 1; this.slow = 1; this.left = 1; this.zoom = 0; this.snd2 = null; this.dim = document.createElement('div'); this.dim.className = 'dim'; document.getElementById('view').after(this.dim); } // g, S, cam, land, snd, story, veil, calm, move, mode, keep, track
+  constructor(o) { Object.assign(this, o); this.phase = ''; this.riders = new Riders(o.track); this.street = new Street(o.track); this.seed ||= 1; this.slow = 1; this.left = 1; this.zoom = 0; this.snd2 = null; this.dim = document.createElement('div'); this.dim.className = 'dim'; document.getElementById('view').after(this.dim); this.btn = document.getElementById('bSkip'); } // g, S, cam, land, snd, story, veil, calm, move, mode, keep, track
   get tram() { return this.g.actors.tram; }
+  get last() { const l = this.tram.k.stops; return l[l.length - 1]; }
   white(v) { this.veil.style.opacity = v; }
-  begin() { const T = this.tram; this.S.rideT = 0; this.g.ride = true; T.rider = true; T.leave(); T.t = 7; T.hold = true; T.done = false; this.S.car = new Cabin(); this.team = cast(this.seed, T.k.stops); this.riders.reset(T.s, this.team.riders); this.slow = this.left = 1; this.zoom = 0; this.t = 0; this.told = false; this.name = ''; this.mode('ride'); }
+  begin() { const T = this.tram; this.S.rideT = 0; this.g.ride = true; T.rider = true; T.leave(); T.t = 7; T.hold = true; T.done = false; this.S.car = new Cabin(); this.team = cast(this.seed, T.k.stops); this.riders.reset(T.s, this.team.riders); this.slow = this.left = 1; this.zoom = 0; this.t = 0; this.told = false; this.quick = false; this.name = ''; this.land.aim(T.s); this.mode('ride'); }
   // Getting on: the camera comes to the door, everything turns white for a moment, and we are inside.
-  board() { const p0 = this.cam.pose; this.seed = 1 + Math.random() * 1e9 | 0; this.begin(); this.phase = 'door'; const [x, y, z] = this.tram.door(); if (!this.calm) this.cam.start(() => p0, p => p, [(p0.eye[0] + x) / 2, max(p0.eye[1], y + 9), (p0.eye[2] + z) / 2], 1.7); }
+  // `quick` goes straight to Sintra: through the same door, but out at the other end of the line.
+  board(quick) { const p0 = this.cam.pose; this.seed = 1 + Math.random() * 1e9 | 0; this.begin(); this.quick = quick; if (quick) this.land.aim(this.last.s); this.phase = 'door'; const [x, y, z] = this.tram.door(); if (!this.calm) this.cam.start(() => p0, p => p, [(p0.eye[0] + x) / 2, max(p0.eye[1], y + 9), (p0.eye[2] + z) / 2], 1.7); }
   // A reload on the way: back into the car, at the place where it was.
-  resume(s) { const T = this.tram; this.begin(); T.s = clamp(s, T.k.stop, T.k.stops[T.k.stops.length - 1].s); T.t = T.s > T.k.stop + 5 ? 0 : 7; T.pose(); this.riders.reset(T.s); this.white(1); this.phase = 'load'; }
-  enter() { this.phase = 'in'; this.t = 0; this.street.fill(this.team, this.land.at?.stands || []); this.cam.fly = null; this.S.land = true; this.tram.hold = false; this.g.riders = this.riders; this.g.street = this.street; this.snd2 = new RideSound(this.snd); this.white(0); this.story.goalKey = null; this.story.goal(); this.keep(); }
+  resume(s) { const T = this.tram; this.begin(); T.s = clamp(s, T.k.stop, this.last.s); this.land.aim(T.s); T.t = T.s > T.k.stop + 5 ? 0 : 7; T.pose(); this.riders.reset(T.s); this.white(1); this.phase = 'load'; }
+  // The question before the rest of the ride is skipped. The ride goes on until it is answered, and asking again takes it back.
+  ask() { if (this.phase !== 'in' || this.tram.done) return; const s = this.story; if (s.still) { s.close(); return; } s.pick('Skip the rest of the ride?', [{ t: 'Go straight to Sintra', f: () => this.skip() }, { t: 'Stay on the tram', f: () => s.close() }], () => this.phase === 'in' && !this.tram.done); }
+  skip() { this.story.close(); this.land.aim(this.last.s); this.phase = 'skip'; this.t = 0; this.white(1); this.snd2?.bell(); }
+  // Under the white: the tram stands at the last stop, as if it had just come in with everybody on board.
+  jump() { const T = this.tram, last = this.last; this.quick = false; this.snd2?.stop(); this.snd2 = null; this.slow = this.left = 1; this.zoom = 0; this.outer = null; this.dim.classList.remove('on'); T.s = last.s; T.v = T.acc = 0; T.t = last.wait; T.done = true; T.pose(); this.riders.reset(last.s - 5); const c = this.S.car = new Cabin(); c.x = 0; c.z = -7.9; c.look = (last.side || 1) * 1.05; this.S.rideT = 4; this.told = true; this.name = ''; this.t = 0; this.phase = 'load'; }
+  // The one place where every ride ends, whole or skipped: the tram stands in Sintra and nobody is talking. The next chapter starts here instead of the last page.
+  arrive() { this.S.over = true; this.phase = 'end'; this.story.ending(() => this.leave()); }
+  enter() { this.phase = 'in'; this.t = 0; this.street.fill(this.team, this.land.at?.stands || []); this.cam.fly = null; this.S.land = true; this.tram.hold = false; this.g.riders = this.riders; this.g.street = this.street; this.snd2 = new RideSound(this.snd); if (this.tram.done) this.snd2.bell(); this.white(0); this.story.goalKey = null; this.story.goal(); this.keep(); }
   // Back to the village, from the last page or on request.
   leave() { if (this.phase === 'out') return; this.phase = 'out'; this.t = 0; this.white(1); this.snd2?.stop(); this.snd2 = null; }
   quit() { this.slow = 1; this.dim.classList.remove('on'); this.snd2?.stop(); this.snd2 = null; this.phase = ''; this.S.land = false; this.S.over = false; this.g.ride = false; this.g.riders = this.g.street = null; this.S.kept = 0; }
@@ -101,8 +112,9 @@ export class Ride {
   // The free bench next to the player, as [x, z].
   bench() { const c = this.S.car; if (this.phase !== 'in' || c.seat) return null; let best = null, bd = 2.1; for (const [i, z] of BENCH.entries()) for (const s of [1, -1]) { if (this.riders.taken(i, s)) continue; const d = hypot(s * 1.5 - c.x, z + .9 - c.z) - .6 * (Math.sin(c.look) * s); if (d < bd) { bd = d; best = [s * 1.95, z + .8]; } } return best; }
   update(dt, raw, open) {
-    const T = this.tram, c = this.S.car, R = this.riders, F = this.phase; this.t += dt;
-    if (F === 'door') { T.hold = true; const t = this.calm ? 1.9 : 0; if (this.t > 1.62 - t) this.white(1); if (this.t > 1.95 - t && this.t > .35) { this.t = 0; this.cam.fly = null; this.phase = 'load'; } }
+    const T = this.tram, c = this.S.car, R = this.riders, F = this.phase; this.t += dt; this.btn.hidden = F !== 'in' || T.done;
+    if (F === 'door') { T.hold = true; const t = this.calm ? 1.9 : 0; if (this.t > 1.62 - t) this.white(1); if (this.t > 1.95 - t && this.t > .35) { this.t = 0; this.cam.fly = null; this.phase = 'load'; if (this.quick) this.jump(); } }
+    else if (F === 'skip') { if (this.t > .34) this.jump(); }
     else if (F === 'load') { T.hold = true; if (this.land.ready(T.s) && this.t > .1 || this.t > 25) this.enter(); }
     else if (F === 'out') { if (this.t > .34) { this.quit(); this.g.actors.newTram(); this.move(...BACK); this.mode('play'); this.cam.close(2); this.story.goalKey = null; this.story.goal(); this.keep(); setTimeout(() => this.white(0), 160); } return; }
     if (this.phase === 'in' || this.phase === 'end') {
@@ -119,7 +131,7 @@ export class Ride {
       let k = 1; const st = T.k.stops; while (k < st.length - 1 && st[k].s < T.s) k++; const u = clamp((T.s - st[k - 1].s) / (st[k].s - st[k - 1].s), 0, 1), at = T.at && T.at !== st[0] ? T.at.name : ''; if (at && at !== this.name) { this.name = at; toast(at, '', 4200); }
       const stood = T.v === 0 && T.t > 1; if (stood !== this.stood) { this.stood = stood; if (this.t > .5) this.snd2?.door(stood); } this.snd2?.update(dt, { speed: v * this.slow, slow: this.slow, accel: this.slow < .9 ? 0 : T.acc * .3, curve: (T.bend || 0) / .3, place: EARS[k - 1] + (EARS[k] - EARS[k - 1]) * u, open: clamp((abs(c.z) - 7.5) / 1.5, .12, .85), night: this.g.night });
       for (const e of this.g.actors.ev) if (e[0] === 'ding') this.snd2?.bell();
-      if (T.done && !this.S.over && (this.S.rideT += dt) > 9 && !this.story.view) { this.S.over = true; this.phase = 'end'; this.story.ending(() => this.leave()); }
+      if (T.done && !this.S.over && (this.S.rideT += dt) > 9 && !this.story.view) this.arrive();
     }
   }
 }

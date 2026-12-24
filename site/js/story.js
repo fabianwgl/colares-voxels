@@ -2,6 +2,7 @@
 import { WORDS, FOLK, PEOPLE, GUARD, LINES, REPLIES, SHOW, THOUGHTS, parse, now } from './words.js';
 import { $, toast, sheet, shut, sheetOpen, sure } from './ui.js';
 import { STOP } from './tram.js';
+import { minutes } from './line.js';
 
 const { hypot, min, floor, random } = Math, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 // 0 lost, 1 heard of the elétrico, 2 knows it is a tram, 3 heard "escola", 4 knows it is the school, 5 the tram man asks, 6 has a ticket, 7 on the tram
@@ -38,8 +39,10 @@ export class Story {
   // ---------- conversation ----------
   use() { if (this.view) { this.close(); return; } this.actFn?.(); }
   talk(f) { this.S.halt?.(); this.who = f; this.quiet = 0; this.S.busy = true; if (f.job && !this.trip.riders.shown) f.saying = LINES.check; if (f.i === GUARD && this.step < 6) { f.saying = LINES.where; this.back = this.step; this.to(5); } this.menu(); }
-  close() { if (this.view && this.who?.out) this.trip.bye(this.who); this.view = null; this.who = null; this.S.busy = false; $('talk').hidden = true; if (this.step === 5) { this.step = this.back; this.goal(); } } // an open question changes nothing: the walk goes on where it was
+  close() { if (this.view && this.who?.out) this.trip.bye(this.who); this.view = this.who = this.still = null; this.S.busy = false; $('talk').hidden = true; if (this.step === 5) { this.step = this.back; this.goal(); } } // an open question changes nothing: the walk goes on where it was
   panel(title, items) { const t = $('talk'); t.replaceChildren(); t.append(el('strong', '', title)); this.view = []; let n = 0; const box = el('div', 'opts'); for (const it of items) { const b = el('button'); if (++n <= 9 && !this.touch()) b.append(el('kbd', '', n)); const s = el('span'); if (it.pt) this.text(s, it.pt); else s.textContent = it.t; b.append(s); if (it.hot) b.classList.add('hot'); b.onclick = () => it.f(); this.view.push(it.f); box.append(b); } t.append(box); t.hidden = false; }
+  // A question of the game itself, in the same place as a talk. `still` tells how long it makes sense.
+  pick(title, items, still) { this.close(); this.S.halt?.(); this.still = still; this.S.busy = true; this.panel(title, items); }
   menu() {
     const f = this.who, o = [], need = this.need(); if (f.i === GUARD && this.step === 5) for (const [pt, r] of REPLIES) o.push({ pt, f: () => this.reply(r) });
     if (f.job && !this.trip.riders.shown) for (const [pt, r] of SHOW) o.push({ pt, f: () => { f.saying = LINES[r]; this.sayKey = ''; if (r === 'shown') { this.trip.riders.shown = true; f.met = true; if (this.snd.ctx && this.snd.on) this.snd.chime(3); } this.menu(); } });
@@ -64,8 +67,8 @@ export class Story {
   // A line under the bubble and over the answers gets shorter while somebody outside drifts away. `v` is what is left, 1 to 0.
   hurry(v, late) { const k = v === null ? -1 : Math.round(v * 200); if (k === this.lineK) return; this.lineK = k; const s = document.body; s.classList.toggle('fast', v !== null); s.classList.toggle('late', !!late); if (v !== null) for (const e of [$('say'), $('talk')]) e.style.setProperty('--left', v.toFixed(3)); }
   update(dt, live, vis) {
-    const { actors: A, pl } = this.g, riding = !!this.g.ride, f = !live ? null : riding ? this.g.riders && this.trip.near : A.talk, T = A.tram; if (this.view && (!live || f !== this.who)) this.close(); const far = this.view && this.who?.out ? this.trip : null; this.hurry(far ? far.left : null, far && this.who.late);
-    let label = '', key = 'F', fn = null; if (live && !this.view) { const d = T.here && !riding ? T.door() : null; if (this.step >= 6 && d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 10 && Math.abs(d[1] - pl.p[1]) < 7) { label = 'Climb aboard'; fn = () => this.ride(); } else if (f) { label = `Talk to ${PEOPLE[f.i].name}`; fn = () => this.talk(f); } }
+    const { actors: A, pl } = this.g, riding = !!this.g.ride, f = !live ? null : riding ? this.g.riders && this.trip.near : A.talk, T = A.tram; if (this.view && (!live || (this.still ? !this.still() : f !== this.who))) this.close(); const far = this.view && this.who?.out ? this.trip : null; this.hurry(far ? far.left : null, far && this.who.late);
+    let label = '', key = 'F', fn = null; if (live && !this.view) { const d = T.here && !riding ? T.door() : null; if (this.step >= 6 && d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 10 && Math.abs(d[1] - pl.p[1]) < 7) { label = 'Climb aboard'; fn = () => this.door(); } else if (f) { label = `Talk to ${PEOPLE[f.i].name}`; fn = () => this.talk(f); } }
     this.actFn = fn; if (label !== this.actKey) { this.actKey = label; const a = $('act'); a.hidden = !label; if (label) { a.replaceChildren(); if (!this.touch()) a.append(el('kbd', '', key)); a.append(el('span', '', label)); } }
     // cats
     let c = null, cd = this.peek ? 30 : 17; for (const q of A.cats.l) { const d = hypot(q.x - pl.p[0], q.z - pl.p[2]) + Math.abs(q.y - pl.p[1]); if (d < cd && (!this.peek || q === this.peek)) { cd = d; c = q; } } if (!live || f || riding) c = null; this.cat = c; if (this.peek && !c) this.peek = null; const car = riding && live && !this.view ? this.S.car : null, bench = car && this.trip.bench(); this.sit = car && (car.seat || bench) ? () => car.sit(car.seat ? null : bench) : null; const lk = this.sit ? (car.seat ? 'Stand up' : 'Sit down') : c ? (this.peek ? 'Step back' : 'Look closer') : ''; if (lk !== this.lookKey) { this.lookKey = lk; const b = $('look'); b.hidden = !lk; if (lk) { b.replaceChildren(); if (!this.touch()) b.append(el('kbd', '', 'Z')); b.append(el('span', '', lk)); } }
@@ -77,7 +80,8 @@ export class Story {
     const h = this.th; h.l += dt; const k = 1 - Math.exp(-(.35 + h.l * .16) * dt), to = [pl.p[0], pl.vy + 7.6, pl.p[2]]; for (let i = 0; i < 3; i++) h.p[i] += (to[i] - h.p[i]) * k; h.p[1] += dt * .12; const far = hypot(h.p[0] - to[0], h.p[2] - to[2]); if (far > 42) h.L = min(h.L, h.l + .7); if (!live) h.L = min(h.L, h.l + .3); const q = vis(h.p);
     if (q && (q[0] < -40 || q[1] < 20 || q[0] > innerWidth + 40 || q[1] > innerHeight + 20)) h.L = min(h.L, h.l + .4); if (h.l > h.L || !q) { this.th = null; e.hidden = true; return; } e.style.opacity = min(1, h.l / .35, (h.L - h.l) / 1.1).toFixed(3); e.style.transform = `translate(-50%, -100%) translate(${q[0].toFixed(1)}px, ${(q[1] - 6).toFixed(1)}px)`;
   }
-  ride() { this.close(); this.to(7); this.g.actors.folk[GUARD].saying = null; this.actKey = ''; $('act').hidden = true; this.board(); }
+  door() { const T = this.g.actors.tram, { pl } = this.g; this.pick('The tram to Sintra', [{ t: `Enjoy the ride, about ${Math.ceil(minutes(T.k.stops))} minutes`, f: () => this.ride() }, { t: 'Go straight to Sintra', f: () => this.ride(true) }, { t: 'Stay here', f: () => this.close() }], () => { const d = T.here && T.door(); if (d) T.t = Math.max(T.t, 3); return d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 12; }); } // it waits for the answer
+  ride(quick) { this.close(); this.to(7); this.g.actors.folk[GUARD].saying = null; this.actKey = ''; $('act').hidden = true; this.board(quick); }
   ending(done) { const n = this.known.size; sheet('Sintra', b => { b.append(el('p', '', 'The end of the line. You came all the way from Azenhas do Mar to Sintra, and you did it in Portuguese. Lisbon is not far now, but that is another story.')); b.append(el('p', '', n ? `You take ${n} ${n === 1 ? 'word' : 'words'} with you: ${[...this.known].slice(0, 14).join(', ')}${n > 14 ? ' and more' : ''}.` : 'You did it without learning a single word. Impressive.')); const r = el('button', 'plain', 'Back to Azenhas do Mar'); r.onclick = () => shut(); b.append(r); }, done); }
   marker() { return this.step === 4 || this.step === 5 || this.step === 6 ? [STOP[0] + 8, 86, STOP[2] + 2] : null; }
 }
