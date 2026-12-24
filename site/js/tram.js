@@ -131,7 +131,7 @@ export class Tram {
       if (next.s - this.s < .03) { this.s = next.s; this.v = 0; this.t = next.wait; ev.push(['ding', this]); if (next === last) this.done = true; } this.bend = turn / 14;
     } this.acc = (this.v - v0) / max(dt, .001); this.dir = 1; this.pose(); if (floor(this.roll / 9) !== this.clk) { this.clk = floor(this.roll / 9); if (this.v > 1) ev.push(['clack', this]); }
   }
-  root() { return mk(this.x, this.y, this.z, this.yaw, 1, this.pitch + sin(this.roll * .35) * .002 * min(1, this.v / 10), sin(this.roll * .22) * .006 * min(1, this.v / 14)); }
+  root() { return mk(this.x, this.y, this.z, this.yaw, 1, this.pitch); } // no swaying: the ride is smooth
   draw(b) {
     if (this.st === 'away') return; const r = this.root(), back = -this.dir; b.put('tram', r); b.put('tram', mul(r, mk(0, 0, 0, PI))); for (const z of ROWS) for (const q of [z, -z - 1.25]) { b.put('seatL', mul(r, mk(-3, 2.75, q))); b.put('seatR', mul(r, mk(1.125, 2.75, q))); } for (const e of [0, PI]) { const o = mul(r, mk(0, 0, 0, e)); b.put('tramSeats', mul(o, mk(1.98, 9.34, 8.48, PI)), null, 0, false); b.put('tramNo', mul(o, mk(-1.98, 9.34, 8.48, PI)), null, 0, false); if (this.v > .5) for (const x of [-3.12, 3]) b.put('tramChain', mul(o, mk(x, 4.9, 9)), null, 0, false); } for (const s of [-1, 1]) b.put('tramName', mul(r, mk(s * 3.375, 36.5 * .125, 0, s * PI / 2)));
     const y0 = 11.7, y1 = WIRE - .1, l = 8.5, a = atan2(y1 - y0, l), len = hypot(l, y1 - y0); b.put('wire', mul(r, mk(0, (y0 + y1) / 2, back * (1 + l / 2), 0, .2, -a * back, 0, .2, len))); b.put('cube', mul(r, mk(0, y0, back, 0, .9, 0, 0, .5, 1.6)), [.12, .12, .13]); b.put('cube', mul(r, mk(0, y1, back * (1 + l), 0, .34, 0, 0, .4, .5)), [.6, .45, .2]);
