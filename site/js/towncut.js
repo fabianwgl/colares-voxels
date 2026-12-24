@@ -4,6 +4,7 @@ import { M, MATS, PAT, SOLID, WATERY, hexLin } from './materials.js';
 import { DYES, NEW } from './sintracolors.js';
 import { generateSintra } from './sintra.js';
 import { MARKS, HOUSES } from './sintraplan.js';
+import { ENDS } from './sintratown.js';
 import { meshPiece } from './mesh.js';
 
 const BUILT = [...MARKS, ...HOUSES], { floor, round, min, max, hypot, abs, ceil, sin, cos, PI } = Math;
@@ -34,8 +35,15 @@ export class Cut {
   *build() { this.ground(); const { g, fine } = this, room = (old, n) => { const v = new old.constructor(n); v.set(old); return v; }; fine.cell = room(fine.cell, 64 * ROOM); fine.blk = room(fine.blk, 64 * 32768); this.fine = null; let r; while (!(r = g.next()).done) yield null; this.g = null; const w = this.w = r.value; this.to = twin(); this.n = new Uint16Array(256); this.bed(); this.clock(); yield null; yield* this.look(); w.fine.head = Int32Array.from(w.fine.head); }
   // Can somebody stand here? On a street or a square, and in no house.
   open(x, z) { const { lock } = this.ground(); for (const [a, b] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) { const X = floor(x + a), Z = floor(z + b); if (X < 0 || Z < 0 || X >= 512 || Z >= 640 || lock[Z * 512 + X] !== 1 && lock[Z * 512 + X] !== 2 || BUILT.some(h => X >= h.x && X < h.x + h.w && Z >= h.z && Z < h.z + h.d)) return false; } return true; }
-  // The street of the ride is a smooth one, in place of the steps between whole voxels: room for it.
-  bed() { const { w, rails } = this, { W, H, D, vox, fine } = w; for (const [x, z, y] of rails) for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) { if (hypot(floor(x) + a + .5 - x, floor(z) + b + .5 - z) > 5.4) continue; const X = floor(x) + a, Z = floor(z) + b; if (X < 0 || Z < 0 || X >= W || Z >= D) continue; const o = (Z * W + X) * H; for (let v = round(y - 1); v < y + 3; v++) if (vox[o + v] || fine.has(X, v, Z)) { vox[o + v] = 0; if (fine.has(X, v, Z)) fine.wipe(X, v, Z, X + 1, v + 1, Z + 1); } } }
+  // The street of the ride is a smooth one, in place of the steps between whole voxels: room for it, and above it for the tram.
+  // What ends the walk in the next chapter, a gate or a street under repair, stands open for the tram, and a lamp or a pot in its way is not there at all.
+  bed() {
+    const { w, rails } = this, { W, H, D, vox, fine } = w, clear = (X, v, Z) => { if (X < 0 || Z < 0 || X >= W || Z >= D || v < 0 || v >= H) return; const o = (Z * W + X) * H + v; if (vox[o] || fine.has(X, v, Z)) { vox[o] = 0; if (fine.has(X, v, Z)) fine.wipe(X, v, Z, X + 1, v + 1, Z + 1); } };
+    const by = (x, z, r) => rails.find(q => hypot(q[0] - x, q[1] - z) < r), away = (x, z, r, y, h) => { for (let Z = floor(z - r); Z <= z + r; Z++) for (let X = floor(x - r); X <= x + r; X++) for (let v = round(y); v < y + h; v++) clear(X, v, Z); };
+    for (const [, x, z, turn, half] of ENDS) { const q = by(x, z, half); if (q) for (let s = -half + .5; s <= half - .5; s += .5) for (let v = round(q[2]); v < q[2] + 9; v++) for (const k of [0, 1]) clear(floor(x + cos(turn) * s + sin(turn) * k), v, floor(z + sin(turn) * s + cos(turn) * k)); }
+    for (const p of w.props) if ((p.t === 'lamp' || p.t === 'pot') && by(p.x + .5, p.z + .5, 5.4)) away(p.x, p.z, p.t === 'lamp' ? 3 : 2, p.y, (p.h || 7) + 4);
+    for (const [x, z, y] of rails) for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) { const d = hypot(floor(x) + a + .5 - x, floor(z) + b + .5 - z); if (d > 5.4) continue; for (let v = round(y - 1); v < y + (d < 4.6 ? 14 : 3); v++) clear(floor(x) + a, v, floor(z) + b); }
+  }
   // The hands of the tower clock are models of the next chapter. When the tram comes in, it is five o'clock there.
   clock() { const { fine } = this.w, put = (x, y, z) => { const a = x >> 2, b = y >> 2, c = z >> 2; if (!fine.has(a, b, c)) fine.open(a, b, c, true); fine.set(x, y, z, M.EYE); }; for (const [turn, long, wide] of [[PI * 5 / 6, 6, 1], [0, 10, 0]]) for (let k = -1; k <= long; k += .5) for (let w = 0; w <= wide; w++) { const u = sin(turn) * k + cos(turn) * w, v = cos(turn) * k - sin(turn) * w, y = floor(486.6 + v); for (const s of [1, -1]) { put(floor(616.5 + u * s), y, 1920 + 18 * s); put(616 + 18 * s, y, floor(1920.5 - u * s)); } } }
   solid(x, y, z) { const { W, H, D, vox, fine } = this.w; return x >= 0 && z >= 0 && x < W && z < D && y >= 0 && y < H && SOLID[vox[(z * W + x) * H + y]] && !fine.has(x, y, z); }
