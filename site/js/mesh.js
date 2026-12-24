@@ -86,6 +86,12 @@ export function meshModel(sx, sy, sz, fill) {
   return out.d.slice(0, out.n);
 }
 
+// The same for a piece cut out of something bigger: `vox` holds a rim of `p` voxels of what lies around it, so no face is made where the next piece goes on. Faces count from one voxel before the piece, as in meshModel.
+export function meshPiece(vox, X, Y, Z, p, up = 0) { // `up`: how far above the bottom of the piece the grid begins
+  const out = new Buf(4096); for (const dir of DIRS) for (let z = p; z < Z - p; z += 62) for (let x = p; x < X - p; x += 62) block(vox, X, Y, x, Math.min(X - p, x + 62), p, Y - p, z, Math.min(Z - p, z + 62), dir, out, false);
+  const q = out.d.slice(0, out.n), o = p - 1; for (let i = 0; i < q.length; i += 2) q[i] += (up - o) * 512 - o - o * 131072; return q;
+}
+
 // Light-tracing data: one bit per voxel in 4x4x4 bricks, plus an average surface colour per brick.
 export const BR = 4;
 const TINY = new Uint8Array(256); for (const k of ['TUFT', 'TUFTDRY', 'FPINK', 'FYELLOW', 'FWHITE', 'FRED']) TINY[M[k]] = 1;

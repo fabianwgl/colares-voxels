@@ -4,6 +4,8 @@ import { survey, plan, tile, LEVELS, SMALL } from './scape.js';
 import { wayside } from './wayside.js';
 import { minis } from './minis.js';
 import { places, BIN, STRIDE } from './places.js';
+import { Cut, pieces } from './towncut.js';
+import { W, H, D } from './world.js';
 
 export const BACK = 200; // so far behind the tram everything is built first as well
 import { meshModel } from './mesh.js';
@@ -16,7 +18,8 @@ function coarser(o, f) {
 }
 // job: { way, small, from: point of the line where the player is }. `from` may change while the work goes on: the rest is then sorted anew. `near` is the answer that all around that point is ready.
 export function* landscape(job) {
-  const { way, small } = job;
+  const { way, small } = job, { town } = way, [tx, ty, tz] = town.at, rails = []; for (let i = town.from; i < way.n; i++) rails.push([way.x[i] - tx, way.z[i] - tz, way.y[i] - ty]);
+  const cut = new Cut(rails, small), cuts = town.pieces = pieces(rails, W, D, H, small); let built = false; town.ground = () => cut.ground(); town.open = (x, z) => cut.open(x - tx, z - tz);
   const levels = small ? SMALL : LEVELS, sv = survey(way), out = new Map(), size = {}, house = new Set(); yield null;
   const put = (name, far, o) => { let l = out.get(name); if (!l) out.set(name, l = []); l.push([far, o]); };
   for (const [name, far, o] of wayside(small)) { put(name, far, o); size[name] ||= [o.size[0] * o.s / 2, o.size[2] * o.s / 2, Math.hypot(...o.size) * o.s * .55, o.size[1] * o.s]; }
@@ -28,6 +31,10 @@ export function* landscape(job) {
   let from, told, jobs = [...at.names.map((name, i) => ({ name, i })), ...tiles.map(tile => ({ tile }))];
   while (jobs.length) {
     if (from !== job.from) { from = job.from; jobs = sort(from, jobs); told = false; } if (!told && jobs[jobs.length - 1].at > 700) { told = true; yield { t: 'near', at: from }; } const j = jobs.pop();
+    if (!j.tile && j.name.startsWith('town:')) {
+      if (!built) { yield* cut.build(); built = true; } const p = cuts[+j.name.slice(5)], lv = [], parts = []; let n = 0; for (const [s, far] of cut.levels(p)) { const q = cut.mesh(p, s); if (!q?.length) continue; parts.push(q); lv.push({ far, first: n, count: q.length / 2, s: 1 / s, o: [p.s / 2 * s + 1, 1, p.s / 2 * s + 1] }); n += q.length / 2; }
+      const q = new Uint32Array(n * 2); let k = 0; for (const v of parts) { q.set(v, k); k += v.length; } yield { t: 'model', i: j.i, name: j.name, lv, q, r: size[j.name][2] }; continue;
+    }
     if (j.tile) { const o = tile(sv, levels, j.tile); yield o ? { t: 'tile', at: j.tile.s, ...o } : { t: 'none', at: j.tile.s }; continue; }
     const l = house.has(j.name) ? (o => (small ? [[80, 2], [1e9, 4]] : [[125, 1], [300, 2], [1e9, 4]]).map(([far, f]) => [far, f === 1 ? o : coarser(o, f)]))(big.get(j.name)) : out.get(j.name), parts = [], lv = []; let n = 0;
     for (const [far, o] of l) { const q = meshModel(...o.size, (set, get) => o.fill(set, get, fillBox(set))); parts.push(q); lv.push({ far, first: n, count: q.length / 2, s: o.s, o: o.o.map(v => v + 1) }); n += q.length / 2; } const q = new Uint32Array(n * 2); let k = 0; for (const p of parts) { q.set(p, k); k += p.length; } yield { t: 'model', i: j.i, name: j.name, lv, q, r: size[j.name][2] };

@@ -8,23 +8,27 @@ import { FOLK, RIDERS, LINES } from './words.js';
 
 const { hypot, sin, cos, min, max, abs, sign, atan2, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => atan2(sin(a), cos(a)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ss = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
 export const BENCH = [...ROWS.map(z => -z - 1.25).reverse(), ...ROWS]; // where the benches begin, from the back
+const TRAIN = new Set(['nunes', 'graca']); // they take the train, so they get off where the tram halts at the railway station
 const SIZE = { tiago: .54, lurdes: .64, cobrador: .78 }, big = r => SIZE[r.id] || .68, SEAT = .82, DOOR = 9.7, WALK = 5.4;
 export class Riders {
   constructor(track) { this.k = track; this.team = RIDERS; this.l = RIDERS.map((r, k) => ({ ...r, home: r.seat, i: FOLK.length + k, lines: r.say, say: [''], line: 0, hy: 0, ph: 0, amp: 0, wave: 0, sit: 1, yaw: 0, x: 0, z: 0, y: FLOOR })); this.boss = this.l.find(r => r.job); this.at = {}; this.talk = null; this.t = 0; }
   // The car as it stands at a stop: whoever waits there is placed from it.
-  root(j) { return this.at[j] ||= Object.assign(Object.create(Tram.prototype), { k: this.k, roll: 0, v: 0 }).put(this.k.stops[j].s).root(); }
+  root(j) { return this.at[j] ||= Object.assign(Object.create(Tram.prototype), { k: this.k, roll: 0, v: 0 }).put(this.stops[j].s).root(); }
+  get stops() { return this.every ||= [...this.k.stops, ...this.k.halts]; } // the places without a number come last
+  // Does somebody get off here, or have they missed their stop?
+  out(r, j) { return j < this.k.stops.length ? r.off <= j : TRAIN.has(r.id); }
   bench(r) { return [r.seat[1] * 1.85, BENCH[r.seat[0]] + SEAT]; }
   // Everybody in place for a tram at `s`. `team` are the people of this ride, see `cast` in street.js.
   reset(s, team = this.team) {
     this.team = team; this.roam = 14;    this.stop = -1; this.said = -1; this.last2 = 0; this.shout = 0; this.talk = null; this.t = 0; this.shown = s > this.k.stops[1].s; const stops = this.k.stops;
-    for (const r of this.l) { r.here = team.some(q => q.id === r.id); r.seat = r.home; r.way = null; r.saying = null; r.near = 0; r.amp = 0; r.sit = +!r.job; r.yaw = 0; r.y = FLOOR; r.end = 0; if (r.job) { r.st = 'job'; r.asked = 0; r.x = 0; r.z = 7.6; r.yaw = PI; r.sit = 0; continue; } r.st = !r.here ? 'gone' : s < stops[r.on].s - 1 ? 'wait' : s < stops[r.off].s - 1 ? 'seat' : 'gone'; if (r.st === 'seat') [r.x, r.z] = this.bench(r); else if (r.st === 'wait') this.place(r); }
+    for (const r of this.l) { r.here = team.some(q => q.id === r.id); r.seat = r.home; r.way = null; r.saying = null; r.near = 0; r.amp = 0; r.sit = +!r.job; r.yaw = 0; r.y = FLOOR; r.end = 0; if (r.job) { r.st = 'job'; r.asked = 0; r.x = 0; r.z = 7.6; r.yaw = PI; r.sit = 0; continue; } r.st = !r.here ? 'gone' : s < stops[r.on].s - 1 ? 'wait' : s < (TRAIN.has(r.id) ? this.k.halts[0] : stops[r.off]).s - 1 ? 'seat' : 'gone'; if (r.st === 'seat') [r.x, r.z] = this.bench(r); else if (r.st === 'wait') this.place(r); }
   }
   place(r) { const q = this.k.stops[r.on].side; r.x = q * 7.4; r.z = -DOOR + 3 + (r.i % 3) * 2.4; r.y = -1; r.yaw = -q * PI / 2; r.sit = 0; r.j = r.on; }
   get folk() { return this.l.filter(r => r.st === 'job' || r.way && abs(r.x) < 3.2).map(r => [r.x, r.z, .5]); }
   taken(b, side) { return this.l.some(r => r.seat && r.seat[0] === b && r.seat[1] === side && (r.st === 'seat' || r.st === 'in' || r.st === 'move')); }
   // Which end do they use? The one without the player, so that nobody has to squeeze past.
   door(r, z, car, side) { if (side < 0 && this.boss.z > 8.5) return -1; return car.z > z ? -1 : 1; }
-  off(r, car, j, late) { const side = this.k.stops[j].side, e = this.door(r, r.z, car, side); r.st = 'out'; r.j = j; r.late = late; r.stuck = 0; r.way = [[0, BENCH[r.seat[0]] + 2.05], [0, e * DOOR], [side * 3.1, e * DOOR], [side * 7, e * DOOR], [side * (8.6 + r.i % 2), e * (DOOR - 2 - r.i % 3)]]; }
+  off(r, car, j, late) { const side = this.stops[j].side, e = this.door(r, r.z, car, side); r.st = 'out'; r.j = j; r.late = late; r.stuck = 0; r.way = [[0, BENCH[r.seat[0]] + 2.05], [0, e * DOOR], [side * 3.1, e * DOOR], [side * 7, e * DOOR], [side * (8.6 + r.i % 2), e * (DOOR - 2 - r.i % 3)]]; }
   // Is the player on this bench?
   sat(b, side, car) { return !!car.seat && abs(car.seat[1] - BENCH[b] - .8) < .5 && sign(car.seat[0]) === side; }
   // A bench that nobody has, and that nobody of this ride will look for.
@@ -41,15 +45,15 @@ export class Riders {
   go(r, x, z, dt) { const far = abs(z - r.z) > .3, tx = far ? 0 : x, dx = tx - r.x, dz = far && abs(r.x) > .25 ? 0 : z - r.z, l = hypot(dx, dz), d = min(l, 4.6 * dt); if (l < .05) { r.amp = damp(r.amp, 0, 9, dt); return true; } r.x += dx / l * d; r.z += dz / l * d; r.ph += d * 1.15; r.amp = damp(r.amp, .45, 9, dt); if (l > .2) r.yaw += wrap(atan2(dx, dz) - r.yaw) * (1 - Math.exp(-8 * dt)); return false; }
   // One frame. `keep` is somebody in a conversation; `day` is 0 to 3.
   update(dt, tram, car, day, keep, ev) {
-    this.t += dt; this.kept = keep; const { stops } = this.k, B = this.boss, stand = tram.v === 0 && tram.at && abs(tram.at.s - tram.s) < .1, j = stand ? stops.indexOf(tram.at) : -1; let leg = 0; while (leg < stops.length - 2 && stops[leg + 1].s <= tram.s + 1) leg++; const way = leg + clamp((tram.s - stops[leg].s) / (stops[leg + 1].s - stops[leg].s), 0, .999); // 2.5 is halfway between the second and the third stop
+    this.t += dt; this.kept = keep; const { stops } = this.k, B = this.boss, stand = tram.v === 0 && tram.at && abs(tram.at.s - tram.s) < .1, j = stand ? this.stops.indexOf(tram.at) : -1; let leg = 0; while (leg < stops.length - 2 && stops[leg + 1].s <= tram.s + 1) leg++; const way = leg + clamp((tram.s - stops[leg].s) / (stops[leg + 1].s - stops[leg].s), 0, .999); // 2.5 is halfway between the second and the third stop
     this.leg = leg;
-    if (j > 0 && j !== this.stop) { this.stop = j; let late = .8; for (const r of this.l) if ((r.st === 'seat' || r.st === 'move') && r.off <= j && r !== keep) { this.off(r, car, j, late); late += .9; } for (const r of this.l) if (r.st === 'wait' && r.on === j) { this.on(r, car, j, late); late += .9; } } else if (j > 0) for (const r of this.l) if (r.st === 'seat' && r.off <= j && r !== keep) this.off(r, car, j, .3); // whoever was held up by a talk leaves right after it, or at the next stop
+    if (j > 0 && j !== this.stop) { this.stop = j; let late = .8; if (j >= stops.length) { B.saying = LINES.halt; this.shout = 6.5; this.said = -1; } for (const r of this.l) if ((r.st === 'seat' || r.st === 'move') && this.out(r, j) && r !== keep) { this.off(r, car, j, late); late += .9; } for (const r of this.l) if (r.st === 'wait' && r.on === j) { this.on(r, car, j, late); late += .9; } } else if (j > 0) for (const r of this.l) if (r.st === 'seat' && this.out(r, j) && r !== keep) this.off(r, car, j, .3); // whoever was held up by a talk leaves right after it, or at the next stop
     for (const r of this.l) { if (r.way) this.walk(r, dt, car); else { if (r.st === 'seat') { const [x, z] = this.bench(r); r.x = damp(r.x, x, 8, dt); r.z = damp(r.z, z, 8, dt); r.yaw += wrap(-r.yaw) * (1 - Math.exp(-8 * dt)); r.sit = damp(r.sit, 1, 5, dt); r.y = FLOOR; } if (!r.job) r.amp = damp(r.amp, 0, 8, dt); } r.wave = max(0, r.wave - dt); }
     tram.hold = this.l.some(r => r.way && r.st !== 'move' && (r.st === 'in' || abs(r.x) < 6));
     if (tram.v > 8 && !keep && (this.roam -= dt) < 0) { this.roam = 16 + Math.random() * 14; let n = leg + 1; while (n < stops.length - 1 && !stops[n].wait) n++; const l = this.l.filter(r => r.st === 'seat' && r.id !== 'nunes' && r.id !== 'lurdes' && hypot(r.x - car.x, r.z - car.z) > 3); if (stops[n].s - tram.s > 240 && l.length) this.move(l[Math.random() * l.length | 0], car); } // somebody wants to see the other side
     // the conductor: first the ticket, then his place on the platform of his side of the car
     const want = !this.shown && tram.v > 3 && this.t > 5, front = B.z > car.z; if (keep === B) B.amp = damp(B.amp, 0, 9, dt); else if (want) { const z = clamp(car.z + (front ? 3.3 : -3.3), -9.6, 9.6); if (this.go(B, 0, z, dt) || abs(B.z - car.z) < 3.6) { if (!B.asked) { B.asked = 1; B.saying = LINES.check; this.shout = 7; } } } else { const home = car.z < -7.5 ? 10.2 : -10.2, shut = abs(car.x) < 1.2 && (car.z - B.z) * (home - car.z) > 0 || keep && (keep.z - B.z) * (home - keep.z) > 0; this.go(B, -2.2, shut ? (front ? 10.2 : -10.2) : home, dt); } // his place is the platform where the player is not, and he never walks through a talk
-    if (tram.v > 6 && this.said !== leg && !(want && B.asked) && keep !== B) { this.said = leg; let n = leg + 1; while (n < stops.length - 1 && !stops[n].wait) n++; if (this.last2 !== n) { this.last2 = n; B.saying = n === stops.length - 1 ? '{Próxima|próxima} {paragem}: Sintra, a última.' : LINES.next + stops[n].name + '.'; this.shout = 6; } } if (tram.done && B.end !== 1) { B.end = 1; B.saying = LINES.end; this.shout = 8; }
+    if (tram.v > 6 && this.said !== leg && !(want && B.asked) && keep !== B) { this.said = leg; let n = leg + 1; while (n < stops.length - 1 && !stops[n].wait) n++; if (this.last2 !== n && !(n === stops.length - 1 && tram.s < this.k.halts[0].s)) { this.last2 = n; B.saying = n === stops.length - 1 ? '{Próxima|próxima} {paragem}: Sintra, a última.' : LINES.next + stops[n].name + '.'; this.shout = 6; } } if (tram.done && B.end !== 1) { B.end = 1; B.saying = LINES.end; this.shout = 8; }
     // who is close, and in view
     const L = car.look, near = r => { const dx = r.x - car.x, dz = r.z - car.z, d = hypot(dx, dz); return r === keep ? d - 3 : (r.st === 'seat' || r.st === 'job') && d < (r.job ? 4 : 3.4) && (dx * sin(L) + dz * cos(L)) / (d || 1) > .45 ? d : 99; }; let best = null, bd = 98; for (const r of this.l) { const d = near(r); if (d < bd) { bd = d; best = r; } }
     for (const r of this.l) { const dx = car.x - r.x, dz = car.z - r.z, d = hypot(dx, dz), me = r === best, lx = r === keep ? car.lean : 0, lz = r === keep ? car.leanZ : 0; if (me) { if (!r.near) { r.near = 1; r.wave = r.st === 'job' ? 1.2 : 1.5; r.turn = 0; ev.push(['hello', FOLK[r.i % 5].id]); this.pick(r, way, day); } else if ((r.turn += dt) > 8 && keep !== r && !r.saying) { r.turn = 0; this.pick(r, way, day); } } else if (d > 5) { if (r.near && !r.job) r.saying = null; r.near = 0; }
@@ -70,7 +74,7 @@ export class Riders {
   draw(b, tram, car) {
     const t = this.t, { stops } = this.k, root = tram.root();
     for (const r of this.l) {
-      const inside = r.st === 'seat' || r.st === 'job' || r.way; if (r.st === 'gone' || !inside && abs(stops[r.j].s - tram.s) > 330) continue; const s = big(r), k = ss(r.sit), nap = r.id === 'nunes' && !r.near ? k : 0, up = .02 * k;
+      const inside = r.st === 'seat' || r.st === 'job' || r.way; if (r.st === 'gone' || !inside && abs(this.stops[r.j].s - tram.s) > 330) continue; const s = big(r), k = ss(r.sit), nap = r.id === 'nunes' && !r.near ? k : 0, up = .02 * k;
       const q = { thin: r !== this.kept, root: mul(inside ? root : this.root(r.j), mk(r.x, r.y - (1.76 * s - 1.34) * k + up, r.z, r.yaw, s)), ph: r.ph, amp: r.amp * (1 - k), hy: r.hy * (1 - nap), hp: nap * (.42 + sin(t * 1.1) * .05), br: sin(t * 1.7 + r.i) * .03, lean: r.sit > .02 && r.sit < .98 ? sin(k * PI) * .5 : 0 };
       if (k > .05) { q.legL = q.legR = -1.42 * k; q.armL = [-.62 * k, .12]; q.armR = [-.62 * k, -.12]; } if (r.wave > 0 && !r.way) q.armR = [0, 2.3 + sin(t * 12) * .35]; else if (r.job && r.amp < .1) q.armL = [-1.1, .5]; person(b, r.id, q);
     }
