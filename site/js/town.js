@@ -36,9 +36,15 @@ export class Town {
   // ---------- the train ----------
   // The traveller walks to the nearest door and gets in. Whoever is early finds a seat, and the light runs on to the sunset within a few seconds, because the train leaves only then.
   board() {
-    if (this.end) return; const { pl, actors: A } = this.g, d = this.train.door(pl.p); this.story.close(); this.S.halt?.(); this.stop(); this.end = 'aboard'; this.t = this.away = this.gaze = 0; this.done = true; this.gate = d[2]; this.early = clamp(1 - this.u, 0, 1); this.p0 = this.cam.pose; this.mode('leave'); this.keep();
+    if (this.end) return; const { pl, actors: A } = this.g, d = this.train.door(pl.p); this.story.close(); this.S.halt?.(); this.stop(); this.end = 'aboard'; this.t = this.away = this.gaze = 0; this.done = true; this.gate = d[2]; this.early = clamp(1 - this.u, 0, 1); this.mode('leave'); this.keep();
     const block = [...A.folk.filter(f => abs(f.y - 69) < 3).map(f => [f.x + .5, f.z + .5, 2]), ...Array.from({ length: 10 }, (_, k) => [183, 24 + k * 8, 1.7])], way = (a, b, n) => { for (const [x, z, r] of n ? block : []) { const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, t = (x - a[0]) * ux + (z - a[1]) * uz, s = (x - a[0]) * uz - (z - a[1]) * ux; if (t > .5 && t < l - .5 && abs(s) < r) { const g = (s > 0 ? -1 : 1) * (r + .3), m = [min(188.6, x + uz * g), z - ux * g]; return [...way(a, m, n - 1), ...way(m, b, n - 1).slice(1)]; } } return [a, b]; };
-    this.path = [...way([pl.p[0], pl.p[2]], [d[0] + .6, d[2]], 3), [TRACK.x - .3, d[2]]]; this.walker = { x: pl.p[0], y: pl.vy, z: pl.p[2], yaw: pl.yaw, ph: 0, amp: 0, go: 0 }; if (this.calm) { this.path = this.walker = null; this.leaving(); } else this.cam.start(() => this.p0, p => p, null, 1.5);
+    this.path = [...way([pl.p[0], pl.p[2]], [d[0] + .6, d[2]], 3), [TRACK.x - .3, d[2]]]; this.walker = { x: pl.p[0], y: pl.vy, z: pl.p[2], yaw: pl.yaw, ph: 0, amp: 0, go: 0 }; if (this.calm) { this.path = this.walker = null; this.leaving(); } this.stand(block);
+  }
+  // Where the camera stands, always between the columns and the train and never inside somebody who waits on the platform. From close by it glides there in a straight line, otherwise it cuts: a flight would take it through the roof or far away over the houses.
+  stand(block) {
+    const g = this.gate, l = block.filter(b => b[0] > 184 && b[1] > g + 6).map(b => b[1]), wall = min(111, ...l) - (l.length ? 3.6 : 0); this.near = wall; this.back = min(g + 21, 108, wall);
+    const a = this.cam.pose, b = this.view(innerWidth / innerHeight), e = b.eye, d = e.map((v, i) => v - a.eye[i]), q = hypot(...d), clear = ([x, z, r]) => { const t = clamp(((x - a.eye[0]) * d[0] + (z - a.eye[2]) * d[2]) / (d[0] ** 2 + d[2] ** 2 || 1), 0, 1); return hypot(a.eye[0] + d[0] * t - x, a.eye[2] + d[2] * t - z) > r; };
+    if (!this.calm && q < 30 && a.eye[1] < 80 && block.every(clear) && this.cam.sees(a.eye, e)) this.cam.start(() => a, p => p, a.eye.map((v, i) => v + d[i] / 2), 1.1);
   }
   leaving() { if (this.early > .02 && this.u < 1) toast('You find a seat by the window', 'Outside, the evening comes.', 5200); } // nothing here explains what somebody said
   walk(dt) { const w = this.walker, P = this.path; if (P) { let l = 9 * dt * min(1, this.t * 1.6); while (l > 0 && P.length > 1) { const dx = P[1][0] - w.x, dz = P[1][1] - w.z, q = hypot(dx, dz); if (q <= l) { w.x = P[1][0]; w.z = P[1][1]; l -= q; P.shift(); } else { w.x += dx / q * l; w.z += dz / q * l; w.to = Math.atan2(dx, dz); l = 0; } } w.y += (69 - w.y) * min(1, dt * 12); w.ph += 9 * dt * .86; w.amp = min(.62, this.t); if (P.length < 2) { this.path = null; w.to = -PI / 2; this.leaving(); } } else { w.amp = max(0, w.amp - dt * 3); if (this.train.go && !this.train.open) this.walker = null; } const d = (w.to ?? w.yaw) - w.yaw; w.yaw += Math.atan2(sin(d), cos(d)) * min(1, dt * 9); }
@@ -46,8 +52,11 @@ export class Town {
   whistle() { const s = this.snd; if (s.ctx && s.on) { s.tone(620, .5, .1, 'square'); s.tone(466, .8, .1, 'square', .1); } }
   // What the sound needs to know: the waiting train, and the hour.
   air(ear) { const d = hypot(ear[0] - TRACK.x, ear[2] - clamp(ear[2], 20, 90)); return { hum: this.train.gone ? 0 : clamp(1 - d / 60, 0, 1), hush: this.end ? 1 : this.part / 4 }; }
-  // The camera on the platform: first it sees the traveller get in, then it looks along the train.
-  view(asp) { const z = min(this.gate + 21, 108), k = ss(0, 1, this.gaze), eye = [186.6, 75, z], at = [190 + 3 * k, 72.6 + .9 * k, this.gate + (z - 70 - min(18, this.train.off * .12) - this.gate) * k], d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 }; }
+  // The camera on the platform: it goes behind the traveller to the door, and then back to look along the train.
+  view(asp) {
+    const g = this.gate, w = this.path && this.walker, k = ss(0, 1, this.gaze), mix = (a, b, t) => a + (b - a) * t, x = w ? min(w.x, 189) : 189, z = w ? w.z : g, back = this.back, a = [184.7, 75.6, clamp(z + 9, min(g + 12, this.near), this.near)], b = [186.6, 75, back];
+    const eye = a.map((v, i) => mix(v, b[i], k)), at = [mix(x, 189, .5), 72.2, mix(z, g, .5)].map((v, i) => mix(v, [193, 73.5, back - 70 - min(18, this.train.off * .12)][i], k)), d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 };
+  }
   page(title, text, b1, f1, b2, f2) { let f = f1; sheet(title, b => { for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f()); }
   shelf() { const l = el('ul', 'kept'); for (const k of this.kept) { const i = el('li'); i.append(el('i', `k-${k}`), el('span', '', QUESTS[k].keep)); l.append(i); } return l; }
   words() { const n = this.story.known.size; return `${n} ${n === 1 ? 'word' : 'words'}`; }
