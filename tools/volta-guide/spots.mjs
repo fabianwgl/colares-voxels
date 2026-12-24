@@ -23,15 +23,17 @@ export const SPOTS = {
       { k: 'small', x: 230.5, y: 93, z: 621.5, where: 'viewpoint, beside the bench', more: 1 },
     ],
   },
-  sintra: {
-    machine: { x: 170, y: 92, z: 411.75, r: -Math.PI / 2 },
+  sintra: { // the game has the machine and the first six
+    machine: GAME.sintra.machine,
     empties: [
-      { k: 'small', x: 155.5, y: 88, z: 510.5, where: 'beside the bench at the post office, right after getting off the tram' },
-      { k: 'can', x: 122.5, y: 92, z: 423.5, where: 'beside the tables of the blue café' },
-      { k: 'soft', x: 240.5, y: 88, z: 350.5, where: 'Largo do Bico, at the edge of the road' },
-      { k: 'large', x: 350.5, y: 86, z: 236.5, where: 'small square of the Fonte Mourisca' },
-      { k: 'can', x: 103.5, y: 60, z: 152.5, where: 'Largo Virgílio Horta, beside a bench in front of the town hall' },
-      { k: 'small', x: 122.5, y: 67, z: 79.5, where: 'pavement in front of the station' },
+      ...[
+        'beside the bench at the post office, right after getting off the tram',
+        'beside the tables of the blue café',
+        'Largo do Bico, at the edge of the road',
+        'small square of the Fonte Mourisca',
+        'Largo Virgílio Horta, beside a bench in front of the town hall',
+        'pavement in front of the station',
+      ].map((where, i) => ({ ...GAME.sintra.empties[i], where })),
       { k: 'soft', x: 131.5, y: 92, z: 302.5, where: 'palace yard, beside a bench', more: 1 },
       { k: 'large', x: 123.5, y: 88, z: 542.5, where: 'church square of São Martinho, beside a bench', more: 1 },
       { k: 'can', x: 266.5, y: 107, z: 407.5, where: 'viewpoint in the Rua da Ferraria, a few steps from the benches', more: 1 },
