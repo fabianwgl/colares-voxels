@@ -14,6 +14,8 @@ YOUR WORKTREE
 TEST BROWSERS ARE SCARCE. This is the biggest limit today: only two can run at once.
 - Every browser goes through the queue: MAIN/tools/team/turn.sh node tools/play.mjs <step>. Exit 75 means nine minutes of waiting are over: run the same command again, it keeps its place. For speed measurements put --alone first, it stops everybody else, so gather all measurements into one short run.
 - First check everything that needs no browser: node --check, npx eslint@9 (finds undefined names, node --check does not), node tools/lanes.mjs, water.mjs, rock.mjs, ways.mjs, window.mjs, and small node scripts that calculate.
+- A new or changed place: build it whole in node with town() from site/js/townwork.js first, and look for ways out of the world with running jumps, gates closed and open: node tools/jumps.mjs <place>, and the same with OPEN=all in front. This found real holes in two places on 24 December 2026.
+- Look at df -h before a long series of pictures. Keep evidence as jpg, delete your own png files and test copies, stop below 3 GB free. A full disk stopped the tests of everybody that night.
 - Put many views and checks into ONE start of the browser. Run only the steps that your change can break. I run the usual steps on the merged version before each release anyway.
 - After your last change, run the test of what you changed once more, and say in your report which test ran on which commit.
 - Always muted. Close every browser. Stop only your own processes, by their id. A small window on this Mac plays the game by itself: leave it alone.
