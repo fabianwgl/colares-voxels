@@ -57,7 +57,7 @@ The next chapter, Sintra on foot, is still in the works and shows only with `?de
 | Touch | Left thumb walks, right thumb looks, pinch to zoom |
 | Gamepad | Sticks to walk and look, A to jump, trigger to run, and the buttons below |
 
-The whole game works with a gamepad alone. The signs on the screen name its buttons while you use it, on PlayStation and Nintendo controllers with their own names. The game says when it finds a controller and when it loses it, listens to the one that was touched last, and asks for the buttons one by one if the browser does not know the controller (the answer stays in this browser; holding one button for eight seconds asks again). While a controller is used the screen is asked to stay on, and if the sound still needs a tap, a click or a key, a line says so.
+The whole game works with a gamepad alone. The signs on the screen name its buttons while you use it, on PlayStation and Nintendo controllers with their own names. The game says when it finds a controller and when it loses it, listens to the one that was touched last, and asks for the buttons one by one if the browser does not know the controller (the answer stays in this browser; holding one button for eight seconds asks again). While a controller is used the screen is asked to stay on, and if the sound still needs a tap, a click or a key, a line says so. On a phone the thumb stick and the jump button step aside until the next touch. The controls page (Menu) then also turns the sound on and off and hides the buttons, and the bar about a new version is answered with the left trigger (load it) or a press of the right stick (close it).
 
 | Gamepad button | Action |
 | --- | --- |
