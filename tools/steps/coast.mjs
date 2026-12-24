@@ -1,7 +1,7 @@
 // The coast beside the village, where the detailed rock ends. First from the player's own camera at six places and five zooms, then all the way round, then from a free camera.
 // PART=zoom,round,free picks parts, TIME=0 to 3 is morning, afternoon, sunset, night, or several (0,2,3), ZOOMS and VIEWS pick some. With --touch --size 844x390 --dpr 2 it takes the settings of a phone.
 export const minutes = 9;
-export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && navigator.maxTouchPoints > 0 ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
+export const inject = process.argv.includes('--touch') ? `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }` : undefined;
 const P = [['beach', 230, 19, 496, 2.6], ['beachend', 232, 17, 560, 1.6], ['beachend2', 226, 17, 580, 3.1], ['lookout', 236, 93, 622, 3.1], ['lookout2', 236, 93, 622, 2.4], ['path', 262, 94, 612, 2.8]];
 const V = { north: [[70, 30, 60], [130, 48, -40], .9], northfar: [[-120, 70, 190], [170, 50, -120], .8], northtop: [[60, 190, 60], [150, 90, -40], .8], northback: [[40, 90, -190], [140, 60, 10], .8], southcoast: [[40, 34, 590], [190, 40, 690], .9], southfar: [[-60, 90, 420], [180, 40, 760], .8], southtop: [[110, 210, 600], [215, 60, 680], .8], southback: [[70, 90, 820], [200, 50, 650], .8], southsea: [[60, 22, 660], [190, 50, 660], .8], seam: [[150, 60, 640], [200, 60, 641], .8], az12: [[300, 118, 700], [190, 50, 900], .8] };
 export default async ({ js, zz, shot, say }) => {
