@@ -36,8 +36,8 @@ export function backs(c, T, h, o, s0, R) {
     const open = u => { const [a, b] = cell(u, -2); return !c.inb(a, b) || !(c.lock[c.I(a, b)] && c.lock[c.I(a, b)] < 7); }; // nobody walks below: here things may stand out from the wall
     G.box(0, 0, -1, L, 4, 0, E.GRAN2);
     if (o.street && back) { street(c, G, h, o, s, V, R); continue; }
-    if (o.street && L < 70) { blind(c, G, s, V, R, air); continue; }
-    if (seen(c, h, g)) { // a side on a street is a second front
+    if (o.street && g === 'w') { blind(c, T, G, s, V, R, air); continue; }
+    if (seen(c, h, g) || o.street || o.show === g) { // a side on a street is a second front
       const n = max(1, round(L / 40)), trim = s0.trim; for (const u of [0, L - 5]) G.box(u, 4, -1, u + 5, V - 5, 0, trim); for (let k = 1; k < fl; k++) G.box(0, k * 36 - 1, -1, L, k * 36 + 1, 0, trim); for (let k = 0; k < fl; k++) for (let a = 0; a < n; a++) { const m = round((a + .5) * L / n); if (!air(m, k * 36 + 20, -1)) continue; if (!k && o.ground === 'arches') { T.hole(G, m - 8, 1, 16, 21, { frame: E.STUCCO, fw: 3, deep: 5, bars: 21, bar: M.WOODD, sill: 0 }); G.box(m - 2, 29, -2, m + 2, 35, 0, trim); } else windowAt(G, { ...s, wall: s0.wall }, { u: round(m / 4 - 1.5), v: k * 9 + (k ? 2 : 3), w: 3, h: k ? 5 : 4, lit: R() < .6 }); }
       if (L > 60) drain(G, L - 10, V); continue;
     }
@@ -69,10 +69,10 @@ function street(c, F, h, o, s, V, R) {
   F.box(L - 9, 2, -2, L - 7, V - 4, 0, M.MULLION); for (let v = 10; v < V - 8; v += 15) F.box(L - 10, v, -2, L - 6, v + 1, 0, M.CAP); cable(F, 0, L, 38, R, 2); cable(F, 0, L, 34, R); { const u = round(S) - 5; F.box(u, 0, -5, u + 10, 17, 0, E.PLASTG); F.box(u - 1, 17, -6, u + 11, 18, 0, M.CAP); F.box(u + 5, 1, -6, u + 6, 16, -5, M.ZINC); }
 }
 // The blank end of the row: cracks that somebody has filled, a window that is walled up, rust and cables.
-function blind(c, F, s, V, R, air) {
+function blind(c, T, F, s, V, R, air) {
   const L = F.L; if (!air(L >> 1, V >> 1, -1)) return; for (let n = 0; n < 5; n++) { let u = 8 + R() * (L - 16), v = 4 + R() * 12; const t = v + 16 + R() * 26; for (; v < t; v++) { u += (R() - .5) * 1.6; F.dot(round(max(1, min(L - 2, u))), floor(v), 0, n & 1 ? E.STUCCO : E.STUCCOD); } }
-  { const u = floor(L * .62), v = 58; F.box(u - 2, v - 2, -1, u + 14, v, 0, M.WOODD); for (const a of [u - 2, u + 12]) F.box(a, v, -1, a + 2, v + 22, 0, M.WOODD); for (let k = 0; k < 9; k++) F.box(u + floor(R() * 12), v - 3 - floor(R() * 14), 0, u + 1 + floor(R() * 12), v - 2, 1, M.CAP); }
-  for (let v = 0; v < V; v++) if (c.n2(v * .13, L) > .4) F.box(0, v, 0, 1 + floor(c.n2(v * .21, 3) * 5), v + 1, 1, M.TERRA); F.box(0, 26, -1, L, 27, 0, M.CAP); cable(F, 0, L, 48, R, 2); for (let a = 0; a < 44; a++) F.dot(round(L - 10 + 5 * Math.cos(a / 7)), round(40 + 5 * sin(a / 7)), -1, M.IRON);
+  { const u = floor(L * .62), v = 56; F.box(u - 1, v - 1, -1, u + 13, v + 21, 0, E.GRAN2); F.box(u, v, -1, u + 12, v + 20, 0, 0); F.box(u, v, 0, u + 12, v + 20, 1, 0); F.box(u, v, 1, u + 12, v + 20, 2, E.STUCCOD); F.box(u - 2, v - 2, -2, u + 14, v - 1, 0, M.CAP); } // walled up
+  T.streaks(F, E.STUCCOD, 26, V * .35, V - 4, 11); for (let v = 0; v < V; v++) for (const [u, k] of [[0, 1], [L - 1, -1]]) { const w = floor(c.n2(v * .09, u + 3) * 7 - 2); for (let a = 0; a < w; a++) F.dot(u + a * k, v, 0, E.STUCCOD); } F.box(0, 26, -1, L, 27, 0, M.CAP); cable(F, 0, L, 47, R); for (let a = 0; a < 22; a++) F.dot(round(L - 9 + 3 * Math.cos(a / 3.5)), round(41 + 3 * sin(a / 3.5)), -1, M.IRON);
 }
 
 // ---------- flat roofs ----------
