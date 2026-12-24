@@ -14,7 +14,7 @@ export const SPOTS = {
   azenhas: {
     machine: { x: 410.5, y: 81, z: 321, r: 0 },
     empties: [
-      { k: 'can', x: 251.5, y: 25, z: 430.5, r: .7 }, { k: 'small', x: 221.5, y: 25, z: 419.5, r: 2.2 }, { k: 'soft', x: 271.5, y: 38, z: 408.5, r: 0, up: 1 }, { k: 'large', x: 306.5, y: 38, z: 401.5, r: 1.1 }, { k: 'small', x: 249.5, y: 46, z: 374.5, r: 0, up: 1 },
+      { k: 'can', x: 251.5, y: 25, z: 430.5, r: .7 }, { k: 'small', x: 212.5, y: 25, z: 418.5, r: 2.2 }, { k: 'soft', x: 272.5, y: 38, z: 409.5, r: 0, up: 1 }, { k: 'large', x: 306.5, y: 38, z: 399.5, r: 1.1 }, { k: 'small', x: 249.5, y: 46, z: 374.5, r: 0, up: 1 },
       { k: 'can', x: 434.5, y: 64, z: 429.5, r: 2.6 }, { k: 'large', x: 253.5, y: 79, z: 326.5, r: 0, up: 1 }, { k: 'soft', x: 306.5, y: 79, z: 326.5, r: -.5 }, { k: 'can', x: 418.5, y: 81, z: 326.5, r: 0, up: 1 }, { k: 'small', x: 462.5, y: 86, z: 386.5, r: -1 },
     ],
   },
@@ -95,11 +95,13 @@ export class Empties {
   // The nearest one that is still there within `reach` of p, or nothing. take() removes it from the world and gives its kind back.
   near(p, reach = 2.6) { let best = null, d = reach; for (const e of this.l) { const q = e.got ? 1e9 : hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z); if (q < d) { d = q; best = e; } } return best; }
   take(e) { e.got = true; return e.k; }
+  // The three nearest ones within fifteen metres of p. A parasol, a roof or a wall may hide them from the camera, so story.js draws their glint on the page, above everything.
+  hints(p) { const l = []; for (const e of this.l) { e.star = false; const d = e.got ? 99 : hypot(p[0] - e.x, p[2] - e.z); if (d < 50 && abs(p[1] - e.y) < 12) l.push([d, e]); } return l.sort((a, b) => a[0] - b[0]).slice(0, 3); }
   // A short white glint for whoever is within thirty metres: every three seconds from far away, once a second close by. It is as large as the camera is far, so it can be seen on a phone too, and the thing itself trembles a little for whoever is next to it.
   // `fly` is the one on its way from the hand into the machine, `sign` the place of the sign at the tram stop.
   draw(b, near, t, p, eye, sign) {
     const dt = max(0, min(.1, t - this.t)); this.t = t; if (OPEN && sign && near(sign[0], sign[2], 300)) b.put('fare', mk(...sign, PI)); if (!p) return;
-    for (const e of this.l) { if (e.got || !near(e.x, e.z, 260)) continue; const d = hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z), T = 1 + 2.2 * max(0, min(1, (d - 14) / 70)); e.f = ((e.f ?? e.i * .37) + dt / T) % 1; const a = e.f * T / .5, s = a < 1 ? sin(a * PI) : 0; b.put('e' + e.k, d < 22 && s ? shake(e.at, sin(a * PI * 6) * .1 * s) : e.at); if (!s || d > 110) continue; const dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1, big = max(1.3, min(3.6, l / 62)), o = .5 + big * .25; b.put('glint', mk(e.x + dx / l * o, e.top + big * .25 + dy / l * o, e.z + dz / l * o, Math.atan2(dx, dz), big * s, -Math.asin(dy / l), a * .8), null, 1.45, false); } // the glow stays below 1.5: from there on the shader draws a cloud, dark
+    for (const e of this.l) { if (e.got || !near(e.x, e.z, 260)) continue; const d = hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z), T = 1 + 2.2 * max(0, min(1, (d - 14) / 70)); e.f = ((e.f ?? e.i * .37) + dt / T) % 1; const a = e.f * T / .5, s = a < 1 ? sin(a * PI) : 0; b.put('e' + e.k, d < 22 && s ? shake(e.at, sin(a * PI * 6) * .1 * s) : e.at); if (!s || e.star || d > 110) continue; const dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1, big = max(1.3, min(3.6, l / 62)), o = .5 + big * .25; b.put('glint', mk(e.x + dx / l * o, e.top + big * .25 + dy / l * o, e.z + dz / l * o, Math.atan2(dx, dz), big * s, -Math.asin(dy / l), a * .8), null, 1.45, false); } // the glow stays below 1.5: from there on the shader draws a cloud, dark
     const F = this.fly; if (F) { const u = F.u, k = u * u * (3 - 2 * u), [s, h] = [KINDS[F.k][0], high(F.k) * S], dx = F.to[0] - F.from[0], dz = F.to[2] - F.from[2], r = Math.atan2(dx, dz), tilt = PI / 2 * min(1, u * 2.2), z = s + (.75 - s) * max(0, u - .45) / .55, y = F.from[1] + (F.to[1] - F.from[1]) * k + sin(u * PI) * .9, q = h * z / 2; b.put('e' + F.k, mk(F.from[0] + dx * k * 1.12 - sin(r) * sin(tilt) * q, y - cos(tilt) * q, F.from[2] + dz * k * 1.12 - cos(r) * sin(tilt) * q, r, z, tilt)); }
   }
 }

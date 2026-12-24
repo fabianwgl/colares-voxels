@@ -50,6 +50,10 @@ export class Story {
     const { actors: A, pl } = this.g, P = this.purse, e = P && this.S.mode === 'play' && A.empties?.near(pl.p); if (!e) return; const first = !P.got[HERE], can = e.k === 'can'; A.empties.take(e); if (!P.find(HERE, e.i, e.k)) return;
     A.burst('foam', 7, e.x, e.y + .6, e.z, 5, { s: .14, g: 22, life: .55, up: 1.3 }); this.sound(s => { s.hit(can ? 4200 : 1500, 5, 'bandpass', .3, .07, 1.3); for (const [i, f] of (can ? [2350, 3150] : [780, 1170]).entries()) s.tone(f, .05, .16, 'triangle', .02 + i * .07); }); if (first) toast(can ? 'An empty can' : 'An empty bottle', 'Somebody left it lying here. Into the bag with it.', 4200); this.goal(); this.keep();
   }
+  glints(live, vis) {
+    const E = this.g.actors.empties, { pl } = this.g; if (!E) return; const l = E.hints(pl.p), box = $('glints').children;
+    for (let i = 0; i < box.length; i++) { const [d, e] = live && l[i] || [], q = e && vis([e.x, e.top + .4, e.z]), s = box[i]; if (s.hidden !== !q) s.hidden = !q; if (!q) continue; e.star = true; const c = d < 18 ? 'near' : ''; if (s.className !== c) s.className = c; s.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; }
+  }
   gift(f) { const G = GIFTS[f.i]; this.quiz = null; f.saying = G.done; f.met = true; this.sayKey = ''; if (this.purse.gift(f.name, G.gives)) this.sound(s => { for (let i = 0; i < GIFT; i++) { s.hit(1500, 5, 'bandpass', .3, .07, 1.3, i * .16); s.tone(780 + i * 190, .05, .16, 'triangle', .02 + i * .16); } s.chime(3); }); this.goal(); this.keep(); }
   // One press, and the whole bag goes in, one after the other, a little faster each time. Whoever walks away stops it, and the rest stays in the bag.
   feed() { this.S.halt?.(); this.slot = { t: 0, n: 0, sum: 0, rest: 0 }; }
@@ -108,7 +112,7 @@ export class Story {
   // A line under the bubble and over the answers gets shorter while somebody outside drifts away. `v` is what is left, 1 to 0.
   hurry(v, late) { const k = v === null ? -1 : Math.round(v * 200); if (k === this.lineK) return; this.lineK = k; const s = document.body; s.classList.toggle('fast', v !== null); s.classList.toggle('late', !!late); if (v !== null) for (const e of [$('say'), $('talk')]) e.style.setProperty('--left', v.toFixed(3)); }
   update(dt, live, vis) {
-    if (this.purse) { this.gather(); this.swallow(dt, live && !this.view, vis); wallet(this.purse); } const { actors: A, pl } = this.g, riding = !!this.g.ride, f = !live ? null : riding ? this.g.riders && this.trip.near : A.talk, T = A.tram; if (this.view && (!live || (this.still ? !this.still() : f !== this.who))) this.close(); const far = this.view && this.who?.out ? this.trip : null; this.hurry(far ? far.left : null, far && this.who.late);
+    if (this.purse) { this.gather(); this.swallow(dt, live && !this.view, vis); this.glints(live && !this.view && this.S.mode === 'play', vis); wallet(this.purse); } const { actors: A, pl } = this.g, riding = !!this.g.ride, f = !live ? null : riding ? this.g.riders && this.trip.near : A.talk, T = A.tram; if (this.view && (!live || (this.still ? !this.still() : f !== this.who))) this.close(); const far = this.view && this.who?.out ? this.trip : null; this.hurry(far ? far.left : null, far && this.who.late);
     this.point(riding ? null : f); const [label, fn] = live && !this.view ? this.offer(f, riding) : ['', null], key = 'F';
     this.actFn = fn; if (label !== this.actKey) { this.actKey = label; const a = $('act'); a.hidden = !label; if (label) { a.replaceChildren(); if (!this.touch()) a.append(el('kbd', '', key)); a.append(el('span', '', label)); } }
     // cats
