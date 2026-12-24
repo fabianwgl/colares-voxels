@@ -74,8 +74,9 @@ Never move, archive or reorder cards, never change the text of somebody else, an
 4. **Controls:** keyboard, touch and gamepad. Nothing may cover the two lower corners on a phone.
 5. **Screens:** 320, 360, 390 and 430 wide, a phone on its side (740 x 360), and 1280 x 720. Look for overlaps, wrapped rows, cut text and text that is hard to read.
 6. **Portuguese:** as in Portugal, never translated except for words that were taught, at most two words per person.
-7. **Speed and steadiness:** `speed` alone on the machine. No flicker when the camera stands still.
-8. **The live page after publishing:** the right version, no errors, the update bar shows and can be closed.
+7. **Speed and steadiness:** `speed` alone on the machine. Compare the old and the new game in turns on the same page (step `speedpair`), with picture size, light rays and camera held still. No flicker when the camera stands still.
+8. **Phones:** a phone test makes `(pointer: coarse)` true and prints "phone version" in its first line. Otherwise it counts for nothing.
+9. **The live page after publishing:** the right version, no errors, the update bar shows and can be closed.
 
 ## Questions and lessons
 
