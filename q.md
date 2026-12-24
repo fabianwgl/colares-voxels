@@ -63,11 +63,6 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Live, first version:** 14 people along the line and 6 to 9 on board, different on each ride. A talk through the window lasts about 20 seconds in slow motion, a line in the bubble shows the time that is left, and the talk ends by itself when the tram is too far away.
 - **Next:** the same checks as for item 28.
 
-### 30. The tram trembles during the ride
-
-- **Asked:** "The tram is always trembling, like the colors are always moving. It feels very weird. When the tram stops, the shivering stops. Don't make it shiver, please. Just make it a smooth ride."
-- **Now:** the developer of the ride works on this before anything else.
-
 ## Open
 
 ### 31. Detail along the tram line should appear smoothly
@@ -79,6 +74,12 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **When:** after item 30, by the developer of the ride.
 
 ## Done
+
+### 30. A smooth tram ride
+
+- **Asked:** "The tram is always trembling, like the colors are always moving. When the tram stops, the shivering stops. Don't make it shiver, please. Just make it a smooth ride."
+- **Cause:** the view and the car did not move together. Measured in the picture, the car jumped by 11 to 61 pixels between frames, and its colours flickered with it.
+- **How:** the view moves with the car, the window posts keep one light, and the swaying is gone. The car now stands still in the picture. The step `steady` measures it and fails if the trembling comes back.
 
 ### 27. No translations of what people say
 
