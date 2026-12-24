@@ -6,6 +6,7 @@ import { FOLK } from './words.js';
 import { BAGS } from './people.js';
 import { SOLID, WATERY, M } from './materials.js';
 import { ROADS, curve, rng } from './world.js';
+import { Empties } from './volta.js';
 
 const { sin, cos, PI, min, max, abs, floor, hypot, atan2 } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, wrap = a => atan2(sin(a), cos(a));
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turn = (a, b, k, dt) => a + wrap(b - a) * (1 - Math.exp(-k * dt)), ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
@@ -52,7 +53,7 @@ export class Actors {
     for (let k = 0; k < 40000 && this.rock.length < (this.small ? 22 : 52); k++) { const x = 40 + R() * 170 | 0, z = 60 + R() * 420 | 0, i = z * W + x; if (!seaOk[i] || top[i] > SEA - 2) continue; let n = 0, ax = 0, az = 0; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (top[i + a + c * W] > SEA + 1) { n++; ax -= a; az -= c; } if (n && !this.rock.some(r => hypot(r.x - x, r.z - z) < 7)) this.rock.push({ x: x + .5, z: z + .5, ax, az, p: 4.5 + R() * 5, t: R() * 9 }); }
     this.boats = [[34, 402, 'CLOTHB'], [6, 330, 'CLOTHR'], [-70, 470, 'CLOTHY']].map(([x, z, c], i) => ({ x, z, c, r: i * 2.1, px: x, yaw: i * 2.1 })); world.boats = this.boats; this.wheel = world.props.find(p => p.t === 'wheel');
     this.sky();
-    this.tiles = world.spots.map((s, i) => ({ ...s, i, got: false, r: i * 1.3 }));
+    this.tiles = world.spots.map((s, i) => ({ ...s, i, got: false, r: i * 1.3 })); this.empties = new Empties(world);
   }
   // People are solid: the walker stops at talking distance and slides round them, and never ends up inside anyone.
   apart(pl) {
@@ -151,7 +152,7 @@ export class Actors {
     for (const c of this.clouds) { const a = c.a + t * .00045, o = b.cat[c.v].o; b.put(c.v, mk((g.org ? g.org[0] : 256) + cos(a) * c.d, c.y, (g.org ? g.org[2] : 320) + sin(a) * c.d, c.r - a, c.s), [0, o[0], o[2]], 2, false); }
     for (const p of this.parts) { const k = p.l / p.L, s = lerp(p.s, p.e, k * k); if (s > .02) b.put(p.m, mk(p.x, p.y, p.z, p.r, s, p.r * .7), p.c, p.em, false); }
     for (const s of this.tiles) if (!s.got && near(s.x, s.z, 260)) { b.put('tile', mk(s.x, s.y + 3 + sin(t * 1.8 + s.r) * .35, s.z, t * 1.5 + s.r, 1.2), null, 1.4); for (let k = 0; k < 5; k++) { const a = (t * .35 + k / 5) % 1, e = k * 2.4 + t * 1.2; b.put('gold', mk(s.x + cos(e) * 1.5, s.y + .5 + a * 11, s.z + sin(e) * 1.5, e, .22 * (1 - a)), null, 1.45, false); } }
-    g.riders?.draw(b, this.tram); g.street?.draw(b, this.tram); this.extra?.(b); return b.build();
+    if (!still) this.empties?.draw(b, near, t, pl.p, eye); g.riders?.draw(b, this.tram); g.street?.draw(b, this.tram); this.extra?.(b); return b.build();
   }
 }
 const round = Math.round;
