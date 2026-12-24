@@ -1,7 +1,7 @@
 // The country around the village, in bigger and bigger blocks: coast, hamlets, pines and the hazy Serra de Sintra.
 import { M } from './materials.js';
 import { fbm, n2, h2, n3, h3 } from './world.js';
-import { meshModel } from './mesh.js';
+import { meshModel, unpack } from './mesh.js';
 import { HOMES } from './homes.js';
 
 // Trees and shrubs of the near country are separate models, placed here as [name, x, y, z, scale, quarter turns, radius, height].
@@ -44,7 +44,7 @@ export function country(world, x, z, near) { const { W, D, gh, hills: own } = wo
 export const LAY = []; for (let y = 0, k = 0; y < 1400; k++) { const n = 2 + Math.floor(h2(k, 7) * 5), r = h2(k, 13), soft = r < .3; for (let j = 0; j < n; j++) LAY[y++] = { soft, m: soft ? M.ROCK4 : r < .5 ? M.ROCK3 : r < .8 ? M.ROCK2 : M.ROCK1 }; } const clampi = v => Math.max(0, Math.min(1399, Math.round(v)));
 // One square ring of country. Heights are worked out first, so trees and houses may cross from one tile of the mesh to the next.
 const ring = (world, cell, x0, z0, nx, nz, holes, near, trees) => {
-  const woods = world.woods || 0, close = cell <= 4, out = [], P = 60, E = 9, T = new Int16Array(nx * nz), { round, hypot, max, min, abs, ceil, floor } = Math;
+  const past = border(world), woods = world.woods || 0, close = cell <= 4, out = [], P = 60, E = 9, T = new Int16Array(nx * nz), { round, hypot, max, min, abs, ceil, floor } = Math;
   const tr = world.track, rail = (x, z) => tr ? tr.bed(x, z) : 99, h = (x, z) => { let v = country(world, x, z, near); const q = close && v ? rail(x, z) : 99; return q < 26 ? mix(tr.level(x, z) - cell - .3, v, ss(5.5, 24, q)) : v; };
   const inHole = (x, z) => holes.some(o => x + cell > o[0] && x < o[2] && z + cell > o[1] && z < o[3]), coast = close && !world.hills, layer = coast && brim(world).lay, jut = coast && brim(world).jut, land = new Uint16Array(coast ? nx * nz : 0), rocky = new Uint8Array(coast ? nx * nz : 0);
   for (let Z = 0; Z < nz; Z++) for (let X = 0; X < nx; X++) { const x = x0 + X * cell, z = z0 + Z * cell; T[Z * nx + X] = inHole(x, z) ? 0 : ceil(h(x + cell / 2, z + cell / 2) / cell); if (coast) { land[Z * nx + X] = max(0, min(999, into)); rocky[Z * nx + X] = stone ? 1 + (h2(floor(x / 7), floor(z / 7)) * 3 | 0) : 0; } }
@@ -99,23 +99,24 @@ const ring = (world, cell, x0, z0, nx, nz, holes, near, trees) => {
   }
   return out;
 };
-// How far a point lies outside the walkable village: the strip next to the border wall stays plain meadow.
-function past(x, z) { return Math.max(-x, x - 512, -z, z - 640); }
+// How far a point lies outside the walkable place: the strip next to the border wall stays plain meadow.
+const border = ({ W, D }) => (x, z) => Math.max(-x, x - W, -z, z - D);
 export function* buildLand(world, mobile) {
-  const trees = [], V = [0, 0, 512, 640], strips = world.hills ? [] : [[60, -64, 260, 0], [132, 640, 332, 704]]; let a = []; // where the cliffs of the village run on, the first 64 voxels are as fine as its own
+  const { W, D } = world, past = border(world), trees = [], V = [0, 0, W, D], near = [-192, -512, W + 576, D + 512], strips = world.hills ? [] : [[60, -64, 260, 0], [132, D, 332, D + 64]]; let a = []; // where the cliffs of the village run on, the first 64 voxels are as fine as its own
   for (const s of strips) a.push(...ring(world, 1, s[0], s[1], s[2] - s[0], s[3] - s[1], [V], true, trees)); yield .1;
-  if (mobile) { a.push(...ring(world, 4, -192, -512, 320, 416, [V, ...strips], true, trees)); yield .6; a.push(...ring(world, 32, -1024, -2816, 176, 208, [[-192, -512, 1088, 1152]], false)); }
-  else { a.push(...ring(world, 2, -64, -256, 416, 576, [V, ...strips], true, trees)); yield .4; a.push(...ring(world, 4, -192, -512, 320, 416, [[-64, -256, 768, 896]], true, trees)); yield .7; a.push(...ring(world, 16, -1024, -2816, 352, 416, [[-192, -512, 1088, 1152]], false)); }
+  if (mobile) { a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [V, ...strips], true, trees)); yield .6; a.push(...ring(world, 32, -1024, -2816, 176, 208, [near], false)); }
+  else { a.push(...ring(world, 2, -64, -256, (W + 320) / 2, (D + 512) / 2, [V, ...strips], true, trees)); yield .4; a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [[-64, -256, W + 256, D + 256]], true, trees)); yield .7; a.push(...ring(world, 16, -1024, -2816, 352, 416, [near], false)); }
   // finer models close to the village, plain ones where they are a few pixels tall
-  for (const t of trees) { const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 ? '@2' : p < 260 ? '@4' : '@8'; } a.trees = trees; return a;
+  for (const t of trees) { const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 ? '@2' : p < 260 ? '@4' : '@8'; } a.trees = trees; a.W = W; a.D = D; return a;
 }
-// Highest point of the near country on a 4-voxel raster, trees and roofs included, so the camera can stay above it outside the village grid.
+// Highest point of the near country on a 4-voxel raster, trees and roofs included, so the camera can stay above it outside the place.
+const EDGE = 320, C = 4; // how far the raster reaches beyond the place, and its step
 export function canopy(land) {
-  const X0 = -320, Z0 = -320, C = 4, nx = 288, nz = 320, top = new Float32Array(nx * nz);
-  for (const l of land) { if (l.cell > 4) continue; for (let k = 0; k < l.q.length; k += 2) { const a = l.q[k], b = l.q[k + 1]; if (a >>> 27 !== 2) continue; // faces that look up
-    const x = l.x + ((a & 511) - 1) * l.cell, z = l.z + ((a >>> 17 & 1023) - 1) * l.cell, y = l.y + (a >>> 9 & 255) * l.cell, x1 = x + ((b & 63) + 1) * l.cell, z1 = z + ((b >>> 6 & 63) + 1) * l.cell;
+  const X0 = -EDGE, Z0 = -EDGE, nx = (land.W + 2 * EDGE) / C, nz = (land.D + 2 * EDGE) / C, top = new Float32Array(nx * nz);
+  for (const l of land) { if (l.cell > 4) continue; for (let k = 0; k < l.q.length; k += 2) { const [X, Y, Z, dir] = unpack(l.q[k]), b = l.q[k + 1]; if (dir !== 2) continue; // faces that look up
+    const x = l.x + (X - 1) * l.cell, z = l.z + (Z - 1) * l.cell, y = l.y + Y * l.cell, x1 = x + ((b & 63) + 1) * l.cell, z1 = z + ((b >>> 6 & 63) + 1) * l.cell;
     for (let j = Math.max(0, Math.floor((z - Z0) / C)), j1 = Math.min(nz, Math.ceil((z1 - Z0) / C)); j < j1; j++) for (let i = Math.max(0, Math.floor((x - X0) / C)), i1 = Math.min(nx, Math.ceil((x1 - X0) / C)); i < i1; i++) if (top[j * nx + i] < y) top[j * nx + i] = y; } }
   for (const [, x, y, z, , , r, h] of land.trees || []) for (let j = Math.floor((z - r - Z0) / C); j <= (z + r - Z0) / C; j++) for (let i = Math.floor((x - r - X0) / C); i <= (x + r - X0) / C; i++) if (i >= 0 && j >= 0 && i < nx && j < nz) top[j * nx + i] = Math.max(top[j * nx + i], y + h);
-  return over(top);
+  return over(top, land.W);
 }
-export function over(top) { const X0 = -320, Z0 = -320, C = 4, nx = 288, nz = 320, f = (x, z) => { const i = Math.floor((x - X0) / C), j = Math.floor((z - Z0) / C); return i < 0 || j < 0 || i >= nx || j >= nz ? 0 : top[j * nx + i]; }; f.map = top; return f; }
+export function over(top, W) { const nx = (W + 2 * EDGE) / C, nz = top.length / nx, f = (x, z) => { const i = Math.floor((x + EDGE) / C), j = Math.floor((z + EDGE) / C); return i < 0 || j < 0 || i >= nx || j >= nz ? 0 : top[j * nx + i]; }; f.map = top; return f; }

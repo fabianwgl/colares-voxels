@@ -41,12 +41,11 @@ export async function createGpu(canvas, data, opts) {
   const buf = (d, usage) => { const b = dev.createBuffer({ size: Math.max(16, (typeof d === 'number' ? d : d.byteLength) + 3 & ~3), usage: usage | U.COPY_DST }); if (typeof d !== 'number') dev.queue.writeBuffer(b, 0, d); return b; };
 
   // resources
-  const frameD = new Float32Array(16 * 4 + 9 * 4 + 32 + 16 * 2 + 4 * 4 + 16 * 2), frameB = buf(frameD.byteLength, U.UNIFORM), md = new Float32Array(512 * 4); const paints = () => MATS.forEach((m, i) => { md.set([...m.rgb, m.jit, m.pat, m.gloss, m.glow, /Z$/.test(m.name) ? 1 : 0], i * 8); }); paints();
+  const frameD = new Float32Array(16 * 4 + 9 * 4 + 32 + 16 * 2 + 4 * 4 + 16 * 2 + 4 * 3), frameI = new Int32Array(frameD.buffer), frameB = buf(frameD.byteLength, U.UNIFORM), md = new Float32Array(512 * 4); const paints = () => MATS.forEach((m, i) => { md.set([...m.rgb, m.jit, m.pat, m.gloss, m.glow, /Z$/.test(m.name) ? 1 : 0], i * 8); }); paints();
   const matB = buf(md, U.UNIFORM);
   const smT = dev.createTexture({ size: [opts.shadow, opts.shadow], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING }), dmT = dev.createTexture({ size: [1024, 1024], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING });
   const lmS = mobile ? 2048 : 4096, lmT = dev.createTexture({ size: [lmS, lmS], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING }); // sun map that travels with the tram
   const wmS = mobile ? 1536 : 3072, wmT = [0, 1].map(() => dev.createTexture({ size: [wmS, wmS], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING })); // a wide one for the distance: one is in use while the next is drawn, a part in every frame
-  const giT = dev.createTexture({ size: [S.GX, S.GY, S.GZ * 6], dimension: '3d', format: 'rgba8unorm', usage: T.STORAGE_BINDING | T.TEXTURE_BINDING });
   const lin = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' }), cmp = dev.createSampler({ compare: 'less', magFilter: 'linear', minFilter: 'linear' });
   const NQ = 16384, ix = new Uint16Array(NQ * 6); for (let i = 0; i < NQ; i++) ix.set([0, 1, 2, 2, 1, 3].map(k => k + i * 4), i * 6); const ixB = buf(ix, U.INDEX);
   let instCap = 4096, instB = buf(instCap * 64, U.STORAGE);
@@ -76,16 +75,16 @@ export async function createGpu(canvas, data, opts) {
   const gf = B(lf, frameB), gS = B(lq, seaB), gSc = B(ls, seaB);
 
   // ---------- one world at a time ----------
-  // Everything that belongs to a world: its faces, the nested grids for the ray marcher, the light volume and the models. `load` puts another one in its place, the old one is let go first.
+  // Everything that belongs to a world: its faces, the nested grids for the ray marcher, the light volume and the models. `load` puts another one in its place, which may have another size, and the old one is let go first.
   let world, mesh, stat, seaTiles, nCell, own = [], modB, gQ, gW, gStat, gInst, g00, g0, gGi, gOut, gMa, sunKey = '', dry = false;
   const gi = { at: 0, iter: 0, ready: 0, passes: 0 };
   function load(d) {
     if (d.paint) { d.paint(); paints(); dev.queue.writeBuffer(matB, 0, md); } for (const o of own) o.destroy(); const buf1 = (...a) => { const b = buf(...a); own.push(b); return b; }, tex3 = (size, format, a, bytesPerRow) => { const t = dev.createTexture({ size, dimension: '3d', format, usage: T.COPY_DST | T.TEXTURE_BINDING }); own.push(t); dev.queue.writeTexture({ texture: t }, a, { bytesPerRow, rowsPerImage: size[1] }, size); return t.createView(); }; own = [];
-    ({ world, mesh, stat, seaTiles } = d); const { light, fine } = d; dry = !d.sea; nCell = light.cells.length; sunKey = ''; seen = still = 0; Object.assign(gi, { at: 0, iter: 0, ready: 0, passes: 0 });
+    ({ world, mesh, stat, seaTiles } = d); const { light, fine } = d; const { bx, by, bz } = light; frameI.set([world.W, world.H, world.D, 0, bx, by, bz, 0], 212); frameD.set([bx, by, bz, 0], 220); dry = !d.sea; nCell = light.cells.length; sunKey = ''; seen = still = 0; Object.assign(gi, { at: 0, iter: 0, ready: 0, passes: 0 });
     for (const k of ['q', 'i', 's', 'w']) { road[k]?.destroy(); road[k] = null; } Object.assign(road, { cap: 0, n: 0, cap2: 0, cap3: 0, cap4: 0, g: null, gs: null, gw: null, use: 0, wm: null, wn: null, lm: null });
     const quadB = buf1(mesh.quads, U.STORAGE), watB = buf1(mesh.water.length ? mesh.water : new Uint32Array(4), U.STORAGE), occB = buf1(light.occ, U.STORAGE), statB = buf1(stat.data.length ? stat.data : new Float32Array(16), U.STORAGE), cellB = buf1(light.cells, U.STORAGE), accB = buf1(light.cells.length * 96, U.STORAGE); modB = buf1(d.modelQuads, U.STORAGE);
     const lampD = new Float32Array(Math.max(1, world.lamps.length) * 4); world.lamps.forEach((l, i) => lampD.set([l[0] + .5, l[1] + .5, l[2] + .5, l[3] || 1], i * 4)); const lampB = buf1(lampD, U.STORAGE), brkB = buf1(fine.brk, U.STORAGE), recB = buf1(fine.rec, U.STORAGE), micB = buf1(fine.mic, U.STORAGE);
-    const colV = tex3([S.GX, S.GY, S.GZ], 'rgba8unorm', light.col, S.GX * 4), topV = tex3([fine.bx, fine.by, fine.bz], 'r32uint', fine.top, fine.bx * 4);
+    const giT = dev.createTexture({ size: [bx, by, bz * 6], dimension: '3d', format: 'rgba8unorm', usage: T.STORAGE_BINDING | T.TEXTURE_BINDING }), colV = tex3([bx, by, bz], 'rgba8unorm', light.col, bx * 4), topV = tex3([fine.bx, fine.by, fine.bz], 'r32uint', fine.top, fine.bx * 4); own.push(giT);
     const seaT = dev.createTexture({ size: dry ? [4, 4] : [world.W, world.D + 160], format: 'rgba16float', usage: T.COPY_DST | T.TEXTURE_BINDING }); own.push(seaT); if (!dry) { dev.queue.writeTexture({ texture: seaT }, halfs(d.sea), { bytesPerRow: world.W * 8 }, [world.W, world.D]); dev.queue.writeTexture({ texture: seaT, origin: [0, world.D] }, halfs(d.south), { bytesPerRow: world.W * 8 }, [world.W, 160]); }
     g00 = wmT.map(w => B(l0, frameB, matB, smT.createView(), dmT.createView(), cmp, giT.createView(), lin, occB, colV, seaT.createView(), lmT.createView(), w.createView())); g0 = g00[0]; gQ = B(lq, quadB); gW = B(lq, watB); gStat = B(li, modB, statB); gInst = B(li, modB, instB); gGi = B(lg, cellB, accB, lampB, gpB); gOut = B(lo, cellB, accB, gpB, giT.createView()); gMa = B(lm, topV, brkB, recB, micB, muB, blueT.createView());
   }

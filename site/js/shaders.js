@@ -1,8 +1,6 @@
 // WGSL for the WebGPU renderer. World units are voxels (0.3 m), y up, west is the open sea.
 import { M } from './materials.js';
 
-export const GX = 128, GY = 44, GZ = 160; // light volume, one cell per 4 voxels
-
 export const FRAME = /* wgsl */`
 struct Frame {
   vp: mat4x4f, ivp: mat4x4f, sm: mat4x4f, dm: mat4x4f,
@@ -20,6 +18,8 @@ struct Frame {
   org: vec4f,    // origin of moving things: the eye during the ride, else zero. w: riding or not
   car: array<vec4f, 3>, // from there to the inside of the tram: x across, y up, z along
   wm: mat4x4f, wn: mat4x4f, // the wide sun map of the ride that is in use, and the next one while it is drawn
+  box: vec4i,    // size of the place in voxels: every place has its own
+  grid: vec4i, vol: vec4f, // its size in cells of 4 x 4 x 4 voxels, for the bricks and for the light volume: as whole numbers and as fractions
 };
 @group(0) @binding(0) var<uniform> f: Frame;
 `;
@@ -68,11 +68,10 @@ export const LIT = FRAME + /* wgsl */`
 @group(0) @binding(9) var seaT: texture_2d<f32>; // bed height, distance to rock, smooth shore distance, mask
 @group(0) @binding(10) var lmT: texture_depth_2d;
 @group(0) @binding(11) var wmT: texture_depth_2d;
-const G = vec3f(${GX}.0, ${GY}.0, ${GZ}.0);
 const GMAX = 4.0;
 const AXES = array<vec3f, 6>(vec3f(1, 0, 0), vec3f(-1, 0, 0), vec3f(0, 1, 0), vec3f(0, -1, 0), vec3f(0, 0, 1), vec3f(0, 0, -1));
 ` + NOISE + SKY + /* wgsl */`
-fn giDir(p: vec3f, k: u32) -> vec4f { let o = length(max(max(-p, p - G * 4.0), vec3f(0.0))); if (o > 60.0) { return vec4f(0.0); } let fade = 1.0 - smoothstep(0.0, 60.0, o); /* beyond the traced place its light dies away slowly, or the rock changes colour in one line, most of all at night */ let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0) * fade * fade * fade; }
+fn giDir(p: vec3f, k: u32) -> vec4f { let G = f.vol.xyz; let o = length(max(max(-p, p - G * 4.0), vec3f(0.0))); if (o > 60.0) { return vec4f(0.0); } let fade = 1.0 - smoothstep(0.0, 60.0, o); /* beyond the traced place its light dies away slowly, or the rock changes colour in one line, most of all at night */ let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0) * fade * fade * fade; }
 fn hemi(n: vec3f) -> vec3f { return mix(f.gnd.rgb * 1.2, mix(f.hor.rgb, f.zen.rgb, 0.55), n.y * 0.5 + 0.5); }
 fn unpackGi(s: vec4f, n: vec3f) -> vec3f  { let c = s.rgb / max(s.a, 0.02); return mix(hemi(n) * 0.75, c * c * GMAX, clamp(s.a * 5.0, 0.0, 1.0) * f.res.z) + hemi(n) * f.sea[0].w; }
 fn ambient(p: vec3f, n: vec3f) -> vec3f { // smooth normals blend three directions
@@ -90,7 +89,7 @@ fn lineShadow(p: vec3f, n: vec3f) -> f32 { // along the line to Sintra two sun m
   if (far <= 0.0) { return s; } return mix(s, wideShadow(p, n), far);
 }
 fn sunShadow(p: vec3f, n: vec3f) -> f32 {
-  if (f.org.w > 0.5 && (p.x > 512.0 || p.z > 640.0 || p.z < 0.0)) { return lineShadow(p, n); }
+  if (f.org.w > 0.5 && (p.x > f32(f.box.x) || p.z > f32(f.box.z) || p.z < 0.0)) { return lineShadow(p, n); }
   let q = f.sm * vec4f(p + n * 0.45, 1.0); let uv = q.xy * vec2f(0.5, -0.5) + 0.5;
   if (any(uv <= vec2f(0.0)) || any(uv >= vec2f(1.0)) || q.z >= 1.0) { return 1.0; }
   let px = 1.0 / f32(textureDimensions(smT).x); var s = 0.0;
@@ -108,10 +107,10 @@ fn cloudShade(p: vec3f) -> f32 { let q = p.xz + f.sun.xz / max(f.sun.y, 0.25) * 
 // March through 4x4x4 bricks, then single voxels. Returns the face normal and distance, or distance -1.
 fn trace(o: vec3f, dir: vec3f, tmax: f32) -> vec4f {
   let d = select(dir, vec3f(1e-5), abs(dir) < vec3f(1e-5)); let inv = 1.0 / d; let st = vec3i(sign(d)); let up = step(vec3f(0.0), d);
-  var b = vec3i(floor(o * 0.25)); var t = 0.0; var ax = 1;
+  var b = vec3i(floor(o * 0.25)); var t = 0.0; var ax = 1; let G = f.grid.xyz;
   for (var i = 0; i < 72; i++) {
-    if (any(b < vec3i(0)) || any(b >= vec3i(G)) || t > tmax) { break; }
-    let k = u32((b.z * ${GX} + b.x) * ${GY} + b.y) * 2u; let w = vec2u(occ[k], occ[k + 1u]);
+    if (any(b < vec3i(0)) || any(b >= G) || t > tmax) { break; }
+    let k = u32((b.z * G.x + b.x) * G.y + b.y) * 2u; let w = vec2u(occ[k], occ[k + 1u]);
     if ((w.x | w.y) != 0u) {
       let lo = b * 4; var v = clamp(vec3i(floor(o + d * (t + 1e-3))), lo, lo + 3); var tm = (vec3f(v) + up - o) * inv;
       for (var j = 0; j < 12; j++) {
@@ -176,18 +175,20 @@ fn litBy(s: Surf, sh: f32) -> vec3f {
 `;
 
 const UNPACK = /* wgsl */`
+fn origin(q: vec2u) -> vec3f { return vec3f(f32(q.x & 1023u), f32((q.x >> 10u) & 511u), f32((q.x >> 19u) & 1023u)); } // the same packing as in mesh.js
+fn facing(q: vec2u) -> u32 { return q.x >> 29u; }
 fn corner(q: vec2u, c: u32, grow: f32) -> vec3f {
-  let d = q.x >> 27u; let flip = d == 0u || d == 2u || d == 5u; let cu = f32(select(c & 1u, c >> 1u, flip)); let cv = f32(select(c >> 1u, c & 1u, flip));
-  let o = vec3f(f32(q.x & 511u), f32((q.x >> 9u) & 255u), f32((q.x >> 17u) & 1023u)); let u = cu * f32((q.y & 63u) + 1u) + (cu * 2.0 - 1.0) * grow; let v = cv * f32(((q.y >> 6u) & 63u) + 1u) + (cv * 2.0 - 1.0) * grow; let s = f32(1u - (d & 1u));
+  let d = facing(q); let flip = d == 0u || d == 2u || d == 5u; let cu = f32(select(c & 1u, c >> 1u, flip)); let cv = f32(select(c >> 1u, c & 1u, flip));
+  let o = origin(q); let u = cu * f32((q.y & 63u) + 1u) + (cu * 2.0 - 1.0) * grow; let v = cv * f32(((q.y >> 6u) & 63u) + 1u) + (cv * 2.0 - 1.0) * grow; let s = f32(1u - (d & 1u));
   switch d >> 1u { case 0u: { return o + vec3f(s, v, u); } case 1u: { return o + vec3f(u, s, v); } default: { return o + vec3f(u, v, s); } }
 }
 fn faceAo(q: vec2u, p: vec3f) -> f32 { // bilinear between the four corner values
-  let ax = q.x >> 28u; let o = vec3f(f32(q.x & 511u), f32((q.x >> 9u) & 255u), f32((q.x >> 17u) & 1023u)); let l = p - o; let a = q.y >> 20u;
+  let ax = facing(q) >> 1u; let o = origin(q); let l = p - o; let a = q.y >> 20u;
   var uv = l.xy; if (ax == 0u) { uv = l.zy; } if (ax == 1u) { uv = l.xz; } uv = clamp(uv / vec2f(f32((q.y & 63u) + 1u), f32(((q.y >> 6u) & 63u) + 1u)), vec2f(0.0), vec2f(1.0));
   return mix(mix(f32(a & 3u), f32((a >> 2u) & 3u), uv.x), mix(f32((a >> 4u) & 3u), f32((a >> 6u) & 3u), uv.x), uv.y) / 3.0;
 }
 fn insideFace(q: vec2u, p: vec3f) -> vec3f { // keep samples on the face so neighbour voxels never bleed in
-  let ax = q.x >> 28u; let o = vec3f(f32(q.x & 511u), f32((q.x >> 9u) & 255u), f32((q.x >> 17u) & 1023u)); let w = f32((q.y & 63u) + 1u); let h = f32(((q.y >> 6u) & 63u) + 1u);
+  let ax = facing(q) >> 1u; let o = origin(q); let w = f32((q.y & 63u) + 1u); let h = f32(((q.y >> 6u) & 63u) + 1u);
   var e = vec3f(w, h, 1.0); if (ax == 0u) { e = vec3f(1.0, h, w); } if (ax == 1u) { e = vec3f(w, 1.0, h); } return clamp(p, o + 0.004, o + e - 0.004);
 }
 fn edgeLine(p: vec3f, ax: u32, px: f32) -> f32 { let t = abs(fract(p) - 0.5); var a = max(t.x, t.y); if (ax == 0u) { a = max(t.y, t.z); } if (ax == 1u) { a = max(t.x, t.z); } let w = max(0.045, px * 0.7); return smoothstep(0.5 - w * 1.8, 0.5 - w * 0.3, a) * (1.0 - smoothstep(0.1, 0.34, px)); }
@@ -203,11 +204,11 @@ export const WORLD = LIT + ALBEDO + UNPACK + SEE + /* wgsl */`
 @group(1) @binding(0) var<storage, read> quads: array<vec2u>;
 struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) @interpolate(flat) q: vec2u };
 @vertex fn vs(@builtin(vertex_index) vi: u32) -> VO {
-  let q = quads[vi >> 2u]; let o = vec3f(f32(q.x & 511u), f32((q.x >> 9u) & 255u), f32((q.x >> 17u) & 1023u)); var r: VO;
+  let q = quads[vi >> 2u]; let o = origin(q); var r: VO;
   r.wp = corner(q, vi & 3u, clamp(distance(o, f.cam.xyz) * 0.00035, 0.001, 0.09)); r.pos = f.vp * vec4f(r.wp, 1.0); r.q = q; return r;
 }
 fn shadeWorld(i: VO, px: f32) -> vec4f {
-  let d = i.q.x >> 27u; let ax = d >> 1u; let n = AXES[d]; let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.wp); let c = vec3i(floor(p));
+  let d = facing(i.q); let ax = d >> 1u; let n = AXES[d]; let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.wp); let c = vec3i(floor(p));
   let keep = 1.0 - smoothstep(0.35, 1.5, px); var s: Surf; s.m = m; s.n = n; s.p = i.wp; s.ao = faceAo(i.q, i.wp);
   s.alb = albedo(m, c, d, keep); s.alb *= 1.0 - edgeLine(p, ax, px) * 0.085;
   let B = mats[m * 2u + 1u]; let pat = u32(B.x + 0.5); var emi = vec3f(0.0);
@@ -236,14 +237,14 @@ export const MODEL = LIT + ALBEDO + UNPACK + SEE + INST + /* wgsl */`
 struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) lp: vec3f, @location(2) @interpolate(flat) q: vec2u, @location(3) @interpolate(flat) n: vec3f, @location(4) @interpolate(flat) t: vec4f, @location(5) g: f32 };
 @vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VO {
   let q = quads[vi >> 2u]; let k = insts[ii]; var r: VO; r.lp = corner(q, vi & 3u, 0.0); r.wp = place(k, r.lp); r.pos = f.vp * vec4f(r.wp, 1.0); r.q = q; r.t = k.t;
-  let n = AXES[q.x >> 27u]; r.n = normalize(vec3f(dot(k.a.xyz, n), dot(k.b.xyz, n), dot(k.c.xyz, n)));
+  let n = AXES[facing(q)]; r.n = normalize(vec3f(dot(k.a.xyz, n), dot(k.b.xyz, n), dot(k.c.xyz, n)));
   r.g = 0.0; if (k.t.w > 1.5) { r.g = dot(normalize(r.wp - place(k, vec3f(k.t.y, 7.0, k.t.z))), f.sun.xyz) * 0.5 + 0.5; } return r; // clouds: which side of the heap faces the sun
 }
 // Placed relative to org, so nothing trembles thousands of voxels away from the village.
 fn paved(m: u32) -> bool { return m == ${M.ASPHALT}u || m == ${M.LINE}u || m == ${M.COBBLE}u || m == ${M.COBBLEG}u || m == ${M.COBBLEW}u; }
 @vertex fn vsRel(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VO {
   let q = quads[vi >> 2u]; let k = insts[ii]; var r: VO; r.lp = corner(q, vi & 3u, 0.0); let v = place(k, r.lp); r.wp = v + f.org.xyz; r.pos = f.rvp * vec4f(v, 1.0); r.q = q; r.t = k.t;
-  let n = AXES[q.x >> 27u]; r.n = normalize(vec3f(dot(k.a.xyz, n), dot(k.b.xyz, n), dot(k.c.xyz, n)));
+  let n = AXES[facing(q)]; r.n = normalize(vec3f(dot(k.a.xyz, n), dot(k.b.xyz, n), dot(k.c.xyz, n)));
   if (k.t.w < 0.0 && ((q.y >> 6u) & 63u) == 0u) { let m = (q.y >> 12u) & 255u; if (paved(m)) { r.n = vec3f(0.0, 1.0, 0.0); } } // the small steps of a climbing road are lit like its surface
   r.g = 0.0; if (k.t.w > 1.5) { r.g = dot(normalize(v - place(k, vec3f(k.t.y, 7.0, k.t.z))), f.sun.xyz) * 0.5 + 0.5; } return r;
 }
@@ -268,8 +269,8 @@ fn turf(base: vec3f, pat: u32, p: vec3f, d: u32, px: f32) -> vec3f {
 fn shadeModel(i: VO, w: vec3f) -> vec4f {
   if (i.t.w > 0.0005 && i.t.w < 0.002) { let q = vec2u(i.pos.xy) & vec2u(3u); let y = q.x ^ q.y; if (smoothstep(1.5, 2.9, distance(i.wp, f.cam.xyz)) <= f32((y & 1u) * 8u + (q.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((q.x >> 1u) & 1u)) / 16.0 - 0.001) { discard; } } // passengers right in front of the eyes thin out
   // along the line the coarse and the fine version of a thing change places voxel by voxel, never all at once: both use the raster of the fine one, and each voxel of it belongs to one of them
-  if (i.t.w > 0.005 && i.t.w < 0.03) { let rough = i.t.w > 0.015; let k = (i.t.w - select(0.01, 0.02, rough)) * 250.0; let c = vec3i(floor((i.lp - AXES[i.q.x >> 27u] * select(0.5, 0.25, rough) - 1.0) * select(1.0, 2.0, rough) + 0.01)); if ((h1(c + 5) < k) == rough) { discard; } }
-  let px = max(w.x, max(w.y, w.z)); let d = i.q.x >> 27u; let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.lp); let L = distance(i.wp, f.cam.xyz);
+  if (i.t.w > 0.005 && i.t.w < 0.03) { let rough = i.t.w > 0.015; let k = (i.t.w - select(0.01, 0.02, rough)) * 250.0; let c = vec3i(floor((i.lp - AXES[facing(i.q)] * select(0.5, 0.25, rough) - 1.0) * select(1.0, 2.0, rough) + 0.01)); if ((h1(c + 5) < k) == rough) { discard; } }
+  let px = max(w.x, max(w.y, w.z)); let d = facing(i.q); let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.lp); let L = distance(i.wp, f.cam.xyz);
   if (i.t.w > 1.5) { // clouds: soft light through big white voxels
     let v = normalize(i.wp - f.cam.xyz); let s = max(dot(i.n, f.sun.xyz), 0.0); let back = pow(max(dot(v, f.sun.xyz), 0.0), 5.0); let rise = smoothstep(0.0, 15.0, i.lp.y); let ao = faceAo(i.q, i.lp);
     let shade = clamp(i.g * i.g * 0.5 + rise * 0.3 + s * 0.3 + max(i.n.y, 0.0) * 0.12 - max(-i.n.y, 0.0) * 0.08, 0.0, 1.0) * mix(0.76, 1.0, ao); let amb = mix(f.hor.rgb, f.zen.rgb, 0.34 - rise * 0.12) * (0.56 + 0.16 * rise);
@@ -301,7 +302,7 @@ struct GP { start: u32, count: u32, iter: u32, rays: u32, blend: f32, lamps: u32
 @group(1) @binding(1) var<storage, read_write> acc: array<vec4f>;
 @group(1) @binding(2) var<storage, read> lampL: array<vec4f>;
 @group(1) @binding(3) var<uniform> gp: GP;
-fn solid(v: vec3i) -> bool { let b = v >> vec3u(2u); let k = u32((b.z * ${GX} + b.x) * ${GY} + b.y) * 2u; let l = vec3u(v & vec3i(3)); return ((occ[k + (l.z >> 1u)] >> (l.x + ((l.z & 1u) << 4u) + (l.y << 2u))) & 1u) == 1u; }
+fn solid(v: vec3i) -> bool { let b = v >> vec3u(2u); let k = u32((b.z * f.grid.x + b.x) * f.grid.y + b.y) * 2u; let l = vec3u(v & vec3i(3)); return ((occ[k + (l.z >> 1u)] >> (l.x + ((l.z & 1u) << 4u) + (l.y << 2u))) & 1u) == 1u; }
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= gp.count) { return; }
   let ci = gp.start + id.x; let w = cells[ci]; let c = vec3i(vec3u(w & 255u, (w >> 8u) & 255u, w >> 16u)); var o = vec3f(0.0); var ok = false;
@@ -325,15 +326,15 @@ struct GP { start: u32, count: u32, iter: u32, rays: u32, blend: f32, lamps: u32
 @group(0) @binding(2) var<uniform> gp: GP;
 @group(0) @binding(3) var out: texture_storage_3d<rgba8unorm, write>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
-  if (id.x >= gp.count) { return; } let ci = gp.start + id.x; let w = cells[ci]; let c = vec3u(w & 255u, (w >> 8u) & 255u, w >> 16u);
-  for (var k = 0u; k < 6u; k++) { let v = acc[ci * 6u + k]; textureStore(out, c + vec3u(0u, 0u, k * ${GZ}u), vec4f(sqrt(clamp(v.rgb / 4.0, vec3f(0.0), vec3f(1.0))) * v.a, v.a)); }
+  if (id.x >= gp.count) { return; } let ci = gp.start + id.x; let w = cells[ci]; let c = vec3u(w & 255u, (w >> 8u) & 255u, w >> 16u); let deep = textureDimensions(out).z / 6u; // six volumes behind each other, one for each direction
+  for (var k = 0u; k < 6u; k++) { let v = acc[ci * 6u + k]; textureStore(out, c + vec3u(0u, 0u, k * deep), vec4f(sqrt(clamp(v.rgb / 4.0, vec3f(0.0), vec3f(1.0))) * v.a, v.a)); }
 }
 `;
 
 // ---------- sea ----------
 // Swell plus breakers that run in along the smoothed shore distance. Returns height, foam and slope.
 const WAVES = /* wgsl */`
-fn seaMap(p: vec2f) -> vec4f { // the village, and south of it the coarse map of the coast, see southMap in stage.js
+fn seaMap(p: vec2f) -> vec4f { // the village, and south of it the coarse map of the coast, see southMap in stage.js. The only place with a sea, so its size is written out
   let q = clamp(p, vec2f(0.5), vec2f(511.5, 639.5)); var s = textureSampleLevel(seaT, lin, q / vec2f(512.0, 800.0), 0.0); let e = length(p - q); s.z += e;
   if (e > 0.6) { let al = select(vec2f(1.0, 0.0), vec2f(0.0, 1.0), abs(p.x - q.x) > abs(p.y - q.y)); let w = (vn2(p * 0.03) - 0.5) * min(e, 60.0) * 0.7; var a = vec4f(0.0); for (var k = -3; k <= 3; k++) { let o = clamp(q + al * (w + f32(k) * min(e, 90.0) * 0.32), vec2f(0.5), vec2f(511.5, 639.5)); let g = textureSampleLevel(seaT, lin, o / vec2f(512.0, 800.0), 0.0); a += vec4f(min(g.x, 9.0), g.yzw) / 7.0; } let b = smoothstep(0.0, 24.0, e); s.x = mix(s.x, a.x, b); s.z = mix(s.z, a.z + e, b); s.y = mix(s.y, a.y, b) + e; s.w = 1.0; s.x = max(s.x - e * 0.05 - min(e, 50.0) * 0.08, 0.0); } // beyond the map the last row spreads sideways, or its unevenness would run out to sea as straight stripes
   if (p.y > 640.0) { let u = clamp(vec2f((p.x + 200.0) * 0.5, (p.y - 640.0) / 6.0), vec2f(0.5), vec2f(511.5, 159.5)); let r = length(vec2f((p.x + 200.0) * 0.5, (p.y - 640.0) / 6.0) - u) * 3.0; var o = textureSampleLevel(seaT, lin, (u + vec2f(0.0, 640.0)) / vec2f(512.0, 800.0), 0.0); o.x = max(o.x - r * 0.05, 0.0); o.y += r; o.z += r; s = mix(s, o, smoothstep(640.0, 700.0, p.y)); } return s;
@@ -413,9 +414,9 @@ struct FO { @builtin(position) pos: vec4f, @location(0) wp: vec3f };
 export const WATER = LIT + UNPACK + /* wgsl */`
 @group(1) @binding(0) var<storage, read> quads: array<vec2u>;
 struct VO { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) @interpolate(flat) q: vec2u };
-@vertex fn vs(@builtin(vertex_index) vi: u32) -> VO { let q = quads[vi >> 2u]; var r: VO; r.wp = corner(q, vi & 3u, 0.0); if ((q.x >> 27u) == 2u) { r.wp.y -= 0.22; } r.pos = f.vp * vec4f(r.wp, 1.0); r.q = q; return r; }
+@vertex fn vs(@builtin(vertex_index) vi: u32) -> VO { let q = quads[vi >> 2u]; var r: VO; r.wp = corner(q, vi & 3u, 0.0); if (facing(q) == 2u) { r.wp.y -= 0.22; } r.pos = f.vp * vec4f(r.wp, 1.0); r.q = q; return r; }
 @fragment fn fs(i: VO) -> @location(0) vec4f {
-  let d = i.q.x >> 27u; let m = (i.q.y >> 12u) & 255u; let c = floor(i.wp - AXES[d] * 0.5); let t = f.cam.w; let A = mats[m * 2u]; let V = normalize(f.cam.xyz - i.wp);
+  let d = facing(i.q); let m = (i.q.y >> 12u) & 255u; let c = floor(i.wp - AXES[d] * 0.5); let t = f.cam.w; let A = mats[m * 2u]; let V = normalize(f.cam.xyz - i.wp);
   if (m == ${'${WFALL}'}u || d != 2u) { let k = floor((i.wp - AXES[d] * 0.05) * 4.0) * 0.25; let s0 = vn(vec3f(k.x * 2.6, k.y * 0.42 + t * 7.0, k.z * 2.6)) * 0.65 + vn(vec3f(k.x * 5.1 + 9.0, k.y * 0.9 + t * 11.0, k.z * 5.1)) * 0.35; let s = smoothstep(0.28, 0.72, s0); let l = f.sunc.rgb * sunShadow(i.wp, AXES[d]) * 0.55 + unpackGi(giDir(i.wp + AXES[d] * 2.0, d), AXES[d]); let a = 0.16 + 0.76 * s; return vec4f(haze(mix(vec3f(0.35, 0.62, 0.64), vec3f(0.95), s) * l, i.wp) * a, a); }
   let amp = select(0.035, 0.075, m == ${'${WSTREAM}'}u); let q = c.xz + 0.5; let n = normalize(vec3f(sin(q.x * 0.55 + t * 1.1 + sin(q.y * 0.31 + t * 0.6)) + sin(q.y * 0.9 - t * 1.4) * 0.6, 1.0 / amp, cos(q.y * 0.5 + t * 0.9 + sin(q.x * 0.27)) + sin(q.x * 0.8 + t * 1.6) * 0.6));
   let R = reflect(-V, n); let fr = clamp(0.04 + 0.8 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0), 0.0, 0.85); let h = trace(i.wp + vec3f(0.0, 0.3, 0.0), R, 170.0);
