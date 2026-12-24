@@ -8,6 +8,7 @@ import { meshPiece } from './mesh.js';
 
 const BUILT = [...MARKS, ...HOUSES], { floor, round, min, max, hypot, abs, ceil, sin, cos, PI } = Math;
 export const C = 32, V = 48, LOW = 32, FAR = 64; // width and height of a piece, where the lowest begins, width of the big pieces far from the rails
+const ROOM = 720000; // cut voxels that the town may have at first (it has 585000). With the room there from the start nothing is copied while it grows, which would need twice the memory for a moment
 const NEAR = 24, MID = 100; // up to these distances from the rails there are small voxels, and whole ones
 
 // The ride has the colours of the village, so every colour of the town takes the one that is closest to it. Leaves stay leaves, and nothing begins to shine.
@@ -29,8 +30,8 @@ export function pieces(rails, W, D, H, small) {
 export class Cut {
   constructor(rails, small) { this.rails = rails; this.small = small; }
   // The ground alone, for the land around the town: { gh, gm, lock }. Most of the work comes later.
-  ground() { if (!this.g) { this.g = generateSintra(c => this.land = { gh: Float32Array.from(c.gh), gm: c.gm, lock: c.lock }); while (!this.land) this.g.next(); } return this.land; }
-  *build() { this.ground(); const { g } = this; let r; while (!(r = g.next()).done) yield null; this.g = null; const w = this.w = r.value; this.to = twin(); this.n = new Uint16Array(256); this.bed(); this.clock(); yield null; yield* this.look(); w.fine.head = Int32Array.from(w.fine.head); }
+  ground() { if (!this.g) { this.g = generateSintra(c => { this.land = { gh: Float32Array.from(c.gh), gm: c.gm, lock: c.lock }; this.fine = c.fine; }); while (!this.land) this.g.next(); } return this.land; }
+  *build() { this.ground(); const { g, fine } = this, room = (old, n) => { const v = new old.constructor(n); v.set(old); return v; }; fine.cell = room(fine.cell, 64 * ROOM); fine.blk = room(fine.blk, 64 * 32768); this.fine = null; let r; while (!(r = g.next()).done) yield null; this.g = null; const w = this.w = r.value; this.to = twin(); this.n = new Uint16Array(256); this.bed(); this.clock(); yield null; yield* this.look(); w.fine.head = Int32Array.from(w.fine.head); }
   // Can somebody stand here? On a street or a square, and in no house.
   open(x, z) { const { lock } = this.ground(); for (const [a, b] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) { const X = floor(x + a), Z = floor(z + b); if (X < 0 || Z < 0 || X >= 512 || Z >= 640 || lock[Z * 512 + X] !== 1 && lock[Z * 512 + X] !== 2 || BUILT.some(h => X >= h.x && X < h.x + h.w && Z >= h.z && Z < h.z + h.d)) return false; } return true; }
   // The street of the ride is a smooth one, in place of the steps between whole voxels: room for it.
