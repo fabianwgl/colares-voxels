@@ -99,6 +99,15 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Watch:** no halos around sharp things in front, no blur on people or signs, 16.7 ms per frame at 2560 x 1440, and phones.
 - **Now:** a first version works. Several agents tune and check it before it goes live.
 
+### 36. People point where they send you
+
+- **Asked:** "When an NPC is giving us directions, they should point in the direction it is. Like a guy in Sintra that says 'to the square and then to the right', that could be an animation of him pointing those two directions."
+- **Meant:** whoever gives directions turns and points with an arm to the real place, seen from where they stand. With two parts in a sentence, they point twice, one after the other, in time with the words.
+- **Where:** all lines with directions, in Sintra (Sr. Fausto, Dona Emília, Dona Palmira, Dona Otília, Rita, Gonçalo, Sr. Domingos), in Azenhas do Mar (the way to the stop, and where the tiles are), and on the tram.
+- **Exists already:** Sr. Fausto points along the rails and at the sun (`point` in `townfolk.js`), but not for his directions.
+- **Mind:** right and left have to be true from where the player stands, and the arm must not go through walls, people or the player.
+- **State:** waiting.
+
 ## Done
 
 ### 34. Jump to Azenhas, the tram or Sintra for testing
