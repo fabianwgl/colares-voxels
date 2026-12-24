@@ -1,4 +1,4 @@
-// More parts of `passplay` (ONLY=out): what comes along from one place into the next, and what must not. OUT=clock,gold,first,keys,ends picks them. Not a step of its own.
+// More parts of `passplay` (ONLY=out): what comes along from one place into the next, and what must not. OUT=clock,gold,first,keys,ends,wall picks them. Not a step of its own.
 export default async o => {
   const { js, cmd, zz, shot, say, site, check, key, tap, till, setup, up, here, put, ready, town, arrive, errs, NAMES } = o, OUT = (process.env.OUT || 'clock,gold').split(','), phone = process.env.PHONE ? '&phone' : '';
   const NEXT = { station: 'estefania', saldanha: 'castle', pedroso: 'hill' }, open = async (q, s) => { if (s) await js(`localStorage.setItem('colares-voxels-1', ${JSON.stringify(JSON.stringify(s))}); Storage.prototype.setItem = () => {}`); await cmd('Page.navigate', { url: site + q + phone }); await up(); };
@@ -35,4 +35,6 @@ export default async o => {
   // pictures of the ends of the streets: from close by, from far away and from the side, by day and in the evening. AT=castle and the like picks the place that is seen from
   if (OUT.includes('ends')) { await setup(); for (const n of NAMES) for (const place of ['sintra', ...(process.env.OTHER ? [NEXT[n]] : [])]) { if ((await here()).n !== place) { await js(`await colares.visit('${place}')`); await zz(900); }
     for (const [u, day] of [[.1, 'day'], [.95, 'evening']]) { await js(`colares.town.u = ${u}`); for (const [far, want, turn, l] of [[14, 92, 0, 'near'], [14, 240, 0, 'far'], [22, 92, 1.1, 'left'], [22, 92, -1.1, 'right']]) { await put(n, far, 0, turn); await js(`colares.g.cam.yaw = Math.PI - colares.g.pl.yaw; colares.g.cam.want = ${want}; colares.g.cam.snap = true; colares.g.cam.hand = 0`); await zz(1700); await shot(`ends-${place}-${n}-${day}-${l}`); } } } await errs('ends'); }
+  // the tall walls beside two of the ends, seen by somebody who stands in front of them
+  if (OUT.includes('wall')) { await setup(); await town(); await js('colares.town.u = .1'); for (const n of ['saldanha', 'pedroso']) for (const [far, side, turn, l] of [[9, 0, .9, 'one-side'], [9, 0, -.9, 'other-side'], [20, 0, 0, 'ahead']]) { await put(n, far, side, turn); await js('const C = colares.g.cam; C.yaw = Math.PI - colares.g.pl.yaw; C.close(9); C.snap = true'); await zz(1800); await shot(`wall-${n}-${l}`); } await errs('wall'); }
 };
