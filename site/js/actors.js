@@ -3,6 +3,7 @@ import { mk, mul } from './models.js';
 import { Cats } from './cats.js';
 import { Tram, STOP } from './tram.js';
 import { FOLK } from './words.js';
+import { BAGS } from './people.js';
 import { SOLID, WATERY, M } from './materials.js';
 import { ROADS, curve, rng } from './world.js';
 
@@ -15,7 +16,9 @@ export function person(b, id, q) {
   const root = q.root || mk(q.x, q.y, q.z, q.yaw, q.s || 1, q.pitch || 0, q.roll || 0), put = q.sky ? (n, m) => b.put(n, m, q.tint, 0, false, 'sky' + n) : (n, m) => b.put(n, m, null, q.thin ? .001 : 0), torso = mul(root, mk(0, hip + bob, 0, (q.twist || 0) - sw * .2, 1, q.lean || 0, 0, 1 - cr * .12, 1));
   put(id + 'Leg', mul(root, mk(-.45, hip + bob * .7, 0, 0, 1, q.legL ?? -sw, 0, hip / 1.76, 1))); put(id + 'Leg', mul(root, mk(.45, hip + bob * .7, 0, 0, 1, q.legR ?? sw, 0, hip / 1.76, 1)));
   put(id + 'Body', torso); put((q.sad ? 'sad' : id) + 'Head', mul(torso, mk(0, 1.88, 0, q.hy || 0, 1, q.hp || 0, q.hr || 0)));
-  const al = q.armL || [sw * .85, -.1 - amp * .08], ar = q.armR || [-sw * .85, .1 + amp * .08]; put(id + 'Arm', mul(torso, mk(-1.3, 1.62, 0, 0, 1, al[0], al[1]))); const hand = mul(torso, mk(1.3, 1.62, 0, 0, 1, ar[0], ar[1])); put(id + 'Arm', hand); if (q.phone) put(q.phone > 1 ? 'phoneOff' : 'phoneOn', mul(hand, mk(-.1, -2.1, .25, 0, 1, 1.35)));
+  const has = BAGS.has(id), sit = has && q.legL < 0 && q.legL === q.legR ? min(1, q.legL / -1.42) : 0, side = sin(sit * PI); // who sits down swings the bag round to the lap, under the lifted arm
+  if (has) { const a = sit * PI; put('bag', mul(torso, mk(-.36 * (1 - sit) - side * 1.25, 1.32 + sit * .27, -.57 * cos(a), a, 1, amp * .1 * abs(sw), sw * .05))); }
+  const lift = side * 1.45, al = has && lift > .01 ? [(q.armL?.[0] || 0) * (1 - side), -lift + (q.armL?.[1] || 0) * (1 - side)] : q.armL || [sw * .85, -.1 - amp * .08], ar = q.armR || [-sw * .85, .1 + amp * .08]; put(id + 'Arm', mul(torso, mk(-1.3, 1.62, 0, 0, 1, al[0], al[1]))); const hand = mul(torso, mk(1.3, 1.62, 0, 0, 1, ar[0], ar[1])); put(id + 'Arm', hand); if (q.phone) put(q.phone > 1 ? 'phoneOff' : 'phoneOn', mul(hand, mk(-.1, -2.1, .25, 0, 1, 1.35)));
 }
 
 const ROOM = 4.4; // from the middle of one person to the middle of the next, so that heads and hat brims stay apart
