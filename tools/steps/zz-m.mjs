@@ -1,0 +1,3 @@
+import { kit } from './zz-lib.mjs';
+export default async io => { const k = await kit(io), { js, say } = io; say(await js('return MNAMES')); say(await js("return JSON.stringify(colares.world.places.map(p => [p.n, p.x, p.z, p.r]))")); say(await js("return JSON.stringify(colares.g.actors.folk.map(f => [f.i, f.x, f.y, f.z, f.path && f.path.length]))"));
+ say(await js("const { M } = await import('./js/materials.js'), w = colares.world, o = {}; for (const [n, x, y, z] of [['promenade',259,25,434],['stairs',272,25,450],['terrace lane',320,79,326],['road',474,86,350],['mill',260,46,374],['esplanade',284,38,404]]) o[n] = Object.keys(M).find(k => M[k] === w.vox[(z * w.W + x) * w.H + y - 1]); return JSON.stringify(o)")); };

@@ -1,0 +1,6 @@
+import { kit } from './zz-lib.mjs';
+// The same place as in the first complete walk: (479, 87, 353.9), between the rails and Sr. Alberto.
+export default async io => { const { js, zz, shot, say } = io, k = await kit(io); await js("document.getElementById('go').click()"); await zz(400); await js("document.getElementById('skip').click()"); await zz(300); await js("colares.g.cam.fly = null; colares.story.to(4); colares.move(479, 87, 353.9, 0)"); await zz(2500); await k.tap('KeyF', 'f'); await zz(500); await k.tap('Digit2', '2'); await zz(300); await k.tap('Escape');
+  const tr = () => js("const T = colares.g.actors.tram; return JSON.stringify({ st: T.st, s: +T.s.toFixed(1), v: +T.v.toFixed(1), x: +T.x.toFixed(0), t: +colares.S.t.toFixed(1), p: colares.g.pl.p.map(v => +v.toFixed(1)), act: document.getElementById('act').hidden ? '' : document.getElementById('act').innerText, goal: document.getElementById('goal').textContent })");
+  for (let i = 1; i <= 12; i++) { await zz(10000); say(i * 10, 's', await tr()); if (i === 6 || i === 9 || i === 12) await shot('wait' + i * 10); }
+  await k.down('KeyS'); await zz(500); await k.release(); for (let i = 0; i < 12 && !await js('return !!colares.g.actors.tram.here'); i++) await zz(1000); await shot('moved'); say('after a step', await tr()); };
