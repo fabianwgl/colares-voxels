@@ -17,6 +17,7 @@ TEST BROWSERS ARE SCARCE. This is the biggest limit today: only two can run at o
 - After your last change, run the test of what you changed once more, and say in your report which test ran on which commit.
 - Always muted. Close every browser. Stop only your own processes, by their id. A small window on this Mac plays the game by itself: leave it alone.
 
+PICTURES FIRST, THEN DESIGN (wish of the user, 24 December 2026): do not design or build a path, place or building before you have pictures of the real one. First look in refs/ of the main folder. If something is missing, get it first: Google Maps (satellite, Street View, photos of visitors, looked at in the browser), Wikimedia Commons, the rest of the internet. Follow the real course, bends, heights, widths, walls and plants. Mark on the card what no picture shows and is a guess.
 LOOK AT THE PICTURES YOURSELF. Compare with photos of the real place (refs/ in the main folder, Wikimedia Commons) and with refs/style/voxel-target.png.
 SPEED: at most 16.7 ms for each picture at 2560 x 1440.
 NO MONEY, GitHub Pages only, no server.
