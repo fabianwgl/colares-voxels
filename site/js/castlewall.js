@@ -23,7 +23,7 @@ export function mason(c) {
     // a bank of earth with roots, stones and leaves
     bank: (u, v, top, s) => { if (v > top - 3 - h2(u, s) * 4) return h2(u, v) > .4 ? M.MOSS : M.ICE1; const r = patch(u, v, s, .1); return r > .64 ? M.BOULDER1 : r > .59 ? M.BOULDER2 : n2(u * .3, v * .07) > .74 ? M.TRUNK : r < .36 ? M.ICE1 : M.EARTH; },
     // ivy so thick that nothing of the wall is seen
-    leaves: (u, v, top, s) => { const r = h2(u * 3 + s, v * 5) * .6 + n2(u * .16, v * .16 + s) * .7; return r > .92 ? M.ICEHI : r > .66 ? M.LAWN : r > .34 ? M.ICE1 : h2(v, u) > .5 ? M.ICE1 : 0; },
+    leaves: (u, v, top, s) => { const r = h2(u * 3 + s, v * 5) * .6 + n2(u * .16, v * .16 + s) * .7; return r > .86 ? M.ICEHI : r > .56 ? M.LAWN : r > .3 ? M.ICE1 : h2(v, u) > .5 ? M.ICE1 : 0; },
   };
   // Walls of single stones, in rows: colours of the stones, and what lies on top.
   const STONY = { low: [[M.STONE2, E.CAST4, E.GRAN3, E.CAST2, E.CAST1], [E.CAST2, E.CAST1, E.CASTHI]], wild: [[E.CAST1, E.CAST2, E.CAST3, E.CAST4, E.CAST2], [E.CAST4, E.CAST2]] };
