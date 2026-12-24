@@ -104,7 +104,7 @@ export const QUESTS = {
 // Two favours in the village, by the number of the person in FOLK. Each has two empties to give away, for whoever answers the question. `check` holds the answers: what the player says, and what comes back; the one without an answer of its own is right.
 export const GIFTS = {
   0: { gives: ['large', 'small'], ask: 'Deixaram aqui duas {garrafas|garrafa} vazias. Para {onde} vão?', check: [['Para o {mar}.', 'Para o {mar}? Nem pensar! Tente outra vez.'], ['Para o {gato}.', 'O {gato} não quer {garrafas|garrafa}! Tente outra vez.'], ['Para a {máquina}.']], done: 'Isso mesmo! Leve-as consigo, {por favor}.' },
-  2: { gives: ['soft', 'small'], ask: 'Apanhei duas {garrafas|garrafa}! Sabes quanto vale cada uma?', check: [['Uma {garrafa} vale cinco euros.', 'Não, isso é o {bilhete} do {elétrico}! Tenta outra vez.'], ['Uma {garrafa} vale cinquenta cêntimos.'], ['Uma {garrafa} vale um {gato}.', 'Um {gato}? Quem me dera! Tenta outra vez.']], done: 'Boa! Toma, são para ti. Leva-as à {máquina}!' },
+  2: { gives: ['soft', 'small'], ask: 'Apanhei duas {garrafas|garrafa}! Sabes quanto vale cada uma?', check: [['Uma {garrafa} vale cinco euros.', 'Cinco euros custa o {bilhete} do {elétrico}! Tenta outra vez.'], ['Uma {garrafa} vale cinquenta cêntimos.'], ['Uma {garrafa} vale um {gato}.', 'Um {gato}? Quem me dera! Tenta outra vez.']], done: 'Boa! Toma, são para ti. Leva-as à {máquina}!' },
 };
 
 export const LINES = {
