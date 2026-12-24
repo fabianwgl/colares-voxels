@@ -36,9 +36,10 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Tested:** 38 findings from three testers, some of them overlapping.
 - **Live:** all fixes for the camera, phones, map, tram stop, texts, story, cliffs, beach, plants, stop sign, film and saves (O1 to O6, O8, O9, O11 to O20, O22, O24 to O28, P1 to P7, W1, W2).
 - **Live since the second round:** playing with a gamepad (O10), solid rowing boats (W3), the title on phones held sideways (O21), and L1, L2 and L4.
-- **Left:** A1 to A13 from the second round of the tester. O7 and O23 come with item 28.
+- **Repaired since:** A1 to A10 and A12 from the second round of the tester, O7 and O23.
+- **Left:** A11, a straight seam on the coast outside the map.
 - **Publishing:** every iteration goes live. The findings of the tester are the next work list, not a condition ("push on every iteration").
-- **Now:** one developer repairs A1 to A4 and A13, another finishes the tram ride (item 28).
+- **Now:** the tester plays the repaired version in a third round.
 - **Handovers:** one for each topic in `tools/out/handover`, on the user's machine only.
 - **Questions for the user:**
   - Should Sr. Alberto sell the ticket to somebody who has not learned a single word?
