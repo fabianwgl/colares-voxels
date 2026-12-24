@@ -73,6 +73,19 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Limit:** 16.7 ms per frame at 2560 x 1440, and phones.
 - **When:** after item 30, by the developer of the ride.
 
+### 32. Sintra: from the tram to the train before sunset
+
+- **Asked:** "Time to work on the map of Sintra and the way until the train station. Make all the old town of Sintra, and some side quests on the way to the train station before the sunset, when the train stops. We know the train stops then because someone says it in the tram station of Sintra when we arrive."
+- **Meant:** a new chapter on foot after the ride. The time runs from afternoon to sunset, and the player notices it by the light. It ends at the train.
+- **Our own choice:** whoever comes too late loses nothing for good and can try again from the arrival, with the words already learned.
+- **Now:** the art director collects photos and draws the map. After that a game developer builds the ground, the landmarks and the quests.
+
+### 33. A fast way to skip the tram ride
+
+- **Asked:** "Also add a fast option to skip the tram line."
+- **Meant:** straight to Sintra when boarding, or at any moment during the ride.
+- **Now:** the developer of the ride works on it, next to item 31.
+
 ## Done
 
 ### 30. A smooth tram ride

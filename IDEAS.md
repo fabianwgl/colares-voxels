@@ -28,7 +28,8 @@ Added 2026-12-23.
 **The idea:** the game gets a purpose beyond the tiles, which stay. The player is a tourist in Azenhas do Mar whose phone has died and who needs to get back to Lisbon.
 
 - **First chapter, being built now:** find the old tram from Azenhas do Mar to Sintra.
-- **Later:** the rest of the way, from Sintra to Lisbon.
+- **Second chapter:** Sintra, from the tram to the train station (item 32 in `q.md`).
+- **Later:** the train and Lisbon.
 
 ## 3. Weather that changes on the way to Sintra
 
