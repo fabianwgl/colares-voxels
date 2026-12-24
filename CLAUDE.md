@@ -65,7 +65,7 @@ For every card, comment, question and report: the reader plays the game, does no
 
 ### Telegram: keep the user posted
 - **Only the orchestrator sends:** `python3 ~/.claude/skills/telegram-send/send.py "Colares: <what happened for the player>. <link>"`, with `--photo` when something new can be seen. One or two short plain lines for a watch, no codes, branch names or lists.
-- **When:** agents start (who builds what), work is finished or tested, a version is live (link), something breaks or is stuck, a question waits, all work stops (and what comes next), and after about an hour of silence. Not for every commit, card or test run. Join what happens together.
+- **When:** agents start (who builds what), work is finished or tested, **every new version that goes live, without exception** (what is new, and the link), something breaks or is stuck, a question waits, all work stops (and what comes next), and after about an hour of silence. Not for every commit, card or test run. Join what happens together.
 - Only what is checked: "built, not tested yet" is not "done". It reaches only the user and cannot read answers. Never print its credentials. If sending fails, say so in the reply and go on.
 
 ## Building and testing
