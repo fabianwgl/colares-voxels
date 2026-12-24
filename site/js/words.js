@@ -130,9 +130,10 @@ export const THOUGHTS = [
   s => { const k = s.unknown(); return k && `“${k}”… what does that mean?`; }, s => { const k = s.unknown(); return k && `They said “${k}”. I should ask someone.`; }, s => { const k = s.learned(); return k && `“${WORDS[k][0]}”. ${WORDS[k][1][0].toUpperCase() + WORDS[k][1].slice(1)}. Got it.`; }, s => { const k = s.learned(); return k && `${WORDS[k][0]}, ${WORDS[k][0]}, ${WORDS[k][0]}…`; },
   () => 'I keep reaching for my phone.', () => 'I can say “pastel de nata”. That is my whole plan.', () => 'My phone would know what this is called.', () => 'That cat is judging me.', () => 'I could get used to this view.', () => 'So many steps.', () => 'It smells of salt and grilled fish.', () => 'Nobody at home will believe this place.', s => s.step >= 7 && 'One more walk before Sintra.',
 ];
-// In Sintra: s is the story there, s.trip the chapter.
+// In Sintra: s is the story there, s.trip the chapter. The rails lie at the platforms of the station, and only from close by they are in the picture.
+const rails = ([x, , z]) => Math.hypot(Math.max(192 - x, 0, x - 228), Math.max(0, z - 106)) < 40;
 export const TOWN_THOUGHTS = [
-  () => 'So this is where the kings spent their summers.', () => 'It is cooler here. Everything smells of moss.', () => 'Those two white towers look like giant bottles.', () => 'Every wall here has something growing on it.', () => 'I am getting good at being lost.', () => 'There is a castle up there. Of course there is.', s => !s.known.has('estação') && s.trip.told && 'Rails. They have to lead somewhere.', s => s.trip.u > .5 && 'The shadows are getting long.', s => s.trip.u > .75 && 'The light is turning gold.',
+  () => 'So this is where the kings spent their summers.', () => 'It is cooler here. Everything smells of moss.', () => 'Those two white towers look like giant bottles.', () => 'Every wall here has something growing on it.', () => 'I am getting good at being lost.', () => 'There is a castle up there. Of course there is.', s => !s.known.has('estação') && s.trip.told && rails(s.g.pl.p) && 'Rails. They have to lead somewhere.', s => s.trip.u > .5 && 'The shadows are getting long.', s => s.trip.u > .75 && 'The light is turning gold.',
   s => { const k = s.unknown(); return k && `“${k}”… what does that mean?`; }, s => { const k = s.learned(); return k && `${WORDS[k][0]}, ${WORDS[k][0]}, ${WORDS[k][0]}…`; },
 ];
 // What is said at this time of day: 0 morning, 1 afternoon, 2 sunset, 3 night.
