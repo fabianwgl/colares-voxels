@@ -5,7 +5,7 @@ import { w, dir, NAME, args } from './place.mjs';
 const { MATS, SOLID } = await import(dir + '/materials.js'), { PLACES } = await import(dir + '/atlas.js'), { W, H, D, vox, fine } = w; if (NAME) (await import(`${dir}/sintracolors.js`)).dye(); PLACES[NAME]?.dye?.();
 const o = Object.fromEntries(args.filter(a => a.includes('=')).map(a => a.split('='))), num = (k, d) => (o[k] ? o[k].split(',').map(Number) : d), out = args.find(a => /\.png$/.test(a)) || 'peek.png', { floor, hypot, min, max, abs, sqrt } = Math;
 const COL = MATS.map(m => m.rgb), GLOW = MATS.map(m => m.glow || 0), sunv = num('sun', [-.45, .75, -.42]), sl = hypot(...sunv), sun = sunv.map(v => v / sl);
-const cell = (x, y, z) => { const k = fine.at(x, y, z); return k < 0 ? 0 : fine.blk[k]; };
+const cell = (x, y, z) => { const k = fine.at(x, y, z); return k < 0 ? 0 : fine.blk[k]; }; // 255 in the grid is the place that a bench or a table takes, it has no picture
 // One ray: [distance, material, side, small cell] or null.
 function shoot(ox, oy, oz, dx, dy, dz, far, any) {
   let x = floor(ox), y = floor(oy), z = floor(oz); const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, ix = abs(1 / dx), iy = abs(1 / dy), iz = abs(1 / dz); let tx = (dx > 0 ? x + 1 - ox : ox - x) * ix, ty = (dy > 0 ? y + 1 - oy : oy - y) * iy, tz = (dz > 0 ? z + 1 - oz : oz - z) * iz, t = 0, side = 1;
@@ -15,7 +15,7 @@ function shoot(ox, oy, oz, dx, dy, dz, far, any) {
       if (c) { // walk through the 4 x 4 x 4 small ones
         const f = 4, e = 1e-5, px = (ox + dx * (t + e) - x) * f, py = (oy + dy * (t + e) - y) * f, pz = (oz + dz * (t + e) - z) * f; let a = max(0, min(3, floor(px))), b = max(0, min(3, floor(py))), q = max(0, min(3, floor(pz))), ax = (dx > 0 ? a + 1 - px : px - a) * ix / f, ay = (dy > 0 ? b + 1 - py : py - b) * iy / f, az = (dz > 0 ? q + 1 - pz : pz - q) * iz / f, u = 0, s = side;
         for (;;) { const m = fine.cell[(c - 1) * 64 + a + (b << 2) + (q << 4)]; if (m) return any ? 1 : [t + u, m, s, x * 4 + a, y * 4 + b, z * 4 + q]; if (ax < ay && ax < az) { a += sx; u = ax; ax += ix / f; s = 0; } else if (ay < az) { b += sy; u = ay; ay += iy / f; s = 1; } else { q += sz; u = az; az += iz / f; s = 2; } if (a < 0 || b < 0 || q < 0 || a > 3 || b > 3 || q > 3) break; }
-      } else { const m = vox[(z * W + x) * H + y]; if (m && (!any || SOLID[m])) return any ? 1 : [t, m, side, x * 4, y * 4, z * 4]; }
+      } else { const m = vox[(z * W + x) * H + y]; if (m && m !== 255 && (!any || SOLID[m])) return any ? 1 : [t, m, side, x * 4, y * 4, z * 4]; }
     } else if ((y < 0 && dy < 0) || (y >= H && dy > 0) || (x < 0 && dx < 0) || (z < 0 && dz < 0) || (x >= W && dx > 0) || (z >= D && dz > 0)) return any ? 0 : null;
     if (tx < ty && tx < tz) { t = tx; tx += ix; x += sx; side = 0; } else if (ty < tz) { t = ty; ty += iy; y += sy; side = 1; } else { t = tz; tz += iz; z += sz; side = 2; }
   }

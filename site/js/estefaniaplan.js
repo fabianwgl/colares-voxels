@@ -14,17 +14,17 @@ export const HILL = [[0, 0, 25], [64, -10, 22], [128, 0, 28], [192, 0, 36], [256
   [0, 384, 64], [64, 384, 68], [128, 384, 70], [192, 384, 74], [256, 384, 78], [330, 384, 76], [460, 384, 68], [511, 384, 64], [0, 448, 68], [64, 448, 76], [128, 448, 78], [192, 448, 80], [256, 448, 80], [330, 448, 76], [470, 448, 72], [511, 448, 78], [0, 512, 74], [64, 512, 72], [128, 512, 70], [200, 512, 70], [240, 500, 68], [470, 500, 72], [511, 512, 86],
   [0, 576, 68], [64, 576, 64], [128, 570, 52], [192, 566, 42], [256, 566, 38], [320, 570, 36], [360, 566, 44], [470, 560, 76], [511, 576, 84], [0, 639, 56], [64, 639, 48], [128, 639, 34], [192, 639, 26], [256, 639, 24], [320, 639, 32], [362, 610, 46], [366, 639, 52], [470, 639, 74], [511, 639, 80]];
 
-// Flat places and slopes: polygon, level (or `rise` for the height of the long street), what lies on it, wall below it. Later ones lie on top.
+// Flat places and slopes: polygon, level (or `rise` for the height of the long street), what lies on it, wall below it. Later ones lie on top, with `over` also on asphalt.
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const PADS = [
   { n: 'small garden', p: [[312, 8], [386, 8], [386, 44], [366, 44], [340, 40], [312, 24]], y: 53, top: 'LAWN', side: 'STONE2' },
   { n: 'Largo Dr. António José de Almeida', p: box(340, 26, 402, 122), y: rise, top: 'ASPHALT', side: 'STONE2' },
-  { n: 'forecourt of the last stop', p: [[316, 68], [334, 74], [352, 66], [360, 72], [360, 117], [316, 117]], y: rise, top: 'COBBLE', side: 'STONE2' },
+  { n: 'forecourt of the last stop', p: [[316, 68], [334, 74], [352, 66], [360, 72], [360, 117], [316, 117]], y: rise, over: 1, top: 'COBBLE', side: 'STONE2' },
   { n: 'Avenida Heliodoro Salgado', p: [[357, 118], [402, 118], [402, 248], [380, 248], [380, 225], [357, 225]], y: rise, top: 'ASPHALT', side: 'STONE2' },
   { n: 'corner of the avenue', p: box(348, 219, 382, 225), y: rise, top: 'COBBLE', side: 'STONE2' },
   { n: 'terrace of the museum', p: box(284, 130, 357, 219), y: 68, top: 'COBBLE', side: 'STONEF' },
   { n: 'Praça Dr. Francisco Sá Carneiro', p: [[196, 116], [290, 116], [290, 214], [276, 214], [276, 141], [196, 141]], y: 63, top: 'COBBLE', side: 'STONE2' },
-  { n: 'terrace of Vila Alda', p: [[306, 86], [320, 86], [320, 101], [324, 101], [324, 110], [320, 110], [320, 117], [306, 117]], y: 60, top: 'CALC', side: 'STONE2' },
+  { n: 'terrace of Vila Alda', p: [[306, 88], [320, 88], [320, 101], [324, 101], [324, 110], [320, 110], [320, 117], [306, 117]], y: 60, top: 'CALC', side: 'STONE2' },
   { n: 'street without cars', p: box(380, 246, 404, 420), y: rise, top: 'CALC', side: 'STONE2' },
   { n: 'Largo Afonso de Albuquerque', p: box(380, 418, 442, 447), y: rise, top: 'CALC', side: 'STONE2' },
   { n: 'Avenida Dr. Miguel Bombarda', p: [[380, 446], [402, 446], [402, 640], [376, 640], [376, 486], [380, 486]], y: rise, top: 'ASPHALT', side: 'STONE2' },
@@ -65,9 +65,9 @@ export const WALLS = [
   { k: 'stone', h: 8, p: [[427, 50], [472, 46]] }, { k: 'stone', h: 8, p: [[427, 60], [472, 58]] }, { k: 'stone', h: 8, p: [[427, 107], [472, 108]] }, { k: 'stone', h: 8, p: [[425, 118], [472, 119]] },
   { k: 'stone', h: 8, p: [[428, 234], [478, 233]] }, { k: 'stone', h: 8, p: [[438, 248], [478, 247]] }, { k: 'stone', h: 8, p: [[438, 417], [443, 417], [443, 435], [478, 434]] }, { k: 'stone', h: 8, p: [[427, 447], [478, 446]] },
   { k: 'stone', h: 7, p: [[404, 480], [404, 495]] }, { k: 'white', h: 7, p: [[404, 495], [404, 625]] },
-  { k: 'stone', h: 6, p: [[313, 69], [316, 70], [316, 87]], gate: 78 }, { k: 'stone', h: 6, p: [[316, 87], [306, 87], [306, 91]] }, { k: 'stone', h: 6, p: [[197, 116], [264, 116]] }, { k: 'stone', h: 6, p: [[198, 116], [198, 118]] }, { k: 'stone', h: 6, p: [[198, 131], [198, 142]] }, { k: 'stone', h: 7, p: [[347, 218], [347, 226]] },
+  { k: 'stone', h: 8, p: [[313, 69], [316, 70], [316, 86]], gate: 78 }, { k: 'white', h: 8, p: [[319, 87], [306, 87], [306, 91]] }, { k: 'stone', h: 6, p: [[197, 116], [264, 116]] }, { k: 'stone', h: 6, p: [[198, 116], [198, 118]] }, { k: 'stone', h: 6, p: [[198, 131], [198, 142]] }, { k: 'stone', h: 7, p: [[347, 218], [347, 226]] },
   { k: 'white', h: 8, p: [[379, 270], [379, 277]] }, { k: 'white', h: 8, p: [[379, 462], [379, 467]] }, { k: 'stone', h: 6, p: [[379, 484], [379, 486], [375, 486], [375, 504], [358, 504]] }, { k: 'stone', h: 6, p: [[277, 504], [250, 504]] },
-  { k: 'garden', h: 5, p: [[263, 512], [258, 512], [258, 554], [375, 554]] }, { k: 'stone', h: 5, p: [[375, 555], [375, 639]] },
+  { k: 'garden', h: 5, p: [[263, 512], [258, 512], [258, 554], [375, 554]] }, { k: 'stone', h: 6, p: [[375, 555], [375, 639]] },
 ];
 // Buildings: lowest corner x z, width along x, depth along z, ground, floors of nine voxels, front (n low z, s high z, w low x, e high x), wall. The fronts are measured in pictures, depths and backs are guesses.
 const h = (n, x0, z0, x1, z1, y, fl, wall, front, o = {}) => ({ n, x: x0, z: z0, w: x1 - x0, d: z1 - z0, y, fl, wall, front, ...o });

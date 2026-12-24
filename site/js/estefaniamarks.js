@@ -1,0 +1,119 @@
+// The buildings of Estefânia that one recognises: Vila Alda, the house of the tram, with the end of the rails, the museum MU.SA and the theatre.
+import { M } from './materials.js';
+import { E } from './estefaniacolors.js';
+import { seeded, windowAt } from './facade.js';
+import { words } from './font.js';
+import { MARKS, ROADS } from './estefaniaplan.js';
+
+const { abs, max, min, floor, round, sqrt, hypot, sin, cos, PI } = Math;
+const TILES = [M.TILE1, M.TILE3, M.TILE1, M.STTILE ?? M.TILE2, M.TILE3, M.TILE1, M.TILE2, M.TILE3];
+
+// A small roof of tiles in small voxels over x0..x1, z0..z1 (world voxels, may be fractions), its eave at y. `wall` names the sides where it leans on a house and does not slope. Its lowest row is glazed green.
+export function lid(c, x0, z0, x1, z1, y, slope, edge = E.TGREEN, wall = '', horns = 1) {
+  const f = c.fine, X0 = round(x0 * 4), X1 = round(x1 * 4), Z0 = round(z0 * 4), Z1 = round(z1 * 4), Y = round(y * 4), far = 999;
+  for (let Z = Z0; Z < Z1; Z++) for (let X = X0; X < X1; X++) {
+    const w = wall.includes('w') ? far : X - X0, e = wall.includes('e') ? far : X1 - 1 - X, n = wall.includes('n') ? far : Z - Z0, s = wall.includes('s') ? far : Z1 - 1 - Z, k = min(w, e, n, s), alongX = min(n, s) <= min(w, e), g = (alongX ? X : Z) & 3, ridge = abs(min(w, e) - min(n, s)) < 2 && min(w, e) < far && min(n, s) < far, h = floor(k * slope) + (g ? 1 : 0) + (ridge ? 1 : 0), m = k < 5 ? (g ? edge : k < 1 ? M.WHITE : edge) : ridge ? M.RIDGE : g ? TILES[(X >> 2) * 5 + (Z >> 2) * 3 + floor(k / 6) & 7] : M.TILEU;
+    f.box(X, Y - 1, Z, X + 1, Y, Z + 1, k < 2 ? M.WHITE : E.STUCCO); f.box(X, Y + (h > 3 ? h - 3 : 0), Z, X + 1, Y + h + 1, Z + 1, m); if (h > 3) f.box(X, Y, Z, X + 1, Y + h - 3, Z + 1, M.TILEU);
+  }
+  if (horns) for (const [a, b, i, j] of [[X0, Z0, -1, -1], [X1 - 1, Z0, 1, -1], [X0, Z1 - 1, -1, 1], [X1 - 1, Z1 - 1, 1, 1]]) if (!(wall.includes(i < 0 ? 'w' : 'e') || wall.includes(j < 0 ? 'n' : 's'))) { f.box(a, Y + 1, b, a + 1, Y + 3, b + 1, edge); f.box(a + i, Y + 2, b + j, a + i + 1, Y + 5, b + j + 1, edge); } // the corners turn up a little, as on the photo
+}
+// The lowest tiles of a roof that is already there become glazed green, and the grooves between them white.
+function glazed(c, x0, z0, x1, z1, y) {
+  const f = c.fine, X0 = x0 * 4 - 4, X1 = x1 * 4 + 4, Z0 = z0 * 4 - 4, Z1 = z1 * 4 + 4;
+  for (let Z = Z0; Z < Z1; Z++) for (let X = X0; X < X1; X++) { const k = min(X - X0, X1 - 1 - X, Z - Z0, Z1 - 1 - Z); if (k > 5) { if (X > X0 + 5 && X < X1 - 7 && Z > Z0 + 5 && Z < Z1 - 6) X = X1 - 7; continue; } for (let v = y * 4 - 1; v < y * 4 + 7; v++) { const m = f.get(X, v, Z); if (m >= M.TILE1 && m <= M.TILEU || m === M.RIDGE || m === M.MOSS || m === M.CAP) f.set(X, v, Z, m === M.TILEU && k < 2 ? M.WHITE : (X + Z >> 2) % 5 ? E.TGREEN : E.TGREEN2); } }
+}
+// White lattice between posts: u0 to u1 along a wall frame, foot v, k its depth. `rise` lets it climb with a stair, in small voxels up for each one along.
+function lattice(F, u0, u1, v, k, rise = 0, h = 13) {
+  for (let u = u0; u < u1; u++) { const o = v + round((u - u0) * rise), q = (u - u0) % 14; for (let b = 0; b < h; b++) { const solid = b < 2 || b > h - 3 || q < 3 || b < 4 || b > h - 5 || q === 3 || q === 13; if (solid || (b & 1) || !(q & 1)) F.box(u, o + b, k, u + 1, o + b + 1, k + 2, M.WHITE); } F.box(u, o + h, k - 1, u + 1, o + h + 1, k + 3, q < 3 || !rise ? M.WHITE : E.STUCCO); }
+}
+
+// ---------- Vila Alda ----------
+// White, two floors, with a balcony on arches in front, an outside stair, a chimney with a hat like a pagoda, and roof edges of glazed green tiles.
+function vilaAlda(c, T) {
+  const { x: x0, z: z0, y, w, d } = MARKS[0], x1 = x0 + w, z1 = z0 + d, W = E.CONEW, S = E.ROSESTONE, f = c.fine, { set } = c, top = y + 22, R = seeded(7), s = { R, frame: S, wall: W, shut: 0 };
+  T.body(x0, z0, x1, z1, y, top, W); T.cover(x0, z0, x1, z1, top, 'hip', .42, 0, W, M.WHITE);
+  c.box(x0 + 8, top - 1, z0 + 14, x0 + 12, top + 9, z0 + 18, W); c.box(x1 - 5, top - 2, z0 + 3, x1, top + 13, z0 + 8, W); // two chimneys
+  // the stair along the front and the balcony at its end
+  const foot = z1 - 3, land = foot - 10, B = y + 10;
+  for (let k = 0; k < 10; k++) for (let x = x1; x < x1 + 4; x++) for (let v = y; v <= y + k; v++) set(x, v, foot - 1 - k, W);
+  for (let k = 0; k < 10; k++) for (let v = 1; v < 4; v++) set(x1 + 3, y + k + v, foot - 1 - k, W);
+  for (let z = z0; z < land; z++) for (let x = x1; x < x1 + 5; x++) { set(x, B - 1, z, W); if (x === x1 + 4 || z === z0) for (let v = 0; v < 3; v++) set(x, B + v, z, W); } for (let x = x1 + 3; x < x1 + 5; x++) for (let v = 0; v < 3; v++) set(x, B + v, land - 1, W);
+  for (let x = x1; x < x1 + 5; x++) for (let v = B; v < top - 2; v++) set(x, v, z0, W); // the trellis at the north end
+  for (const z of [z0, z0 + 7, land - 1]) for (let v = y; v < B - 1; v++) set(x1 + 4, v, z, W);
+  T.late(() => {
+    glazed(c, x0, z0, x1, z1, top);
+    const F = T.wall('e', x0, y, z0, x1, z1), N = T.wall('n', x0, y, z0, x1, z1), Sd = T.wall('s', x0, y, z0, x1, z1), Wd = T.wall('w', x0, y, z0, x1, z1), L = F.L, U = z => (z1 - z) * 4; // U: place along the front for a z
+    for (const G of [F, N, Sd, Wd]) { G.box(-1, 0, -1, G.L + 1, 6, 0, E.STUCCOD); G.box(0, 38, -1, G.L, 40, 0, M.WHITE); }
+    // windows: the large one of the salon, four towards the rails with their stone frames, and plain ones behind
+    windowAt(F, s, { u: 2, v: 13, w: 5, h: 6, lit: 1 }); for (const [G, us, lo] of [[N, [3, 15, 27, 38], [15, 27, 38]], [Sd, [5, 16, 28, 39], [5, 28, 39]], [Wd, [4, 12, 20], [12]]]) { for (const u of us) windowAt(G, s, { u, v: 13, w: 3, h: 5, lit: R() < .7 }); for (const u of lo) windowAt(G, s, { u, v: 3, w: 3, h: 5, lit: R() < .5 }); }
+    // the round gable over the window, striped green and orange
+    for (let v = 0; v < 24; v++) for (let u = 0; u < 46; u++) { const a = u - 22.5, r = hypot(a, v + 2), ang = Math.atan2(v + 2, a), back = floor(v / .42) + 6; if (r < 19) F.box(u, 86 + v, -2, u + 1, 87 + v, back, r > 16.5 ? M.WHITE : W); else if (r < 23 && v < 21) F.box(u, 86 + v, -5, u + 1, 87 + v, back, r < 20 ? M.WHITE : floor((ang / PI) * 30) % 4 === 1 ? E.STRED : E.TGREEN); }
+    F.box(6, 84, -3, 40, 86, 0, M.WHITE);
+    // door on the balcony, door of the ticket room below
+    { const u = U(land - 4) - 9; F.box(u - 3, 40, -1, u + 21, 74, 1, S); T.hole(F, u, 40, 8, 31, { kind: 'flat', frame: 0, sill: 0, bars: 10, deep: 2 }); T.hole(F, u + 10, 40, 8, 31, { kind: 'flat', frame: 0, sill: 0, bars: 10, deep: 2 }); }
+    { const u = U(z0 + 9); F.box(u - 2, 0, -1, u + 22, 31, 1, E.GRAN3); T.hole(F, u, 1, 20, 27, { kind: 'flat', frame: 0, sill: 0, bars: 21, deep: 3, bar: E.GRAN3 }); F.box(u + 9, 1, 2, u + 11, 28, 3, E.GRAN3); }
+    // stair, balcony and lattice in small voxels
+    for (let z = foot - 11; z < foot; z++) for (let x = x1; x < x1 + 5; x++) f.wipe(x, y, z, x + 1, B + 4, z + 1);
+    for (let z = z0; z < land; z++) for (let x = x1; x < x1 + 5; x++) f.wipe(x, y, z, x + 1, top, z + 1);
+    const X = x1 * 4; for (let k = 0; k < 20; k++) { const Z = (foot - .5 * (k + 1)) * 4; f.box(X, y * 4, Z, X + 14, y * 4 + 2 * (k + 1), Z + 2, W); f.box(X, y * 4 + 2 * k, Z, X + 14, y * 4 + 2 * k + 2, Z + 2, M.STEP); }
+    const O = T.wall('e', x0, y, z0, x1 + 4, z1); lattice(O, 12, 52, 2, 0, 1, 13); for (let u = 12; u < 52; u++) O.box(u, 0, 0, u + 1, 2 + u - 12, 2, W);
+    f.box(X, B * 4 - 4, z0 * 4, X + 20, B * 4, land * 4, W); f.box(X, B * 4 - 1, z0 * 4, X + 18, B * 4, land * 4, M.STEP); f.box(X, B * 4 - 6, z0 * 4, X + 20, B * 4 - 4, land * 4, M.WHITE);
+    const Q = T.wall('e', x0, y, z0, x1 + 5, z1), q0 = U(land), q1 = U(z0); lattice(Q, q0, q1, 40, 0); f.box(X + 14, B * 4, land * 4 - 2, X + 20, B * 4 + 14, land * 4, M.WHITE);
+    for (const z of [z0, z0 + 6.5, land - 1]) { f.box(X + 16, y * 4, z * 4, X + 20, B * 4 - 6, z * 4 + 4, W); f.box(X + 15, y * 4, z * 4 - 1, X + 21, y * 4 + 3, z * 4 + 5, E.STUCCOD); for (let k = 0; k < 6; k++) { f.box(X + 17, B * 4 - 7 - k, z * 4 - 6 + k, X + 20, B * 4 - 6 - k, z * 4 + 10 - k, W); f.box(X + 10 + k, B * 4 - 7 - k, z * 4 + 1, X + 16, B * 4 - 6 - k, z * 4 + 3, W); } }
+    // the porch: two columns of grey stone, a small roof that leans on the house
+    const p0 = land - 9; for (const z of [p0 + 1, land - 1]) { f.box(X + 15, B * 4 + 12, z * 4 - 1, X + 21, B * 4 + 16, z * 4 + 5, M.WHITE); T.turned(x1 + 4.5, z + .5, B + 4, top - 2.5, (t, v) => v < 2 || t > .93 ? .6 : .42, E.GRAN1); }
+    f.box(X, top * 4 - 12, p0 * 4, X + 21, top * 4 - 9, land * 4 + 1, M.WHITE); lid(c, x1, p0 - .75, x1 + 6, land + 1, top - 2.25, .55, E.TGREEN, 'w');
+    // the trellis with a climbing plant closes the north end
+    const G = T.wall('n', x0, y, z0, x1 + 5, z1); for (let u = 0; u < 20; u++) for (let v = 40; v < 78; v++) { const wood = u % 5 === 0 || (v - 40) % 6 === 0; if (wood) G.box(u, v, 0, u + 1, v + 1, 1, M.WHITE); const n = c.n2(u * .17 + 3, v * .11); if (n > .36) G.box(u, v, 1, u + 1, v + 1, n > .5 ? 3 : 2, n > .62 && (u * 7 + v * 3) % 5 === 0 ? M.FWHITE : n > .5 ? M.BUSH2 : M.LEAFHI); }
+    // chimneys: a white neck with slots above a hat of green tiles that turns up at its corners
+    for (const [a, b, w, t] of [[x1 - 5, z0 + 3, 5, top + 13], [x0 + 8, z0 + 14, 4, top + 9]]) { f.wipe(a, t - 4, b, a + w, t, b + w); f.box(a * 4, t * 4 - 16, b * 4, (a + w) * 4, t * 4 - 8, (b + w) * 4, W); f.box(a * 4 - 1, t * 4 - 20, b * 4 - 1, (a + w) * 4 + 1, t * 4 - 19, (b + w) * 4 + 1, M.WHITE); f.box(a * 4 - 1, t * 4 - 11, b * 4 - 1, (a + w) * 4 + 1, t * 4 - 9, (b + w) * 4 + 1, M.WHITE); lid(c, a - .75, b - .75, a + w + .75, b + w + .75, t - 2, .5); f.box(a * 4 + 3, t * 4 - 8, b * 4 + 3, (a + w) * 4 - 3, t * 4 + 2, (b + w) * 4 - 3, W); f.box(a * 4 + 2, t * 4 + 2, b * 4 + 2, (a + w) * 4 - 2, t * 4 + 4, (b + w) * 4 - 2, M.WHITE); for (let u = 5; u < w * 4 - 5; u += 3) for (const [i, j, I, J] of [[u, 3, u + 1, 4], [u, w * 4 - 4, u + 1, w * 4 - 3], [3, u, 4, u + 1], [w * 4 - 4, u, w * 4 - 3, u + 1]]) f.box(a * 4 + i, t * 4 - 3, b * 4 + j, a * 4 + I, t * 4 + 1, b * 4 + J, M.SLATE); }
+  });
+}
+
+// ---------- the terrace of Vila Alda and the end of the rails ----------
+function lastStop(c, T) {
+  const f = c.fine, { set, gh, I, topOf } = c, y = MARKS[0].y, wave = x => round(2.4 * sin((x - 308) * 2.1));
+  // the garden wall towards the lane goes up and down like a wave, with a gate under a small green roof
+  for (let x = 308; x < 320; x++) for (let v = y; v < y + (x > 311 && x < 318 ? 13 : 6); v++) if (x < 313 || x > 316 || v > y + 8) set(x, v, 116, M.WHITE);
+  T.late(() => {
+    f.wipe(308, y, 116, 320, y + 13, 117); const S = T.wall('s', 308, y, 116, 320, 117); // u counts from x 308
+    for (let u = 0; u < 48; u++) if (u < 14 || u > 38) { const h = 20 + wave(308 + u / 4); S.box(u, -8, 0, u + 1, h, 4, M.WHITE); S.box(u, h, -2, u + 1, h + (u % 4 ? 2 : 1), 6, u % 4 ? E.TGREEN : M.WHITE); }
+    S.box(14, -8, -1, 20, 46, 5, M.WHITE); S.box(36, -8, -1, 39, 46, 5, M.WHITE); S.box(14, 34, -1, 39, 46, 5, M.WHITE); for (let u = 20; u < 36; u++) { const a = abs(u - 27.5), h = 28 + sqrt(max(0, 64 - a * a)) * .75; S.box(u, 26, -1, u + 1, round(h), 5, 0); S.box(u, round(h), -1, u + 1, round(h) + 2, 5, E.ROSESTONE); } for (const u of [18, 36]) S.box(u, -4, -2, u + 2, 28, 6, E.ROSESTONE);
+    lid(c, 310.75, 114.75, 318.5, 118.25, y + 11.5, .5);
+    // steel posts and wires along the edge of the terrace
+    for (const [a, b] of [[88, 101], [110, 116]]) f.wipe(319, y, a, 320, y + 4, b);
+    for (const [a, b] of [[88, 101], [110, 116]]) { f.box(319 * 4, y * 4 + 12, a * 4, 319 * 4 + 2, y * 4 + 14, b * 4, M.ZINC); for (let z = a; z < b; z += .25) { if (round((z - a) * 4) % 12 === 0) f.box(319 * 4, y * 4, z * 4, 319 * 4 + 2, y * 4 + 12, z * 4 + 1, M.ZINC); else for (const v of [3, 6, 9]) f.box(319 * 4 + 1, y * 4 + v, z * 4, 319 * 4 + 2, y * 4 + v + 1, z * 4 + 1, M.IRON); } }
+    // three flags hang down from their poles
+    for (const [k, z] of [88.5, 92.5, 96.5].entries()) { const X = 317 * 4, Z = z * 4, A = y * 4; T.turned(317.25, z + .25, y, y + 26, () => .3, M.DGREEN); f.box(X - 1, A + 100, Z + 2, X + 3, A + 101, Z + 17, M.DGREEN);
+      for (let u = 0; u < 14; u++) for (let v = 0; v < 58; v++) { const low = v < 9 + 5 * sin(u * .32 + k), m = k === 0 ? (low ? M.WHITE : E.VIOLET) : k === 1 ? (low ? E.VIOLET : M.WHITE) : low ? M.LEAFHI : E.PALEFLAG, d = round(1.2 * sin(v * .11 + u * .2 + k)); f.box(X + 1 + d, A + 42 + v, Z + 3 + u, X + 2 + d, A + 43 + v, Z + 4 + u, m); }
+      if (k === 1) words('COLARES', (a, b) => { const u = 3 + b, v = 15 + a, d = round(1.2 * sin(v * .11 + u * .2 + k)); f.box(X + 1 + d, A + 42 + v, Z + 3 + u, X + 3 + d, A + 43 + v, Z + 4 + u, E.GRAN3); }); }
+  });
+  for (const [a, b] of [[88, 101], [110, 116]]) for (let z = a; z < b; z++) for (let v = 0; v < 3; v++) set(319, y + v, z, M.ZINC);
+
+  // the beam across the end of the rails, yellow and black on two iron posts
+  const line = ROADS.find(r => r.tram).p, [ex, ez] = line.at(-1), [px, pz] = line.at(-2), l = hypot(ex - px, ez - pz), ux = (ex - px) / l, uz = (ez - pz) / l, G = round(gh[I(floor(ex), floor(ez))]), cells = new Map();
+  const at = (s, k) => [ex + ux * (2.2 + k) - uz * s, ez + uz * (2.2 + k) + ux * s];
+  for (let s = -5.3; s <= 5.3; s += .2) { const [x, z] = at(s, .4).map(floor); cells.set(x + z * 512, [x, z]); } for (const [x, z] of cells.values()) for (let v = 0; v < 3; v++) set(x, G + v, z, M.KERBY);
+  T.late(() => {
+    for (const [x, z] of cells.values()) f.wipe(x, G, z, x + 1, G + 3, z + 1);
+    for (const s of [-3, 3]) for (let k = 0; k < 1; k += .2) for (let q = -.4; q <= .4; q += .2) { const [x, z] = at(s + q, k); f.box(floor(x * 4), G * 4, floor(z * 4), floor(x * 4) + 1, G * 4 + 15, floor(z * 4) + 1, k < .3 ? M.IRON : M.DREDD); }
+    for (let s = -5.3; s <= 5.3; s += .125) for (let k = 0; k < .5; k += .2) for (let v = 0; v < 6; v++) { const [x, z] = at(s, k); f.box(floor(x * 4), G * 4 + 8 + v, floor(z * 4), floor(x * 4) + 1, G * 4 + 9 + v, floor(z * 4) + 1, floor((s + 6) * 1.6 + v * .4) % 2 ? M.KERBK : M.KERBY); }
+  });
+  // a place beside the rails: t before their end, off to the side, below zero is where one gets off
+  const p = c.curve(line, .25), side = (t, off) => { const i = max(0, p.length - 2 - round(t * 4)), [x, z] = p[i], [a, b] = p[i + 1], q = hypot(a - x, b - z) || 1; return [x + (b - z) / q * off, z - (a - x) / q * off]; };
+  // dark red posts along the road
+  for (let t = 3; t < 118; t += 5.5) { const [X, Z] = side(t, 5.6).map(floor), g = topOf(X, Z), post = () => T.turned(X + .5, Z + .5, g, g + 3.5, (_, v) => v > 11 ? .36 : .28, M.DRED); if (c.lock[I(X, Z)] === 7) continue; for (let v = 0; v < 8; v++) set(X, g + v, Z, M.DRED); T.late(() => { f.wipe(X, g, Z, X + 1, g + 8, Z + 1); post(); }); } // too thin to stand on: from there one could jump over the wall
+  // grey masts with one arm carry the wire over the middle of the track
+  const tops = []; for (const t of [1, 40, 80, 120, 160, 200, 240, 280]) { const [X, Z] = side(t, 6.6), g = topOf(floor(X), floor(Z)), [mx, mz] = side(t, 0), q = c.gf[I(floor(mx), floor(mz))] + 18.4; if (mx < 8) break; for (let v = 0; v < 16; v++) set(floor(X), g + v, floor(Z), M.MASTG); T.late(() => { f.wipe(floor(X), g, floor(Z), floor(X) + 1, g + 16, floor(Z) + 1); T.turned(floor(X) + .5, floor(Z) + .5, g, q + 2.4, (_, v) => v < 3 ? .5 : .34, M.MASTG); const n = 40; for (let k = 0; k <= n; k++) { const x = X + (mx - X) * k / n * 1.15, z = Z + (mz - Z) * k / n * 1.15; f.box(floor(x * 4), round(q * 4) + 3, floor(z * 4), floor(x * 4) + 1, round(q * 4) + 4, floor(z * 4) + 1, M.MASTG); if (k < n * .5) f.box(floor(x * 4), round(q * 4 + 8 - k * .25), floor(z * 4), floor(x * 4) + 1, round(q * 4 + 9 - k * .25), floor(z * 4) + 1, M.IRON); } }); tops.push([mx, q, mz]); }
+  for (let k = 0; k + 1 < tops.length; k++) { let a = tops[k]; for (let e = 1; e <= 4; e++) { const t = [1, 40, 80, 120, 160, 200, 240, 280], [x, z] = side(t[k] + (t[k + 1] - t[k]) * e / 4, 0), b = [x, tops[k][1] + (tops[k + 1][1] - tops[k][1]) * e / 4 - (e < 4 ? .25 : 0), z]; c.props.push({ t: 'wire', a, b, sag: .004 }); a = b; } }
+  // a low bed with thick green leaves beside the rails, a bench, and barrels with plants next to the beam
+  const bed = new Map(); for (let t = 21; t < 34; t += .3) for (let o = -5.9; o > -8.2; o -= .4) { const [x, z] = side(t, o).map(floor); if (x > 316 && !c.get(x, topOf(x, z), z)) bed.set(x + z * 512, [x, z]); } for (const [x, z] of bed.values()) { set(x, G, z, E.STUCCOD); const edge = [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(([a, b]) => !bed.has(x + a + (z + b) * 512)); T.late(() => { f.box(x * 4, G * 4 + 4, z * 4, x * 4 + 4, G * 4 + 6, z * 4 + 4, M.EARTH); for (const [a, b] of edge) f.box(x * 4 + (a > 0 ? 2 : 0), G * 4 + 4, z * 4 + (b > 0 ? 2 : 0), x * 4 + (a < 0 ? 2 : 4), G * 4 + 8, z * 4 + (b < 0 ? 2 : 4), E.STUCCOD); }); // only the lower half stops the feet, or one could jump from here over the wall behind it
+    c.lock[I(x, z)] = 7; } c.beds = [...bed.values()].map(q => [...q, G + 2]);
+  { const [x, z] = side(12, -11); c.props.push({ t: 'bench', x: floor(x), y: topOf(floor(x), floor(z)), z: floor(z), r: Math.atan2(-uz, ux) }); }
+  for (const s of [-6.6, 6.4]) { const [x, z] = at(s, .4).map(floor), g = topOf(x, z), tub = () => T.turned(x + .5, z + .5, g, g + 2.5, (t, v) => v === 3 || v === 8 ? 1.12 : .86 + .24 * sin(t * PI), (v, a) => v === 3 || v === 8 ? M.IRON : v > 8 ? M.WOODD : floor(a * 4) & 1 ? M.WOOD : M.WOODD); for (let v = 0; v < 2; v++) set(x, g + v, z, M.WOOD); T.late(() => { f.wipe(x, g, z, x + 1, g + 3, z + 1); tub(); }); c.beds.push([x, z, g + 2.4, 1.1]); }
+}
+
+export function* buildMarks(c, T) {
+  vilaAlda(c, T); lastStop(c, T); yield [.41, 'Building the avenue'];
+  for (const h of MARKS.slice(1)) T.body(h.x, h.z, h.x + h.w, h.z + h.d, h.y, h.y + h.fl * 12, M[h.wall] ?? E[h.wall]);
+}

@@ -1,8 +1,9 @@
 // Buildings of Estefânia: the houses of the plan with their shops, the walls between them, and the places where a street ends.
 import { M } from './materials.js';
-import { K } from './sintracolors.js';
+import { E as K } from './estefaniacolors.js';
 import { house } from './village.js';
 import { kit } from './sintrakit.js';
+import { buildMarks } from './estefaniamarks.js';
 import { MARKS, HOUSES, WALLS, ROADS } from './estefaniaplan.js';
 
 const BUILT = [...MARKS, ...HOUSES], { abs, max, min, hypot, floor, round, sin, cos, PI } = Math;
@@ -10,12 +11,12 @@ const BUILT = [...MARKS, ...HOUSES], { abs, max, min, hypot, floor, round, sin, 
 export function* buildEstefania(c) {
   const T = kit(c); let n = 0;
   walls(c); yield [.42, 'Building the avenue'];
-  for (const h of MARKS) T.body(h.x, h.z, h.x + h.w, h.z + h.d, h.y, h.y + h.fl * 12, colour(h.wall));
+  yield* buildMarks(c, T);
   for (const h of HOUSES) { house(c, { ...h, wall: name(h.wall), trim: 'STONEF', pil: 1, frame: 'STONEF', gap: 7, roof: h.fl > 3 ? 'flat' : 'gz' }); if (++n % 8 === 0) yield [.42 + .2 * n / HOUSES.length, 'Building the avenue']; }
   ends(c, T);
 }
-// Colours have the name of the village or the one of sintracolors.js.
-const colour = n => M[n] ?? K[n], name = n => n in M ? n : Object.keys(M).find(k => M[k] === K[n]);
+// Colours have the name of the village or the one of estefaniacolors.js.
+const name = n => n in M ? n : Object.keys(M).find(k => M[k] === K[n]);
 
 // ---------- walls between the houses ----------
 // Each line becomes a wall one voxel thick (the one of the garden two), so high that nobody jumps over it, measured from the higher side.
