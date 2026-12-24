@@ -42,7 +42,7 @@ export function cast(seed, stops) {
 // ---------- the people themselves ----------
 const KIDS = { bia: .66, matilde: .68, tome: .66 }, big = f => KIDS[f.id] || .86, FIRST = FOLK.length + RIDERS.length;
 const HOLD = { apples: 'pApplesStall', tarts: 'pTartsStall', easel: 'pEasel' }, CARRY = { grapes: 'pGrapes', basket: 'pApples', flowers: 'pFlowers', jug: 'pJug' };
-const UNSEEN = [1.35, 340], WARM = [2.1, 1.5, .85]; // who changes for the night is this far beside the view, or this far away along the line; and how a lantern lights whoever holds it
+const UNSEEN = [1.35, 340], WARM = [1.9, 1.5, 1]; // who changes for the night is this far beside the view, or this far away along the line; and how a lantern lights whoever holds it
 export class Street {
   constructor(track) { this.k = track; this.t = 0; this.near = null; this.lit = -1; this.l = STREET.map((r, k) => ({ ...r, f: r, i: FIRST + k, out: 1, st: 'off', lines: r.say, say: [''], line: 0, hy: 0, ph: k, amp: 0, wave: 0, turn: 0, x: 0, y: 0, z: 0, yaw: 0, s: -1e9, along: 1e9, side: 0 })); }
   // Everybody of this ride goes to their place, as the land along the line gives it.
@@ -73,10 +73,10 @@ export class Street {
   bye(p, late) { const l = late ? LINES.late : LINES.bye; p.saying = l[floor(Math.random() * l.length)]; p.bye = 3.4; p.wave = 3; p.gone = 1; }
   get byeing() { return this.l.find(p => p.bye > 0 && abs(p.along) < 70) || null; }
   head(p) { return [p.x, p.y + 6.6 * big(p) + .2, p.z]; }
-  // An old storm lantern, hanging from the point given: handle, iron cap, burning glass with four bars, iron base.
+  // An old storm lantern, hanging from the point given: handle, iron cap, glass with four bars and the flame behind it, iron base.
   lantern(b, x, y, z, yaw) {
     const on = max(0, this.lit), at = (dx, dy, dz, w, h, d) => mul(mk(x, y, z, yaw), mk(dx, dy, dz, 0, w, 0, 0, h, d)), iron = (...a) => b.put('wire', at(...a), null, 0, true, 'lampIron'); iron(0, -.06, 0, .5, .07, .07); for (const s of [-1, 1]) iron(s * .25, -.36, 0, .06, .6, .06);
-    iron(0, -.62, 0, .34, .16, .34); iron(0, -.76, 0, .62, .13, .62); iron(0, -1.72, 0, .66, .26, .66); for (const s of [-1, 1]) for (const e of [-1, 1]) iron(s * .26, -1.2, e * .26, .07, .8, .07); b.put('gold', at(0, -1.2, 0, .42, .78, .42), on > .02 ? [1.6, 1.15, .8] : [.8, .9, 1.1], on > .05 ? 1.45 * on : 0, false, 'lampGlass');
+    iron(0, -.62, 0, .34, .16, .34); iron(0, -.76, 0, .62, .13, .62); iron(0, -1.72, 0, .66, .26, .66); for (const s of [-1, 1]) for (const e of [-1, 1]) iron(s * .26, -1.2, e * .26, .07, .8, .07); for (const [y, h, c, e] of [[-1.47, .24, [1.7, .92, .42], .95], [-1.2, .3, [1.7, 1.3, 1.1], 1.9], [-.93, .24, [1.7, .85, .36], .75]]) b.put('gold', at(0, y, 0, .42, h, .42), on > .02 ? c : [.8, .9, 1.1], on > .05 ? e * on : 0, false, 'lampGlass'); // the flame in the middle, the glass above and below it glows less
   }
   draw(b, tram) {
     const t = this.t, lit = max(0, this.lit), warm = WARM.map(v => 1 + (v - 1) * lit), lamp = { put: (n, m, c, ...o) => b.put(n, m, c ? c.map((v, i) => v * warm[i]) : warm, ...o) }; for (const p of this.l) {
