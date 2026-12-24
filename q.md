@@ -78,7 +78,12 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Asked:** "Time to work on the map of Sintra and the way until the train station. Make all the old town of Sintra, and some side quests on the way to the train station before the sunset, when the train stops. We know the train stops then because someone says it in the tram station of Sintra when we arrive."
 - **Meant:** a new chapter on foot after the ride. The time runs from afternoon to sunset, and the player notices it by the light. It ends at the train.
 - **Our own choice:** whoever comes too late loses nothing for good and can try again from the arrival, with the words already learned.
-- **Now:** the map is drawn. The tram ends in the old town, as it did until the 1950s, and its rails lead through the town to the train station. A game developer builds the chapter, while the art director goes on with the landmarks, houses and places for quests.
+- **Now:** the map and the guide for the look are finished. The tram ends in the old town, as it did until the 1950s, and its rails lead through the town to the train station. A game developer builds the chapter.
+- **First version:** the whole way with the main landmarks and three side quests: a warm box from the pastry shop to the station, the missing chimney in a painting, and water for a hiker. Shops get invented names.
+- **Questions for the user:**
+  - Too late for the train: does it leave, and the player tries again from the arrival with their words, or does it wait just before sunset?
+  - Is about 12 minutes until the last light right?
+  - Does the chapter end when the train leaves?
 
 ### 33. A fast way to skip the tram ride
 
