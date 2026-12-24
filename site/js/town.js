@@ -68,7 +68,8 @@ export class Town {
     const g = this.gate, w = this.path && this.walker, k = ss(0, 1, this.gaze), mix = (a, b, t) => a + (b - a) * t, x = w ? min(w.x, 189) : 189, z = w ? w.z : g, back = this.back, a = [this.aisle, 75.6, clamp(z + 9, min(g + 12, this.near), this.near)], b = [186.6, 75, back];
     const eye = a.map((v, i) => mix(v, b[i], k)), at = [mix(x, 189, .5), 72.2, mix(z, g, .5)].map((v, i) => mix(v, [193, 73.5, back - 70 - min(18, this.train.off * .12)][i], k)), d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 };
   }
-  page(title, text, b1, f1, b2, f2) { let f = f1; sheet(title, b => { for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f()); }
+  // The last page of the chapter. Its board hangs on the platform and names the place, and only for somebody who caught the train the ring closes.
+  page(title, text, b1, f1, b2, f2) { let f = f1; sheet('Sintra', b => { b.append(el('h3', 'lead', title)); for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f(), true); if (this.end === 'missed') document.querySelector('.end .odd').classList.add('lost'); }
   shelf() { const l = el('ul', 'kept'); for (const k of this.kept) { const i = el('li'); i.append(el('i', `k-${k}`), el('span', '', QUESTS[k].keep)); l.append(i); } return l; }
   words() { const n = this.story.known.size; return `${n} ${n === 1 ? 'word' : 'words'}`; }
   update(dt, live) {
