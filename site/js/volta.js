@@ -36,28 +36,28 @@ const SMALL = ['.##.', '.##.', '####', '#..#', '#..#', '####', '####', '#..#', '
 const SIGN = ['bbbbbbbbbbbbbbbbbbbbb', 'byyywwwwwwwwwwwwwyyyb', 'byywwwwwwwwwwwwwwwyyb', 'bywwwbbwwwwwwwwwwwwyb', 'bwwwwbbwwwwwyyyyywwwb', 'bwwwbbbbwwwyybbbyywwb', 'bwwbbbbbbwwybyyyyywwb', 'bwwbbbbbbwwybbbyyywwb', 'bwwllllllwwybyyyyywwb', 'bwwllllllwwyybbbyywwb', 'bwwbbbbbbwwwyyyyywwwb', 'bwwbbbbbbwwwwwwwwwwwb', 'bwwbbbbbbwwwwwbwwwwwb', 'bwwwwwwwwwwwwbbbwwwwb', 'bwwwwbbwwwwwbbbbbwwwb', 'bwwwwbbwwwwwwwbbwwwwb', 'bwwwwbbwwwwwwwbbwwwwb', 'bywwwbbbbbbbbbbbwwwyb', 'byywwbbbbbbbbbbbwwyyb', 'byyywwwwwwwwwwwwwyyyb', 'bbbbbbbbbbbbbbbbbbbbb'];
 function machine(add) {
   const F = 26, V = M.VOLTA, J = M.VOLTAD; // F: the front of the body. Doors and head end at F, what lies deeper is cut into them, what stands out lies in front
-  add('volta', [39, 67, 30], [19.5, 0, 0], S, (set, get, box) => {
+  add('volta', [39, 66, 29], [19.5, 0, 0], S, (set, get, box) => {
     for (const x of [2, 34]) for (const z of [2, F - 5]) box(x, 0, z, x + 3, 1, z + 3, M.SLATE); box(2, 1, 1, 37, 3, F - 2, M.KERBK); // feet, and a dark base that lies further in
     box(0, 3, 0, 39, 66, F, V); for (let y = 3; y < 66; y++) for (const x of [0, 38]) set(x, y, F - 1, 0); for (let x = 0; x < 39; x++) set(x, 65, F - 1, 0); for (let z = 0; z < F; z++) for (const x of [0, 38]) set(x, 65, z, 0); // a body with rounded edges
-    box(13, 3, F - 1, 14, 66, F, 0); box(13, 3, F - 2, 14, 66, F - 1, J); box(13, 65, 0, 14, 66, F, J); // the upright joint runs on over the top
+    box(13, 3, F - 1, 14, 57, F, 0); box(13, 3, F - 2, 14, 57, F - 1, J); box(13, 65, 0, 14, 66, F - 1, J); // the upright joint stops below the word and goes on over the top
     box(0, 39, F - 2, 39, 40, F, 0); box(1, 39, F - 3, 38, 40, F - 2, M.KERBK); for (const x of [0, 38]) box(x, 39, 1, x + 1, 40, F - 1, J); // the gap between doors and head
     for (const [a, b] of [[1, 13], [14, 38]]) { box(a, 3, F - 1, b, 4, F, J); box(a, 40, F - 1, b, 41, F, J); } // shaded lower edges
     box(1, 44, F - 1, 13, 57, F, M.IRON); box(14, 44, F - 1, 38, 57, F, M.IRON); box(15, 45, F - 1, 37, 56, F, 0); box(15, 45, F - 2, 37, 56, F - 1, M.EYE); // left a dull panel, right black glass in a frame
     box(4, 47, F, 10, 54, F + 1, M.SLATE); box(5, 50, F, 9, 53, F + 1, M.EYE); box(5, 48, F, 9, 49, F + 1, M.ZINC); // a small reader for cards
     // the round opening: a thick ring, a tube with a red light that reads the bar code, and dark behind
-    for (let y = 44; y < 57; y++) for (let x = 15; x < 29; x++) { const r = hypot(x - 21.5, y - 50.5); if (r < 3.3) { box(x, y, F - 9, x + 1, y + 1, F, 0); set(x, y, F - 10, M.EYE); } else if (r < 4.4) { box(x, y, F - 9, x + 1, y + 1, F - 4, M.EYE); box(x, y, F - 4, x + 1, y + 1, F - 2, y < 50 ? M.CLOTHR : M.CLOTHRD); box(x, y, F - 2, x + 1, y + 1, F + 1, M.KERBK); } else if (r < 5.6) box(x, y, F - 2, x + 1, y + 1, F + (r < 5 ? 2 : 1), M.SLATE); }
+    for (let y = 45; y < 56; y++) for (let x = 16; x < 28; x++) { const r = hypot(x - 21.5, y - 50.5); if (r > 5.3) continue; box(x, y, F - 10, x + 1, y + 1, F, M.KERBK); if (r < 3.3) box(x, y, F - 9, x + 1, y + 1, F, 0); else if (r < 3.9) box(x, y, F - 3, x + 1, y + 1, F, 0); else box(x, y, F - 1, x + 1, y + 1, F + (r < 4.8 ? 2 : 1), M.SLATE); if (r >= 3.3 && r < 4.4) box(x, y, F - 7, x + 1, y + 1, F - 4, M.CLOTHR); }
     // the screen: a bottle that points to the opening, and below it the slot with the end of a receipt
-    box(28, 48, F - 1, 37, 56, F, M.KERBK); box(29, 49, F - 1, 37, 55, F, M.SCREEN); box(28, 48, F - 1, 29, 56, F, M.KERBK); art(['.bbbb', 'bbvbb', 'bbvbb', '.bbbb'], (x, y, m) => set(30 + x, 50 + y, F - 1, m), { b: M.AZB, v: V }); set(35, 51, F - 1, M.AZB); set(35, 52, F - 1, M.AZB);
+    box(28, 48, F - 1, 37, 56, F, M.KERBK); box(29, 49, F - 1, 37, 55, F, M.SCREEN); box(28, 48, F - 1, 29, 56, F, M.KERBK); art(['..bvvb', 'bbbvvb', 'bbbvvb', '..bvvb'], (x, y, m) => set(30 + x, 50 + y, F - 1, m), { b: M.AZB, v: V });
     box(30, 45, F - 1, 37, 47, F, M.ZINC); box(31, 46, F - 1, 36, 47, F, M.EYE); box(32, 45, F, 35, 47, F + 1, M.AZW);
-    words('VOLTA', (x, y) => { const k = floor(x / 6), u = 3 + k * 7 + x - k * 6; for (const d of [0, 1]) set(u + d, 58 + y - (y > 5 ? 0 : 0), F - 1, M.IRON); }); // the letters of the game, drawn twice as strong
+    words('VOLTA', (x, y) => { const k = floor(x / 6), u = 3 + k * 7 + x - k * 6; for (const d of [0, 1]) set(u + d, 58 + y, F - 1, M.IRON); }); // the letters of the game, drawn twice as strong
     for (let k = 0; k < 5; k++) { const x = 17 + k * 4; box(x, 34, F - 1, x + 3, 37, F, M.AZW); set(x + 1, 35, F - 1, [M.AZB, M.IRON, M.AZB, M.IRON, M.AZB][k]); } // small round notes
     for (const [a, b] of [[2, 12], [16, 37]]) { box(a, 30, F + 1, b, 32, F + 2, M.ZINC); for (const x of [a, b - 1]) box(x, 30, F - 1, x + 1, 32, F + 1, M.SLATE); } // handles stand away from the doors
-    for (const [x, y] of [[34, 41], [34, 27]]) if (y > 30) { box(x, y, F, x + 2, y + 2, F + 1, M.ZINC); } // the lock of the head
+    box(34, 41, F, 36, 43, F + 1, M.ZINC); set(35, 41, F, M.EYE); // the lock of the head
     art(SIGN, (x, y, m) => { set(16 + x, 6 + y, F, m); }, { b: M.AZB, y: M.AZY, w: M.AZW, l: M.AZL }); // a glazed tile on the door
     art(LARGE, (x, y, m) => set(4 + x, 10 + y, F - 1, m), { '#': M.IRON });
     for (const [z, rows] of [[4, SMALL], [10, LARGE], [18, CAN]]) art(rows, (i, y, m) => { set(38, 24 + y, F - 2 - z - i, m); set(0, 24 + y, z + i, m); }, { '#': M.IRON }); // both sides: a small bottle, a large one and a can
     for (let y = 7; y < 16; y += 2) for (const x of [0, 38]) box(x, y, 4, x + 1, y + 1, 12, M.KERBK); // air for the press inside
-    for (let x = 18; x < 34; x += 2) box(x, 65, 3, x + 1, 66, 9, J); box(12, 66, F - 4, 15, 67, F - 1, M.ZINC); // vents on top and a hinge
+    for (let x = 18; x < 34; x += 2) box(x, 65, 3, x + 1, 66, 9, J); // vents on top
   });
 }
 // Empties are turned shapes, twice as large as real ones, or nobody would find them from the far camera. Rows from the foot upwards: how many, radius, material.
