@@ -7,6 +7,7 @@ import { parapets } from './village.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
 import { buildTown, widen, ENDS } from './sintratown.js';
+import { install, SPOTS } from './volta.js';
 import { plantTown } from './sintragreen.js';
 
 const { floor, round, hypot, abs, max, min, ceil } = Math;
@@ -73,7 +74,7 @@ export function* generateSintra(ground, open = []) {
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, ends, name: 'sintra', leafy: 1 };
+  return install({ W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, ends, name: 'sintra', leafy: 1 }, SPOTS.sintra.machine);
 }
 
 // The middle of the track from the last stop to the station, evenly spaced, as [x, z, y].

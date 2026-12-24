@@ -10,7 +10,7 @@ const { hypot, min, floor, random } = Math, el = (tag, cls, text) => { const e =
 // Whoever has asked for the ticket in Portuguese knows the price from then on (`asked` in purse.js) and stays at step 4 until it is paid.
 // Where a line sends the tourist, for the arm of whoever says it: the line, and the places it speaks of, one after the other. A number is a lost tile (`TILES` in world.js), `any` the nearest one that is still missing.
 const HERE = 'azenhas', V = SPOTS[HERE].machine, volta = [[V.x, V.y + 4, V.z]], stop = [[STOP[0], STOP[1] + 4, STOP[2]]], said = (i, n) => FOLK[i].say[n];
-const WAYS = new Map([...LINES.stop.map(l => [l, stop]), [said(0, 1), [10]], [said(1, 1), ['any']], [said(2, 1), [4]], [said(3, 1), [1]], [said(5, 1), [9]], [said(6, 1), [3]], [said(7, 1), [7]], ...[LINES.short, said(5, 2), said(6, 2), ...Object.values(GIFTS).map(q => q.done)].map(l => [l, volta])]);
+export const WAYS = new Map([...LINES.stop.map(l => [l, stop]), [said(0, 1), [10]], [said(1, 1), ['any']], [said(2, 1), [4]], [said(3, 1), [1]], [said(5, 1), [9]], [said(6, 1), [3]], [said(7, 1), [7]], ...[LINES.short, said(5, 2), said(6, 2), ...Object.values(GIFTS).map(q => q.done)].map(l => [l, volta])]);
 // How wide a text is, to let a long meaning reach over the gaps beside a short word.
 let pen; const width = (t, px) => { pen ??= document.createElement('canvas').getContext('2d'); pen.font = `600 ${px}px ${getComputedStyle(document.body).fontFamily}`; return pen.measureText(t).width; };
 export class Story {
@@ -40,8 +40,10 @@ export class Story {
   }
 
   // ---------- bag, purse and machine ----------
+  // What is different in another town (town.js): its name in SPOTS, what the ticket costs there and whether it is paid, and who has empties to give away.
+  get here() { return HERE; } get fare() { return FARE; } get paid() { return this.step >= 6; } get givers() { return Object.keys(GIFTS).map(i => FOLK[i].name); }
   // What lies around is what nobody has picked up yet. Before the ticket there is always enough of it to pay for one.
-  lay() { const P = this.purse, l = this.g.actors.empties?.l; if (!P || !l?.length) return; const who = Object.keys(GIFTS).map(i => FOLK[i].name); if (this.step < 6 && P.short(HERE, l.length, who)) P.refill(HERE, who); for (const e of l) e.got = P.has(HERE, e.i); }
+  lay() { const P = this.purse, l = this.g.actors.empties?.l, H = this.here; if (!P || !l?.length) return; if (!this.paid && P.short(H, l.length, this.givers, this.fare)) P.refill(H, this.givers); for (const e of l) e.got = P.has(H, e.i); }
   // What the map says about the turquoise sign, from the first find on. Not in the words of Sr. Alberto, or it would translate them, until the player has understood him or has used the machine.
   get note() { const P = this.purse; return !P?.used || !this.vend ? '' : P.cents || this.known.has('garrafa') && this.known.has('máquina') ? 'Take empty bottles and cans to the machine, the turquoise sign.' : 'What you have picked up is worth something at the turquoise sign.'; }
   // The price has been named and is not paid yet.
@@ -49,14 +51,16 @@ export class Story {
   sound(f) { if (this.snd.ctx && this.snd.on) f(this.snd); }
   // Whoever walks over an empty has it. The first one tells what it may be good for.
   gather() {
-    const { actors: A, pl } = this.g, P = this.purse, e = P && this.S.mode === 'play' && A.empties?.near(pl.p); if (!e) return; const first = !P.got[HERE], can = e.k === 'can'; A.empties.take(e); if (!P.find(HERE, e.i, e.k)) return;
+    const { actors: A, pl } = this.g, P = this.purse, e = P && this.S.mode === 'play' && A.empties?.near(pl.p); if (!e) return; const first = !P.got[this.here], can = e.k === 'can'; A.empties.take(e); if (!P.find(this.here, e.i, e.k)) return;
     A.burst('foam', 7, e.x, e.y + .6, e.z, 5, { s: .14, g: 22, life: .55, up: 1.3 }); this.sound(s => { s.hit(can ? 4200 : 1500, 5, 'bandpass', .3, .07, 1.3); for (const [i, f] of (can ? [2350, 3150] : [780, 1170]).entries()) s.tone(f, .05, .16, 'triangle', .02 + i * .07); }); if (first) toast(can ? 'An empty can' : 'An empty bottle', 'Somebody left it lying here. Into the bag with it.', 4200); this.goal(); this.keep();
   }
   glints(live, vis) {
     const E = this.g.actors.empties, { pl } = this.g; if (!E) return; const l = E.hints(pl.p), box = $('glints').children;
     for (let i = 0; i < box.length; i++) { const [d, e] = live && l[i] || [], q = e && vis([e.x, e.top + .4, e.z]), s = box[i]; if (s.hidden !== !q) s.hidden = !q; if (!q) continue; e.star = true; const c = d < 18 ? 'near' : ''; if (s.className !== c) s.className = c; s.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; }
   }
-  gift(f) { const G = GIFTS[f.i]; this.quiz = null; f.saying = G.done; f.met = true; this.sayKey = ''; if (this.purse.gift(f.name, G.gives)) this.sound(s => { for (let i = 0; i < GIFT; i++) { s.hit(1500, 5, 'bandpass', .3, .07, 1.3, i * .16); s.tone(780 + i * 190, .05, .16, 'triangle', .02 + i * .16); } s.chime(3); }); this.goal(); this.keep(); }
+  clink() { this.sound(s => { for (let i = 0; i < GIFT; i++) { s.hit(1500, 5, 'bandpass', .3, .07, 1.3, i * .16); s.tone(780 + i * 190, .05, .16, 'triangle', .02 + i * .16); } s.chime(3); }); } // two empties go into the bag
+  coins(n) { this.sound(s => { for (let i = 0; i < n; i++) s.tone(1960 + i % 2 * 390, .035, .16, 'square', i * .09); }); }
+  gift(f) { const G = GIFTS[f.i]; this.quiz = null; f.saying = G.done; f.met = true; this.sayKey = ''; if (this.purse.gift(f.name, G.gives)) this.clink(); this.goal(); this.keep(); }
   // One press, and the whole bag goes in, one after the other, a little faster each time. Whoever walks away stops it, and the rest stays in the bag.
   // The walker steps to the left of the opening and the camera looks from the right, or the hat would hide where the empties go in.
   feed() { this.S.halt?.(); this.slot = { t: 0, n: 0, sum: 0, rest: 0 }; }
@@ -89,7 +93,7 @@ export class Story {
   pick(title, items, still) { this.close(); this.S.halt?.(); this.still = still; this.S.busy = true; this.panel(title, items); }
   menu() {
     const f = this.who, o = [], need = this.need(), P = this.purse, G = OPEN && P && GIFTS[f.i]; if (this.quiz === f) { for (const [pt, no] of G.check) o.push({ pt, f: () => { if (no) { f.saying = no; this.sayKey = ''; } else this.gift(f); this.menu(); } }); o.push({ t: 'Goodbye', f: () => this.close() }); this.panel(f.name, o); return; } // the question first: a short list leaves both faces free on a phone
-    if (f.i === GUARD && this.step === 5) { if (this.bill) o.push({ t: P.cents >= FARE ? 'Pay' : P.bag.length ? 'Show him your bag' : P.cents ? 'Show him your coins' : 'Turn out your pockets', hot: P.cents >= FARE, f: () => this.pay() }); else for (const [pt, r] of REPLIES) o.push({ pt, f: () => this.reply(r) }); }
+    if (f.i === GUARD && this.step === 5) { if (this.bill) o.push(this.hand()); else for (const [pt, r] of REPLIES) o.push({ pt, f: () => this.reply(r) }); }
     if (f.job && !this.trip.riders.shown) for (const [pt, r] of SHOW) o.push({ pt, f: () => { f.saying = LINES[r]; this.sayKey = ''; if (r === 'shown') { this.trip.riders.shown = true; f.met = true; if (this.snd.ctx && this.snd.on) this.snd.chime(3); } this.menu(); } });
     const check = f.job && !this.trip.riders.shown; /* the ticket first: a short list leaves his face free on a phone */ if (!check) for (const k of PEOPLE[f.i].teaches) if (!this.known.has(k)) o.push({ t: this.heard.has(k) ? `What does “${k}” mean?` : `How do you say “${WORDS[k][1]}”?`, hot: k === need, f: () => { this.learn(k, f); this.menu(); } });
     if (G && !P.gave.includes(f.name)) o.push({ t: 'Can I help you with something?', hot: this.helps(f.i) && !need, f: () => { this.quiz = f; f.saying = G.ask; this.sayKey = ''; this.menu(); } });
@@ -102,7 +106,8 @@ export class Story {
   ask(what, n) { const f = this.who; f.saying = LINES[what][f.i % 2]; this.sayKey = ''; if (this.step < n) this.to(n); if (this.step === 1 && this.known.has('elétrico')) this.to(2); if (this.step === 3 && this.known.has('escola')) this.to(4); this.speech(f); this.menu(); }
   reply(r) { const f = this.who; f.saying = LINES[r]; this.sayKey = ''; if (r === 'ticket') { f.met = true; if (OPEN && this.purse) { f.saying = LINES.price; this.purse.asked = this.bill = true; this.back = Math.max(this.back, 4); this.goal(); this.keep(); this.sound(s => s.chime(2)); } else this.to(6); } this.menu(); }
   // He holds out his hand: five euros, or the way to the machine.
-  pay() { const f = this.who; this.bill = false; this.sayKey = ''; if (this.purse.pay(FARE)) { f.saying = LINES.ticket; this.sound(s => { for (let i = 0; i < 5; i++) s.tone(1960 + i % 2 * 390, .035, .16, 'square', i * .09); }); this.to(6); } else { f.saying = LINES.short; this.step = this.back; this.speech(f); this.goal(); this.keep(); } this.menu(); }
+  hand() { const P = this.purse, k = P.cents >= this.fare; return { t: k ? 'Pay' : P.bag.length ? 'Show him your bag' : P.cents ? 'Show him your coins' : 'Turn out your pockets', hot: k, f: () => this.pay() }; }
+  pay() { const f = this.who; this.bill = false; this.sayKey = ''; if (this.purse.pay(FARE)) { f.saying = LINES.ticket; this.coins(5); this.to(6); } else { f.saying = LINES.short; this.step = this.back; this.speech(f); this.goal(); this.keep(); } this.menu(); }
   key(c) { if (c === 'KeyF' || c === 'Enter' && !this.view) { this.use(); return true; } if (c === 'KeyZ') { this.look(); return true; } if (c === 'KeyB') { this.book(); return true; } const n = /^(?:Digit|Numpad)([1-9])$/.exec(c); if (n && this.view) { this.view[n[1] - 1]?.(); return true; } if (c === 'Escape' && this.view) { this.close(); return true; } return false; }
 
   // ---------- notebook ----------
@@ -123,7 +128,10 @@ export class Story {
     if (this.step === 6 && A.folk[GUARD]) { const m = A.folk[GUARD]; if (T.here && (m.saying === LINES.ticket || m.saying === LINES.coming)) m.saying = LINES.here; this.goal(); if (T.here !== this.stood) { this.stood = T.here; if (this.view && this.who === m) this.menu(); } } this.think(dt, live && !riding && !f && !this.peek, vis);
   }
   // What the big button does here: [its text, what happens].
-  offer(f, riding) { const T = this.g.actors.tram, { pl } = this.g, d = T.here && !riding ? T.door() : null; if (this.step >= 6 && d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 10 && Math.abs(d[1] - pl.p[1]) < 7) return ['Climb aboard', () => this.door()]; const v = this.vend && this.purse && !riding && before(this.vend, pl.p); if (this.slot) return ['', null]; if (v && this.purse.bag.length) return ['Put the empties in', () => this.feed()]; if (v && !f) return ['Look at the screen', () => toast(euros(0), 'It shows a bottle, an arrow and a coin.', 3600)]; return f ? [`Talk to ${PEOPLE[f.i].name}`, () => this.talk(f)] : ['', null]; }
+  offer(f, riding) { const T = this.g.actors.tram, { pl } = this.g, d = T.here && !riding ? T.door() : null; if (this.step >= 6 && d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 10 && Math.abs(d[1] - pl.p[1]) < 7) return ['Climb aboard', () => this.door()]; return !riding && this.till(f) || (f ? [`Talk to ${PEOPLE[f.i].name}`, () => this.talk(f)] : ['', null]); }
+  // The same in front of the machine, or nothing when it is out of reach.
+  till(f) { const v = this.vend && this.purse && before(this.vend, this.g.pl.p); return this.slot ? ['', null] : v && this.purse.bag.length ? ['Put the empties in', () => this.feed()] : v && !f ? ['Look at the screen', () => this.screen()] : null; }
+  screen() { toast(euros(0), 'It shows a bottle, an arrow and a coin.', 3600); }
   get thoughts() { return THOUGHTS; }
   hush() { this.th = null; $('think').hidden = true; } // before this story makes room for another one
   // Thoughts hang in the air where they were said, trail after the walker and fade.
