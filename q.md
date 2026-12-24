@@ -108,6 +108,13 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Mind:** right and left have to be true from where the player stands, and the arm must not go through walls, people or the player.
 - **State:** waiting.
 
+### 37. The right hand of the tourist goes through the bag
+
+- **Asked:** "There's a visual bug on the right hand of the tourist, it collides and moves through the bag, and looks buggy and weird."
+- **Wanted:** hand and arm never touch or cross the bag: standing, walking, running, jumping, waving, carrying, swimming, on the title picture, in the opening film and on the tram.
+- **Check:** by numbers for every pose, and with pictures from close by, from both sides and from behind.
+- **State:** waiting.
+
 ## Done
 
 ### 34. Jump to Azenhas, the tram or Sintra for testing
