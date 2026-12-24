@@ -32,8 +32,8 @@ export const machine = (sign = CHOSEN) => ({ name: 'volta', size: [39, 66, 27], 
   // round opening, 21 cm wide, its middle 1.27 m above the ground
   for (let y = 45; y < 56; y++) for (let x = 18; x < 29; x++) { const r = hypot(x - 23, y - 50); if (r < 3.4) box(x, y, F - 8, x + 1, y + 1, F, 0); else { box(x, y, F - 8, x + 1, y + 1, F - 1, M.KERBK); if (r < 4.7) box(x, y, F - 1, x + 1, y + 1, F + 1, M.SLATE); } }
   box(19, 46, F - 9, 28, 55, F - 8, M.KERBK); for (let x = 21; x < 26; x++) set(x, 47, F - 6, M.CLOTHR); // a red light inside: it reads the bar code
-  // screen with a bottle and an arrow to the opening, and the slot for the receipt below it
-  box(29, 48, F - 1, 37, 54, F, M.CURTAIN); for (const [x, y] of [[34, 49], [35, 49], [34, 50], [35, 50], [34, 51], [35, 51], [34, 52], [34, 53], [30, 51], [31, 50], [31, 51], [31, 52], [32, 51], [33, 51]]) set(x, y, F - 1, x > 33 ? M.AZB : V);
+  // screen, and the slot for the receipt below it
+  box(29, 48, F - 1, 38, 54, F, M.CURTAIN); box(30, 50, F - 1, 32, 52, F, M.AZB); box(32, 49, F - 1, 37, 53, F, M.AZB); box(34, 49, F - 1, 35, 53, F, V); // a bottle that points to the opening, as one puts it in
   box(32, 45, F - 1, 37, 46, F, M.ZINC);
   words('VOLTA', (x, y) => set(5 + x, 58 + y, F - 1, M.IRON));
   for (let k = 0; k < 5; k++) box(16 + k * 4, 35, F - 1, 18 + k * 4, 37, F, M.AZW); // the row of small round notes

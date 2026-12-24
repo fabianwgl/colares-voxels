@@ -1,4 +1,4 @@
-// A slow picture of the world and of models, calculated without a browser: light, one shadow and the colours of the material table. No textures, no props, no bounced light: it shows place, size and shape, not the final look.
+// A slow picture of the world and of models, calculated without a browser: light, one shadow and the colours of the material table. No textures, no people, no bounced light: it shows place, size and shape, not the final look.
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import { MATS } from './models.mjs';
 const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, enc = v => { v = Math.max(0, Math.min(1, v)); return Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055)); };
 const rgb = () => MATS.map(m => [1, 3, 5].map(i => lin(parseInt(m.hex.slice(i, i + 2), 16) / 255)));
