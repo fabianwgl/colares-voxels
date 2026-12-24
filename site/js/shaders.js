@@ -148,7 +148,7 @@ fn albedo(m: u32, c: vec3i, d: u32, keep: f32) -> vec3f {
     case 7u: { let plank = select(c.x + c.z, c.z, d == 2u); k += (h1(vec3i(plank, 4, select(c.y, c.x, d == 2u) / 9)) - 0.5) * 0.26; }
     case 9u: { broad = (vn(P * 0.32) - 0.5) * 0.46; if (col.g > col.r) { col = mix(col, col * vec3f(1.38, 1.16, 0.72), select(0.0, 0.3, d == 2u) + r2 * 0.16); } }
     case 10u: { broad = (vn(P * vec3f(0.09, 0.05, 0.09)) - 0.5) * 0.075; }
-    case 11u: { broad = (vn(P * 0.06) - 0.5) * 0.14; }
+    case 11u, 18u: { broad = (vn(P * 0.06) - 0.5) * 0.14; }
     case 14u: { broad = (vn(P * 0.2) - 0.5) * 0.4; }
     case 15u: { k += (h1(vec3i(c.x, c.y, c.z / 3)) - 0.5) * 0.24; }
     case 16u: { // black and white wave paving, as laid on Portuguese squares
@@ -158,8 +158,10 @@ fn albedo(m: u32, c: vec3i, d: u32, keep: f32) -> vec3f {
   return col * max(1.0 + broad + k * keep, 0.05) * mix(vec3f(1.0), mix(vec3f(0.96, 1.0, 1.05), vec3f(1.05, 1.0, 0.94), r2), A.a * 2.5 * keep);
 }
 struct Surf { alb: vec3f, n: vec3f, p: vec3f, ao: f32, m: u32, amb: vec3f, dyn: f32 };
-fn lit(s: Surf) -> vec3f {
-  let leaf = u32(mats[s.m * 2u + 1u].x + 0.5) == 9u; let nl = dot(s.n, f.sun.xyz); var sh = 0.0; if (nl > 0.0 || leaf) { sh = sunShadow(s.p, select(s.n, f.sun.xyz, leaf && nl <= 0.0)) * s.dyn * cloudShade(s.p); }
+fn lit(s0: Surf) -> vec3f {
+  var s = s0; let pat = u32(mats[s.m * 2u + 1u].x + 0.5); let leaf = pat == 9u;
+  if (pat == 18u) { s.n = vec3f(0.0, 1.0, 0.0); s.ao = mix(s.ao, 1.0, 0.6); } // the edges of the small steps get the light of the road itself, or every slope would have black lines across
+  let nl = dot(s.n, f.sun.xyz); var sh = 0.0; if (nl > 0.0 || leaf) { sh = sunShadow(s.p, select(s.n, f.sun.xyz, leaf && nl <= 0.0)) * s.dyn * cloudShade(s.p); }
   return litBy(s, sh);
 }
 fn litBy(s: Surf, sh: f32) -> vec3f {

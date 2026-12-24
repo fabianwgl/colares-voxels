@@ -68,7 +68,7 @@ export function* detail(world, fine, pack) {
           case 6: { const t = FLAG[(Z & 127) * 128 + (X & 127)]; if (!t) { off = -1; m0 = r2 < 40 ? M.MOSS : M.JOINT; } else { const q = t * 5 & 15; m0 = q < 8 ? M.PAVE : q < 11 ? M.COBBLEB : q < 14 ? M.STONEF : M.CAP; if (r2 < 5) off = -1; } break; }
           case 7: { // herringbone brick: every brick is two units long, laid at right angles to its neighbours
             const U = Math.floor(X / 3), V = Math.floor(Z / 3), q = U - V & 3, u = X - U * 3, v = Z - V * 3, flat = q < 2, end = flat ? (q === 1 && u === 2) : (q === 2 && v === 2), side = flat ? v === 2 : u === 2, bu = flat && q === 1 ? U - 1 : U, bv = !flat && q === 2 ? V - 1 : V, t = hs(bu, 71, bv); if (end || side) { off = -1; m0 = r < 36 && wild ? M.MOSS : M.JOINT; } else { m0 = t < 96 ? M.CONCRETE : t < 150 ? M.PAVE : t < 196 ? M.COBBLEB : t < 232 ? M.CAP : M.STONEF; if (t % 23 === 0) off = -1; } break; }
-          case 8: { const crack = !world.smooth && Math.abs(nz(X >> 1, 40, Z >> 1) - .5) < .011; if (crack) { off = -1; m0 = M.COBBLED; } else if (r < 14) m0 = M.COBBLED; if (world.smooth) off = (r2 - 127.5) / 268; break; } // on a slope the small steps dissolve into grain, or they would be black lines across the street. What is flat stays flat
+          case 8: { const crack = !world.smooth && Math.abs(nz(X >> 1, 40, Z >> 1) - .5) < .011; if (crack) { off = -1; m0 = M.COBBLED; } else if (r < 14) m0 = M.COBBLED; break; }
           case 9: { off = 1; if ((X + Z) % 11 === 0) { off = 0; m0 = M.JOINT; } else if (r < 40) m0 = M.CAP; break; }
           case 10: { if ((X & 1) + (Z & 1) === 0 && r < 60) off = -1; break; }
         }
