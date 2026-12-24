@@ -3,7 +3,7 @@
 import { mk, mul } from './models.js';
 import { person } from './actors.js';
 import { Tram, ROWS } from './tram.js';
-import { FLOOR } from './cabin.js';
+import { FLOOR, sees } from './cabin.js';
 import { FOLK, RIDERS, LINES } from './words.js';
 
 const { hypot, sin, cos, min, max, abs, sign, atan2, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => atan2(sin(a), cos(a)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ss = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
@@ -48,7 +48,7 @@ export class Riders {
     tram.hold = this.l.some(r => r.way && r.st !== 'move' && (r.st === 'in' || abs(r.x) < 6));
     if (tram.v > 8 && !keep && (this.roam -= dt) < 0) { this.roam = 16 + Math.random() * 14; let n = leg + 1; while (n < stops.length - 1 && !stops[n].wait) n++; const l = this.l.filter(r => r.st === 'seat' && r.id !== 'nunes' && r.id !== 'lurdes' && hypot(r.x - car.x, r.z - car.z) > 3); if (stops[n].s - tram.s > 240 && l.length) this.move(l[Math.random() * l.length | 0], car); } // somebody wants to see the other side
     // the conductor: first the ticket, then his place on the platform of his side of the car
-    const want = !this.shown && tram.v > 3 && this.t > 5, front = B.z > car.z; if (keep === B) B.amp = damp(B.amp, 0, 9, dt); else if (want) { const z = clamp(car.z + (front ? 3.3 : -3.3), -9.6, 9.6); if (this.go(B, 0, z, dt) || abs(B.z - car.z) < 3.6) { if (!B.asked) { B.asked = 1; B.saying = LINES.check; this.shout = 7; } } } else { const home = car.z < -7.5 ? 10.2 : -10.2, shut = abs(car.x) < 1.2 && (car.z - B.z) * (home - car.z) > 0; this.go(B, -2.2, shut ? (front ? 10.2 : -10.2) : home, dt); } // his place is the platform where the player is not
+    const want = !this.shown && tram.v > 3 && this.t > 5, front = B.z > car.z; if (keep === B) B.amp = damp(B.amp, 0, 9, dt); else if (want) { const z = clamp(car.z + (front ? 3.3 : -3.3), -9.6, 9.6); if (this.go(B, 0, z, dt) || abs(B.z - car.z) < 3.6) { if (!B.asked) { B.asked = 1; B.saying = LINES.check; this.shout = 7; } } } else { const home = car.z < -7.5 ? 10.2 : -10.2, shut = abs(car.x) < 1.2 && (car.z - B.z) * (home - car.z) > 0 || keep && (keep.z - B.z) * (home - keep.z) > 0; this.go(B, -2.2, shut ? (front ? 10.2 : -10.2) : home, dt); } // his place is the platform where the player is not, and he never walks through a talk
     if (tram.v > 6 && this.said !== leg && !(want && B.asked) && keep !== B) { this.said = leg; let n = leg + 1; while (n < stops.length - 1 && !stops[n].wait) n++; if (this.last2 !== n) { this.last2 = n; B.saying = n === stops.length - 1 ? '{Próxima|próxima} {paragem}: Sintra, a última.' : LINES.next + stops[n].name + '.'; this.shout = 6; } } if (tram.done && B.end !== 1) { B.end = 1; B.saying = LINES.end; this.shout = 8; }
     // who is close, and in view
     const L = car.look, near = r => { const dx = r.x - car.x, dz = r.z - car.z, d = hypot(dx, dz); return r === keep ? d - 3 : (r.st === 'seat' || r.st === 'job') && d < (r.job ? 4 : 3.4) && (dx * sin(L) + dz * cos(L)) / (d || 1) > .45 ? d : 99; }; let best = null, bd = 98; for (const r of this.l) { const d = near(r); if (d < bd) { bd = d; best = r; } }
@@ -57,8 +57,12 @@ export class Riders {
     this.shout = max(0, this.shout - dt); if (this.shout <= 0 && B.saying && B.saying !== LINES.check && keep !== B) B.saying = null; if (!this.shown && this.shout <= 0 && B.asked && best === B) B.saying = LINES.check; this.talk = best && !(this.shout > 0 && best !== B && !keep) ? best : this.shout > 0 ? B : null; this.close = best;
   }
   pick(r, way, day) { const pool = (day === 3 && r.night || r.lines).filter(q => typeof q === 'string' || way >= q[0] && way < q[1]).map(q => typeof q === 'string' ? q : q[2]); r.say = [pool[r.turns = ((r.turns ?? -1) + 1) % pool.length]]; }
-  // From where in the car the face of `r` is seen well: far enough away, never from behind, and from the aisle.
-  view(r, car) { const dx = car.x - r.x, dz = car.z - r.z, d = hypot(dx, dz); if (r.st === 'job') { const k = max(d, 3.4) / (d || 1); return d < .1 ? [0, r.z + 3.4] : [clamp(r.x + dx * k, -1.2, 1.2), clamp(r.z + dz * k, -11, 11)]; } return dz > 1.4 && d > 3.1 && abs(car.x) < 1 ? [car.x, car.z] : [0, min(r.z + 2.8, 11)]; }
+  // From where in the car the face of `r` is seen well: far enough away, never from behind, and with nothing in between. Best from the aisle in front; on the last bench the partition stands there, so from the other side of the car.
+  view(r, car) {
+    const dx = car.x - r.x, dz = car.z - r.z, d = hypot(dx, dz), f = [r.x, r.z], folk = this.l.filter(q => q !== r && (q.st === 'seat' || q.st === 'job' || q.way && abs(q.x) < 3.2)).map(q => [q.x, q.z]), ok = ([x, z]) => sees(x, z, f, folk);
+    if (r.st === 'job') { const k = max(d, 3.4) / (d || 1), l = [d < .1 ? [0, r.z + 3.4] : [clamp(r.x + dx * k, -1.2, 1.2), clamp(r.z + dz * k, -11, 11)], [-(sign(r.x) || 1) * 1.2, r.z * .93], [0, r.z + 3.4], [0, r.z - 3.4]].filter(q => abs(q[1]) <= 11); return l.find(ok) || l[0]; }
+    if (dz > 1.4 && d > 3.1 && abs(car.x) < 1 && ok([car.x, car.z])) return [car.x, car.z]; const s = sign(r.x) || 1, l = [[0, r.z + 2.8], [-s * .5, r.z + 2.4], [-s * 1.3, r.z + .8], [-s * 1.3, r.z + 1.6], [0, r.z + 3.4]].filter(q => abs(abs(q[1]) - 8.62) > .6); return l.find(ok) || l[0];
+  }
   // The middle of the face is this far below the point over the hat.
   chin(r) { return 1.9 * big(r) + .15; }
   // Head of somebody in the world, for the speech bubble.

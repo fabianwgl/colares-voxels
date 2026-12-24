@@ -12,6 +12,11 @@ export function free(x, z, folk = []) {
   const a = abs(z); if (abs(x) > (a < 8.75 ? 3.05 : 2.9) - R || a > nose(x) - R) return false; if (a > 8.5 - R && a < 8.75 + R && abs(x) > 1 - R * .9) return false; // walls, fronts, the two partitions with their openings
   for (const b of BOX) { const dx = x - clamp(x, b[0], b[2]), dz = z - clamp(z, b[1], b[3]); if (dx * dx + dz * dz < R * R) return false; } for (const [px, pz, r] of folk) if (hypot(x - px, z - pz) < r + R) return false; return true;
 }
+// Does the eye at [x, z] see a whole face at `f` = [x, z]? Not through a partition, except well inside its door, and past everybody else in `folk`, as [x, z].
+export function sees(x, z, f, folk = []) {
+  const dx = f[0] - x, dz = f[1] - z, l = hypot(dx, dz) || 1; for (const s of [-8.62, 8.62]) if ((z - s) * (f[1] - s) < 0) { const u = (s - z) / dz; if (abs(x + dx * u) + .75 * u > .95) return false; }
+  for (const [a, b] of folk) { const u = clamp(((a - x) * dx + (b - z) * dz) / (l * l), 0, 1); if (hypot(x + dx * u - a, z + dz * u - b) < .5 + .6 * u) return false; } return true;
+}
 export class Cabin {
   constructor(x = 0, z = -7.9, look = 0) { this.x = x; this.z = z; this.vx = this.vz = 0; this.look = look; this.tilt = -.04; this.seat = null; this.low = 0; this.aim = null; this.reach = null; this.lean = this.leanZ = 0; } // look 0 faces the +z end of the car
   // Sit on a bench at [x, z], or stand up again into the aisle.
