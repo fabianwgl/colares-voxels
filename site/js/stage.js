@@ -40,7 +40,7 @@ export function placeProps(world, models, land) {
   for (const [name, x, y, z, s, turn, r, h] of land?.trees || []) { // background trees, grouped in 128-voxel squares
     const key = `${name}@${x >> 7},${z >> 7}`; all.put(name, mk(x, y, z, turn * Math.PI / 2, s), null, 0, true, key); const e = all.l.get(key), o = e.box ||= [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; e.land = true; [x - r * 1.3, y - 2, z - r * 1.3].forEach((v, i) => o[i] = Math.min(o[i], v)); [x + r * 1.3, y + h * 1.2, z + r * 1.3].forEach((v, i) => o[i + 3] = Math.max(o[i + 3], v)); }
   all.build(); for (const l of land || []) { const k = all.count++; if ((k + 1) * 16 > all.data.length) { const g = new Float32Array(all.data.length * 2); g.set(all.data); all.data = g; } all.data.set([l.cell, 0, 0, l.x - l.cell, 0, l.cell, 0, l.y - l.cell, 0, 0, l.cell, l.z - l.cell, 1, 1, 1, -l.cell], k * 16); // a negative mode is the size of one land voxel: the shader adds grass to it
-    all.groups.push({ model: models.raw(l.q), first: k, count: 1, shadow: false, box: l.box, land: true }); }
+    all.groups.push({ model: models.raw(l.q), first: k, count: 1, shadow: l.cell === 1, box: l.box, land: true }); }
   return all;
 }
 
