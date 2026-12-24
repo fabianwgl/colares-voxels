@@ -29,7 +29,7 @@ const OPEN = /[?&](sintra|dev)\b/.test(location.search); // until the town is re
 const KEY = 'colares-voxels-1', clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => k * k * (3 - 2 * k), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches, mobile = coarse && Math.min(screen.width, screen.height) < 900;
 const DAY = [['morning', 'Manhã'], ['afternoon', 'Tarde'], ['sunset', 'Pôr do sol'], ['night', 'Noite']]; // the sky says what the words mean
-const POSTER = a => a < 1 ? { x: 214, y: 118, z: -760, yaw: .02, s: 52 } : { x: 128 + Math.max(0, a - 1.6) * 190, y: 84 - Math.max(0, a - 1.8) * 34, z: -760, yaw: .1, s: 66 };
+const POSTER = a => a < 1 ? { x: 214, y: 118 - clamp(a - .4, 0, .6) * 75, z: -760, yaw: .02, s: 52 } : { x: 128 + Math.max(0, a - 1.6) * 190, y: 84 - Math.max(0, a - 1.8) * 34, z: -760, yaw: .1, s: 66 };
 const SPAWN = [259.5, 25, 434.5, -2.08]; // on the promenade, tidal pool to the left, cliff ahead
 const GO = { Miradouro: [236, 93, 622, 3.1], 'Piscina natural': [222, 25, 410, -.6], Praia: [230, 19, 496, -2.4], Esplanada: [284, 38, 404, -1.6], Azenha: [259, 46, 373, .2], 'Rua da Falésia': [262, 79, 326, -1.57], Ponta: [160, 104, 303, -1.8], Capela: [386, 116, 177, 3.1], Escola: [466, 86, 357, 0], 'Vinhas de Colares': [440, 117, 120, .4], 'Trilho da Arriba': [154, 106, 190, 3.1] };
 
