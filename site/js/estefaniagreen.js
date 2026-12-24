@@ -20,9 +20,10 @@ export function* plantEstefania(c) {
   for (const [k, [x, z]] of c.squares.entries()) plane(x, z, 10 + (k * 7 & 3), 7 + (k & 1));
   yield [.73, 'Planting the plane trees'];
   for (const [x, z, y] of c.olives) { g.crown([x * 4 + 2, y * 4 - 1, z * 4 + 2], 13, 13, x * z, { lean: 5, fork: .7, limbs: 3, trunk: 1.5, pad: 1.1, fill: 1.5, rise: .8, under: .3, flat: .8, spot: 0, tones: TONES.olive, bark: M.PLANE3 }); done(M.BUSH3, M.PLANE3); }
+  for (const [x, z, y] of c.fruit || []) { g.crown([x * 4 + 2, y * 4 - 1, z * 4 + 2], 12, 11, x * z, { lean: 4, fork: .7, limbs: 3, trunk: 1.4, pad: 1.1, fill: 1.5, rise: .85, under: .35, flat: .85, spot: .06, spotM: k3(x, z) ? M.SALMON : M.FYELLOW, tones: TONES.fresh, bark: M.TRUNK }); done(M.BUSH2, M.TRUNK); } // oranges and lemons in the yards
   // --- the tall Norfolk pine of the small garden, others on the skyline, a palm ---
   const norfolk = (x, z, h) => { const B = foot(x, z); g.norfolk(B, h * 4, x * 31 + z); done(M.NORFOLK, M.TRUNK, [x, B[1] >> 2, z]); stem(x, (B[1] >> 2) + 1, z, 14, M.TRUNK); };
-  norfolk(333, 25, 38); norfolk(212, 590, 42); norfolk(470, 150, 34); { const x = 300, z = 478; g.palm(foot(x, z), 44, 77); done(M.PALM, M.PALMTRUNK); }
+  norfolk(333, 25, 38); norfolk(212, 590, 42); norfolk(470, 150, 34); { const x = 316, z = 460; g.palm(foot(x, z), 44, 77); done(M.PALM, M.PALMTRUNK); }
   yield [.75, 'Planting the wood of the valley'];
 
   // --- the wood in the valley and the gardens behind the houses: near the streets and below the garden in small voxels, elsewhere in whole ones ---

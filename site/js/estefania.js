@@ -89,6 +89,8 @@ function surfaces({ I, gm, lock }) {
   for (const [a, b] of [[28, 50], [60, 108]]) { put(397, a, 402, b, 'COBBLE'); line(396, a, b, 'CURB'); }
   // street without cars: grey strips along the houses
   put(380, 250, 383, 420, 'PAVE'); put(401, 250, 404, 420, 'PAVE');
+  // the street behind the row
+  put(265, 474, 350, 484, 'ASPHALT'); put(265, 484, 273, 502, 'ASPHALT'); line(264, 474, 502, 'CURB'); put(264, 473, 350, 474, 'CURB'); put(273, 484, 350, 485, 'CURB'); line(273, 485, 502, 'CURB');
   // the road to the station
   put(380, 447, 385, 486, 'COBBLE'); line(385, 447, 486, 'CURB'); put(376, 486, 382, 504, 'COBBLE'); line(382, 486, 504, 'CURB'); put(376, 512, 382, 640, 'COBBLE'); line(382, 512, 640, 'CURB'); put(399, 447, 402, 640, 'COBBLE'); line(398, 447, 640, 'CURB');
 }
