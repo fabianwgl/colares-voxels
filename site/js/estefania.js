@@ -10,7 +10,7 @@ import { furnish } from './pieces.js';
 import { buildEstefania } from './estefaniatown.js';
 import { plantEstefania } from './estefaniagreen.js';
 
-const { floor, round, hypot, abs, max, min, PI } = Math;
+const { floor, round, hypot, abs, max, min, sin, PI } = Math;
 // Names shown when you walk in. They never say what the name means.
 export const PLACES = [
   { n: 'Vila Alda', t: 'Where the rails of the tram end', x: 338, z: 92, r: 26 },
@@ -68,7 +68,7 @@ export function* generateEstefania(open = []) {
   // --- 3. everything that was built or grows ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [];
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct: new Float32Array(N), cu: new Float32Array(N), road, rail, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
-  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => { furnish(c); guard(c); });
+  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...[[292.5, 958], [307, 961.5]].map(([x, z]) => ({ t: 'model', n: 'coneFar', x, y: 102, z, r: -.26, out: 1 })), ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => { furnish(c); guard(c); });
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
@@ -111,11 +111,17 @@ function oldGround(x, z) {
   const a = clamp(x / S, 0, N - 1.001), b = clamp(z / S, 0, K - 1.001), i = a | 0, k = b | 0, q = k * N + i; return mix(mix(ground[q], ground[q + 1], a - i), mix(ground[q + N], ground[q + N + 1], a - i), b - k);
 }
 const inside = (x, z) => sstep(0, 60, min(x - OLD[0], OLD[0] + old.W - x, z - OLD[1] + 40, OLD[1] + old.D - z)); // how far one is in the old town, 0 to 1
+// The wooded ridge that closes the view from the garden behind the old town, from the hill of the castle down to the plain in the west: how steeply one looks up at it from the wall, for each direction in degrees, 0 is south and below zero west. Drawn after the photos of the garden.
+const RIDGE = [[-72, 0], [-60, .035], [-48, .075], [-38, .115], [-30, .1], [-22, .125], [-10, .155], [3, .172], [12, .186], [24, .205], [40, .24], [52, .2], [62, 0]], LOOK = [288, 71.5, 545];
+function ridge(x, z) {
+  const a = x - LOOK[0], b = z - LOOK[2], r = hypot(a, b); if (b < 60 || r < 620 || r > 1700) return 0; const t = Math.atan2(a, b) * 180 / PI, i = RIDGE.findIndex(q => q[0] > t); if (i < 1) return 0;
+  const [u, s] = RIDGE[i - 1], [v, e] = RIDGE[i], up = mix(s, e, sstep(u, v, t)), crest = 930 + 60 * sin(t * .13); return up ? LOOK[1] + (up + (n2(t * .21 + 9, 2.7) - .5) * .022 + (n2(x * .017, z * .017) - .5) * .012) * crest * sstep(640, crest, r) * sstep(1700, crest, r) - 40 * (1 - sstep(640, 760, r)) : 0;
+}
 export function hills(x, z) {
   const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), k = sstep(380, 720, z), north = 46 + roll * (.3 + .9 * sstep(200, 1400, hypot(x - 256, z - 320))) + 24 * sstep(300, 700, x) - 14 * g(-160, 200, 220, 260), t = inside(x, z);
-  const far = t < 1 ? max(20, north * (1 - k) + k * oldHills(x - OLD[0], z - OLD[1])) : 0; return t ? mix(far, oldGround(x - OLD[0], z - OLD[1]) - 1, t) : far;
+  const far = t < 1 ? max(20, ridge(x, z), north * (1 - k) + k * oldHills(x - OLD[0], z - OLD[1])) : 0; return t ? mix(far, oldGround(x - OLD[0], z - OLD[1]) - 1, t) : far;
 }
-export const woods = (x, z) => .26 + .2 * n2(x * .006, z * .006) + .22 * sstep(520, 640, z) * (1 - inside(x, z) * .7);
+export const woods = (x, z) => .26 + .2 * n2(x * .006, z * .006) + .22 * sstep(520, 640, z) * (1 - inside(x, z) * .7) + .4 * sstep(560, 700, hypot(x - LOOK[0], z - LOOK[2])) * sstep(700, 900, z) * (1 - inside(x, z)); // the ridge is all wood
 const FROM = 765; // nearer than this the small models would look coarse from the garden, and the camera would hang between their roofs
 hills.homes = (x, z) => z > FROM && inside(x, z) > .3 ? -2 : sstep(520, 250, hypot(x - 420, z - 760)) * .2; // more houses near the town, none by chance inside it (land.js): there stand those of its plan
 // The houses of the old town, as many as its plan has, drawn with the small models of the country.

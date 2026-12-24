@@ -93,8 +93,10 @@ function lastStop(c, T) {
       if (k === 1) words('COLARES', (a, b) => { const u = 3 + b, v = 15 + a, d = round(1.2 * sin(v * .11 + u * .2 + k)); f.box(X + 1 + d, A + 42 + v, Z - 16 + u, X + 3 + d, A + 43 + v, Z - 15 + u, E.GRAN3); }); }
   });
   for (const [a, b] of [[88, 101], [110, 116]]) for (let z = a; z < b; z++) for (let v = 0; v < 3; v++) set(319, y + v, z, M.ZINC);
-  // the wall below the terrace is plastered white, with a plinth
-  for (let z = 87; z < 118; z++) for (let x = 306; x < 325; x++) if (gh[I(x, z)] === y) for (const [a, b] of [[1, 0], [0, 1], [0, -1]]) for (let v = y - 7; v < y - 1; v++) { const m = c.get(x, v, z); if ((m === M.STONE || m === M.STONE2) && !c.get(x + a, v, z + b)) set(x, v, z, v < gh[I(x + a, z + b)] + 1 ? E.STUCCOD : M.WHITE); }
+  // the wall below the terrace and the sides of its steps are plastered in the same white, with a low grey foot, and a grey plate lies on every step
+  for (let z = 84; z < 118; z++) for (let x = 306; x < 325; x++) { const i = I(x, z), g = gh[i], steps = c.lock[i] === 3 || x > 319 && g === y; if (g !== y && !steps) continue;
+    for (const [a, b] of [[1, 0], [0, 1], [0, -1]]) { const n = gh[I(x + a, z + b)]; if (n >= g) continue; for (let v = n; v < g - (steps ? 0 : 1); v++) set(x, v, z, M.WHITE); T.late(() => { if (a || c.lock[I(x + a, z + b)] !== 3) f.box(x * 4, n * 4, z * 4, x * 4 + 4, n * 4 + 2, z * 4 + 4, E.GRAN2); if (steps) f.box(x * 4 + (a > 0 ? 4 : 0), g * 4 - 1, z * 4 + (b > 0 ? 4 : b), x * 4 + (a > 0 ? 5 : 4), g * 4, z * 4 + (b > 0 ? 5 : b < 0 ? 0 : 4), E.GRAN2); }); }
+    if (steps) T.late(() => f.box(x * 4, g * 4 - 1, z * 4, x * 4 + 4, g * 4, z * 4 + 4, E.GRAN1)); }
   // a long trough with green plants behind the wires, and one more beside the arches
   for (let z = 89; z < 100; z++) set(318, y, z, M.WHITE); T.late(() => { f.box(318 * 4, y * 4 + 3, 89 * 4, 319 * 4, y * 4 + 4, 100 * 4, M.EARTH); f.box(318 * 4 - 1, y * 4 + 3, 89 * 4, 318 * 4, y * 4 + 4, 100 * 4, M.CAP); });
 
@@ -112,6 +114,10 @@ function lastStop(c, T) {
   // dark red posts along the road
   for (let t = 3; t < 118; t += 5.5) { const [X, Z] = side(t, 5.6).map(floor), g = topOf(X, Z), post = () => T.turned(X + .5, Z + .5, g, g + 3.5, (_, v) => v > 11 ? .36 : .28, M.DRED); if (c.lock[I(X, Z)] === 7) continue; for (let v = 0; v < 8; v++) set(X, g + v, Z, M.DRED); T.late(() => { f.wipe(X, g, Z, X + 1, g + 8, Z + 1); post(); }); } // too thin to stand on: from there one could jump over the wall
   // grey masts with one arm carry the wire over the middle of the track
+  { // the first of them, beside the beam, carries the only lamp of this square, on a short arm over the road. It is strong, because the evening here ends before the lamps are needed elsewhere
+    const [X, Z] = side(1, 6.6).map(floor), [mx, mz] = side(1, 0), g = topOf(X, Z), q = hypot(X - mx, Z - mz), a = (X + .5 - mx) / q, b = (Z + .5 - mz) / q, V = (g + 14) * 4; c.lamps.push([X + a * 3.6, g + 12.6, Z + b * 3.6, 14]);
+    T.late(() => { for (let k = 0; k < 20; k++) { const x = floor((X + .5) * 4 + a * k), z = floor((Z + .5) * 4 + b * k), up = round(3 * sin(min(1, k / 10) * PI / 2)); if (k < 11) f.box(x, V + up, z, x + 1, V + up + 1, z + 1, M.MASTG); else { f.box(x - 1, V + 3, z - 1, x + 2, V + 4, z + 2, M.MASTG); f.box(x - 1, V + 2, z - 1, x + 2, V + 3, z + 2, k > 11 && k < 19 ? M.LAMP : M.MASTG); } } });
+  }
   const tops = []; for (const t of [1, 40, 80, 120, 160, 200, 240, 280]) { const [X, Z] = side(t, 6.6), g = topOf(floor(X), floor(Z)), [mx, mz] = side(t, 0), q = c.gf[I(floor(mx), floor(mz))] + 18.4; if (mx < 8) break; for (let v = 0; v < 16; v++) set(floor(X), g + v, floor(Z), M.MASTG); T.late(() => { f.wipe(floor(X), g, floor(Z), floor(X) + 1, g + 16, floor(Z) + 1); T.turned(floor(X) + .5, floor(Z) + .5, g, q + 2.4, (_, v) => v < 3 ? .5 : .34, M.MASTG); const n = 40; for (let k = 0; k <= n; k++) { const x = X + (mx - X) * k / n * 1.15, z = Z + (mz - Z) * k / n * 1.15; f.box(floor(x * 4), round(q * 4) + 3, floor(z * 4), floor(x * 4) + 1, round(q * 4) + 4, floor(z * 4) + 1, M.MASTG); if (k < n * .5) f.box(floor(x * 4), round(q * 4 + 8 - k * .25), floor(z * 4), floor(x * 4) + 1, round(q * 4 + 9 - k * .25), floor(z * 4) + 1, M.IRON); } }); tops.push([mx, q, mz]); }
   for (let k = 0; k + 1 < tops.length; k++) { let a = tops[k]; for (let e = 1; e <= 4; e++) { const t = [1, 40, 80, 120, 160, 200, 240, 280], [x, z] = side(t[k] + (t[k + 1] - t[k]) * e / 4, 0), b = [x, tops[k][1] + (tops[k + 1][1] - tops[k][1]) * e / 4 - (e < 4 ? .25 : 0), z]; c.props.push({ t: 'wire', a, b, sag: .004 }); a = b; } }
   // a low bed with thick green leaves beside the rails, a bench, and barrels with plants next to the beam
@@ -228,12 +234,13 @@ function theatre(c, T) {
   });
 }
 
-// What stands far away: the castle and the train of Sintra, and the palace of the old town, white walls, old roofs, two tall white cones. One model voxel is one world voxel.
+// What stands far away: the castle and the train of Sintra, and the palace of the old town, white walls and old roofs. One model voxel is one world voxel.
 export function estefaniaModels(add) {
   townModels(add);
   add('palaceFar', [76, 66, 48], [38, 14, 24], 1, (set, get, box) => {
-    const hip = (x0, z0, x1, z1, y) => { for (let z = z0 - 1; z <= z1; z++) for (let x = x0 - 1; x <= x1; x++) { const k = min(x - x0 + 1, x1 - x, z - z0 + 1, z1 - z), t = y + floor(k * .45); for (let v = max(y, t - 1); v <= t; v++) set(x, v, z, h2(x + v, z) > .7 ? M.TILE3 : (x + z) & 1 ? M.TILE1 : M.TILE2); } }, wing = (x0, z0, x1, z1, h) => { box(x0, 0, z0, x1, 14 + h, z1, M.WHITE); for (let y = 18; y < 12 + h; y += 7) for (let x = x0 + 2; x < x1 - 2; x += 5) for (const z of [z0, z1 - 1]) box(x, y, z, x + 2, y + 4, z + 1, M.GLASS); for (let y = 18; y < 12 + h; y += 7) for (let z = z0 + 2; z < z1 - 2; z += 5) for (const x of [x0, x1 - 1]) box(x, y, z, x + 1, y + 4, z + 2, M.GLASS); hip(x0, z0, x1, z1, 14 + h); };
+    const hip = (x0, z0, x1, z1, y) => { for (let z = z0 - 1; z <= z1; z++) for (let x = x0 - 1; x <= x1; x++) { const k = min(x - x0 + 1, x1 - x, z - z0 + 1, z1 - z), t = y + floor(k * .45); for (let v = max(y, t - 1); v <= t; v++) set(x, v, z, h2(x + v, z) > .7 ? M.TILE3 : (x + z) & 1 ? M.TILE1 : M.TILE2); } }, wing = (x0, z0, x1, z1, h) => { box(x0, 0, z0, x1, 14 + h, z1, E.FARWALL); for (let y = 18; y < 12 + h; y += 7) for (let x = x0 + 2; x < x1 - 2; x += 5) for (const z of [z0, z1 - 1]) box(x, y, z, x + 2, y + 4, z + 1, M.GLASS); for (let y = 18; y < 12 + h; y += 7) for (let z = z0 + 2; z < z1 - 2; z += 5) for (const x of [x0, x1 - 1]) box(x, y, z, x + 1, y + 4, z + 2, M.GLASS); hip(x0, z0, x1, z1, 14 + h); };
     wing(6, 10, 42, 30, 14); wing(40, 14, 70, 40, 18); wing(14, 28, 44, 44, 9); wing(2, 14, 14, 40, 8);
-    for (const [cx, cz] of [[22, 20], [35, 27]]) for (let y = 14; y < 64; y++) { const t = (y - 14) / 50, r = y > 60 ? 1.1 : y > 57 ? 1.6 : 6.4 - t * 4.4; for (let z = floor(cz - r); z <= cz + r; z++) for (let x = floor(cx - r); x <= cx + r; x++) if (hypot(x + .5 - cx, z + .5 - cz) < r) set(x, y, z, E.CONEW); }
   });
+  // one of the two chimneys of its kitchen, a pointed white cone. Its sides are flat and cut only at the corners: a round one in cubes is full of dark grooves, and from far away it turned grey
+  add('coneFar', [28, 64, 28], [14, 0, 14], .5, set => { for (let y = 0; y < 64; y++) { const r = 14 - y * .1975; for (let z = 0; z < 28; z++) for (let x = 0; x < 28; x++) { const a = abs(x - 13.5), b = abs(z - 13.5); if (max(a, b) < r && a + b < r * 1.75) set(x, y, z, E.FARWHITE); } } });
 }
