@@ -6,13 +6,13 @@ import { Fine } from './fine.js';
 import { forest } from './forest.js';
 
 const { floor, round, hypot, max, min } = Math;
-const LOW = 24, HIGH = H - 46, LEGS = 5, HALF = 2.6; // ground at the foot and at the top (the trees need the rest), bends of the path, half its width
+const LOW = 30, HIGH = H - 46, LEGS = 5, HALF = 2.6; // ground at the foot and at the top (the trees need the rest), bends of the path, half its width
 const rise = z => LOW + (HIGH - LOW) * sstep(-.05, 1.05, z / D);
 // The path: from one side of the slope to the other and back, a little higher each time. [x, z, y]
 export const WAY = curve(Array.from({ length: LEGS + 1 }, (_, k) => { const z = 34 + (D - 68) * k / LEGS; return [W * (k % 2 ? .8 : .2), z, rise(z)]; }), .5);
 export const FOOT = [WAY[8][0], round(WAY[8][2]) + 1, WAY[8][1], 1.2], TOP = (([x, z, y]) => [x, round(y) + 1, z, 3.1])(WAY[WAY.length - 9]);
 export const VIEW = { eye: [W * .5, LOW + (HIGH - LOW) * .75, -90], yaw: Math.PI, pitch: -.12 };
-export const hills = (x, z) => max(16, rise(clamp(z, 0, D)) + (z < 0 ? z * .1 : z > D ? (z - D) * .16 * sstep(1500, 300, z - D) : 0) + (fbm(x * .004 + 3, z * .004, 4) - .5) * 60 * sstep(0, 300, max(-x, x - W, -z, z - D)));
+export const hills = (x, z) => max(27, rise(clamp(z, 0, D)) + (z < 0 ? z * .1 : z > D ? (z - D) * .16 * sstep(1500, 300, z - D) : 0) + (fbm(x * .004 + 3, z * .004, 4) - .5) * 60 * sstep(0, 300, max(-x, x - W, -z, z - D)));
 export const woods = () => .5;
 
 export function* generateHill({ share = 1 } = {}) {
