@@ -147,16 +147,18 @@ async function start({ world, models, gpu, light, sea, save, view, there }) {
     await show(d, { ...(old || {}), u: 0, told: false, on: 1 }, KINDS.sintra, ARRIVAL);
   };
   // The new world comes on the screen: the graphics chip gets it, the walker, the camera and the people move in, and a first light falls on it.
+  // What only the graphics chip needs leaves the memory of a phone once the chip has it: about 100 MB for the old town.
+  const slim = d => { d.mesh.quads = d.mesh.water = d.modelQuads = d.stat.data = null; Object.assign(d.light, { occ: null, col: null, cells: null }); d.fine = null; };
   const log = []; // how long each part took, for the tests
   async function show(d, s, K, at) {
-    let t = performance.now(); const lap = () => { const n = performance.now(), v = Math.round(n - t); t = n; return v; }, l = {}; gpu.load(d); await gpu.dev.queue.onSubmittedWorkDone(); l.load = lap(); world = d.world; light = d.light; models = d; sea = null; land = NOLAND; pl.w = cam.w = world; cam.roofs = cam.berth = undefined; batch = new Batch(d.cat); actors = g.actors = new K.Folk(world, null, { mobile }); pl.p = at.slice(0, 3); settle(s, K); move(...at); l.people = lap(); await dawn(k => stage(.94 + .06 * k)); l.light = lap(); l.passes = gpu.gi.iter; log.push(l);
+    let t = performance.now(); const lap = () => { const n = performance.now(), v = Math.round(n - t); t = n; return v; }, l = {}; gpu.load(d); await gpu.dev.queue.onSubmittedWorkDone(); if (mobile) slim(d); l.load = lap(); world = d.world; light = d.light; models = d; sea = null; land = NOLAND; pl.w = cam.w = world; cam.roofs = cam.berth = undefined; batch = new Batch(d.cat); actors = g.actors = new K.Folk(world, null, { mobile }); pl.p = at.slice(0, 3); settle(s, K); move(...at); l.people = lap(); await dawn(k => stage(.94 + .06 * k)); l.light = lap(); l.passes = gpu.gi.iter; log.push(l);
     S.wait = busy = false; S.over = false; mode('play'); cam.close(4); story.count(); keep(); step(1 / 60); document.body.classList.remove('loading');
   }
   // Trial: from the old town to the hill and back. `ahead` builds the next place while one still walks, `hold` keeps the one that is left, so the way back needs no builder.
   const held = {}, soon = {}, ahead = n => soon[n] ??= makeTown(mobile, (k, t) => { if (busy) stage(k * .92, t); }, n); let here = 'hill';
   async function visit(n, { hold = false } = {}) {
     if (busy || !town) return; busy = true; const t0 = performance.now(), s = town.state(), was = here; keep(); veil.style.opacity = 1; await new Promise(r => setTimeout(r, calm ? 0 : 320)); mode('wait'); stage(0, ''); document.body.classList.add('loading'); veil.style.opacity = 0; S.wait = true;
-    if (hold) held[was] = models; else if (mobile) { gpu.clear(); world.vox = world.gh = world.gf = null; } let d; try { d = held[n] || await ahead(n); } catch (e) { stop(`Something went wrong while building this place: ${e.message}. Reload the page to try again.`); return; } delete held[n]; delete soon[n]; const built = Math.round(performance.now() - t0); stage(.94, ''); await paint(); here = n;
+    if (hold && !mobile) held[was] = models; else if (mobile) { gpu.clear(); world.vox = world.gh = world.gf = null; } let d; try { d = held[n] || await ahead(n); } catch (e) { stop(`Something went wrong while building this place: ${e.message}. Reload the page to try again.`); return; } delete held[n]; delete soon[n]; const built = Math.round(performance.now() - t0); stage(.94, ''); await paint(); here = n;
     await show(d, s, KINDS[n], n === 'sintra' ? [EDGE[0], EDGE[1], EDGE[2], -2] : KINDS[n].at); Object.assign(log[log.length - 1], { to: n, built, all: Math.round(performance.now() - t0) }); return log[log.length - 1];
   }
   // Save `s` and load the page anew, without the switch that would lead to Sintra again.

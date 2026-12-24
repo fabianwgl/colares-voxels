@@ -1,7 +1,8 @@
 // Graphics time per frame on the trial hill next to the old town, in the same session, in milliseconds, budget 16.7. Run it alone on the machine. By day and in the evening, from the usual camera, from far, and from eye level under the trees, which is the hardest view.
 // With --site it also measures a copy with a larger box, see tools/bigbox.mjs. TOWN=0 leaves the old town out. TRACE sets the share of rays (the game itself goes down to 0.6 on a computer and 0.5 on a phone).
 import { inject as time } from './speed.mjs';
-export const inject = time, query = '?dev&hill', minutes = 9, view = { size: '2560x1440' };
+// PHONE=1 with --touch --size 844x390 --dpr 3 takes the settings the game has on a phone. The chip is still the one of this computer.
+export const inject = `() => { if (/[?&]phone/.test(location.search)) { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); } (${time})(); }`, query = '?dev&hill' + (process.env.PHONE ? '&phone' : ''), minutes = 9, view = { size: '2560x1440' };
 const town = { square: [158, 92, 410, 3, 92], lane: [226, 97, 446, 1.6, 92], volta: [292, 87, 286, 2.5, 92], far: [226, 97, 446, 1.6, 240], eyes: [226, 97, 446, 3.4, 0] };
 export default async ({ js, say }) => {
   await js("window.requestAnimationFrame = () => 0; const raw = colares.gpu.render; colares.gpu.render = s => raw({ ...s, trace: " + (process.env.TRACE || .85) + " }); document.getElementById('go').click(); colares.g.cam.fly = null; colares.S.mode = 'play'"); const sum = {};
