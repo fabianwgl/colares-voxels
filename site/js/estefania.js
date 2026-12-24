@@ -3,6 +3,7 @@
 import { M, SOLID } from './materials.js';
 import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
 import { W, H, D, HILL, PADS, ROADS, WAYS, ENDS, STATION, rise } from './estefaniaplan.js';
+import { hills as oldHills } from './sintra.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
 import { buildEstefania } from './estefaniatown.js';
@@ -49,6 +50,7 @@ export function* generateEstefania(open = []) {
   // how far every place is from the next street, square or house
   const far = new Float32Array(N); for (let i = 0; i < N; i++) far[i] = lock[i] ? 0 : 99; const near = () => { for (let i = 0; i < N; i++) if (lock[i]) far[i] = 0; for (let i = 0; i < N; i++) { const x = i % W; if (x) far[i] = min(far[i], far[i - 1] + 1); if (i >= W) far[i] = min(far[i], far[i - W] + 1, x ? far[i - W - 1] + 1.4 : 99, x < W - 1 ? far[i - W + 1] + 1.4 : 99); } for (let i = N - 1; i >= 0; i--) { const x = i % W; if (x < W - 1) far[i] = min(far[i], far[i + 1] + 1); if (i < N - W) far[i] = min(far[i], far[i + W] + 1, x < W - 1 ? far[i + W + 1] + 1.4 : 99, x ? far[i + W - 1] + 1.4 : 99); } }; near();
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const i = I(x, z); if (!lock[i]) gh[i] += (fbm(x * .05, z * .05, 3) - .5) * 6 * sstep(2, 16, far[i]); }
+  for (let z = 512; z < 582; z++) for (let x = 230; x < 375; x++) { const i = I(x, z), d = hypot(max(0, 258 - x), max(0, z - 554)); if (!lock[i] && d < 28) gh[i] = min(gh[i], 44 + max(0, d - 8) * .7 + (n2(x * .1, z * .1) - .5) * 4); } // the garden stands on a high wall, as in reality
 
   // --- 2. earth and granite below ---
   const LAY = []; for (let y = 0; y < H + 40;) { const m = pick([M.BOULDER1, M.BOULDER2, M.BOULDER1, M.BOULDER3]); for (let k = ri(4, 11); k > 0; k--) LAY[y++] = m; }
@@ -65,7 +67,7 @@ export function* generateEstefania(open = []) {
   // --- 3. everything that was built or grows ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [];
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct: new Float32Array(N), cu: new Float32Array(N), road, rail, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
-  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => furnish(c));
+  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: round(hills(309, 958)) - 2, z: 958, r: .25, out: 1 }); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => furnish(c));
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
@@ -93,8 +95,13 @@ function surfaces({ I, gm, lock }) {
 export function tramLine(step = .25) { return curve(ROADS.find(r => r.tram).p, step); }
 
 // The land around the grid. In the south-west lies the old town with the wooded ridge of the castle behind it, in the north-west the plain and the sea.
+// The south is the country of sintra.js, moved by the place of its box, so that the castle and the palace stand where they stand there. Inside that box lies the old town on its hill, and before it the deep green valley.
+const OLD = [258, 635];
 export function hills(x, z) {
-  const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2));
-  return max(20, 46 + roll * (.3 + .9 * sstep(200, 1400, hypot(x - 256, z - 320))) + 20 * sstep(100, 600, x));
+  const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), k = sstep(380, 720, z), north = 46 + roll * (.3 + .9 * sstep(200, 1400, hypot(x - 256, z - 320))) + 24 * sstep(300, 700, x) - 14 * g(-160, 200, 220, 260);
+  return max(20, north * (1 - k) + k * (oldHills(x - OLD[0], z - OLD[1]) + 46 * g(400, 1030, 160, 170) - 36 * g(300, 730, 190, 80)));
 }
-export const woods = (x, z) => .3 + .3 * n2(x * .006, z * .006);
+export const woods = (x, z) => .26 + .2 * n2(x * .006, z * .006) + .22 * sstep(520, 640, z) * (1 - TOWN(x, z) * 1.6);
+// Where the houses of the old town stand close together, 0 to 1 (land.js).
+const TOWN = (x, z) => sstep(1, .35, hypot((x - 420) / 210, (z - 1010) / 200));
+hills.homes = TOWN;

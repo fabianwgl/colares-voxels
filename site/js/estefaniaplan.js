@@ -91,6 +91,8 @@ export const HOUSES = [
   h('stone front', 346, 375, 380, 392, 72, 3, 'STSTONE', 'e'), h('white palace front', 330, 392, 380, 419, 72, 1, 'WHITE', 'e'), h('low white shops', 346, 419, 380, 463, 74, 1, 'WHITE', 'e'), h('white house with blue doors', 352, 466, 380, 485, 70, 2, 'WHITE', 'e'),
   // beside the garden, and the goods shed of the station
   h('row 1', 276, 488, 297, 504, 66, 3, 'WHITE', 's'), h('row 2', 297, 488, 318, 504, 66, 3, 'CREAM', 's'), h('row 3', 318, 488, 339, 504, 66, 3, 'AZW', 's'), h('row 4', 339, 488, 360, 504, 66, 3, 'ROSE', 's'), h('goods shed', 404, 624, 424, 639, 67, 1, 'WHITE', 'w'),
+  // villas on the slopes of the valley, seen from the garden
+  h('villa 1', 296, 606, 314, 624, 33, 2, 'WHITE', 'n'), h('villa 2', 206, 604, 226, 622, 36, 2, 'CREAM', 'e'), h('villa 3', 150, 572, 170, 592, 48, 3, 'ROSE', 'e'), h('villa 4', 96, 596, 114, 612, 54, 2, 'WHITE', 'e'), h('villa 5', 60, 540, 80, 558, 70, 2, 'OCHRE', 'e'), h('villa 6', 196, 420, 216, 438, 79, 2, 'CREAM', 's'), h('villa 7', 120, 470, 140, 488, 78, 2, 'WHITE', 's'),
   // white flats beside the rails, and houses that are only seen from afar
   h('flats 1', 236, 51, 256, 78, 56, 3, 'WHITE', 'n'), h('flats 2', 256, 58, 276, 84, 57, 3, 'WHITE', 'n'), h('flats 3', 276, 66, 296, 88, 58, 3, 'WHITE', 'n'), h('house by the rails 1', 196, 66, 215, 84, 53, 2, 'CREAM', 'n'), h('house by the rails 2', 168, 80, 186, 98, 50, 2, 'WHITE', 'n'),
   h('flats with green balconies', 128, 126, 180, 148, 53, 3, 'WHITE', 'n'), h('bend 1', 486, 88, 508, 108, 65, 2, 'CREAM', 'w'), h('bend 2', 480, 62, 502, 82, 61, 2, 'WHITE', 'w'), h('bend 3', 484, 252, 506, 272, 67, 2, 'WHITE', 'w'), h('bend 4', 482, 204, 506, 226, 68, 3, 'CREAM', 's'), h('bend 5', 484, 446, 506, 468, 77, 2, 'OCHRE', 'w'),
