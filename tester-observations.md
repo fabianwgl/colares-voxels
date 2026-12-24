@@ -610,3 +610,88 @@ Pictures are in `tools/out/acceptance`.
 - Greetings fit the time of day (Sr. Alberto at all four times). The tile card stays clear of the goal line at 390 x 844. Buttons work while the left thumb rests on the screen (6 of 6).
 - Gamepad mixed with keyboard and mouse, pulling the gamepad out, and a reload in the middle of the mission and with the ticket bought.
 - Loading: 5.49 s against 5.37 s on `main`, average of 12 loads each.
+
+## Third round, commit 8519e36 (B1 to B5)
+
+Pictures are in `tools/out/acceptance3`.
+
+- **Date:** 2026-12-24
+- **Commit tested:** 8519e36
+- **How:** hidden, muted Chrome on one Mac, real key, mouse and touch events and a simulated gamepad, plus calculations with the game's own code. Phones were emulated. Other programs used the graphics chip, so speed was not judged.
+- **Coordinates:** x, y, z in voxels. On the line, s is the distance along the track.
+- **Causes:** "checked" means I read the code and it explains what I saw. "Guess" means I did not confirm it.
+- **Not reported again:** trembling (item 30), detail popping in (item 31).
+
+### Medium
+
+#### B1. On board, the head of the person I talk to dissolves into dots
+
+- **Type:** visual. **Owner:** game-developer.
+- **Steps:** walk up to a seated passenger from behind, as everybody does who gets on at the back, and talk.
+- **What happened:** the head is a cloud of dots, and the bench and floor are seen through it. With Dona Conceição only the body is left. The picture looks steeply down.
+- **Expected:** a clear face during a talk.
+- **How often:** 10 of 18 talks on board, in three rides: 2 of the first 5 at 1280x720 (Sr. Nunes, Dona Conceição), 4 of 6 at 390x844 (Dona Conceição, Sr. Nunes, Sr. Armando, Dona Graça), 4 of 7 at 740x360 at night (Marta, Sr. Nunes, Dona Graça, Tiago). Also face to face, not only from behind (Dona Graça). Calculated over all standing places from which a talk can start: the head is visibly dotted in 32 %, mostly gone in 6 %. The nearest places, right beside the bench, are the worst.
+- **Pictures:** `B1-nunes.png`, `B1-conceicao.png`, `B1-armando-390.png`, `B1-graca-390.png`, `B1-marta-740-night.png`, `B1-graca-740-night.png`, `B1-tiago-740-night.png`
+- **Cause:** `site/js/shaders.js:260`, checked: everything on board fades between 2.9 and 1.5 voxels from the eye, also the partner of a talk. A talk starts from 3.4 voxels on.
+- **Seen myself:** yes.
+
+#### B3. Seated, the window sill hides the face of the person outside
+
+- **Type:** visual. **Owner:** game-developer.
+- **Steps:** sit down, then talk to somebody beside the track.
+- **What happened:** often only hair and eyes show above the sill. Standing, the whole face is clear.
+- **Expected:** the face is seen from the seat too.
+- **How often:** seen in 5 seated talks outside: Dona Irene (1280x720), Xavier (390x844), Carolina, Dona Alice (less) and Tomé (740x360, night). Tomé is a child: only his hat shows. By calculation the seated line of sight passes the sill with only 0.1 to 0.2 voxel to spare.
+- **Pictures:** `B3-irene-1280.png`, `B3-xavier-390.png`, `B3-carolina-740-night.png`, `B3-tome-740-night.png`
+- **Cause:** checked by calculation: seated eye height in `site/js/cabin.js` (5.1 minus 0.85) against the sill.
+- **Seen myself:** yes.
+
+### Low
+
+#### B2. A passenger I talk to on arrival never gets off
+
+- **Type:** bug. **Owner:** game-developer.
+- **Steps:** talk to Dona Conceição ("Vou para o Banzão") while the tram stops at Banzão.
+- **What happened:** she stays on her bench as far as Monte Santos and still says "Levo peixe fresco para casa." and "Vou para o Banzão".
+- **Expected:** she gets off after the talk, or at the next chance.
+- **How often:** 2 of 2 passengers I talked to at their own stop. The second was Marta, who gets off at Praia das Maçãs (`off: 1`, `site/js/words.js:34`): she rode on to Sintra, the last stop, and repeated "Vou à praia. Saio já na próxima!", which contradicts the word "próxima" the player has just learned.
+- **Cause:** `update()` in `site/js/riders.js`, checked: whoever is in a talk (`keep`) is skipped at the one moment when passengers get up, and nobody asks again.
+- **Seen myself:** yes.
+
+#### B4. On upright phones the answers cover the conductor's face at the ticket check
+
+- **Type:** visual. **Owner:** game-developer.
+- **Steps:** board, wait for Sr. Vítor.
+- **What happened:** seven answers make a panel about 400 pixels high. At 320 wide he is hidden completely, at 360 nearly, at 390 only his cap shows, at 430 cap and forehead. After the ticket the panel is smaller and the face is seen.
+- **Expected:** the face of the first person met on board is seen, as in the village talks.
+- **How often:** 4 of 4 upright sizes.
+- **Picture:** `B4-ticket-360.png` (the four thin stripes at the top left are the test server's fault, see "Not a finding")
+- **Cause:** guess: number of answers offered during the ticket check, `site/js/story.js:47`.
+- **Seen myself:** yes.
+
+#### B5. Small things
+
+- 568x320, ticket check: 33 pixels of the answers need scrolling, "I would like to go back to Azenhas do Mar" is cut, and the bubble was cut at the left edge. Seen once, in a scene I set up. `B5-ticket-568.png`
+- After a talk on board the view stays tilted down, the player has to raise it by hand.
+- From (482, 86, 354.5) the stop sign hides the player in the talk with Sr. Alberto.
+- "Carry on" at the chapel (386, 116, 177) ends with a dotted wall over the left half of the screen.
+- "How do you say “spring”?" for `fonte` can be read as the season.
+- Upper stairs (x 303 to 326, z 228 to 299): passable, but a player with real keys had to step sideways 6 to 8 times each way.
+
+### Not a finding
+
+- The four top buttons shrink to 2 pixels for the first 22 seconds on board on upright phones, but ONLY while the red restart button is shown, which happens only on a local server (`site/js/main.js:90`). With it hidden they are 56 pixels wide (320 and 390 wide). The rule is `site/style.css:166`.
+
+### Open question
+
+- A second finger on "Talk to ..." while the first rests on the stick opened no talk, 0 of 9 at 390x844, one finger alone 9 of 9. `site/js/input.js:26` handles exactly this case, and my emulated release of the second finger may never have reached the page. Please try it on a real phone.
+
+### Rides in real time, from boarding to the last page and back
+
+| Device | Time of day | Real time | Talks outside | Words | Errors |
+|---|---|---|---|---|---|
+| 1280x720, keys and mouse | afternoon | 745 s | 3 | 14 | 0 |
+| 390x844, touch | afternoon | 686 s | 11 | 22 | 0 |
+| 740x360, touch | night | 907 s | 11 | 25 | 0 |
+
+The gamepad ride in real time was not run. The machine was loaded, so the real times are longer than on a free one.

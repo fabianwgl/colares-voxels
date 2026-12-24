@@ -39,7 +39,7 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Repaired since:** A1 to A10 and A12 from the second round of the tester, O7 and O23.
 - **Left:** A11, a straight seam on the coast outside the map.
 - **Publishing:** every iteration goes live. The findings of the tester are the next work list, not a condition ("push on every iteration").
-- **Now:** the tester plays the repaired version in a third round.
+- **Third round:** the repairs hold, and three full rides ran without errors. Two medium findings are open, B1 (the head of the person you talk to on board dissolves into dots) and B3 (seated, the window sill hides people outside). The developer of the ride repairs them.
 - **Handovers:** one for each topic in `tools/out/handover`, on the user's machine only.
 - **Questions for the user:**
   - Should Sr. Alberto sell the ticket to somebody who has not learned a single word?
@@ -78,7 +78,7 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Asked:** "Time to work on the map of Sintra and the way until the train station. Make all the old town of Sintra, and some side quests on the way to the train station before the sunset, when the train stops. We know the train stops then because someone says it in the tram station of Sintra when we arrive."
 - **Meant:** a new chapter on foot after the ride. The time runs from afternoon to sunset, and the player notices it by the light. It ends at the train.
 - **Our own choice:** whoever comes too late loses nothing for good and can try again from the arrival, with the words already learned.
-- **Now:** the art director collects photos and draws the map. After that a game developer builds the ground, the landmarks and the quests.
+- **Now:** the map is drawn. The tram ends in the old town, as it did until the 1950s, and its rails lead through the town to the train station. A game developer builds the chapter, while the art director goes on with the landmarks, houses and places for quests.
 
 ### 33. A fast way to skip the tram ride
 
