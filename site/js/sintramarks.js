@@ -70,7 +70,7 @@ export function postOffice(c) {
     for (const f of 'sw') { const S = wall(f, 129, y, 484, 149, 504); for (const v of [14, 54]) for (const u of [12, 36, 60]) hole(S, u, v, 11, 20, { kind: 'flat' }); blocks(S, K.STSTONE, 2, 80); } F.box(66, 26, -3, 73, 36, 0, M.CLOTHR); }); // the letter box on the wall
 }
 export function martinho(c) {
-  const { body, wall, cover, hole, blocks, streaks, late, turned, urn, claim, column } = kit(c), y = 88, W = M.WHITE; body(128, 512, 154, 566, y, 112, W, M.STONE2); cover(128, 512, 154, 566, 112, 'gz', .42, 1, W, M.MOSS); body(136, 559, 144, 567, 112, 124, W);
+  const { body, wall, cover, hole, blocks, streaks, late, turned, urn, claim, column } = kit(c), y = 88, W = M.WHITE; body(128, 512, 154, 566, y, 112, W, M.STONE2); cover(128, 512, 154, 566, 112, 'gz', .42, 1, W, M.MOSS); body(136, 559, 144, 567, 112, 124, W, 0);
   late(() => {
     for (const f of 'snew') { const F = wall(f, 128, y, 512, 154, 566); blocks(F, K.GRAN2, 0, 88, 11, 7); F.box(-1, 0, -1, F.L + 1, 7, 0, K.GRAN3); streaks(F, K.RAIN, F.L / 3, 30, 90, 11 + f.charCodeAt(0)); if (f === 'e' || f === 'w') for (const u of [22, 66, 150, 192]) { hole(F, u, 50, 12, 18, { kind: 'flat', frame: K.GRAN2, fw: 3, deep: 4, bar: M.IRON, bars: 4 }); } }
     const E = wall('e', 128, y, 512, 154, 566); hole(E, 98, 16, 20, 20, { kind: 'point', frame: K.GRAN2, fw: 5, deep: 5, fill: M.DWOOD, bar: M.WOODD, bars: 6, sill: 0 });
@@ -111,7 +111,7 @@ export function mourisca(c) {
 // ---------- Câmara Municipal ----------
 export function townHall(c) {
   const { body, wall, cover, hole, twin, crown, blocks, turned, late, urn, column, claim } = kit(c), y = 60, m = K.HALL, G = K.STSTONE; claim(24, 130, 86, 198, y, M.PAVE);
-  body(36, 150, 84, 180, y, 86, m); cover(36, 150, 84, 180, 86, 'gz', .55, 0, m); body(40, 132, 84, 150, y, 90, m); cover(40, 132, 84, 150, 90, 'gx', .7, 0, m); body(69, 180, 84, 195, y, 98, m); body(67, 178, 86, 197, 98, 107, m); body(30, 136, 42, 190, y, 82, m); cover(30, 136, 42, 190, 82, 'gz', .5, 0, m);
+  body(36, 150, 84, 180, y, 86, m); cover(36, 150, 84, 180, 86, 'gz', .55, 0, m); body(40, 132, 84, 150, y, 90, m); cover(40, 132, 84, 150, 90, 'gx', .7, 0, m); body(69, 180, 84, 195, y, 98, m); body(67, 178, 86, 197, 98, 107, m, 0); body(30, 136, 42, 190, y, 82, m); cover(30, 136, 42, 190, 82, 'gz', .5, 0, m);
   late(() => {
     const W1 = wall('e', 36, y, 150, 84, 180); W1.box(0, 50, -1, W1.L, 53, 0, G); W1.box(0, 0, -1, W1.L, 8, 0, K.GRAN2); for (let k = 0; k < 4; k++) { twin(W1, 8 + k * 28, 14, 18, 18, { frame: G }); twin(W1, 8 + k * 28, 60, 16, 24, { kind: 'point', frame: G }); W1.box(6 + k * 28, 98, -2, 28 + k * 28, 100, 0, K.GRAN1); } crown(W1, 104, M.SHUTG, 3, 3, 5);
     const E = wall('e', 40, y, 132, 84, 150); for (let k = 0; k < 3; k++) { hole(E, 5 + k * 23, 0, 16, 26, { frame: G, fw: 3, deep: 11, fill: M.EYE, bar: 0, sill: 0 }); hole(E, 7 + k * 23, 58, 12, 24, { kind: 'point', frame: G, fw: 3 }); E.box(12 + k * 23, 50, -10, 13 + k * 23, 86, -9, M.WOODD); E.box(12 + k * 23, 76, -9, 22 + k * 23, 84, -8, [M.SHUTG, M.CLOTHB, M.CLOTHR][k]); } E.box(0, 48, -4, E.L, 52, 0, G); blocks(E, G, 4, 112);
