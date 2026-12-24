@@ -3,6 +3,9 @@
 import { generateSintra, hills, woods } from './sintra.js';
 import * as plan from './sintraplan.js';
 import { ENDS } from './sintratown.js';
+import { generateCastle, hills as castleHills, woods as castleWoods } from './castlehill.js';
+import * as castle from './castleplan.js';
+import { dye as castleDye } from './castlecolors.js';
 import * as hill from './hill.js';
 import { generateEstefania, hills as estHills, woods as estWoods } from './estefania.js';
 import * as est from './estefaniaplan.js';
@@ -14,10 +17,11 @@ export const PLACES = {
   // n, t: the name on the screen, and what stands below it. size: width, height, depth in voxels.
   // make({ open }): the builder, a generator that yields [0-1, text] and returns the world. `open` names the passages that are open: there the street runs on to the edge of the box, at all others something visible ends it.
   // hills(x, z), woods(x, z): height and trees of the land around the box. at: where one arrives without a passage, [x, y, z, direction]. card: the postcard view.
-  // open: good enough for everybody. Without it only ?dev gets there, and every passage that leads there looks closed. clock: the afternoon goes on here. Without it light, train and pastry wait. dye: gives the table of materials the colours of this place, without it those of Sintra.
+  // open: good enough for everybody. Without it only ?dev gets there, and every passage that leads there looks closed. clock: the afternoon goes on here. Without it light, train and pastry wait. dye: gives the table of materials the colours of this place, without it those of Sintra. fill: how much more light from the sky reaches the shade than in Sintra, for a place under trees.
   sintra: { n: 'Sintra', t: 'Vila Velha, Portugal', size: size(plan), make: ({ open }) => generateSintra(null, open), hills, woods, at: plan.ARRIVAL, card: plan.CARD, open: true, clock: true },
   estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, clock: true, dye: estDye, models: estefaniaModels },
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
+  castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, dye: castleDye, fill: 5 },
 };
 export const START = 'sintra'; // where the chapter begins, at the `at` of that place
 
@@ -25,7 +29,7 @@ export const START = 'sintra'; // where the chapter begins, at the `at` of that 
 const town = (name, ...at) => ({ in: 'sintra', gate: ENDS.find(e => e[5] === name).slice(1, 5), at });
 export const PASSAGES = {
   station: [town('station', 128.5, 67, 24, 0), { in: 'estefania', far: 130, ...est.STATION }], // the street in front of the railway station, to Estefânia
-  saldanha: [town('saldanha', 488, 125, 212, -2), { in: 'hill', ...hill.ENDS.foot }], // Rua Marechal Saldanha, uphill to the castle
+  saldanha: [town('saldanha', 488, 125, 212, -2), { in: 'castle', ...castle.SALDANHA }], // Rua Marechal Saldanha, uphill to the castle
   pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'hill', ...hill.ENDS.side }], // Rua Consiglieri Pedroso, to Regaleira
 };
 // The passages somebody may use: a developer all of them, everybody else those between two places that are open.
