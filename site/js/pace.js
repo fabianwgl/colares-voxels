@@ -3,7 +3,6 @@
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), N = 18;
 export class Pace {
   constructor(mobile) { this.low = mobile ? .45 : .6; this.least = mobile ? .85 : .7; this.s = mobile ? .72 : .8; this.out = 1; this.sum = this.n = 0; this.hold = 0; this.capped = false; this.wait = 8000; this.from = null; this.up = null; }
-  get bottom() { return this.s <= this.low + .001 && this.out <= this.least + .001; }
   // ms: since the last picture, busy: how long the chip takes for one, now: the clock
   tick(ms, busy, now) {
     if (ms > 160) { this.sum = this.n = 0; return; } this.sum += ms; if (++this.n < N) return; const a = this.sum / N; this.sum = this.n = 0;
@@ -19,6 +18,6 @@ export class Pace {
     if (this.up && now > this.up.till) { this.up = null; this.wait = 8000; }
     if (a < room * 1.03 && now > this.hold && !this.up) { this.from = null; if (this.s >= 1 && this.out >= 1) return; const sure = busy < room * .63; this.up = { s: this.s, out: this.out, till: now + 2500 }; if (this.out < 1) this.out = Math.min(1, this.out + .15); else this.s = Math.min(1, this.s * 1.06); this.hold = now + (sure ? 1500 : 6000); }
   }
-  // All of it was for nothing: back to what it was, and leave it for a while.
-  judge(a, now) { if (this.from && a > 30 && a > this.from.a * .93) { this.s = this.from.s; this.out = this.from.out; this.capped = a < 36; this.hold = now + 3000; } this.from = null; }
+  // Everything was tried and the browser still shows 30 pictures, as before: it was for nothing, so back to what it was.
+  judge(a, now) { if (this.from && a > 30 && a < 36 && a > this.from.a * .93) { this.s = this.from.s; this.out = this.from.out; this.capped = true; this.hold = now + 3000; } this.from = null; }
 }
