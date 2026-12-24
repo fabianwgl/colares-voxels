@@ -1,0 +1,35 @@
+// Shared by the acceptance test: walks along a path with real keys or a real thumb. Not a step.
+import { FIND } from './zz-find.mjs';
+export default async () => { throw new Error('not a step'); };
+export const kit = async ({ js, cmd, zz, shot, say }) => {
+  await js(`
+  ${FIND}
+  { const { M } = await import('./js/materials.js'); window.PAVE = new Set(Object.keys(M).filter(k => /COBBLE|CONCRETE|RAIL|TERRA|PATH|ROAD|ASPH|PAVE|STONEF|SAND|DECK|CALC|STEP|FLOOR/.test(k)).map(k => M[k])); window.MNAMES = Object.keys(M).join(' '); }
+  window.NAV = { path: null, i: 0 };
+  window.AIM = ahead => { const N = NAV, p = colares.g.pl.p; if (!N.path) return null; let b = N.i, bd = 1e9; for (let i = N.i; i < Math.min(N.path.length, N.i + 30); i++) { const q = N.path[i], d = Math.hypot(q[0] - p[0], q[2] - p[2]) + Math.abs(q[1] - p[1]) * .7; if (d < bd) { bd = d; b = i; } } N.i = b; const e = N.path.length - 1; let far = b + 1; const P = colares.g.pl; for (let k = 2; k <= ahead && b + k <= e; k++) { const o = N.path[b + k]; let ok = true; for (let t = 1; t <= 6 && ok; t++) { const u = t / 6, y = N.path[Math.min(e, b + Math.round(k * u))][1]; if (P.hit(p[0] + (o[0] - p[0]) * u, Math.max(y, 0) + 1.01, p[2] + (o[2] - p[2]) * u)) ok = false; } if (!ok) break; far = b + k; } const q = N.path[Math.min(e, far)], z = N.path[e]; return { dx: q[0] - p[0], dz: q[2] - p[2], off: bd, left: e - b, end: Math.hypot(z[0] - p[0], z[2] - p[2]), yaw: colares.g.cam.yaw, p: [...p], sp: colares.g.pl.speed, near: colares.g.cam.near, act: document.getElementById('act').hidden ? '' : document.getElementById('act').innerText, sheet: !document.getElementById('sheet').hidden }; };`);
+  const held = new Set(), KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ShiftLeft: 'Shift' }, VK = { KeyW: 87, KeyA: 65, KeyS: 83, KeyD: 68, ShiftLeft: 16 };
+  const down = async c => { if (!held.has(c)) { held.add(c); await cmd('Input.dispatchKeyEvent', { type: 'keyDown', code: c, key: KEYS[c] || c, windowsVirtualKeyCode: VK[c] }); } }, up = async c => { if (held.has(c)) { held.delete(c); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', code: c, key: KEYS[c] || c, windowsVirtualKeyCode: VK[c] }); } };
+  const tap = async (code, key = code) => { await cmd('Input.dispatchKeyEvent', { type: 'keyDown', code, key }); await zz(60); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', code, key }); await zz(140); };
+  let finger = false; const T = (type, pts) => cmd('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  const release = async () => { for (const c of [...held]) await up(c); if (finger) { await T('touchEnd', []); finger = false; } await js('if (window.PAD) { PAD.axes.fill(0); PAD.buttons[7].pressed = false; }'); };
+  const tapAt = async (x, y) => { await T('touchStart', [{ x, y, id: 7 }]); await zz(60); await T('touchEnd', []); await zz(200); };
+  const tapEl = async sel => { const r = await js(`const e = ${sel}; if (!e || e.hidden) return null; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, w: r.width, top: document.elementFromPoint(x, y)?.closest('button,#view')?.id || document.elementFromPoint(x, y)?.className }`); if (!r || !r.w) return false; await tapAt(r.x, r.y); return true; };
+  const go = async (tx, tz, { near = 4, ty = null, touch = false, run = true, every = 0, name = 'walk', ahead = 5, max = 120, until = null, stick = null, pad = false } = {}) => {
+    const t0 = Date.now(), L = await js(`NAV.path = FIND(${tx}, ${tz}, ${near}, ${ty}); NAV.i = 0; return NAV.path && NAV.path.length`); if (!L) { say('NO PATH to', tx, tz); return { ok: false, why: 'no path' }; }
+    let last = null, lastT = Date.now(), stuck = 0, stops = [], n = 0, shotT = Date.now(), res = { ok: false, why: 'time' }, re = 0;
+    while (Date.now() - t0 < max * 1000) {
+      const a = await js(`return AIM(${ahead})`); if (!a) break; if (a.left < 2 || a.end < 1.5) { res = { ok: true }; break; } if (until && await js(until)) { res = { ok: true, why: 'until' }; break; }
+      if (a.off > 6 && re < 12) { re++; await js(`NAV.path = FIND(${tx}, ${tz}, ${near}, ${ty}); NAV.i = 0; return 1`); continue; }
+      const c = Math.cos(a.yaw), s = Math.sin(a.yaw), l = Math.hypot(a.dx, a.dz) || 1, sx = (a.dx * c + a.dz * s) / l, sy = (a.dx * s - a.dz * c) / l, r = run && a.left > 8;
+      if (pad) { await js(`PAD.axes[0] = ${(sx * (r ? 1 : .8)).toFixed(3)}; PAD.axes[1] = ${(-sy * (r ? 1 : .8)).toFixed(3)}; PAD.buttons[7].pressed = ${r}`); }
+      else if (touch) { const [X, Y] = stick || await js('return [innerWidth * .2, innerHeight * .74]'), R = r ? 66 : 48, x = X + sx * R, y = Y - sy * R; if (!finger) { finger = true; await T('touchStart', [{ x: X, y: Y, id: 1 }]); } await T('touchMove', [{ x, y, id: 1 }]); }
+      else { const A = Math.round(Math.atan2(sx, sy) / (Math.PI / 4)) * Math.PI / 4, kx = Math.round(Math.sin(A) * 1.2), ky = Math.round(Math.cos(A) * 1.2); await (ky > 0 ? down : up)('KeyW'); await (ky < 0 ? down : up)('KeyS'); await (kx > 0 ? down : up)('KeyD'); await (kx < 0 ? down : up)('KeyA'); await (r ? down : up)('ShiftLeft'); }
+      if (!last || Math.hypot(a.p[0] - last[0], a.p[1] - last[1], a.p[2] - last[2]) > 1.2) { last = a.p; lastT = Date.now(); } else if (Date.now() - lastT > 1500) { stops.push(a.p.map(v => +v.toFixed(1))); say('STOPPED at', a.p.map(v => +v.toFixed(1)).join(', '), 'aim', a.dx.toFixed(1), a.dz.toFixed(1), 'off', a.off.toFixed(1), JSON.stringify(await js("const p = colares.g.pl.p; return colares.g.actors.folk.map(f => [f.name || f.i, Math.hypot(f.x - p[0], f.z - p[2]).toFixed(1)]).sort((a, b) => a[1] - b[1])[0]"))); await shot(name + '-stop' + stops.length); if (stuck > 0) { await js(`NAV.path = FIND(${tx}, ${tz}, ${near}, ${ty}) || NAV.path; NAV.i = 0`); } if (++stuck > 7) { res = { ok: false, why: 'stuck' }; break; } if (stuck > 2) await tap('Space', ' '); lastT = Date.now(); }
+      if (every && Date.now() - shotT > every * 1000) { shotT = Date.now(); await shot(`${name}-${String(++n).padStart(2, '0')}`); }
+      await zz(45);
+    }
+    await release(); const p = await js('return colares.g.pl.p.map(v => +v.toFixed(1))'); say(name, res.ok ? 'arrived' : 'FAILED ' + res.why, 'at', p.join(', '), 'path', L, 'cells,', ((Date.now() - t0) / 1000).toFixed(1), 's, stops', stops.length); return { ...res, stops };
+  };
+  const state = async n => say(n, await js("const s = colares.story, q = i => document.getElementById(i); return JSON.stringify({ step: s.step, goal: q('goal').textContent, act: q('act').hidden ? '' : q('act').innerText.replace(/\\n/g, ' '), look: q('look').hidden ? '' : q('look').innerText.replace(/\\n/g, ' '), say: q('say').hidden ? '' : q('say').innerText.replace(/\\n/g, ' / '), talk: q('talk').hidden ? '' : [...q('talk').querySelectorAll('button')].map(b => b.innerText.replace(/\\n/g, ' ')).join(' | '), near: +colares.g.cam.near.toFixed(2), p: colares.g.pl.p.map(v => +v.toFixed(1)) })"));
+  const T2 = T; return { go, tap, tapAt, tapEl, release, state, down, up, T: T2 };
+};
