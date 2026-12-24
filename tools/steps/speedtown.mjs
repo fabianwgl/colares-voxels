@@ -1,0 +1,13 @@
+// Graphics time per frame in Sintra next to the village, in the same session, in milliseconds, budget 16.7. Run it alone on the machine. Sintra by day and with the lamps lit, close and far.
+import { inject as time } from './speed.mjs';
+export const inject = time, query = '?dev', minutes = 12, view = { size: '2560x1440' };
+const village = { start: [259.5, 25, 434.5, -2.08, 92], school: [466, 86, 357, 0, 92], street: [262.5, 79, 326.5, -1.57, 92], far: [262.5, 79, 326.5, -1.57, 240] };
+const town = { stop: [174.5, 92, 513.5, -2.75, 92], square: [158, 92, 410, 3, 92], palace: [110, 92, 380, 3, 92], lane: [226, 97, 446, 1.6, 92], view: [276, 107, 402, 3, 92], volta: [292, 87, 286, 2.5, 92], fountain: [360, 86, 236, 1.5, 92], hall: [104, 60, 164, 3, 92], station: [130, 67, 60, 1.5, 92], platform: [186, 69, 53, 1.57, 92], far: [226, 97, 446, 1.6, 240], valley: [150, 46, 272, 1, 240] };
+export default async ({ js, say }) => {
+  await js("window.requestAnimationFrame = () => 0; const raw = colares.gpu.render; colares.gpu.render = s => raw({ ...s, trace: " + (process.env.TRACE || .85) + " }); document.getElementById('go').click(); colares.film?.skip?.(); colares.g.cam.fly = null; colares.S.mode = 'play'"); const worst = {};
+  const at = async (place, n, p) => { const r = await js(`colares.S.mode = 'play'; colares.g.cam.fly = null; colares.move(${p.slice(0, 4)}); colares.g.cam.want = ${p[4]}; colares.g.cam.near = 0; colares.g.cam.hold = 0; for (let i = 0; i < 60; i++) { colares.step(1/60); if (i % 4 === 0) await colares.gpu.dev.queue.onSubmittedWorkDone(); } __T.sums = {}; __T.n = 0; __T.cpu = 0; __T.worst = 0; for (let i = 0; i < 40; i++) { colares.g.cam.yaw += .001; await __T.frame(() => colares.step(1/60)); } const o = {}; for (const [k, v] of Object.entries(__T.sums).sort((a, b) => b[1] - a[1])) if (v / __T.n > .3) o[k] = +(v / __T.n).toFixed(1); const st = colares.gpu.stats; return { ...o, worst: +__T.worst.toFixed(1), CPU: +(__T.cpu / __T.n).toFixed(1), quads: st.quads }`); (worst[place] ??= []).push(r.TOTAL); say(place, n.padEnd(9), JSON.stringify(r)); };
+  for (const [n, p] of Object.entries(village)) await at('village', n, p);
+  say('crossing', await js("const raw = colares.gpu.render, t = performance.now(); await colares.cross(); return Math.round(performance.now() - t)"), 'ms'); await js("if (!window.WRAP) { window.WRAP = 1; }");
+  for (const u of [0, .98]) { await js(`colares.town.long = 1e9; colares.town.u = ${u}`); for (const [n, p] of Object.entries(town)) await at(u ? 'evening' : 'Sintra', n, p); }
+  for (const k in worst) say(k, 'mean', (worst[k].reduce((a, b) => a + b, 0) / worst[k].length).toFixed(1), 'slowest place', Math.max(...worst[k]).toFixed(1));
+};
