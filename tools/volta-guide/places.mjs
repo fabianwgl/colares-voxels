@@ -3,6 +3,8 @@
 import { w, plan, SINTRA, dir } from '../place.mjs'; import { SPOTS } from './spots.mjs';
 const { SOLID } = await import(dir + '/materials.js'), words = await import(dir + '/words.js'), { W, H, D, vox, lock, gh } = w, at = (x, z, y) => (z * W + x) * H + y, START = SINTRA ? plan.ARRIVAL : [259.5, 25, 434.5];
 const solid = (x, z, y) => y < 0 || (y < H && SOLID[vox[at(x, z, y)]] === 1), row = (x, z, y) => solid(x - 1, z - 1, y) || solid(x, z - 1, y) || solid(x - 1, z, y) || solid(x, z, y), inn = (x, z) => x > 6 && z > 6 && x < W - 6 && z < D - 6, free = (x, z, y) => { for (let v = y; v < y + 6; v++) if (row(x, z, v)) return false; return true; };
+// BODY=1 puts the machine in as solid voxels first: does it close a way?
+if (process.env.BODY) { const m = SPOTS[SINTRA ? 'sintra' : 'azenhas'].machine, s = Math.sin(m.r), c = Math.cos(m.r), one = vox.find(v => SOLID[v] === 1); let n = 0; for (let a = -1.6; a <= 1.6; a += .2) for (let b = .1; b < 2.25; b += .2) for (let v = 0; v < 6; v++) { const k = at(Math.floor(m.x + a * c + b * s), Math.floor(m.z - a * s + b * c), m.y + v); if (!vox[k]) { vox[k] = one; n++; } } console.log(`machine put in as ${n} solid voxels`); }
 const up = (X, Z, y) => [[X - 1, Z - 1], [X, Z - 1], [X - 1, Z], [X, Z]].every(([i, k]) => { const c = k * W + i; return !solid(i, k, y + 1) || ((lock[c] === 2 || lock[c] === 3) && gh[c] === y + 2); }) ? 2 : 1, seen = new Uint8Array(W * D * H), list = [];
 const add = (x, z, y) => { const k = at(x, z, y); if (!seen[k]) { seen[k] = 1; list.push([x, y, z]); } };
 { let [x, y, z] = START.map(Math.round); while (row(x, z, y) && y < H - 8) y++; while (!row(x, z, y - 1)) y--; add(x, z, y); }

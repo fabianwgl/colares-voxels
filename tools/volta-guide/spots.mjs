@@ -4,7 +4,7 @@ export const SPOTS = {
   azenhas: {
     machine: { x: 410.5, y: 81, z: 321, r: 0 },
     empties: [
-      { k: 'can', x: 251.5, y: 25, z: 430.5, where: 'promenade beside the sea pool, nine voxels from the place where the game begins' },
+      { k: 'can', x: 246.5, y: 25, z: 431.5, where: 'promenade beside the sea pool, 13 voxels from the place where the game begins' },
       { k: 'small', x: 221.5, y: 25, z: 419.5, where: 'promenade, further along, near the straw parasols' },
       { k: 'soft', x: 271.5, y: 38, z: 406.5, where: 'terrace above the restaurant, at the edge of the tables' },
       { k: 'large', x: 315.5, y: 40, z: 412.5, where: 'lower end of the valley road, just past the terrace with the pool' },
