@@ -29,8 +29,9 @@ export const GRID = [
 ];
 // Flat places: polygon, level, paving, wall below it.
 export const PADS = [
-  { n: 'Igreja de Santa Maria', p: [[48, 6], [90, 6], [90, 57], [48, 57]], y: 59, top: 'COBBLE', side: 'STONE2' },
-  { n: 'yard of the church', p: [[90, 14], [114, 14], [114, 58], [90, 58]], y: 61, top: 'PATH', side: 'STONE2' },
+  { n: 'Igreja de Santa Maria', p: [[48, 6], [88, 6], [88, 60], [62, 60], [55, 61.5], [48, 63.5]], y: 59, top: 'COBBLE', side: 'STONE2' },
+  { n: 'yard of the church', p: [[88, 14], [114, 14], [114, 58], [100, 60], [98, 62.5], [88, 60.5]], y: 61, top: 'PATH', side: 'STONE2' },
+  { n: 'earth beside the steps', p: [[73, 125], [83, 123], [82, 135], [80, 141], [74, 139]], y: 90, top: 'PATH', side: 'STONE2' },
   { n: 'Praça de Armas', p: [[190, 478], [214, 468], [242, 474], [246, 492], [228, 522], [212, 524], [198, 504]], y: 249, top: 'PATH', side: 'STONE2' },
 ];
 // Streets and ways in the order of the walk: centre line [x, z, y], half width r. A letter or number in the name of a point is its place in the guide.
@@ -56,13 +57,18 @@ export const ROCKS = [
   { p: [[227, 537], [243, 550], [246, 603], [290, 595], [323, 556], [342, 556], [336, 540], [358, 531], [351, 524], [362, 529], [386, 490], [360, 425], [310, 428], [258, 440], [262, 486], [240, 526]], y: 3 },
   { p: [[341, 602], [326, 594], [315, 607], [297, 593], [252, 612], [237, 602], [238, 587], [213, 586], [208, 640], [313, 640]], y: 4 }, { p: [[436, 599], [441, 565], [455, 537], [433, 525], [419, 542], [408, 607], [416, 637], [434, 640], [441, 626]], y: 5 }, { p: [[340, 640], [345, 624], [357, 632], [354, 640]], y: 4 }, { p: [[511, 588], [502, 585], [492, 640], [511, 640]], y: 4 },
 ];
-// Single rocks beside the lower part of the way: [x, z, radius]. The first 13 are on the map between the houses and the lane, the last one lies at the first gate.
-export const BOULDERS = [[50, 86, 4], [64, 100, 4], [69, 107, 4.4], [84, 97, 2.4], [65, 112, 2.6], [57, 117, 2.6], [58, 108, 1.8], [50, 101, 1.8], [40, 118, 2.4], [47, 127, 5.4], [27, 123, 3.2], [20, 118, 3.2], [77, 183, 8.4]];
+// Single rocks beside the lower part of the way: [x, z, radius]. The first 12 are on the map between the houses and the lane, the last one lies at the first gate.
+export const BOULDERS = [[64, 100, 4], [69, 107, 4.4], [84, 97, 2.4], [65, 112, 2.6], [57, 117, 2.6], [58, 108, 1.8], [50, 101, 1.8], [40, 118, 2.4], [47, 127, 5.4], [27, 123, 3.2], [20, 118, 3.2], [77, 183, 8.4]];
 // The wall of the castle that is still seen today, from the south-east around the north to the royal tower: [x, z, height of the walk on it]. The towers: [x, z, half their size, height above the walk].
 export const RING = [[305, 409, 238], [297, 415, 238], [267, 402, 238], [231, 398, 244], [224, 394, 246], [225, 380, 250], [213, 391, 254], [196, 387, 260], [189, 375, 268], [166, 376, 274], [166, 396, 274], [158, 413, 274], [165, 425, 274], [159, 440, 271], [160, 454, 268], [167, 472, 264], [174, 482, 262], [195, 501, 258], [208, 524, 256], [232, 547, 258], [235, 566, 260], [226, 572, 262], [238, 588, 264], [235, 598, 268], [252, 612, 272], [273, 608, 277], [290, 599, 283], [308, 582, 291], [329, 559, 301], [343, 561, 306], [350, 544, 313]];
 export const TOWERS = [[167, 385, 8, 6], [167, 426, 8, 16], [166, 470, 5, 8], [209, 525, 7, 6], [229, 574, 7, 6], [252, 607, 7, 8], [351, 540, 11, 15]];
-// Where streets end: [kind, middle x z, direction, half the width, name of the passage].
-export const ENDS = [['iron', 7, 101.5, Math.PI / 2, 6, 'saldanha'], ['works', 154, 79.5, Math.PI / 2, 5.5], ['iron', 499, 455, Math.PI / 4, 5]];
+// Where streets end: [kind, middle x z, direction, half the width, name of the passage]. The street to the south is being paved, and on the forest stairs lies a fallen tree until the way behind it is built.
+export const ENDS = [['iron', 7, 101.5, Math.PI / 2, 6, 'saldanha'], ['works', 154, 79.5, Math.PI / 2, 6], ['tree', 66, 200, Math.PI / 2 + .3, 5.5, 'caminho'], ['iron', 499, 455, Math.PI / 4, 5]];
+// Houses beside the street: corner x z, size, floor, number of floors. Places from the map, sides that no picture shows are a guess.
+export const HOUSES = [
+  { n: 'pink house below the church', x: 22, z: 44, w: 18, d: 16, y: 55, fl: 1 }, { n: 'house below the wall', x: 8, z: 60, w: 15, d: 20, y: 39, fl: 1 }, { n: 'grey house', x: 46, z: 73, w: 15, d: 16, y: 57, fl: 2 },
+  { n: 'long pink house', x: 114, z: 50, w: 11, d: 19, y: 61, fl: 2 }, { n: 'long pink house, upper part', x: 125, z: 55, w: 13, d: 18, y: 70, fl: 1 }, { n: 'house behind the green gate', x: 127, z: 92, w: 18, d: 15, y: 73, fl: 2 }, { n: 'villa', x: 70, z: 100, w: 13, d: 15, y: 74, fl: 1 },
+];
 // Where one comes in from the old town, and the postcard view.
 export const ARRIVAL = [22, 51, 90, 2.4], CARD = { eye: [-60, 150, 40], yaw: -2.5, pitch: -.05 };
 export const SALDANHA = { gate: ENDS[0].slice(1, 5), at: ARRIVAL };

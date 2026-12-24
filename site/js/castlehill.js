@@ -40,7 +40,8 @@ export function* generateCastle(open = []) {
   const rank = { stairs: 0, path: 1, lane: 2, road: 3 };
   for (const r of [...ROADS].sort((a, b) => rank[a.kind] - rank[b.kind])) {
     const best = new Map(); for (const q of curve(r.p, .5)) for (let z = floor(q[1] - r.r); z <= q[1] + r.r; z++) for (let x = floor(q[0] - r.r); x <= q[0] + r.r; x++) { if (!inb(x, z)) continue; const d = hypot(x + .5 - q[0], z + .5 - q[1]); if (d > r.r) continue; const i = I(x, z), b = best.get(i); if (!b || d < b[0]) best.set(i, [d, q[2]]); }
-    for (const [i, [d, y]] of best) { if (lock[i] === 1 && r.kind !== 'path') continue; gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; const e = r.r - d; gm[i] = r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : e < 1 && r.kind !== 'path' ? M.COBBLED : M[r.top]; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; }
+    if (!r.rough) for (const q of curve(r.p, .5)) for (let z = floor(q[1] - r.r - 1.3); z <= q[1] + r.r + 1.3; z++) for (let x = floor(q[0] - r.r - 1.3); x <= q[0] + r.r + 1.3; x++) { if (!inb(x, z) || lock[I(x, z)] === 1) continue; const d = hypot(x + .5 - q[0], z + .5 - q[1]), i = I(x, z), b = best.get(i); if (d < r.r + 1.3 && (!b || d < b[0])) best.set(i, [d, q[2]]); } // grass between the last stones, up to the foot of the walls
+    for (const [i, [d, y]] of best) { const e = r.r - d; if (lock[i] && (e < 0 || lock[i] === 1 && r.kind !== 'path')) continue; gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; if (e < 0) { gm[i] = h2(i % W * 3, i / W | 0) > .45 ? M.GRASS : M[r.top] === M.STEP ? M.STONE2 : M[r.top]; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; continue; } gm[i] = r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : e < 1 && r.kind !== 'path' ? M.COBBLED : M[r.top]; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; }
   }
   // how far every place is from the next way, square or house
   const far = new Float32Array(N), near = () => { for (let i = 0; i < N; i++) far[i] = lock[i] ? 0 : 99; for (let i = 0; i < N; i++) { const x = i % W; if (x) far[i] = min(far[i], far[i - 1] + 1); if (i >= W) far[i] = min(far[i], far[i - W] + 1, x ? far[i - W - 1] + 1.4 : 99, x < W - 1 ? far[i - W + 1] + 1.4 : 99); } for (let i = N - 1; i >= 0; i--) { const x = i % W; if (x < W - 1) far[i] = min(far[i], far[i + 1] + 1); if (i < N - W) far[i] = min(far[i], far[i + W] + 1, x < W - 1 ? far[i + W + 1] + 1.4 : 99, x ? far[i + W - 1] + 1.4 : 99); } }; near();
@@ -66,7 +67,7 @@ export function* generateCastle(open = []) {
   // --- 3. everything that was built, the rocks, and the forest ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [], ends = ENDS.filter(e => !open.includes(e[5]));
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends, taken };
-  for (const [x, z, r] of BOULDERS) boulder(c, x, z, r);
+  c.boulder = (x, z, r) => boulder(c, x, z, r); for (const [x, z, r] of BOULDERS) boulder(c, x, z, r);
   for (let k = 0; k < 900; k++) { const x = 14 + R() * (W - 28) | 0, z = 14 + R() * (D - 28) | 0, big = deep[I(x, z)] > 2, s = R(), r = s > .93 ? 5 + R() * 5 : s > .68 ? 3 + R() * 2.4 : 1.4 + R() * 1.4; if (!big && k % 3 || far[I(x, z)] < r * 1.3 + 2.5 || taken[I(x, z)]) continue; boulder(c, x, z, r); }
   parapets(c); yield [.34, 'Building the way to the castle']; yield* buildWay(c); near(); yield [.42, 'Planting the hill'];
   for (let i = 0; i < N; i++) { if (lock[i] === 1 || lock[i] > 3 || deep[i] > 3) taken[i] = 1; far[i] += 2.6; } // the forest counts from the middle of a way
