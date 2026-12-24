@@ -42,6 +42,8 @@ export class Story {
   // ---------- bag, purse and machine ----------
   // What lies around is what nobody has picked up yet. Before the ticket there is always enough of it to pay for one.
   lay() { const P = this.purse, l = this.g.actors.empties?.l; if (!P || !l?.length) return; const who = Object.keys(GIFTS).map(i => FOLK[i].name); if (this.step < 6 && P.short(HERE, l.length, who)) P.refill(HERE, who); for (const e of l) e.got = P.has(HERE, e.i); }
+  // What the map says about the turquoise sign, from the first find on. Not in the words of Sr. Alberto, or it would translate them, until the player has understood him or has used the machine.
+  get note() { const P = this.purse; return !P?.used || !this.vend ? '' : P.cents || this.known.has('garrafa') && this.known.has('máquina') ? 'Take empty bottles and cans to the machine, the turquoise sign.' : 'What you have picked up is worth something at the turquoise sign.'; }
   // The price has been named and is not paid yet.
   get owing() { return OPEN && !!this.purse?.asked && this.step < 6; }
   sound(f) { if (this.snd.ctx && this.snd.on) f(this.snd); }
