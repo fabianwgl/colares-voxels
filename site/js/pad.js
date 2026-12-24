@@ -51,8 +51,8 @@ export class Pad {
     const p = pads.raw(); if (any || this.lesson && p?.buttons.some(b => b.pressed)) this.touched = now;
     this.screen(!!p && !!this.touched && (now - this.touched < 300000 || mode === 'ride' || mode === 'film'), now);
     const snd = window.colares?.snd; if (this.on && snd && !snd.ctx && mode !== 'title') snd.start(); // a part that was opened again starts without a button
-    const silent = this.on && snd?.on && snd.ctx && snd.ctx.state !== 'running' && !document.hidden; if (silent && any) snd.ctx.resume?.().catch?.(() => {}); this.quiet = silent ? this.quiet || now : 0;
-    const late = !!this.quiet && now - this.quiet > 1200; if (late && this.mute.hidden) this.mute.textContent = document.body.classList.contains('touch') ? 'Tap the screen once for sound' : 'Click or press a key once for sound'; this.mute.hidden = !late;
+    const silent = this.on && snd?.on && snd.ctx && snd.ctx.state !== 'running' && !document.hidden; if (silent && any) snd.ctx.resume?.().catch?.(() => {}); if (!silent) this.quiet = 0; else if (!this.quiet || this.scene !== mode) { this.quiet = now; this.scene = mode; }
+    const age = this.quiet ? now - this.quiet : 0, late = age > 1200 && age < 13200; if (late && this.mute.hidden) this.mute.textContent = document.body.classList.contains('touch') ? 'Tap the screen once for sound' : 'Click or press a key once for sound'; this.mute.hidden = !late; // shown long enough to be read, then out of the way of what people say
     if (!this.news.hidden && now > this.until) this.news.hidden = true;
     if (this.news.hidden && this.mute.hidden && this.card.hidden) return; // below whatever stands at the top of the screen
     let y = 0; if (document.body.classList.contains('play')) for (const id of ['goal', 'count', 'bHelp', 'place', 'found']) { const e = $(id); if (e && !e.hidden && (id !== 'place' && id !== 'found' || e.classList.contains('on'))) y = Math.max(y, e.getBoundingClientRect().bottom); }
