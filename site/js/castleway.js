@@ -44,7 +44,7 @@ export function* buildWay(c) {
   S.wall([[137.8, 73.4, 71.5], ...side(TRI, -1, 5.1, 13, 72)], { out: -1, h: 5.4, style: low, seed: 10 });
   yield [.38, 'Building the way to the castle'];
   // beside the steps, the patch of earth, and the wall with moss up to the first gate
-  const rail = [[80.7, 133.4, 90], [80.7, 135.5, 90], [80.7, 157.8, 101]]; S.wall(rail, { h: 5.6, style: low, seed: 11, w: 1.7, soft: 1.4 }); S.wall([[74.5, 142, 93.5], [79.2, 141.2, 93.5], [79.2, 157.5, 102], [78.8, 162, 102]], { h: t => 9 + sin(t * .5) * .5, style: 'leaves', seed: 18, w: 2.4, rough: 1.2, soft: 2 });
+  const rail = [[80.7, 133.4, 90], [80.7, 135.5, 90], [80.7, 157.8, 101]]; S.wall(rail, { h: 1.2, style: 'calm', seed: 11, w: 1.7, soft: 1.4 }); S.wall([[74.5, 142, 93.5], [79.2, 141.2, 93.5], [79.2, 157.5, 102], [78.8, 162, 102]], { h: t => 9 + sin(t * .5) * .5, style: 'leaves', seed: 18, w: 2.4, rough: 1.2, soft: 2 });
   S.wall([[84.6, 121.2, 90.6], [82.9, 122.2, 90.6], [73.2, 124, 90.6], [72.4, 139.4, 91], [79.4, 142.4, 91.6]], { out: 1, h: t => 8.6 + min(3, t * .4), style: 'leaves', seed: 12, w: 2.6, rough: 1.2 });
   S.wall([[80.2, 159, 101], ...side(PATH, 1, 4.6, 7, 31), [60, 167, 109]], { h: t => 5.8 + max(0, 6 - t) * .9, style: 'green', seed: 13, w: 2 });
   const slope = [[87.6, 150.5, 98], [88.6, 156, 101], ...side(PATH, -1, 4.6, 2, 29), [62, 180.2, 109]]; S.wall(slope, { out: -1, h: t => t < 14 ? 9.6 : max(6.6, 9.6 - (t - 14) * .4), style: 'bank', seed: 14, w: 3, rough: 1.2, soft: 2 });
@@ -141,13 +141,16 @@ function things(c, T, S, ways) {
     // edges of the steps: flat stones, worn in the middle
     for (let k = 0; k < 11; k++) { const z = 135 + k * 2; for (let x = 82; x < 87; x++) if (h2(x, k) > .4) f.box(x * 4, (90 + k + 1) * 4 - 1, z * 4 + 4, x * 4 + 1, (90 + k + 1) * 4, z * 4 + 8, M.JOINT); }
     // leaves of the trees: on the patch of earth, in the corners of the steps and along both sides of the way
-    for (let z = 112; z < 206; z++) for (let x = 24; x < 104; x++) { const i = I(x, z); if (lock[i] < 1 || lock[i] > 3) continue; const at = (a, b) => inb(x + a, z + b) && lock[I(x + a, z + b)] === 7, near = at(1, 0) || at(-1, 0) || at(0, 1) || at(0, -1) || at(2, 0) || at(-2, 0), n = n2(x * .13, z * .13) * (near ? 3.4 : lock[i] === 1 ? 4 : .9) + h2(x, z + 5) * .8 - .3 | 0; for (let k = 0; k < n; k++) { const X = x * 4 + (h2(x + k * 7, z) * 4 | 0), Z = z * 4 + (h2(x, z + k * 7) * 4 | 0); if (!f.get(X, gh[i] * 4, Z)) f.box(X, gh[i] * 4, Z, X + 1, gh[i] * 4 + 1, Z + 1, [E.LITTER, E.LITTER, M.EARTH, E.LICHO, M.LEAFGO][h2(X, Z) * 5 | 0]); } }
+    for (let z = 112; z < 206; z++) for (let x = 24; x < 104; x++) { const i = I(x, z); if (lock[i] < 1 || lock[i] > 3) continue; const at = (a, b) => inb(x + a, z + b) && lock[I(x + a, z + b)] === 7, e = at(1, 0), w = at(-1, 0), s = at(0, 1), t = at(0, -1), n = (e || w || s || t ? n2(x * .13, z * .13) * 5 + h2(x, z + 5) : lock[i] === 1 ? n2(x * .13, z * .13) * 2 : 0) | 0, in4 = (r, far, near) => far ? 3 - (r * r * 4 | 0) : near ? r * r * 4 | 0 : r * 4 | 0; // the wind has swept them to the foot of the walls
+      for (let k = 0; k < n; k++) { const X = x * 4 + in4(h2(x + k * 7, z), e, w), Z = z * 4 + in4(h2(x, z + k * 7), s, t); if (!f.get(X, gh[i] * 4, Z)) f.box(X, gh[i] * 4, Z, X + 1, gh[i] * 4 + 1, Z + 1, [E.LITTER, E.LITTER, M.EARTH, M.EARTH, E.LICHO, E.LITTER, M.LEAFGO][h2(X, Z) * 7 | 0]); } }
     greenGate(c, T, S);
   });
   // the wall with the green gate, for the player
   for (let x = 126; x < 136; x++) for (let z = 88; z < 90; z++) { const i = I(x, z); for (let v = gh[i]; v < 82; v++) set(x, v, z, E.BLANK); lock[i] = 7; gh[i] = c.gf[i] = 82; }
   void inb; void UP; void S;
 }
+// The wall beside the steps is as low as the real one. Nobody jumps over it into the bushes: posts nobody sees stand on it (stampProps in player.js gives every lamp its nine voxels), pushed after everything else was drawn.
+export function guard({ I, lock, gh, props }) { for (let z = 133; z < 159; z++) for (const x of [79, 80]) if (lock[I(x, z)] === 7) props.push({ t: 'lamp', x, y: gh[I(x, z)], z }); }
 // A gate of old green boards between two pillars with points, under a little roof of tiles. Behind it stands the grey house.
 function greenGate(c, T, S) {
   const F = T.wall('n', 126, 71, 88, 136, 90), L = F.L, y0 = 4; for (let u = 0; u < L; u++) for (let v = 0; v < 44; v++) F.dot(u, v, 0, S.STYLE.tall(u, v, 44, 8));
