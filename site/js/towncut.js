@@ -23,7 +23,8 @@ export function twin() {
 // Which pieces there are. `rails` are points of the line one voxel apart, as [x, z, y].
 export function pieces(rails, W, D, H, small) {
   const l = [], off = (x0, z0, s) => { let d = 1e9; for (const [x, z] of rails) d = min(d, hypot(max(x0 - x, 0, x - x0 - s), max(z0 - z, 0, z - z0 - s))); return d; };
-  for (let z = 0; z < D; z += FAR) for (let x = 0; x < W; x += FAR) { if (off(x, z, FAR) > MID) { l.push({ x, z, y: 0, s: FAR, h: H, far: 1 }); continue; } for (const b of [z, z + C]) for (const a of [x, x + C]) { const d = off(a, b, C); for (let y = LOW; y < H; y += V) l.push({ x: a, z: b, y, s: C, h: V, near: d < (small ? 12 : NEAR) }); } }
+  const rise = (x, z) => { let d = 1e9, h = 0; for (const [a, b, y] of rails) { const e = hypot(a - x, b - z); if (e < d) { d = e; h = y + 8; } } return h; }; // how high the eye on the tram is there
+  for (let z = 0; z < D; z += FAR) for (let x = 0; x < W; x += FAR) { if (off(x, z, FAR) > MID) { l.push({ x, z, y: 0, s: FAR, h: H, far: 1 }); continue; } for (const b of [z, z + C]) for (const a of [x, x + C]) { const d = off(a, b, C); for (let y = LOW; y < H; y += V) l.push({ x: a, z: b, y, s: C, h: V, near: d < NEAR, up: small && d < NEAR ? rise(a + C / 2, b + C / 2) - y : 0 }); } }
   return l;
 }
 
@@ -71,6 +72,6 @@ export class Cut {
   }
   // Far from the rails: blocks of two voxels.
   wide(p) { const { W, H, D, vox } = this.w, N = p.s / 2 + 2, Y = p.h / 2 + 2, a = new Uint8Array(N * N * Y), n = this.n; for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) for (let y = 1; y < Y - 1; y++) { let full = 0, best = 0; const met = []; for (let q = 0; q < 8; q++) { const X = p.x + (x - 1) * 2 + (q & 1), Z = p.z + (z - 1) * 2 + (q >> 1 & 1), v = (y - 1) * 2 + (q >> 2); if (X < 0 || Z < 0 || X >= W || Z >= D) continue; const m = vox[(Z * W + X) * H + v]; if (m) { full++; if (!n[m]++) met.push(m); if (n[m] > n[best]) best = m; } } for (const m of met) n[m] = 0; if (full > 3) a[(z * N + x) * Y + y] = this.to[best]; } return meshPiece(a, N, Y, N, 1); }
-  // All levels of a piece, as [voxels per world voxel, up to which distance].
-  levels(p) { return p.far ? [[.5, 1e9]] : this.small ? (p.near ? [[2, 60], [1, 1e9]] : [[1, 1e9]]) : p.near ? [[4, 70], [2, 190], [1, 1e9]] : [[2, 190], [1, 1e9]]; }
+  // All levels of a piece, as [voxels per world voxel, up to which distance]. The distance is taken from the bottom of a piece, which may lie far below the street: on a phone, where the first change is close, `up` makes good for that (journey.js takes .8 of it).
+  levels(p) { return p.far ? [[.5, 1e9]] : this.small ? (p.near ? [[2, hypot(90, p.up / .8)], [1, 1e9]] : [[1, 1e9]]) : p.near ? [[4, 70], [2, 190], [1, 1e9]] : [[2, 190], [1, 1e9]]; }
 }

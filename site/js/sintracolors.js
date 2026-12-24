@@ -5,7 +5,7 @@ import { M, MATS, PAT, hexLin } from './materials.js';
 const P = PAT; export const DYES = {
   // granite, greyer than the frames in Azenhas do Mar
   FRAME: '#b6ada0', STONEF: '#a69d90', CAP: '#c0b8ab', STONE: '#857867', STONE2: '#736f63', CURB: '#a39c90', STEP: '#aea698', PLAST: '#d0cabd', MORTAR: '#5f5d53', JOINT: '#7b766c', COBBLE: '#a8a297', COBBLEG: '#8f8a82', COBBLED: '#5f5e60', COBBLEW: '#d9d1be', COBBLEB: '#8d857a', PAVE: '#cfc4ad', PEB1: '#b8b0a2', PEB2: '#7a746a',
-  BOULDER1: '#7d766c', BOULDER2: '#5f5a52', BOULDER3: '#9c9486', BOULHI: '#b7ad9f', ROCKLO: '#45403a', EARTH: '#6d5336', PATH: '#a98d62', PATHHI: '#c0a67a',
+  BOULDER1: '#7d766c', BOULDER2: '#5f5a52', BOULDER3: '#9c9486', BOULHI: '#b7ad9f', ROCKLO: '#45403a', EARTH: '#5c4e3c', PATH: '#a98d62', PATHHI: '#c0a67a',
   // roofs that have seen many winters, one in four is newer
   ROOFX: '#94614a', ROOFZ: '#94614a', OLDX: '#775f4e', OLDZ: '#775f4e', RIDGE: '#9a836c', TILE1: '#97604a', TILE2: '#80503b', TILE3: '#a87459', TILE4: '#6f5848', TILE5: '#a08e76', TILEU: '#4f3d31', MOSS: '#626c34',
   // walls
