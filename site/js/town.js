@@ -47,7 +47,7 @@ export class Town {
     if (on) { this.u += dt / (this.long || RULES.light); if (this.u >= last) { this.u = last; if (RULES.late === 'leaves') this.miss(); } if (this.q.box === 1) this.heat = max(0, this.heat - dt); }
     if ((this.u < LATE ? 1 : 2) !== this.S.day) this.day(); A.late(this.u > LATE); if (this.part !== this.stage) { const n = this.stage = this.part, bell = v => { if (this.snd.ctx && this.snd.on) this.snd.bell(v); }; if (n && !this.end) for (let k = 0; k < (n === 4 ? 8 : 1); k++) setTimeout(() => !this.end && bell(clamp(.16 - hypot(pl.p[0] - 154, pl.p[2] - 480) / 3400, .05, .16)), k * 1700); }
     if (!this.warned && this.u > 1 + (last - 1) * .6 && !this.end) { this.warned = true; this.whistle(); }
-    this.g.first = this.fk > .3; this.g.stage = this.end ? 0 : this.part; this.g.hour = hour(this.u); this.fk = clamp(this.fk + (this.look && !this.end ? dt : -dt) / (this.calm ? .01 : .7), 0, 1); if (this.look && (!live || hypot(pl.p[0] - EASEL[0], pl.p[2] - EASEL[2]) > 12)) this.stop(); if (this.look && this.fk >= 1) this.seek(dt);
+    this.g.first = this.fk > .3; this.g.stage = this.end ? 0 : this.part; this.g.hour = hour(this.u); this.fk = clamp(this.fk + (this.look && !this.end ? dt : -dt) / (this.calm ? .01 : .7), 0, 1); if (this.look && (!live || hypot(pl.p[0] - EASEL[0], pl.p[2] - EASEL[2]) > 12)) this.stop(); if (this.look) { this.cam.hand = 0; if (this.fk >= 1) this.seek(dt); }
     if (this.fill >= 0) this.pour(dt, live); pl.carry = this.q.box === 1; this.g.things = this.things();
     if (this.end === 'aboard' && !this.shown && this.t > (this.calm ? 3 : 9.5)) { this.shown = true; this.page('To Lisbon', [`The doors close, and Sintra slips away behind the trees. The tram, the station, the last train: you found the way in Portuguese, with ${this.words()} in your notebook.`, this.kept.length ? 'And you do not leave with empty hands.' : 'There were people in the old town who could have used some help. Maybe next time.'], 'Back to Azenhas do Mar', () => this.home(), 'Another afternoon in Sintra', () => { this.shown = false; this.white(() => this.again()); }); }
     if (this.end === 'missed' && !this.shown && this.train.gone && !this.story.view && live) { this.shown = true; this.page('The train has left', ['The sun is down, and the rails are empty. The people of Sintra will not let you sleep on a bench, and tomorrow there is another last train.', `You keep your ${this.words()} and everything you were given.`], 'Try again from the tram stop', () => { this.shown = false; this.warned = false; this.white(() => this.again()); }); }
@@ -56,7 +56,7 @@ export class Town {
   frame(fol) { const k = this.fk; if (!k) return fol; const e = k * k * (3 - 2 * k), { pl } = this.g, c = this.cam, eye = [EASEL[0] - 2.6, EASEL[1] + 7.4, EASEL[2] - 3.4], yaw = c.yaw, pitch = clamp(c.pitch + .76, -.32, .36), mix = (a, b) => a + (b - a) * e; return { eye: fol.eye.map((v, i) => mix(v, eye[i])), yaw: mix(yaw + Math.atan2(sin(fol.yaw - yaw), cos(fol.yaw - yaw)), yaw), pitch: mix(fol.pitch, pitch), fy: mix(fol.fy, innerWidth < innerHeight ? .95 : .7) }; }
   start() { this.story.close(); this.look = 1; this.hold = 0; this.cam.yaw += 1.1; this.box().hidden = false; document.body.classList.add('looking'); }
   stop() { this.look = 0; this.box().hidden = true; document.body.classList.remove('looking'); }
-  box() { let e = $('frame'); if (!e) { e = el('div'); e.id = 'frame'; e.append(el('i')); $('hud').append(e); } return e; }
+  box() { let e = $('frame'); if (!e) { e = el('div'); e.id = 'frame'; e.append(el('i')); document.body.append(e); } return e; }
   seek(dt) {
     const e = this.box(), r = e.firstChild.getBoundingClientRect(), inside = CONES.every(([x, z]) => [[126, 0], [163, 0]].every(([y]) => { const p = this.spot([x, y, z]); return p && p[0] > r.left && p[0] < r.right && p[1] > r.top && p[1] < r.bottom; }));
     this.hold = inside ? this.hold + dt : max(0, this.hold - dt * 2); e.style.setProperty('--k', min(1, this.hold).toFixed(2)); e.classList.toggle('on', inside); if (this.hold < 1) return;
@@ -110,7 +110,7 @@ export class TownStory extends Story {
     const d = A.train.door(p); if (d && near(d, 9)) return ['Get on the train', () => T.board()];
     if (T.look) return ['Step back', () => T.stop()]; if (T.q.view === 1 && near([EASEL[0] - 2, EASEL[1], EASEL[2]], 5.5)) return ['Look through the frame', () => T.start()];
     if (T.fill >= 0) return ['Take it away', () => { const v = T.fill; T.fill = -1; if (v < .86) toast('Not full yet', 'Only a few sips. Try again.', 2800); else { T.q.water = 2; toast('Full to the brim', 'And cold. Somebody will be glad.', 3000); if (this.snd.ctx && this.snd.on) this.snd.chime(4); this.keep(); } }];
-    if (T.q.water === 1 && near([POT[0] + 4, POT[1], POT[2]], 9)) return ['Hold the bottle under the water', () => { T.fill = 0; }];
+    if (T.q.water === 1 && near(POT, 9)) return ['Hold the bottle under the water', () => { T.fill = 0; }];
     return f ? [`Talk to ${TOWNFOLK[f.i - FIRST].name}`, () => this.talk(f)] : ['', null];
   }
   update(dt, live, vis) { this.goal(); super.update(dt, live, vis); $('act').classList.toggle('pour', this.trip.fill >= 0); }
