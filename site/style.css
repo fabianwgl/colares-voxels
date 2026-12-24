@@ -1,5 +1,5 @@
 /* Glazed tile look: white glaze, cobalt line, a little yellow. */
-:root { --glaze: #f8f6f0; --cobalt: #1f4fa3; --ink: #14326b; --wash: #dfe8f6; --gold: #efb93c; --joint: #c9c3b4; --wood: #2a1c17; --t: max(env(safe-area-inset-top, 0px), var(--news, 0px)); --r: env(safe-area-inset-right, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); }
+:root { --glaze: #f8f6f0; --cobalt: #1f4fa3; --ink: #14326b; --wash: #dfe8f6; --gold: #efb93c; --joint: #c9c3b4; --wood: #2a1c17; --t: max(env(safe-area-inset-top, 0px), calc(var(--news, 0px) + var(--auto, 0px))); --r: env(safe-area-inset-right, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { position: relative; overflow: hidden; background: #cfe3f2; color: var(--ink); font: 16px/1.45 Figtree, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
@@ -112,6 +112,16 @@ body.touch #acts { bottom: calc(152px + var(--b)); } /* above the stick */
 /* only shown while developing */
 #hud #dev { flex: none; margin-left: auto; color: #fff; background: rgba(150, 44, 26, .92); box-shadow: inset 0 0 0 2px rgba(150, 44, 26, 1), inset 0 0 0 3px rgba(255, 255, 255, .5), 0 3px 12px rgba(8, 26, 60, .22); } #hud #dev:hover { background: #7a1f10; }
 
+#hud #bAuto { flex: none; padding: 0 11px; font-size: 14.5px; font-weight: 700; color: #fff; background: rgba(150, 44, 26, .92); box-shadow: inset 0 0 0 2px rgba(150, 44, 26, 1), inset 0 0 0 3px rgba(255, 255, 255, .5), 0 3px 12px rgba(8, 26, 60, .22); } #hud #bAuto:hover { background: #7a1f10; } body.auto #hud #bAuto, body.auto #title #tAuto { display: none; }
+#title #tAuto { position: absolute; left: 50%; top: calc(50% + 142px); width: min(420px, 100% - 44px); min-height: 44px; padding: 6px 12px; transform: translateX(-50%); pointer-events: auto; font-size: 14px; font-weight: 600; line-height: 1.2; color: #fff; background: rgba(150, 44, 26, .92); border-radius: 8px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 6px 20px rgba(8, 26, 60, .3); } #title #tAuto b { margin-right: 6px; } #title #tAuto:hover { background: #7a1f10; }
+@media (max-height: 460px) { #title #tAuto { top: calc(50% + 92px); min-height: 34px; padding: 3px 10px; font-size: 13px; } } @media (max-height: 380px) { #title:has(#tAuto:not([hidden])) #hint { display: none; } }
+/* Auto plays (auto.js): a strip on top that pushes everything else down, because the thumbs rest in the lower corners */
+#auto { position: absolute; top: var(--news, 0px); left: 0; right: 0; z-index: 7; display: flex; align-items: center; gap: 6px; padding: calc(4px + max(0px, env(safe-area-inset-top, 0px) - var(--news, 0px))) calc(6px + var(--r)) 4px calc(12px + var(--l)); color: #fff; background: #0c2348; }
+#auto p { flex: 1; min-width: 0; margin: 0; line-height: 1.22; } #auto p b, #auto p span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #auto p b { font-size: 14px; } #auto p span { font-size: 12px; font-weight: 600; color: #ffd36b; }
+#auto button { flex: none; min-width: 44px; height: 38px; padding: 0 11px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; border-radius: 6px; background: rgba(255, 255, 255, .14); } #auto button:hover { background: rgba(255, 255, 255, .26); }
+#auto .go { min-width: 68px; } #auto.hold .go { color: var(--ink); background: var(--gold); } #auto i { font: 700 12px/1 Figtree, system-ui, sans-serif; padding: 3px 5px; border-radius: 3px; background: rgba(255, 255, 255, .2); } #auto.hold .go i { background: rgba(20, 50, 107, .16); } #auto i:empty { display: none; }
+@media (max-width: 560px) { #auto { gap: 5px; padding-left: calc(10px + var(--l)); } #auto p b { font-size: 12.5px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } #auto p span { font-size: 11px; } #auto button { padding: 0 9px; font-size: 13px; } #auto .go { min-width: 58px; } }
+
 /* the opening film */
 #film { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .4s; z-index: 4; }
 #film::before, #film::after { content: ""; position: absolute; left: 0; right: 0; height: 11vh; background: #0c1a36; } #film::before { top: 0; } #film::after { bottom: 0; height: 18vh; }
@@ -187,7 +197,7 @@ body.touch #stick.on { opacity: 1; }
   #hud nav { flex: 1 1 0; min-width: 0; gap: 4px; } #hud nav button, #hud #bBook { flex: 1 1 0; min-width: 0; max-width: 56px; padding: 0; } #hud #bSkip { flex: 0 0 auto; max-width: none; padding: 0 8px 0 11px; }
   #bookN:not(:empty) { position: absolute; top: -5px; right: -4px; min-width: 19px; padding: 0 4px; font-size: 12px; line-height: 19px; text-align: center; color: var(--ink); background: var(--gold); border-radius: 10px; }
   body:is(.ride, .town) #hud:has(#goal:not([hidden])) nav { flex-basis: 100%; } /* the counter is gone on the tram and in Sintra: without this the goal would squeeze into the row of the buttons */
-  #goal { order: 3; max-width: none; flex: 1 0 100%; min-height: 30px; font-size: 13.5px; } #hud #dev { order: 4; min-width: 40px; height: auto; min-height: 30px; align-self: stretch; } #hud:has(#dev:not([hidden])) #goal { flex-basis: calc(100% - 46px); }
+  #goal { order: 3; max-width: none; flex: 1 0 100%; min-height: 30px; font-size: 13.5px; } #hud #dev { order: 4; min-width: 40px; height: auto; min-height: 30px; align-self: stretch; } #hud:has(#dev:not([hidden])) #goal { flex-basis: calc(100% - 46px); } #hud #bAuto { order: 4; height: auto; min-height: 30px; align-self: stretch; padding: 0 9px; } body:not(.auto) #hud:has(#bAuto:not([hidden])) #goal { flex-basis: calc(100% - 106px); }
   #film::after { height: 25vh; } #film p { width: 90vw; bottom: 15vh; font-size: 18px; } #film button { bottom: calc(14px + var(--b)); }
   #hud #count { padding: 0 9px 0 5px; gap: 6px; } .mini { width: 30px; } #countText { word-spacing: -.18em; } #talk { padding: 12px; bottom: calc(10px + var(--b)); }
   #sheetBody { padding: 0 16px 18px; } .card header { padding-left: 18px; }
