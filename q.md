@@ -83,7 +83,8 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Plan:** the map and the guide for the look are finished. The tram ends in the old town, as it did until the 1950s, and its rails lead through the town to the train station.
 - **State:** merged into the game, open only with `?dev` in the address. Players do not see it yet. It can be played from the tram to the train, with all three favours.
   - Phones, touch and gamepad work in the test, not yet tried on a real phone.
-  - Not done: places to get stuck, frame times, brighter evenings, and comparing the landmarks with the photos.
+  - Nobody gets stuck: every place that can be reached has a way back (`tools/ways.mjs`).
+  - Not done: frame times, brighter evenings, and comparing the landmarks with the photos.
 - **First version:** the whole way with the main landmarks and three side quests: a warm box from the pastry shop to the station, the missing chimney in a painting, and water for a hiker. Shops get invented names.
 - **Questions for the user:**
   - Too late for the train: does it leave, and the player tries again from the arrival with their words, or does it wait just before sunset?
