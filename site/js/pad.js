@@ -67,6 +67,7 @@ export class Pad {
   extras() {
     const snd = () => window.colares?.snd, label = () => `Sound: ${snd()?.on === false ? 'off' : 'on'}`, list = [[label(), () => { $('bSound').click(); return label(); }]], p = this.input.pads.raw();
     list.push(this.do.hidden() ? ['Show the buttons', () => { this.hid = false; $('shut').click(); this.do.hide(false); }] : ['Hide the buttons', () => { this.hid = true; $('shut').click(); this.do.hide(true, this.name('Menu')); }]);
+    if (this.do.auto) list.push(['Auto: the game plays itself', () => { $('shut').click(); this.do.auto(); }]);
     if (!$('news').hidden) list.push(['Load the new version', () => $('newsGo').click()], ['Close that message', () => { $('newsX').click(); $('shut').click(); }]);
     if (p && p.mapping !== 'standard') list.push(['Set up the buttons again', () => { $('shut').click(); this.redo = p.id; this.input.pads.off.delete(p.id); }]);
     return list;
@@ -81,6 +82,7 @@ export class Pad {
     // The bar about a new version, in every part of the game. The left trigger has to be held for a second: whoever looks for the one that runs must not load the game again by accident.
     if (!down[LT] || $('news').hidden) this.held = 0; else this.held ||= now; const load = this.held && now - this.held > 1000; if (load) this.held = Infinity;
     if (!$('news').hidden && (load || hit(RS))) { $(load ? 'newsGo' : 'newsX').click(); this.was = down; return; }
+    if (hit(RS) && this.do.auto) { this.do.auto(); this.was = down; return; } // only with ?dev
     if (sheetOpen()) this.sheet(g, dt, hit);
     else if (mode === 'title' || mode === 'film') { if (hit(A) || hit(MENU) || (mode === 'film' && hit(B))) key('Enter'); }
     else if (mode === 'card') { if (hit(A) || hit(B) || hit(UP)) key('Escape'); }
