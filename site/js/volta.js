@@ -1,0 +1,87 @@
+// The Volta machine, which gives money back for empty bottles and cans, and the empties that lie around. For every place on foot: models, spots and the few questions a chapter asks about them.
+// Size, colours and spots were studied from photos of the real machines, see tools/volta-guide. Word and sign are our own, the real logo is not ours to use.
+import { mk } from './matrix.js';
+import { M } from './materials.js';
+import { words } from './font.js';
+import { slope } from './player.js';
+
+const { sin, cos, PI, hypot, abs, floor, min, max } = Math, S = 1 / 12; // one dot is 2.5 cm, a third of a small voxel of 7.5 cm
+// Until one can collect and return something, only the test link (?dev) shows them. This is stricter than DEV in main.js: a local game without ?dev is what a normal player gets. The checks without a browser always see them.
+export const SHOWN = typeof location === 'undefined' || /[?&]dev\b/.test(location.search);
+
+// ---------- where they are ----------
+// Machine: the middle of its back at the wall, r turns the front, 0 looks south. Empties: k is the kind, r the way they point, up: stands instead of lying.
+export const PLACES = {
+  azenhas: {
+    machine: { x: 410.5, y: 81, z: 321, r: 0 },
+    empties: [
+      { k: 'can', x: 246.5, y: 25, z: 431.5, r: .7 }, { k: 'small', x: 221.5, y: 25, z: 419.5, r: 2.2 }, { k: 'soft', x: 271.5, y: 38, z: 406.5, r: 0, up: 1 }, { k: 'large', x: 315.5, y: 40, z: 412.5, r: 1.1 }, { k: 'small', x: 252.5, y: 46, z: 374.5, r: 0, up: 1 },
+      { k: 'can', x: 420.5, y: 60, z: 433.5, r: 2.6 }, { k: 'large', x: 249.5, y: 79, z: 323.5, r: 0, up: 1 }, { k: 'soft', x: 306.5, y: 79, z: 326.5, r: -.5 }, { k: 'can', x: 426.5, y: 81, z: 324.5, r: 0, up: 1 }, { k: 'small', x: 462.5, y: 86, z: 386.5, r: -1 },
+    ],
+  },
+};
+// What the machine adds to a world: the thing itself, and a little light in front of its screen after dark.
+export function install(world, at = PLACES.azenhas.machine) { if (!SHOWN) return world; const [x, , z] = ahead(at, 2.6); world.props.push({ t: 'model', n: 'volta', ...at }); world.lamps.push([x - .5, at.y + 3.6, z - .5, .16]); return world; }
+const ahead = (m, d) => [m.x + sin(m.r) * d, m.y, m.z + cos(m.r) * d];
+// Where one stands to use it, as [x, y, z, yaw], and whether somebody at p is close enough and in front.
+export const stand = m => [...ahead(m, 4.2), m.r + PI];
+export const before = (m, p) => { const dx = p[0] - m.x, dz = p[2] - m.z, side = dx * cos(m.r) - dz * sin(m.r), out = dx * sin(m.r) + dz * cos(m.r); return abs(side) < 3 && out > 2 && out < 7 && abs(p[1] - m.y) < 3; };
+// The machine is a model without voxels, so stampProps in player.js asks here which cells of the grid it fills. Two of depth and three of width: the round shoulders of the walker keep clear of the rest.
+export function body(m, put) { const X = floor(m.x), Z = floor(m.z); for (let x = X - 3; x <= X + 3; x++) for (let z = Z - 3; z <= Z + 3; z++) { const a = (x + .5 - m.x) * cos(m.r) - (z + .5 - m.z) * sin(m.r), b = (x + .5 - m.x) * sin(m.r) + (z + .5 - m.z) * cos(m.r); if (a > -1.7 && a < 1.7 && b > 0 && b < 2.3) for (let y = 0; y < 6; y++) put(x, m.y + y, z); } }
+
+// ---------- models ----------
+const art = (rows, put, ink) => rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (ink[r[i]]) put(i, rows.length - 1 - j, ink[r[i]]); });
+const SMALL = ['.##.', '.##.', '####', '#..#', '#..#', '####', '####', '#..#', '#..#', '####'], LARGE = ['..##..', '..##..', '.####.', '######', '#....#', '#....#', '######', '######', '#....#', '#....#', '#....#', '#....#', '######'], CAN = ['.###.', '#####', '#...#', '#...#', '#...#', '#...#', '#####', '.###.'];
+// The sign, 21 dots wide: a bottle goes down and comes back up as a coin.
+const SIGN = ['bbbbbbbbbbbbbbbbbbbbb', 'byyywwwwwwwwwwwwwyyyb', 'byywwwwwwwwwwwwwwwyyb', 'bywwwbbwwwwwwwwwwwwyb', 'bwwwwbbwwwwwyyyyywwwb', 'bwwwbbbbwwwyybbbyywwb', 'bwwbbbbbbwwybyyyyywwb', 'bwwbbbbbbwwybbbyyywwb', 'bwwllllllwwybyyyyywwb', 'bwwllllllwwyybbbyywwb', 'bwwbbbbbbwwwyyyyywwwb', 'bwwbbbbbbwwwwwwwwwwwb', 'bwwbbbbbbwwwwwbwwwwwb', 'bwwwwwwwwwwwwbbbwwwwb', 'bwwwwbbwwwwwbbbbbwwwb', 'bwwwwbbwwwwwwwbbwwwwb', 'bwwwwbbwwwwwwwbbwwwwb', 'bywwwbbbbbbbbbbbwwwyb', 'byywwbbbbbbbbbbbwwyyb', 'byyywwwwwwwwwwwwwyyyb', 'bbbbbbbbbbbbbbbbbbbbb'];
+function machine(add) {
+  const F = 26, V = M.VOLTA, J = M.VOLTAD; // F: the front of the body. Doors and head end at F, what lies deeper is cut into them, what stands out lies in front
+  add('volta', [39, 67, 30], [19.5, 0, 0], S, (set, get, box) => {
+    for (const x of [2, 34]) for (const z of [2, F - 5]) box(x, 0, z, x + 3, 1, z + 3, M.SLATE); box(2, 1, 1, 37, 3, F - 2, M.KERBK); // feet, and a dark base that lies further in
+    box(0, 3, 0, 39, 66, F, V); for (let y = 3; y < 66; y++) for (const x of [0, 38]) set(x, y, F - 1, 0); for (let x = 0; x < 39; x++) set(x, 65, F - 1, 0); for (let z = 0; z < F; z++) for (const x of [0, 38]) set(x, 65, z, 0); // a body with rounded edges
+    box(13, 3, F - 1, 14, 66, F, 0); box(13, 3, F - 2, 14, 66, F - 1, J); box(13, 65, 0, 14, 66, F, J); // the upright joint runs on over the top
+    box(0, 39, F - 2, 39, 40, F, 0); box(1, 39, F - 3, 38, 40, F - 2, M.KERBK); for (const x of [0, 38]) box(x, 39, 1, x + 1, 40, F - 1, J); // the gap between doors and head
+    for (const [a, b] of [[1, 13], [14, 38]]) { box(a, 3, F - 1, b, 4, F, J); box(a, 40, F - 1, b, 41, F, J); } // shaded lower edges
+    box(1, 44, F - 1, 13, 57, F, M.IRON); box(14, 44, F - 1, 38, 57, F, M.IRON); box(15, 45, F - 1, 37, 56, F, 0); box(15, 45, F - 2, 37, 56, F - 1, M.EYE); // left a dull panel, right black glass in a frame
+    box(4, 47, F, 10, 54, F + 1, M.SLATE); box(5, 50, F, 9, 53, F + 1, M.EYE); box(5, 48, F, 9, 49, F + 1, M.ZINC); // a small reader for cards
+    // the round opening: a thick ring, a tube with a red light that reads the bar code, and dark behind
+    for (let y = 44; y < 57; y++) for (let x = 15; x < 29; x++) { const r = hypot(x - 21.5, y - 50.5); if (r < 3.3) { box(x, y, F - 9, x + 1, y + 1, F, 0); set(x, y, F - 10, M.EYE); } else if (r < 4.4) { box(x, y, F - 9, x + 1, y + 1, F - 4, M.EYE); box(x, y, F - 4, x + 1, y + 1, F - 2, y < 50 ? M.CLOTHR : M.CLOTHRD); box(x, y, F - 2, x + 1, y + 1, F + 1, M.KERBK); } else if (r < 5.6) box(x, y, F - 2, x + 1, y + 1, F + (r < 5 ? 2 : 1), M.SLATE); }
+    // the screen: a bottle that points to the opening, and below it the slot with the end of a receipt
+    box(28, 48, F - 1, 37, 56, F, M.KERBK); box(29, 49, F - 1, 37, 55, F, M.SCREEN); box(28, 48, F - 1, 29, 56, F, M.KERBK); art(['.bbbb', 'bbvbb', 'bbvbb', '.bbbb'], (x, y, m) => set(30 + x, 50 + y, F - 1, m), { b: M.AZB, v: V }); set(35, 51, F - 1, M.AZB); set(35, 52, F - 1, M.AZB);
+    box(30, 45, F - 1, 37, 47, F, M.ZINC); box(31, 46, F - 1, 36, 47, F, M.EYE); box(32, 45, F, 35, 47, F + 1, M.AZW);
+    words('VOLTA', (x, y) => { const k = floor(x / 6), u = 3 + k * 7 + x - k * 6; for (const d of [0, 1]) set(u + d, 58 + y - (y > 5 ? 0 : 0), F - 1, M.IRON); }); // the letters of the game, drawn twice as strong
+    for (let k = 0; k < 5; k++) { const x = 17 + k * 4; box(x, 34, F - 1, x + 3, 37, F, M.AZW); set(x + 1, 35, F - 1, [M.AZB, M.IRON, M.AZB, M.IRON, M.AZB][k]); } // small round notes
+    for (const [a, b] of [[2, 12], [16, 37]]) { box(a, 30, F + 1, b, 32, F + 2, M.ZINC); for (const x of [a, b - 1]) box(x, 30, F - 1, x + 1, 32, F + 1, M.SLATE); } // handles stand away from the doors
+    for (const [x, y] of [[34, 41], [34, 27]]) if (y > 30) { box(x, y, F, x + 2, y + 2, F + 1, M.ZINC); } // the lock of the head
+    art(SIGN, (x, y, m) => { set(16 + x, 6 + y, F, m); }, { b: M.AZB, y: M.AZY, w: M.AZW, l: M.AZL }); // a glazed tile on the door
+    art(LARGE, (x, y, m) => set(4 + x, 10 + y, F - 1, m), { '#': M.IRON });
+    for (const [z, rows] of [[4, SMALL], [10, LARGE], [18, CAN]]) art(rows, (i, y, m) => { set(38, 24 + y, F - 2 - z - i, m); set(0, 24 + y, z + i, m); }, { '#': M.IRON }); // both sides: a small bottle, a large one and a can
+    for (let y = 7; y < 16; y += 2) for (const x of [0, 38]) box(x, y, 4, x + 1, y + 1, 12, M.KERBK); // air for the press inside
+    for (let x = 18; x < 34; x += 2) box(x, 65, 3, x + 1, 66, 9, J); box(12, 66, F - 4, 15, 67, F - 1, M.ZINC); // vents on top and a hinge
+  });
+}
+// Empties are turned shapes, twice as large as real ones, or nobody would find them from the far camera. Rows from the foot upwards: how many, radius, material.
+const KINDS = {
+  can: [6, [1, 2.6, 'ZINC'], [2, 3.2, 'TRAMR'], [2, 3.2, 'CLOTHW'], [3, 3.2, 'TRAMR'], [1, 2.6, 'ZINC']],
+  small: [6, [1, 2.6, 'TILEP'], [3, 3.2, 'TILEP'], [5, 3.2, 'AZB'], [2, 3.2, 'TILEP'], [1, 2.6, 'TILEP'], [2, 1.5, 'TILEP'], [2, 1.5, 'AZB']],
+  soft: [8, [1, 3.6, 'TILEGR'], [3, 4.2, 'TILEGR'], [1, 4.2, 'CLOTHR'], [6, 4.2, 'CLOTHY'], [1, 4.2, 'CLOTHR'], [1, 3.6, 'TILEGR'], [1, 2.6, 'TILEGR'], [2, 1.5, 'TILEGR'], [2, 2.3, 'CLOTHR']],
+  large: [8, [2, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [3, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [2, 4.2, 'TILEP'], [5, 4.2, 'AZW'], [1, 4.2, 'AZB'], [1, 4.2, 'TILEP'], [1, 3.6, 'TILEP'], [1, 2.6, 'TILEP'], [3, 1.5, 'TILEP'], [2, 2.3, 'CLOTHB']],
+};
+const high = k => KINDS[k].slice(1).reduce((n, r) => n + r[0], 0);
+export function voltaModels(add) {
+  machine(add); for (const [k, [w, ...rows]] of Object.entries(KINDS)) add('e' + k, [w, high(k), w], [w / 2, 0, w / 2], S, set => { let y = 0; for (const [n, r, m] of rows) for (let i = 0; i < n; i++, y++) for (let z = 0; z < w; z++) for (let x = 0; x < w; x++) if (hypot(x + .5 - w / 2, z + .5 - w / 2) <= r) set(x, y, z, M[m]); });
+  add('glint', [7, 7, 1], [3.5, 3.5, .5], 1 / 7, set => { for (let k = 0; k < 7; k++) { set(3, k, 0, M.SCREEN); set(k, 3, 0, M.SCREEN); } for (const x of [2, 4]) for (const y of [2, 4]) set(x, y, 0, M.SCREEN); });
+}
+
+// ---------- the empties of one place ----------
+export class Empties {
+  constructor(world, l = PLACES.azenhas.empties) {
+    this.l = !SHOWN ? [] : l.map((e, i) => { const w = KINDS[e.k][0] * S, h = high(e.k) * S, y = e.y + slope(world, e.x, e.y, e.z); // lying ones rest on their side, with their middle on the spot
+      return { ...e, i, got: false, top: y + (e.up ? h : w), at: e.up ? mk(e.x, y, e.z, e.r) : mk(e.x - sin(e.r) * h / 2, y + w / 2, e.z - cos(e.r) * h / 2, e.r, 1, PI / 2) }; });
+  }
+  // The nearest one that is still there within `reach` of p, or nothing. take() removes it from the world and gives its kind back.
+  near(p, reach = 2.6) { let best = null, d = reach; for (const e of this.l) { const q = e.got ? 1e9 : hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z); if (q < d) { d = q; best = e; } } return best; }
+  take(e) { e.got = true; return e.k; }
+  // Every four seconds a short white glint for whoever is within nine metres.
+  draw(b, near, t, p, eye) { for (const e of this.l) if (!e.got && near(e.x, e.z, 260)) { b.put('e' + e.k, e.at); const a = (t / 4 + e.i * .37) % 1 * 4 / .45; if (a < 1 && hypot(p[0] - e.x, p[1] - e.y, p[2] - e.z) < 30) { const s = sin(a * PI), dx = eye[0] - e.x, dy = eye[1] - e.top, dz = eye[2] - e.z, l = hypot(dx, dy, dz) || 1; b.put('glint', mk(e.x + dx / l * .7, e.top + dy / l * .7, e.z + dz / l * .7, Math.atan2(dx, dz), 1.5 * s, -Math.asin(dy / l), a * .8), null, 2.4, false); } } }
+}

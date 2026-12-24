@@ -82,6 +82,8 @@ const list = [
   // water that sits in the voxel grid (the open sea is its own mesh)
   ['WTIDE', '#1f9fa6', 0, P.WATER, 1, 0, 'w'], ['WPOOL', '#25b7e6', 0, P.WATER, 1, 0, 'w'],
   ['WSTREAM', '#5aa9a5', 0, P.WATER, 1, 0, 'w'], ['WFALL', '#cfeaf0', 0, P.WATER, 1, 0, 'p'],
+  // the Volta machine: its paint, its joints, and a screen that shines at night
+  ['VOLTA', '#22bfd6', .03, P.PLAIN, .25, 0, 's'], ['VOLTAD', '#148ea3', .03, P.PLAIN, .15, 0, 's'], ['SCREEN', '#e4f3f4', 0, P.PLAIN, .6, .3, 's'],
 ];
 export const M = {};
 export const MATS = list.map((m, i) => { M[m[0]] = i; return { name: m[0], hex: m[1], jit: m[2], pat: m[3], gloss: m[4], glow: m[5], kind: m[6] }; });
