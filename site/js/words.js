@@ -33,7 +33,7 @@ export const GUARD = 8;
 // People on the tram to Sintra. `on` and `off` are stops of the line (LEGS in line.js, 0 is Azenhas do Mar), `seat` is [bench from the back, side], side 1 is the left.
 // A line that is only true on one stretch says so: [from, to, line], where 0.6 means that 60 % of the way from stop 0 to stop 1 is done. Whatever people point at has to be in the window then. `goes` answers the question where they are going. Friends of the family say `tu`, strangers do not.
 export const RIDERS = [
-  { name: 'Sr. Vítor', id: 'cobrador', on: 0, off: 9, job: 1, teaches: ['próxima', 'janela'], goes: 'Eu? Vou e venho no {elétrico}, todos os dias.', say: ['Segure-se bem nas curvas. {Cuidado|cuidado}!', 'Ao pé da {janela} vê-se melhor.', [8, 9, 'Para o {comboio}, desça a rua até ao fim.']] },
+  { name: 'Sr. Vítor', id: 'cobrador', on: 0, off: 9, job: 1, teaches: ['próxima', 'janela'], goes: 'Eu? Vou e venho no {elétrico}, todos os dias.', say: ['Segure-se bem nas curvas. {Cuidado|cuidado}!', 'Ao pé da {janela} vê-se melhor.', [8, 9, 'O {elétrico} só vai até à Vila Velha.']] },
   { name: 'Marta', id: 'marta', on: 0, off: 1, seat: [3, -1], teaches: ['praia', 'mar'], goes: 'Vou à {praia}. Saio já na {próxima}!', say: [[.62, 1, 'Olhe o {mar}! Que azul!'], 'Vou à {praia}. Saio já na {próxima}!', 'Da minha casa ouço as {ondas|onda}.'], night: [[.62, 1, 'Ouve o {mar}? É bonito à noite.'], 'Da minha casa ouço as {ondas|onda}.', 'Moro ao pé da {praia}. Saio já na {próxima}.'] },
   { name: 'Tiago', id: 'tiago', on: 0, off: 5, seat: [4, 1], teaches: ['ponte', 'rio'], goes: 'Vou com a minha avó. Saímos na {paragem} a seguir a Colares!', say: [[.8, 1.08, 'Olha, da {janela} vê-se a {praia}!'], 'A minha avó tem medo da {ponte}. Eu não!', 'Quando for grande, vou conduzir o {elétrico}.'] },
   { name: 'Dona Lurdes', id: 'lurdes', on: 0, off: 5, seat: [3, 1], teaches: ['janela', 'obrigado'], goes: 'Vamos para Galamares, eu e o meu neto.', say: ['Este {elétrico} tem mais de cem anos.', 'Sente-se, {por favor}. Há lugar à {janela}.', 'A nossa {paragem} é Galamares, antes da {ponte}.', 'Recebi uma {carta} da minha filha.'] },
@@ -106,7 +106,7 @@ export const LINES = {
   where: '{Boa tarde|boa tarde}! Para {onde} vai?',
   ticket: 'Aqui está, {obrigado}. O {elétrico} já vem!', coming: 'O {elétrico} já vem. {Cuidado|cuidado}!', here: 'O {elétrico} já chegou. {Boa viagem|boa viagem}!',
   cat: 'Um {gato}? Os {gatos|gato} não pagam {bilhete}!', sea: 'Pois está. Mas para {onde} vai?',
-  check: '{Boa tarde|boa tarde}! O seu {bilhete}, {por favor}.', shown: 'Muito {obrigado}. {Boa viagem|boa viagem}!', trip: 'Igualmente! Mas o seu {bilhete}, {por favor}?', next: '{Próxima|próxima} {paragem}: ', end: 'Sintra! É a última {paragem}. {Cuidado|cuidado} com o degrau.',
+  check: '{Boa tarde|boa tarde}! O seu {bilhete}, {por favor}.', shown: 'Muito {obrigado}. {Boa viagem|boa viagem}!', trip: 'Igualmente! Mas o seu {bilhete}, {por favor}?', next: '{Próxima|próxima} {paragem}: ', halt: '{Estação|estação}!', end: 'Sintra! É a última {paragem}. {Cuidado|cuidado} com o degrau.',
   bye: ['{Boa viagem|boa viagem}!', '{Boa viagem|boa viagem}! E até à volta!'], late: ['O {elétrico} não espera! {Boa viagem|boa viagem}!', 'Lá vai o {elétrico}! {Boa viagem|boa viagem}!'], // when a talk through the window ends, and when the tram has carried the player away
 };
 // What the player can answer the tram man. Only one of them buys a ticket.
