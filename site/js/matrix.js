@@ -1,0 +1,3 @@
+// 3x4 matrices, row major: rotation and scale in columns 0-2, translation in column 3
+export const mk = (x, y, z, ry = 0, s = 1, rx = 0, rz = 0, sy = s, sz = s) => { const a = Math.cos(ry), b = Math.sin(ry), c = Math.cos(rx), d = Math.sin(rx), e = Math.cos(rz), f = Math.sin(rz); return [(a * e + b * d * f) * s, (b * d * e - a * f) * sy, b * c * sz, x, c * f * s, c * e * sy, -d * sz, y, (a * d * f - b * e) * s, (b * f + a * d * e) * sy, a * c * sz, z]; };
+export const mul = (p, q) => { const o = new Array(12); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) o[r * 4 + c] = p[r * 4] * q[c] + p[r * 4 + 1] * q[4 + c] + p[r * 4 + 2] * q[8 + c] + (c === 3 ? p[r * 4 + 3] : 0); return o; };

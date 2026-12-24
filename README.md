@@ -80,6 +80,8 @@ There is also a red button **Auto** (key P, a press of the right stick on a game
 
 Sintra is not finished: with `?dev` the tram ride leads into it, without it the ride ends as before.
 
+The Volta machine, which gives money back for empty bottles and cans, stands on the main road of Azenhas do Mar, and ten empties lie around the village. One can only look at them so far. They show only when `?dev` is written in the address, also on your own machine. `node tools/play.mjs volta` takes pictures of all of it (`VIEWS=play,far,close,sheet,empty` and `DAYS=1,2,3` pick some, `PLAIN=1` checks that a normal player sees none of it), and `node tools/volta-guide/places.mjs` checks the spots without a browser.
+
 ## Publishing
 
 Every push to `main` publishes the `site` folder to GitHub Pages. On the way, `tools/stamp.mjs` writes a version into the page, and games that are still open on an older one ask the player to reload. `tools/safe-check.sh` runs before each push and stops it when something private is in the changes.
@@ -134,6 +136,8 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 | `outside.js` | Who and what is there in a place around the old town, and what the chapter in Sintra does there |
 | `hill.js`, `forest.js` | The trial hill, only for `?dev`: its ground and path, and a forest of a dozen trees that share their voxels. It stands in for the new places until they are built |
 | `town.js`, `townfolk.js` | The chapter in Sintra: light, favours and last page, the people, the train |
+| `volta.js` | The Volta machine and the empties: models, spots, and the functions for finding, taking and returning them |
+| `matrix.js` | The two small matrix functions that place a model |
 | `update.js` | The bar that says a newer version is online |
 | `auto.js` | Auto, the script that plays the game by itself. It is loaded only when it is asked for |
 
