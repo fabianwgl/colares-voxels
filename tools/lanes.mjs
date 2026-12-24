@@ -1,11 +1,12 @@
 // Without a browser: walks along every street, stair and path in both directions, without jumping, on 13 parallel lines from edge to edge.
 // First straight on, then steering around things like anybody would. Every line has to arrive, and on stairs the middle one straight on: the outer ones may touch the zigzag of a parapet. LANE=<part of a name> picks some, SITE=<folder> takes another version.
-import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const dir = path.join(process.env.SITE || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site'), 'js'), { generate, ROADS, curve } = await import(dir + '/world.js'), { Player, stampProps } = await import(dir + '/player.js');
-const g = generate(); let r; while (!(r = g.next()).done); const w = r.value; stampProps(w); const H = Math.hypot, LINES = 13, only = process.env.LANE; let bad = 0;
-const MORE = [{ n: 'to the sand', p: [[254, 474, 17], [247, 479, 17], [236, 479, 18], [226, 484, 18]], r: 2.4, top: 'STEP' }]; // the way on from the end of a stair
-for (const lane of [...ROADS, ...MORE]) {
-  if (only && !lane.n.includes(only)) continue; const mid = curve(lane.p, 1).filter(q => q[0] > 6 && q[2] > 0 && q[0] < w.W - 6 && q[1] > 6 && q[1] < w.D - 6), out = []; let fail = false;
+// `node tools/lanes.mjs sintra` does the same in Sintra, up to the gates where its streets end.
+import { w, ROADS, curve, Player, SINTRA, GATES } from './place.mjs';
+const H = Math.hypot, LINES = 13, only = process.env.LANE; let bad = 0;
+const MORE = SINTRA ? [] : [{ n: 'to the sand', p: [[254, 474, 17], [247, 479, 17], [236, 479, 18], [226, 484, 18]], r: 2.4, top: 'STEP' }]; // the way on from the end of a stair
+const shut = q => GATES.some(([, x, z, r, half]) => { const a = q[0] - x, b = q[1] - z; return Math.abs(a * Math.cos(r) + b * Math.sin(r)) < half + 1 && Math.abs(b * Math.cos(r) - a * Math.sin(r)) < 4; }), parts = p => { const l = [[]]; for (const q of p) if (shut(q)) l.push([]); else l.at(-1).push(q); return l.filter(q => q.length > 9); }; // a gate ends the walk, and behind it another one starts
+for (const lane of [...ROADS, ...MORE]) for (const mid of parts(curve(lane.p, 1).filter(q => q[0] > 6 && q[2] > 0 && q[0] < w.W - 6 && q[1] > 6 && q[1] < w.D - 6))) {
+  if (only && !lane.n.includes(only)) continue; const out = []; let fail = false;
   for (const back of [false, true]) {
     const line = back ? [...mid].reverse() : mid, stops = new Map(); let ok = 0, n = 0, around = 0, middle = false; const stuck = [];
     for (let k = 0; k < LINES; k++) {
