@@ -236,5 +236,5 @@ body.touch.pad #stick, body.touch.pad #jump { display: none; }
 body.touch.pad #acts { bottom: calc(28px + var(--b)); }
 @media (max-height: 460px) { body.touch.pad #acts { bottom: calc(14px + var(--b)); } }
 body.pad #newsX { width: auto; grid-auto-flow: column; align-items: center; gap: 6px; padding: 0 8px; } body.pad #newsX svg { width: 20px; height: 20px; }
-#news kbd { margin-right: 8px; } #newsX kbd { margin: 0; }
+body.pad #newsGo { grid-auto-flow: column; align-items: center; gap: 8px; padding: 0 12px 0 8px; }
 .padrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; } .padrow .plain + .plain { margin: 0; }
