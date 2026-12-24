@@ -2,6 +2,9 @@
 
 [All folders](https://github.com/fabianwgl/colares-voxels/tree/pictures)
 
+### auto
+![auto](auto.jpg)
+
 ### back-pedroso
 ![back-pedroso](back-pedroso.jpg)
 
@@ -43,6 +46,21 @@
 
 ### open-station
 ![open-station](open-station.jpg)
+
+### phone-back-pedroso
+![phone-back-pedroso](phone-back-pedroso.jpg)
+
+### phone-sheet-map-town
+![phone-sheet-map-town](phone-sheet-map-town.jpg)
+
+### phone-sheet-map
+![phone-sheet-map](phone-sheet-map.jpg)
+
+### phone-sheet-notebook
+![phone-sheet-notebook](phone-sheet-notebook.jpg)
+
+### phone-there-saldanha
+![phone-there-saldanha](phone-there-saldanha.jpg)
 
 ### sheet-help
 ![sheet-help](sheet-help.jpg)
