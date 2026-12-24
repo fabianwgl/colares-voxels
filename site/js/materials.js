@@ -1,6 +1,6 @@
 // Material table. One id per voxel; colour jitter and patterns are drawn in the fragment shader.
 // Fields: name, sRGB hex, jitter 0-1, pattern, gloss 0-1, night glow 0-1, collision ('s' solid, 'p' passable, 'w' water)
-export const PAT = { PLAIN: 0, ROCK: 1, TILE: 2, COBBLE: 3, MASONRY: 4, GRASS: 5, SAND: 6, PLANK: 7, GLASS: 8, LEAF: 9, LIME: 10, ASPHALT: 11, GLOW: 12, WATER: 13, WET: 14, THATCH: 15, CALC: 16, CLOUD: 17 };
+export const PAT = { PLAIN: 0, ROCK: 1, TILE: 2, COBBLE: 3, MASONRY: 4, GRASS: 5, SAND: 6, PLANK: 7, GLASS: 8, LEAF: 9, LIME: 10, ASPHALT: 11, GLOW: 12, WATER: 13, WET: 14, THATCH: 15, CALC: 16, CLOUD: 17, ROAD: 18 }; // ROAD: asphalt whose small steps on a slope are not to be seen
 const P = PAT;
 const list = [
   ['AIR', '#000000', 0, 0, 0, 0, 'p'],
