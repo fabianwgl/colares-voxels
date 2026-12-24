@@ -13,6 +13,7 @@ Screenshots of Perdido em Colares (Lost in Colares), taken while it is being bui
 - [evidence/fr0fGStp](evidence/fr0fGStp) (12)
 - [evidence/gBrioxCK](evidence/gBrioxCK) (23)
 - [evidence/gBrioxCK/before](evidence/gBrioxCK/before) (3)
+- [evidence/haNoKyl8](evidence/haNoKyl8) (2)
 - [evidence/HJp6oEao](evidence/HJp6oEao) (85)
 - [evidence/hTivnQm0](evidence/hTivnQm0) (30)
 - [evidence/Ib0NxJcV](evidence/Ib0NxJcV) (22)
