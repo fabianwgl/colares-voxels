@@ -76,7 +76,7 @@ Never move, archive or reorder cards, never change the text of somebody else, an
 6. **Portuguese:** as in Portugal, never translated except for words that were taught, at most two words per person.
 7. **Speed and steadiness:** `speed` alone on the machine. Compare the old and the new game in turns on the same page (step `speedpair`), with picture size, light rays and camera held still. No flicker when the camera stands still.
 8. **Phones:** a phone test makes `(pointer: coarse)` true and prints "phone version" in its first line. Otherwise it counts for nothing.
-8. **The live page after publishing:** the right version, no errors, the update bar shows and can be closed.
+9. **The live page after publishing:** the right version, no errors, the update bar shows and can be closed.
 
 ## Questions and lessons
 
