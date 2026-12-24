@@ -29,6 +29,7 @@ export const PADS = [
   { n: 'Largo Afonso de Albuquerque', p: box(380, 418, 442, 447), y: rise, top: 'CALC', side: 'STONE2' },
   { n: 'Avenida Dr. Miguel Bombarda', p: [[380, 446], [402, 446], [402, 640], [376, 640], [376, 486], [380, 486]], y: rise, top: 'ASPHALT', side: 'STONE2' },
   { n: 'Jardim da Correnteza', p: box(258, 511, 378, 555), y: 66, top: 'COBBLE', side: 'STONE' },
+  { n: 'Rua Gomes de Amorim', p: [[262, 472], [352, 472], [352, 488], [276, 488], [276, 503], [262, 503]], y: 66, top: 'COBBLE', side: 'STONE2' }, // behind the row at the garden, only seen from above
   { n: 'railway', p: box(404, 484, 450, 640), y: 66, top: 'BALLAST', side: 'STONE2' },
 ];
 // Streets: centre line [x, z, y], half width r. `tram` are the rails, `walk` the width of the pavement on both sides.
@@ -70,7 +71,7 @@ export const WALLS = [
   { k: 'stone', h: 8, p: [[428, 234], [478, 233]] }, { k: 'stone', h: 8, p: [[438, 248], [478, 247]] }, { k: 'stone', h: 8, p: [[438, 417], [443, 417], [443, 435], [478, 434]] }, { k: 'stone', h: 8, p: [[427, 447], [478, 446]] },
   { k: 'stone', h: 7, p: [[404, 480], [404, 495]] }, { k: 'white', h: 7, p: [[404, 495], [404, 625]] },
   { k: 'stone', h: 8, p: [[313, 69], [316, 70], [316, 86]], gate: 78 }, { k: 'white', h: 8, p: [[319, 87], [306, 87], [306, 91]] }, { k: 'stone', h: 6, p: [[197, 116], [264, 116]] }, { k: 'stone', h: 6, p: [[198, 116], [198, 118]] }, { k: 'stone', h: 6, p: [[198, 131], [198, 135]] }, { k: 'stone', h: 7, p: [[197, 186], [197, 238], [212, 238]] }, { k: 'stone', h: 8, p: [[286, 238], [300, 235], [320, 232], [346, 231]] },
-  { k: 'white', h: 8, p: [[379, 270], [379, 277]] }, { k: 'white', h: 8, p: [[379, 462], [379, 467]] }, { k: 'stone', h: 6, p: [[379, 484], [379, 486], [375, 486], [375, 504], [358, 504]] }, { k: 'stone', h: 6, p: [[277, 504], [250, 504]] },
+  { k: 'white', h: 8, p: [[379, 270], [379, 277]] }, { k: 'white', h: 8, p: [[379, 462], [379, 467]] }, { k: 'stone', h: 6, p: [[379, 484], [379, 486], [375, 486], [375, 504], [358, 504]] }, { k: 'stone', h: 6, p: [[277, 504], [250, 504]] }, { k: 'stone', h: 8, p: [[261, 503], [261, 471], [351, 471]] }, { k: 'stone', h: 8, p: [[352, 485], [352, 488]] },
   { k: 'garden', h: 5, p: [[263, 512], [258, 512], [258, 554], [375, 554]] }, { k: 'stone', h: 6, p: [[375, 555], [375, 639]] },
 ];
 // Buildings: lowest corner x z, width along x, depth along z, ground, floors of nine voxels, front (n low z, s high z, w low x, e high x), wall. The fronts are measured in pictures, depths and backs are guesses.
