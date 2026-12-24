@@ -10,6 +10,7 @@ import { ROADS, curve, rng } from './world.js';
 const { sin, cos, PI, min, max, abs, floor, hypot, atan2 } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, wrap = a => atan2(sin(a), cos(a));
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turn = (a, b, k, dt) => a + wrap(b - a) * (1 - Math.exp(-k * dt)), ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
+const limb = v => [atan2(-v[2], -v[1]), Math.asin(clamp(v[0], -1, 1))]; // the two angles of an arm that points along v, seen from the body
 // Draws one jointed person. Angles in radians, forward is +z.
 export function person(b, id, q) {
   const amp = q.amp || 0, sw = sin(q.ph || 0) * amp, bob = abs(cos(q.ph || 0)) * amp * .26 + (q.br || 0), cr = q.crouch || 0, hip = 1.76 - cr;
@@ -84,14 +85,14 @@ export class Actors {
 
     // --- villagers ---
     let best = null, bd = 9; for (const f of this.folk) {
-      const dx = pl.p[0] - f.x, dz = pl.p[2] - f.z, q = hypot(dx, dz, (pl.p[1] - f.y) * 1.4), close = q < 8.5; if (f.path && !close) { const sp = 4.4; f.k += f.dir * sp * dt; if (f.k <= 0 || f.k >= f.path.length - 2) { f.dir *= -1; f.k = clamp(f.k, 0, f.path.length - 2); } const i = floor(f.k), a = f.path[i], b = f.path[i + 1], x = lerp(a[0], b[0], f.k - i), z = lerp(a[1], b[1], f.k - i), y = this.floor(x, z, round(f.y)); f.yaw = turn(f.yaw, atan2(x - f.x, z - f.z), 7, dt); const off = f.off = damp(f.off || 0, 0, 1.2, dt); f.x = x + cos(atan2(b[0] - a[0], b[1] - a[1])) * off; f.z = z - sin(atan2(b[0] - a[0], b[1] - a[1])) * off; if (y !== null) f.y = damp(f.y, y, 14, dt); f.ph += sp * dt * 1.05; f.amp = damp(f.amp, .5, 6, dt); } else {
+      const dx = pl.p[0] - f.x, dz = pl.p[2] - f.z, q = hypot(dx, dz, (pl.p[1] - f.y) * 1.4), close = q < 8.5, lead = this.lead(f, dt, atan2(dx, dz), pl); if (f.path && !close) { const sp = 4.4; f.k += f.dir * sp * dt; if (f.k <= 0 || f.k >= f.path.length - 2) { f.dir *= -1; f.k = clamp(f.k, 0, f.path.length - 2); } const i = floor(f.k), a = f.path[i], b = f.path[i + 1], x = lerp(a[0], b[0], f.k - i), z = lerp(a[1], b[1], f.k - i), y = this.floor(x, z, round(f.y)); f.yaw = turn(f.yaw, atan2(x - f.x, z - f.z), 7, dt); const off = f.off = damp(f.off || 0, 0, 1.2, dt); f.x = x + cos(atan2(b[0] - a[0], b[1] - a[1])) * off; f.z = z - sin(atan2(b[0] - a[0], b[1] - a[1])) * off; if (y !== null) f.y = damp(f.y, y, 14, dt); f.ph += sp * dt * 1.05; f.amp = damp(f.amp, .5, 6, dt); } else {
         let step = 0; if (f.path && !still && q < 5.8 && inp.m > .2) { // in a narrow lane they step aside to let the walker through
           const i = floor(f.k), a = f.path[i], b = f.path[i + 1], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, cx = lerp(a[0], b[0], f.k - i), cz = lerp(a[1], b[1], f.k - i), s = (pl.p[0] - cx) * nx + (pl.p[2] - cz) * nz >= (f.off || 0) ? 1 : -1, mine = this.side(cx, cz, f.y, -nx * s, -nz * s), yours = this.side(cx, cz, f.y, nx * s, nz * s);
           const need = ROOM + 1.1 - yours, want = -s * clamp(max(need, ROOM + .4 - s * ((pl.p[0] - cx) * nx + (pl.p[2] - cz) * nz)), 0, max(0, mine - 1)), was = f.off || 0, off = damp(was, want, 5, dt); let k = f.k, X = cx + nx * off, Z = cz + nz * off;
           if (need > mine - .9) { k = clamp(f.k + (dx * (b[0] - a[0]) + dz * (b[1] - a[1]) > 0 ? -1 : 1) * 8 * dt, 0, f.path.length - 2.01); const j = floor(k), c = f.path[j], d = f.path[j + 1]; X += lerp(c[0], d[0], k - j) - cx; Z += lerp(c[1], d[1], k - j) - cz; } // no room at all: they walk ahead to a wider place
           const now = hypot(pl.p[0] - X, pl.p[2] - Z); if (now >= min(ROOM, hypot(dx, dz))) { step = hypot(X - f.x, Z - f.z); f.off = off; f.k = k; f.x = X; f.z = Z; const y = this.floor(X, Z, round(f.y)); if (y !== null) f.y = damp(f.y, y, 14, dt); } }
         f.ph += step * 1.2; f.amp = damp(f.amp, step > .01 ? .4 : 0, 9, dt); }
-      if (close) { if (!f.near) { f.near = 1; f.zoom = !f.met; f.wave = 1.7; f.line = (f.line + 1) % f.say.length; this.ev.push(['hello', f.id]); } f.hy = damp(f.hy, clamp(wrap(atan2(dx, dz) - f.yaw), -1.1, 1.1), 7, dt); f.yaw = turn(f.yaw, atan2(dx, dz), 4, dt); if (q < bd) { bd = q; best = f; } } else { if (q > 13) { f.near = 0; f.saying = null; } f.hy = damp(f.hy, f.path ? 0 : sin(t * .4 + f.i) * .5, 3, dt); if (!f.path) f.yaw = turn(f.yaw, f.yaw0, 2, dt); } f.wave = max(0, f.wave - dt);
+      if (close) { if (!f.near) { f.near = 1; f.zoom = !f.met; f.wave = 1.7; f.line = (f.line + 1) % f.say.length; this.ev.push(['hello', f.id]); } f.hy = damp(f.hy, lead?.[1] ?? clamp(wrap(atan2(dx, dz) - f.yaw), -1.1, 1.1), 7, dt); f.yaw = turn(f.yaw, lead ? lead[0] : atan2(dx, dz), 4, dt); if (q < bd) { bd = q; best = f; } } else { if (q > 13) { f.near = 0; f.saying = null; } f.hy = damp(f.hy, f.path ? 0 : sin(t * .4 + f.i) * .5, 3, dt); if (!f.path) f.yaw = turn(f.yaw, f.yaw0, 2, dt); } f.wave = max(0, f.wave - dt);
     } this.talk = best; this.meet = best?.zoom ? best : null; // the camera only comes close until this person's word is learned
 
     // --- animals ---
@@ -104,6 +105,24 @@ export class Actors {
 
     // --- tiles ---
     let got = -1, nd = 1e9; for (const s of this.tiles) { if (s.got) continue; const q = hypot(pl.p[0] - s.x, pl.p[1] + 1.5 - s.y - 1.5, pl.p[2] - s.z); if (q < nd) nd = q; if (q < 3.1 && !still) { s.got = true; got = s.i; this.burst('gold', 44, s.x, s.y + 3, s.z, 12, { s: .2, g: 26, life: 1.1, em: 1.4, up: 1.1 }); this.burst('petal', 26, s.x, s.y + 3, s.z, 8, { s: .2, g: 9, life: 1.6, d: 1.4, c: [.6, .8, 1.6] }); h.wave = 1.1; } } this.tileDist = nd; return got;
+  }
+
+  // Somebody shows the way: `at` is a list of places, [x, y, z] each, pointed at one after the other, the last one for as long as it lasts. null lets the arm sink.
+  guide(f, at) { if (!at) { if (f.hint) f.hint.off = true; } else if (f.hint?.at !== at || f.hint.off) f.hint = { at, t: 0, n: -1, arms: f.hint?.arms || [[-.1, -1, 0], [.1, -1, 0]], s: 0, turn: 0, up: 0, w: 0 }; }
+  // Which arm, how far the body turns away from the listener (at angle `to`), and how high the arm goes, so that it meets no wall and not the listener either. s is 1 for the arm on the side of growing angles.
+  reach(f, X, Z, to, q, pl) {
+    const g = f.hint; let best = 1e9; for (const s of [1, -1]) { let r = s * wrap(atan2(q[0] - X, q[2] - Z) - to); if (r < -.6) r += 2 * PI; const out = clamp(r * .5, .12, 1.35), turn = s * (r - out), yaw = to + turn, sx = X + s * 1.3 * cos(yaw), sz = Z - s * 1.3 * sin(yaw), a = atan2(q[0] - sx, q[2] - sz), el = clamp(atan2(q[1] - f.y - 3.4, hypot(q[0] - sx, q[2] - sz)), -.45, .5);
+      for (const up of [0, .35, .7]) { let hit = 0; const e = min(el + up, 1); for (let d = .9; d < 2.5; d += .3) { const x = sx + sin(a) * cos(e) * d, y = f.y + 3.4 + sin(e) * d, z = sz + cos(a) * cos(e) * d; for (const h of [-.3, .3]) if (this.solid(x, y + h, z) || this.solid(x + cos(a) * h, y, z - sin(a) * h)) hit = 6; if (hypot(x - pl.p[0], z - pl.p[2]) < 1.9 && y > pl.p[1] && y < pl.p[1] + 7.5) hit = 6; } const c = abs(turn) + up * 2 + hit - (g.s === s ? .5 : 0); if (c < best) { best = c; g.next = [s, turn, up]; } } }
+    [g.s, g.turn, g.up] = g.next;
+  }
+  // Moves the arms of somebody who shows the way. Gives back where the body and the head turn to, or nothing when both are free again.
+  lead(f, dt, to, pl) {
+    const g = f.hint; if (!g || !g.off && f.wave > .8) return null; /* first the hello */ const X = f.x + (f.path ? 0 : .5), Z = f.z + (f.path ? 0 : .5), k = 1 - Math.exp(-7 * dt), goal = [[-.1, -1, 0], [.1, -1, 0]]; if (f.wave > 0 && !g.t) g.arms[1] = [.67, .74, 0]; let r = null; f.wave = g.off ? f.wave : 0;
+    if (!g.off) {
+      g.t += dt; const n = min(g.at.length - 1, floor(g.t / 2.6)), q = g.at[n]; if (n !== g.n || (g.w -= dt) < 0) { if (n !== g.n) { g.n = n; g.t0 = g.t; } g.w = .5; this.reach(f, X, Z, to, q, pl); }
+      const s = g.s, sx = X + s * 1.3 * cos(f.yaw), sz = Z - s * 1.3 * sin(f.yaw), a = s * clamp(s * wrap(atan2(q[0] - sx, q[2] - sz) - f.yaw), -.3, 1.45), e = min(1, clamp(atan2(q[1] - f.y - 3.4, hypot(q[0] - sx, q[2] - sz)), -.45, .5) + g.up); goal[s > 0 ? 1 : 0] = [sin(a) * cos(e), sin(e), cos(a) * cos(e)]; r = [to + g.turn, g.t - g.t0 < 1.3 ? clamp(wrap(atan2(q[0] - X, q[2] - Z) - f.yaw), -1.1, 1.1) : null]; // first they look there, then back at the listener
+    }
+    g.arms = g.arms.map((v, i) => { const o = v.map((c, j) => lerp(c, goal[i][j], k)), l = hypot(...o) || 1; return o.map(c => c / l); }); if (g.off && g.arms.every(v => v[1] < -.985)) f.hint = null; return r;
   }
 
   draw(b, g) {
@@ -119,7 +138,7 @@ export class Actors {
     if (!this.tram.gone) person(b, 'guarda', { root: mul(this.tram.root(), mk(1.6 * this.tram.dir, 2.7, 10.3 * this.tram.dir, this.tram.dir > 0 ? 0 : PI, .84)), armL: [-.7, .1], armR: [-1.1 + sin(t * .7) * .1, -.25], hy: sin(t * .31) * .25, thin: !!g.riders });
     if (!still) for (const f of this.folk) { const help = g.helps?.(f.i); if ((!f.met || help) && f !== this.talk && near(f.x, f.z, help ? 400 : 260)) { const x = f.x + (f.path ? 0 : .5), z = f.z + (f.path ? 0 : .5); b.put('mark', mk(x, f.y + 7.6 + sin(t * 2.2 + f.i) * .3, z, atan2(eye[0] - x, eye[2] - z), clamp(cam.span / 62, .8, 2.4) * (help ? 1.35 : 1)), help ? [1.25, .92, .3] : null, 1.4, false); } }
     if (g.mark && !still) b.put('here', mk(g.mark[0], g.mark[1] + 15 + sin(t * 2) * .8, g.mark[2], t * 1.4, 3), null, 1.4, false);
-    for (const f of this.folk) if (near(f.x, f.z, 230)) person(b, f.id, { x: f.x + (f.path ? 0 : .5), y: f.y, z: f.z + (f.path ? 0 : .5), yaw: f.yaw, ph: f.ph, amp: f.amp, hy: f.hy, br: sin(t * 1.8 + f.i) * .03, armR: f.arm || f.wave > 0 ? f.arm || [0, 2.4 + sin(t * 12) * .4] : null });
+    for (const f of this.folk) if (near(f.x, f.z, 230)) person(b, f.id, { x: f.x + (f.path ? 0 : .5), y: f.y, z: f.z + (f.path ? 0 : .5), yaw: f.yaw, ph: f.ph, amp: f.amp, hy: f.hy, br: sin(t * 1.8 + f.i) * .03, armL: f.hint ? limb(f.hint.arms[0]) : null, armR: f.arm || f.wave > 0 ? f.arm || [0, 2.4 + sin(t * 12) * .4] : f.hint ? limb(f.hint.arms[1]) : null });
     this.cats.draw(b, near); this.tram.draw(b); if (this.sign && near(this.sign[0], this.sign[2], 300)) b.put('stopSign', mk(...this.sign, PI));
     const gull = (x, y, z, yaw, roll, flap, s = 1.15) => { const root = mk(x, y, z, yaw, s, 0, roll); b.put('gullBody', root); if (flap === null) { b.put('gullWing', mul(root, mk(.25, .3, .1, 1.35, .72, 0, -.2))); b.put('gullWing', mul(root, mk(-.25, .3, .1, PI - 1.35, .72, 0, -.2))); return; } b.put('gullWing', mul(root, mk(.3, .35, 0, 0, 1, 0, flap))); b.put('gullWing', mul(root, mk(-.3, .35, 0, PI, 1, 0, flap))); };
     for (const u of this.gulls) { const a = u.a + t * u.s, x = u.x + cos(a) * u.r, z = u.z + sin(a) * u.r * .8, y = u.y + sin(t * .4 + u.f) * 7, dir = Math.sign(u.s), fl = max(0, sin(t * .7 + u.f)), yaw = atan2(-sin(a) * dir, cos(a) * .8 * dir); gull(x, y, z, yaw, dir * -.32, fl > .35 ? sin(t * 10 + u.f) * .6 * fl : .1 + sin(t * 1.3 + u.f) * .06); }
