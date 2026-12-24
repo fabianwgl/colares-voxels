@@ -1,0 +1,27 @@
+# Pictures of the game
+
+Screenshots of Perdido em Colares (Lost in Colares), taken while it is being built and tested. Tap a folder to see its pictures. The game: https://fabianwgl.github.io/colares-voxels/
+
+- [art-director/pics](art-director/pics) (17)
+- [handover/blur/pictures](handover/blur/pictures) (26)
+- [handover/camera-phones/pictures](handover/camera-phones/pictures) (6)
+- [handover/country-houses](handover/country-houses) (3)
+- [handover/gamepad-boats/boats](handover/gamepad-boats/boats) (1)
+- [handover/gamepad-boats/gamepad](handover/gamepad-boats/gamepad) (10)
+- [handover/gamepad-boats/jump-trace](handover/gamepad-boats/jump-trace) (1)
+- [handover/ride-sound](handover/ride-sound) (1)
+- [handover/ride/pictures/bench](handover/ride/pictures/bench) (8)
+- [handover/ride/pictures/bench-360](handover/ride/pictures/bench-360) (8)
+- [handover/ride/pictures/headland](handover/ride/pictures/headland) (10)
+- [handover/ride/pictures/headland-morning](handover/ride/pictures/headland-morning) (4)
+- [handover/ride/pictures/last-stop](handover/ride/pictures/last-stop) (16)
+- [handover/sintra/pictures](handover/sintra/pictures) (5)
+- [handover/tester-sintra/pictures](handover/tester-sintra/pictures) (26)
+- [handover/tester-village/acceptance4](handover/tester-village/acceptance4) (24)
+- [handover/tester-village/pictures](handover/tester-village/pictures) (18)
+- [handover/tester-village/sheets](handover/tester-village/sheets) (31)
+- [handover/tram-ride](handover/tram-ride) (6)
+- [handover/visual-fixes](handover/visual-fixes) (10)
+- [rebranding](rebranding) (17)
+- [rebranding/today](rebranding/today) (10)
+- [sintra](sintra) (1)
