@@ -37,6 +37,8 @@ export class Town {
   board() { if (this.end) return; this.story.close(); this.S.halt?.(); this.stop(); this.end = 'aboard'; this.t = 0; this.done = true; this.p0 = this.cam.pose; this.mode('leave'); this.train.leave(); this.whistle(); if (!this.calm) this.cam.start(() => this.p0, p => p, null, 2.6); }
   miss() { this.stop(); this.end = 'missed'; this.t = 0; this.train.leave(); this.whistle(); }
   whistle() { const s = this.snd; if (s.ctx && s.on) { s.tone(620, .5, .1, 'square'); s.tone(466, .8, .1, 'square', .1); } }
+  // What the sound needs to know: the waiting train, and the hour.
+  air(ear) { const d = hypot(ear[0] - TRACK.x, ear[2] - clamp(ear[2], 20, 90)); return { hum: this.train.gone ? 0 : clamp(1 - d / 60, 0, 1), hush: this.end ? 1 : this.part / 4 }; }
   // The camera on the platform while the train takes the player away.
   view(asp) { const z = TRACK.z[0] + 8, eye = [187, 74.5, z + 46], at = [193, 73.5, z - 24 - min(18, this.train.off * .12)], d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 }; }
   page(title, text, b1, f1, b2, f2) { let f = f1; sheet(title, b => { for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f()); }
