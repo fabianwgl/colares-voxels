@@ -51,7 +51,7 @@ def real():
 # Houses of the proposal: name, x0, z0, x1, z1, floors, colour, front
 HOUSE=[('Cream house with three dormers',402,30,428,54,3,'#e4d3a6','w'),('Pale yellow house, green awning',402,60,428,86,2,'#eadba8','w'),('White house, steep red roof',402,88,428,108,2,'#f0ece0','w'),('Pharmacy, cream, one dormer',402,118,426,133,2,'#e6d9b0','w'),('Orange block, grey balconies',402,135,432,168,4,'#c4684a','w'),('Bank, bare concrete',402,170,434,198,3,'#b9b5aa','w'),
 ('White block, round corner, arcade',404,246,440,268,4,'#efece4','w'),('Ochre block, arcade',404,268,436,287,4,'#d9a348','w'),('Pale blue house, stone balcony',404,287,428,301,2,'#c4d3e0','w'),('Pale yellow old house',404,306,428,318,2,'#e6ddb4','w'),('Pink houses, dormers',404,318,430,342,2,'#e3a7ab','w'),('Cream house, round balconies',404,344,430,361,3,'#e6cf95','w'),('Pink and white corner building',404,363,440,417,2,'#e0b1aa','w'),('White block, stone rail on the roof',404,448,428,481,3,'#ece8de','w'),
-('Vila Alda',270,90,316,117,2,'#e6ebef','e'),('Museum MU.SA',290,132,348,206,2,'#e2c66e','e'),('Theatre',190,140,276,214,3,'#eadf9c','n'),('White flats, green balconies',110,112,250,136,3,'#ebe6da','n'),('Beige block, cafés below',346,224,380,248,3,'#d9c8a4','e'),('Cream shop',350,249,380,270,2,'#e6dcc2','e'),('Pale green old house, wooden lace',346,276,380,293,3,'#dfe0b8','e'),('Yellow house, butcher',346,293,380,313,3,'#e2c276','e'),('Low shop, green awning',356,315,380,328,1,'#e8e2d2','e'),('Blue and white tiled house',350,331,380,345,2,'#7f9cc4','e'),('Pale green house, striped café',350,345,380,360,2,'#cfe0c0','e'),('Concrete grid, shop',346,361,380,374,4,'#d3c5ae','e'),('Stone front, institute',346,376,380,391,3,'#c9bda3','e'),('White palace front, terrace on top',330,394,380,418,1,'#f1eee6','e'),('Low white shops, garden on the roof',346,420,380,462,1,'#efece4','e'),('White house, blue doors',352,466,380,484,2,'#f1efe9','e'),
+('Vila Alda',270,90,316,117,2,'#e6ebef','e'),('Museum MU.SA',290,133,348,219,2,'#ead9a6','e'),('Theatre',190,140,276,214,3,'#eadf9c','n'),('White flats, green balconies',110,112,250,136,3,'#ebe6da','n'),('Beige block, cafés below',346,224,380,248,3,'#d9c8a4','e'),('Cream shop',350,249,380,270,2,'#e6dcc2','e'),('Pale green old house, wooden lace',346,276,380,293,3,'#dfe0b8','e'),('Yellow house, butcher',346,293,380,313,3,'#e2c276','e'),('Low shop, green awning',356,315,380,328,1,'#e8e2d2','e'),('Blue and white tiled house',350,331,380,345,2,'#7f9cc4','e'),('Pale green house, striped café',350,345,380,360,2,'#cfe0c0','e'),('Concrete grid, shop',346,361,380,374,4,'#d3c5ae','e'),('Stone front, institute',346,376,380,391,3,'#c9bda3','e'),('White palace front, terrace on top',330,394,380,418,1,'#f1eee6','e'),('Low white shops, garden on the roof',346,420,380,462,1,'#efece4','e'),('White house, blue doors',352,466,380,484,2,'#f1efe9','e'),
 ('Row houses, tiles, pink and green shutters',276,488,360,504,3,'#c9cfae','s'),('White goods shed of the station',404,624,424,640,1,'#eeeae0','w')]
 def game():
   k=2.35;w,h=int(512*k),int(640*k);Q=lambda x,z:(x*k,z*k+90);im=Image.new('RGB',(w+660,h+90),BG);d=ImageDraw.Draw(im)
@@ -67,7 +67,7 @@ def game():
   d.line([Q(*q) for q in [(372,52)]+side(17)],fill='#77756f',width=int(16*k),joint='curve')      # main road beside the rails
   B(352,20,402,240,'#8e8a82');B(384,236,512,246,'#8e8a82');pass
   B(402,109,512,117,'#8e8a82');B(250,118,352,130,'#8e8a82');B(396,0,402,30,'#8e8a82');d.line([Q(384,40),Q(440,0)],fill='#8e8a82',width=int(11*k))
-  B(316,70,360,122,'#d9d2c2');B(348,130,360,212,'#d9d2c2')
+  B(316,70,360,122,'#d9d2c2');B(348,130,360,222,'#d9d2c2')
   d.ellipse((*Q(368,58),*Q(390,102)),fill='#d6cdb8',outline='#6f6c66',width=3);B(318,8,370,44,'#cfd5b5')
   B(380,246,404,418,'#d8d3c8');B(380,418,404,448,'#d8d3c8');B(380,436,512,446,'#8e8a82');B(382,446,402,640,'#77756f');B(376,446,382,640,'#d9d2c2')
   B(262,505,380,511,'#8e8a82');B(258,513,376,554,'#dcd6c6')
@@ -80,11 +80,11 @@ def game():
     s={'w':(a[0],a[1],a[0]+5,b[1]),'e':(b[0]-5,a[1],b[0],b[1]),'n':(a[0],a[1],b[0],a[1]+5),'s':(a[0],b[1]-5,b[0],b[1])}[f];d.rectangle(s,fill='#5d4a3c')
   for x,z in [(334,24)]: d.ellipse((*Q(x-15,z-15),*Q(x+15,z+15)),fill='#264a32')
   for x,z in [side(6)[i] for i in range(2,len(R)-3,2)]+[(x,520) for x in range(276,372,16)]+[(407,z) for z in (488,506,528,552)]+[(379,z) for z in (566,586,606,626)]: d.ellipse((*Q(x-7,z-7),*Q(x+7,z+7)),fill='#7b9a45',outline='#4e6a2c')
-  G=[(345,83),(352,92),(371,112),(371,212),(392,240),(392,500),(386,520),(386,640)];d.line([Q(*q) for q in G],fill=RED,width=8,joint='curve')
+  G=[(345,83),(352,92),(371,112),(371,216),(392,240),(392,500),(386,520),(386,640)];d.line([Q(*q) for q in G],fill=RED,width=8,joint='curve')
   d.rectangle((w,0,w+660,h+90),fill=BG);d.rectangle((0,0,w+660,90),fill=BG);d.rectangle((0,90,w,h+89),outline=INK,width=3)
   for a in range(100,640,100): d.text((8,a*k+90),'z%d'%a,font=F(17),fill=INK)
   for a in range(100,512,100): d.text((a*k,96),'x%d'%a,font=F(17),fill=INK)
-  X=[(345,83),(293,104),(379,80),(319,168),(233,176),(384,230),(392,254),(392,338),(422,392),(392,432),(389,512),(300,533),(386,590),(386,634)]
+  X=[(345,83),(293,104),(379,80),(319,176),(233,176),(384,230),(392,254),(392,338),(422,392),(392,432),(389,512),(300,533),(386,590),(386,634)]
   for i,q in enumerate(X): tag(d,Q(*q),i+1)
   d.text(Q(60,28),'tram from the sea',font=F(20,1),fill=INK,anchor='mm');d.text(Q(140,600),'valley, deep and green',font=F(22,1),fill='white',anchor='mm');d.text((w-12,h+62),'to the station',font=F(20,1),fill=BLUE,anchor='rm')
   d.text((20,24),'Proposal for the game: Estefânia in one box, 512 x 176 x 640 cubes',font=F(34,1),fill=INK)
@@ -93,7 +93,7 @@ def game():
   for i,(n,p,_) in enumerate(SPOT): tag(d,(w+38,y+12),i+1,r=15);d.text((w+66,y),'%d, %d, %d   %s'%(*X[i],Y[i],n.split(':')[0].split(',')[0][:42]),font=F(18),fill=INK);y+=36
   d.text((w+20,y+12),'x grows to the south-east, z to the south-west, y upwards.\nThe street bends by 31 degrees in reality, at number 6.\nHere it is straight, so that houses follow the cubes.\nDark edge of a house: its front.\n\nShortened:  station road 1 : 4.4,  street without cars 1 : 3,\nmuseum and stop 1 : 3.  Doors, steps, rails and\nstreet furniture keep their real size.',font=F(19),fill=INK)
   y+=230
-  for c,t in((RED,'way on foot, about 600 cubes'),('#141414','tram rails'),('#77756f','streets with cars'),('#d8d3c8','street and squares without cars'),('#a8a196','railway, behind a wall, only to look at'),('#86a26a','valley, not walkable')): d.rectangle((w+28,y+4,w+58,y+20),fill=c);d.text((w+72,y),t,font=F(20),fill=INK);y+=30
+  for c,t in((RED,'way on foot, about 575 cubes'),('#141414','tram rails'),('#77756f','streets with cars'),('#d8d3c8','street and squares without cars'),('#a8a196','railway, behind a wall, only to look at'),('#86a26a','valley, not walkable')): d.rectangle((w+28,y+4,w+58,y+20),fill=c);d.text((w+72,y),t,font=F(20),fill=INK);y+=30
   d.line((w+30,y+30,w+30+100*k,y+30),fill=INK,width=5);d.text((w+30,y+38),'100 cubes = 30 m in the game',font=F(20),fill=INK);d.text((w+30,y+76),'Own drawing.',font=F(17),fill=GREY)
   im.save(OUT+'/2-game-plan.png')
 def profile():
@@ -192,25 +192,33 @@ def fronts():
 def parts():
   k=9;im=Image.new('RGB',(1900,1500),BG);d=ImageDraw.Draw(im);d.text((20,18),'The parts one recognises, in cubes of 0.3 m',font=F(34,1),fill=INK)
   def put(g,x,y,t,k,sub=''): im.paste(g.big(k),(x,y));d.text((x,y-34),t,font=F(22,1),fill=INK);wrap(d,x,y+g.h*k+8,sub,F(18),g.w*k,dy=23)
-  # Museum: 74 wide in the game (160 in reality)
-  g=Grid(100,58);Y='#e2c66e';C='#e9e2d0';g.b(0,0,100,2,'#bbb8b0');o=13
-  g.b(o,2,74,33,Y);g.b(o,2,74,9,C);[g.b(o,r,74,1,'#cfc6b2') for r in(4,7)];g.b(o-1,33,76,2,C);g.b(o-1,12,76,1,C)
-  for i in range(5): g.b(o+i,35+i,74-2*i,1,ROOF)
-  for a in(o,o+22,o+49,o+71): g.b(a,2,3,33,C)
-  for q in(o+6,o+14,o+56,o+64): g.win(q,16,4,8,C);g.win(q,4,4,6,C);g.b(q-1,26,6,2,C);g.win(q,29,4,2,C)
-  g.b(o+25,2,24,36,Y);g.b(o+25,2,24,10,C)
-  for i in range(8): w_=int(24*math.sqrt(max(0,1-(i/8.5)**2)));g.b(o+37-w_//2,38+i,w_,1,C);g.b(o+38-w_//2,38+i,max(0,w_-2),1,Y)
-  g.b(o+33,34,8,8,C)
-  for i in range(3): g.b(o+34+(i==2),35+2*i,6-2*(i==2),2,'#5b6d78')
-  for q in(o+27,o+35,o+43): g.win(q,16,4,10,C)
-  g.b(o+24,14,26,1,C);[g.b(q,15,1,2,C) for q in range(o+24,o+50,2)];g.b(o+24,17,26,1,C)
-  for q in(o+28,o+35,o+42): g.b(q-1,5,6,8,'#cfc6b2');g.b(q,5,4,7,'#4b4741')
-  for i in range(3): g.b(o+26-i*2,4-i,22+i*4,1,'#d9d2c2')
-  [g.b(q,2,1,2,C) for q in list(range(2,o+20,2))+list(range(o+55,98,2))];g.b(1,4,o+19,1,C);g.b(o+54,4,44-9,1,C)
-  g.b(o+23,8,2,18,'#b14474');g.b(o+49,8,2,18,'#b14474')
-  for q in(o+18,o+53): g.b(q,2,3,2,'#f4f2ec');g.b(q-1,5,5,5,'#7e8f62')
-  for q in(4,93): g.b(q,2,4,22+q%5,'#2f4f35');g.b(q+1,24,2,5,'#2f4f35')
-  put(g,20,100,'Museum MU.SA, the old casino (front to the south-east)',k,'74 cubes wide (real: 160), cornice 33 high (real: 39), round gable 44 (real: 52). Five steps, terrace with a stone rail, two olive trees in white boxes, pink banners, round window with a statue, dark cypresses.')
+  # Museum: 86 wide in the game (160 in reality), five parts: wing 17, bay 17, middle 18, bay 17, wing 17
+  g=Grid(100,58);Y='#ead9a6';C='#efece4';D='#cfc8b8';GL='#a9b8c0';g.b(0,0,100,2,'#bbb8b0');o=7
+  def arch(x,y,w,h,c):                            # window with a round top
+    r=w/2
+    for i in range(w):
+      t=int(math.sqrt(max(0,r*r-(i+.5-r)**2)));g.b(x+i,y,1,h-int(r)+t,c)
+  g.b(o,6,86,29,Y);g.b(o,6,86,12,C)
+  for x in(o,o+69):                               # wings
+    [g.b(x,r,17,1,D) for r in(9,12,15)];g.b(x,34,17,2,Y);g.b(x-(x==o),36,18,1,C);g.b(x if x>o else x+2,37,15,1,ROOF);g.b(x if x>o else x+5,38,12,1,ROOF);g.b(x+(16 if x>o else 0),6,1,28,C)
+    for q in(2,7,12): arch(x+q,6,3,8,GL)
+    g.b(x+2,20,13,10,C);[g.b(q,21,2,8,GL) for q in range(x+3,x+14,3)];g.b(x+1,18,15,1,C)
+  for x in(o+17,o+52):                            # bays with a large round window and a curved gable
+    g.b(x,6,2,33,C);g.b(x+15,6,2,33,C);arch(x+2,20,13,15,C);arch(x+4,20,9,12,GL);g.b(x+6,20,1,10,C);g.b(x+10,20,1,10,C)
+    g.b(x+2,35,13,2,C);g.b(x+4,37,9,1,C);g.b(x+6,38,5,2,C);g.b(x+7,34,3,4,D);g.b(x,39,2,3,D);g.b(x+15,39,2,3,D)
+    g.b(x+2,18,13,1,C);[g.b(q,19,1,2,C) for q in range(x+2,x+15,2)];[g.b(q,6,2,9,GL) for q in(x+4,x+7,x+11)]
+    g.b(x,9,2,24,'#d8407f');g.b(x+15,9,2,24,'#d8407f')
+  x=o+34;g.b(x,31,18,5,Y);g.b(x,35,18,1,C)        # middle
+  for i in range(9): w_=int(16*math.sqrt(max(0,1-(i/9)**2)));g.b(x+9-w_//2,36+i,w_,1,C)
+  for i in range(-4,5): w_=2*int(math.sqrt(20-i*i));g.b(x+9-w_//2,38+i,w_,1,GL)
+  g.b(x+8,35,2,5,'#4a4440');g.b(x+6,38,6,1,'#4a4440')
+  for q in(1,7,13): arch(x+q,20,4,9,C);arch(x+q+1,20,2,8,GL)
+  g.b(x,18,18,1,C);[g.b(q,19,1,2,C) for q in range(x,x+18,2)];g.b(x,6,18,11,'#5a5a55');[g.b(q,6,1,11,D) for q in(x,x+5,x+12,x+17)];g.b(x+7,6,4,8,'#2f3436')
+  for i in range(5): g.b(x-3-i,6-i-1,24+i*2,1,'#d9d2c2' if i%2 else '#b9b2a4')
+  for a_,w_ in((0,37),(63,37)): g.b(a_,2,w_,2,D);[g.b(q,4,1,2,C) for q in range(a_,a_+w_,2)];g.b(a_,6,w_,1,C)
+  for q in(29,68): g.b(q,7,3,2,'#f4f2ec');g.b(q+1,9,1,4,'#6b5f4c');g.b(q-1,12,5,5,'#7e8f62')
+  for q in(35,64): g.b(q,7,1,6,'#e9e9e6');g.b(q-1,13,3,3,'#fbfaf3')
+  put(g,20,100,'Museum MU.SA, the old casino (front to the south-east)',k,'86 cubes wide (real: 160), top of the wings 37 high (real: 39), round gable 45 (real: 52). Five parts: wing, bay with a round window and curved gable, middle, bay, wing. Four pink banners, balcony along the middle, terrace with stone rail, two olive trees in white boxes, globe lamps, broad steps, a statue in the round window.')
   # Vila Alda, real size
   g=Grid(76,46);W_='#eef0f1';B_='#dfe7ee';S='#c8b9a4';GT='#2f6b4c';g.b(0,0,76,2,'#c9c4b8')
   g.b(14,2,27,22,B_);g.b(14,12,27,1,W_);g.b(14,22,27,2,W_);g.b(12,24,31,1,GT)
@@ -223,7 +231,7 @@ def parts():
   g.b(43,2,30,4,W_);g.b(43,6,30,1,'#a9b7bd')
   for q,c in((50,'#5b5560'),(58,'#eef0ee'),(66,'#cfe0b8')): g.b(q,2,1,28,'#4a4d50');g.b(q+1,14,4,15,c)
   g.b(45,26-24+5,1,1,GT)
-  put(g,960,100,'Vila Alda, house of the tram (real size)',12,'27 cubes wide, 46 deep. White with a faint blue in the shade #dfe7ee, frames of pink-grey stone #c8b9a4, edge tiles of the roof glazed dark green #2f6b4c. Outside stairs, white lattice balcony, garden gate with green tiles, terrace with glass rail, three flags.')
+  put(g,960,100,'Vila Alda, house of the tram (front in real size)',12,'27 cubes wide (as real), 46 deep (real: 62). White with a faint blue in the shade #dfe7ee, frames of pink-grey stone #c8b9a4, edge tiles of the roof glazed dark green #2f6b4c. Outside stairs, white lattice balcony, garden gate with green tiles, terrace with glass rail, three flags.')
   # End of the rails in small voxels of 7.5 cm
   g=Grid(120,56);g.b(0,0,120,12,'#a1988f');[g.b(x,y,1,1,'#dfd8cd') for x in range(120) for y in range(12) if (x*7+y*5)%3==0];g.b(0,12,18,8,'#e4dfd2');g.b(0,20,18,7,'#6f9348');g.b(18,12,2,1,'#5b5650')
   for x in(47,65): g.b(x,12,1,2,'#6b4c3c')
