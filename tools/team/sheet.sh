@@ -1,0 +1,3 @@
+#!/bin/bash
+# sheet.sh <out.jpg> <columns> <width> <height> <picture> ...
+out=$1; c=$2; w=$3; h=$4; shift 4; d=$(mktemp -d); i=0; for f in "$@"; do i=$((i+1)); ffmpeg -v error -y -i "$f" -vf "scale=$w:$h:force_original_aspect_ratio=decrease,pad=$((w+10)):$((h+10)):(ow-iw)/2:(oh-ih)/2:gray,setsar=1,format=yuvj420p" $d/$(printf %03d $i).jpg </dev/null; done; ffmpeg -v error -y -framerate 1 -start_number 1 -i $d/%03d.jpg -vf "tile=${c}x$(( (i+c-1)/c ))" -frames:v 1 "$out" </dev/null; rm -rf $d; echo "$i pictures on $out"

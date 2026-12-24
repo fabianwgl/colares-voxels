@@ -95,6 +95,6 @@ export const GONE = -1000000000;
 // Turn the byte cells into packed ones and hand back everything the renderer needs.
 export function* refine(world, fine) {
   const pack = new Pack(), cuts = detail(world, fine, pack); for (let r; !(r = cuts.next()).done;) yield r.value * .75;
-  const { blk, cell } = fine; for (let i = 0, n = fine.nb * 64; i < n; i++) { const r = blk[i]; if (r <= 0) continue; const p = pack.add(cell, (r - 1) * 64); blk[i] = p < 0 ? GONE : -1 - p; }
+  const { blk, cell } = fine, once = new Int32Array(fine.n + 1); for (let i = 0, n = fine.nb * 64; i < n; i++) { const r = blk[i]; if (r <= 0) continue; if (!once[r]) { const p = pack.add(cell, (r - 1) * 64); once[r] = p < 0 ? GONE : -1 - p; } blk[i] = once[r]; } // copies of a tree share their cells
   const end = compile(world, fine, pack); let r; while (!(r = end.next()).done) yield .75 + r.value * .25; return r.value;
 }

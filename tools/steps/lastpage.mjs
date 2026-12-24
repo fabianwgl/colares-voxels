@@ -1,0 +1,16 @@
+// The last page after Sintra in all its cases: the train caught or missed, with and without words, with nothing and with three keepsakes, on a computer and on phones. The ring closes only for somebody who caught the train.
+export const query = '?sintra';
+export default async ({ js, cmd, zz, shot, say, size }) => {
+  const bad = [], ok = (n, v, x = '') => { say(v ? 'ok ' : 'NO ', n, v ? '' : x); if (!v) bad.push(n); };
+  await js("document.getElementById('go').click(); colares.g.cam.fly = null"); await zz(1200); await js('colares.g.cam.fly = null; colares.town.update = () => {}; colares.move(181, 69, 55, 1.57)');
+  const T = await js("return colares.town.constructor.prototype.update.toString().includes('this.page')"); ok('the pages are written by update()', T);
+  for (const [n, end, full] of [['caught-empty', 'aboard', 0], ['caught-full', 'aboard', 1], ['missed-empty', 'missed', 0], ['missed-full', 'missed', 1]]) {
+    await js(`const t = colares.town, s = colares.story; s.known.clear(); if (${full}) for (const w of ['comboio', 'estação', 'pôr do sol', 'sede']) s.known.add(w); t.kept = ${full} ? ['box', 'view', 'water'] : []; t.end = '${end}'; t.shown = false; t.u = 1.2; t.away = 99; t.gate = 53; t.near = t.back = 80; t.aisle = 184.7; t.gaze = 1; const g = t.train.off; t.train.off = 999; const real = Object.getPrototypeOf(t).update; try { real.call(t, 0, true); } finally { t.train.off = g; }`); await zz(2200);
+    const r = await js("const c = document.querySelector('#sheet .card'), q = c.querySelector('.odd'); return { open: !document.getElementById('sheet').hidden, board: document.getElementById('sheetTitle').textContent, cls: document.getElementById('sheetTitle').className, lead: c.querySelector('.lead').textContent, turn: getComputedStyle(q).transform, li: c.querySelectorAll('.kept li').length, b: c.querySelectorAll('button.plain').length }"); say(JSON.stringify(r));
+    ok(n + ': board, title, keepsakes, buttons', r.open && r.board === 'Sintra' && r.cls === 'board' && r.lead === (end === 'aboard' ? 'To Lisbon' : 'The train has left') && r.li === (full ? 3 : 0) && r.b === (end === 'aboard' ? 2 : 1)); ok(n + (end === 'aboard' ? ': the ring is closed' : ': the ring stays open'), /matrix\(-1/.test(r.turn) === (end === 'missed'), r.turn);
+    for (const [w, h] of [[1280, 720], [390, 844], [320, 568], [844, 390]]) { await size(w, h, w > 1000 ? 1 : 2, w < 1000); await zz(500); await shot(`${n}-${w}`); const o = await js("const b = document.getElementById('sheetBody'), c = b.parentElement.getBoundingClientRect(); return [b.scrollWidth - b.clientWidth, innerWidth - c.right, c.left, innerHeight - c.bottom, c.top]"); ok(`${n} ${w}: fits`, o[0] <= 0 && o.slice(1).every(v => v >= 0), o.join()); } await size(1280, 720, 1, false);
+    await js("const t = colares.town, h = t.home, w = t.white; t.home = () => {}; t.white = () => {}; document.getElementById('shut').click(); t.home = h; t.white = w; t.end = ''"); await zz(200);
+  }
+  await js("colares.story.book()"); await zz(200); await shot('book-after'); ok('the notebook afterwards has no ring and no board', await js("return !document.querySelector('#sheet .ring') && !document.getElementById('sheetTitle').className")); 
+  if (bad.length) throw new Error(`${bad.length} failed: ${bad.join('; ')}`); say('all fine');
+};

@@ -20,6 +20,17 @@ const EASEL = [269.5, 107, 402.5], POT = [369, 86, 236], CONES = [[44, 318], [58
 export function light(u) { const k = min(1, floor(u * 1400) / 1400) * 4, i = min(3, floor(k)); return mixTime(STEPS[i], STEPS[i + 1], ss(0, 1, k - i)); }
 export const hour = u => { const k = min(1, u) * 4, i = min(3, floor(k)); return HOURS[i] + (HOURS[i + 1] - HOURS[i]) * (k - i); };
 
+// Favours that are still open, for the notebook: who asked, and what of their own words is still true. The last sentence goes when the pastry is cold or the bottle is full, and the picture shows the full bottle: a line in English would give the sentence away.
+const cut = l => l.replace(/([.!?]) [^.!?]+[.!?]$/, '$1'), { box: BOX, view: VIEW, water: WATER } = QUESTS;
+export const owed = (q, heat) => [q.box === 1 && { k: 'box', who: BOX.who, pt: heat > 0 ? BOX.ask : cut(BOX.ask) }, q.view === 1 && { k: 'view', who: VIEW.who, pt: VIEW.ask }, (q.water === 1 || q.water === 2) && { k: q.water === 2 ? 'full' : 'empty', who: q.by === WATER.from ? WATER.from : WATER.who, pt: q.by === WATER.from ? WATER.give : q.water === 2 ? cut(WATER.ask) : WATER.ask }].filter(Boolean);
+// Small pictures of them, in steps like everything else. None shows what an unknown word means: the painting only has a bare patch.
+const BOTTLE = 'M6 1h4v2h-1v2h1v1h1v9h-6v-9h1v-1h1v-2h-1z', ICON = {
+  box: '<path fill="#f6ecd6" d="M1 4h14v10H1z"/><path fill="#d9c9a6" d="M1 12h14v2H1z"/><path fill="#c8362c" d="M7 4h2v10H7zM1 8h14v2H1zM4 2h3v2H4zM9 2h3v2H9z"/>',
+  view: '<path fill="#7a4f2a" d="M0 1h16v14H0z"/><path fill="#8fb8de" d="M2 3h12v10H2z"/><path fill="#2f5a34" d="M2 11h2v-1h3V9h4v1h3v3H2z"/><path fill="#f8f6f0" d="M8 4h4v4H8z"/><path fill="#c9c3b4" d="M8 4h1v1H8zM10 4h1v1h-1zM11 5h1v1h-1zM8 6h1v1H8zM11 7h1v1h-1zM9 7h1v1H9z"/>',
+  empty: `<path fill="#c3d3e6" d="${BOTTLE}"/><path fill="#f8f6f0" d="M7 4h2v2h1v8H6V6h1z"/><path fill="#1f4fa3" d="M6 0h4v2H6z"/>`,
+  full: `<path fill="#c3d3e6" d="${BOTTLE}"/><path fill="#3f8fd0" d="M7 4h2v2h1v8H6V6h1z"/><path fill="#8cc4ee" d="M7 6h1v7H7z"/><path fill="#1f4fa3" d="M6 0h4v2H6z"/>`,
+};
+
 export class Town {
   constructor(o) { Object.assign(this, o); const s = this.save || {}; this.u = clamp(+s.u || 0, 0, 1); this.riders = { l: [], shown: true }; this.street = { l: [] }; this.told = !!s.told; this.q = { ...(s.q || {}) }; this.heat = clamp(+s.heat || 0, 0, WARM); this.kept = (s.kept || []).filter(k => QUESTS[k]); this.end = ''; this.t = 0; this.slow = 1; this.phase = ''; this.done = !!s.done; this.look = 0; this.fk = 0; this.fill = -1; this.stage = this.part; this.day(); } // g, S, cam, snd, veil, calm, move, mode, keep, save, home, spot
   get part() { return min(4, floor(this.u * 4 + 1e-6)); }
@@ -57,7 +68,8 @@ export class Town {
     const g = this.gate, w = this.path && this.walker, k = ss(0, 1, this.gaze), mix = (a, b, t) => a + (b - a) * t, x = w ? min(w.x, 189) : 189, z = w ? w.z : g, back = this.back, a = [this.aisle, 75.6, clamp(z + 9, min(g + 12, this.near), this.near)], b = [186.6, 75, back];
     const eye = a.map((v, i) => mix(v, b[i], k)), at = [mix(x, 189, .5), 72.2, mix(z, g, .5)].map((v, i) => mix(v, [193, 73.5, back - 70 - min(18, this.train.off * .12)][i], k)), d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 };
   }
-  page(title, text, b1, f1, b2, f2) { let f = f1; sheet(title, b => { for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f()); }
+  // The last page of the chapter. Its board hangs on the platform and names the place, and only for somebody who caught the train the ring closes.
+  page(title, text, b1, f1, b2, f2) { let f = f1; sheet('Sintra', b => { b.append(el('h3', 'lead', title)); for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f(), true); if (this.end === 'missed') document.querySelector('.end .odd').classList.add('lost'); }
   shelf() { const l = el('ul', 'kept'); for (const k of this.kept) { const i = el('li'); i.append(el('i', `k-${k}`), el('span', '', QUESTS[k].keep)); l.append(i); } return l; }
   words() { const n = this.story.known.size; return `${n} ${n === 1 ? 'word' : 'words'}`; }
   update(dt, live) {
@@ -92,6 +104,7 @@ export class Town {
 }
 
 export class TownStory extends Story {
+  constructor(o) { super(o); const q = this.trip.q; if (q.water && !q.by) q.by = this.all.find(f => f.name === WATER.who)?.met ? WATER.who : WATER.from; } // older saves do not say who asked
   get all() { return this.g.actors.folk; }
   person(i) { return this.trip.person(i); }
   get thoughts() { return TOWN_THOUGHTS; }
@@ -107,22 +120,24 @@ export class TownStory extends Story {
   talk(f) { this.S.halt?.(); this.who = f; this.quiet = 0; this.S.busy = true; if (f.i === FIRST && !this.trip.told) { f.saying = f.say[0]; f.point = 6.4; this.trip.told = true; this.sayKey = ''; this.speech(f); this.goal(); this.keep(); } this.menu(); }
   says(f, line, then) { f.saying = line; f.met = true; this.sayKey = ''; this.speech(f); if (then !== false) this.menu(); }
   gain(k) { const T = this.trip; T.q[k] = 9; if (!T.kept.includes(k)) T.kept.push(k); toast(QUESTS[k].keep, 'It goes into your notebook', 4200); if (this.snd.ctx && this.snd.on) this.snd.chime(5); this.keep(); }
+  // A favour begins. Once the talk is over, a line on the screen says where to look it up.
+  take(k, line, who) { const q = this.trip.q; q[k] = 1; if (k === 'water') q.by = who; this.fresh = who; this.says(this.who, line); this.keep(); }
   menu() {
     const f = this.who, p = TOWNFOLK[f.i - FIRST], T = this.trip, q = T.q, o = [], need = this.need(); if (!p) return;
     for (const k of p.teaches) if (!this.known.has(k)) o.push({ t: this.heard.has(k) ? `What does “${k}” mean?` : `How do you say “${WORDS[k][1]}”?`, hot: k === need, f: () => { this.learn(k, f); this.menu(); } });
     const say = (l, then) => this.says(f, l, then), end = (k, l) => { say(l, false); this.gain(k); this.menu(); };
     // the warm box
-    if (p.name === QUESTS.box.who && q.box !== 9) { const B = QUESTS.box; if (this.asked) for (const [pt, ok] of B.check) o.push({ pt, f: () => { if (!ok) { say(B.wrong); return; } this.asked = false; q.box = 1; T.heat = WARM; say(B.again); this.keep(); } }); else if (q.box) o.push({ t: 'Where does the box go again?', f: () => say(B.wrong.replace(/^.*?! /, '')) }); else o.push({ t: 'Can I help you with something?', f: () => { this.asked = true; say(B.ask); } }); }
+    if (p.name === QUESTS.box.who && q.box !== 9) { const B = QUESTS.box; if (this.asked) for (const [pt, ok] of B.check) o.push({ pt, f: () => { if (!ok) { say(B.wrong); return; } this.asked = false; T.heat = WARM; this.take('box', B.again, p.name); } }); else if (q.box) o.push({ t: 'Where does the box go again?', f: () => say(B.wrong.replace(/^.*?! /, '')) }); else o.push({ t: 'Can I help you with something?', f: () => { this.asked = true; say(B.ask); } }); }
     if (p.name === QUESTS.box.to && q.box === 1) o.push({ t: 'This box is for you', hot: true, f: () => end('box', T.heat > 0 ? QUESTS.box.warm : QUESTS.box.cold) });
     // the painting
-    if (p.name === QUESTS.view.who && q.view !== 9) o.push(q.view ? { t: 'What is missing?', f: () => say(QUESTS.view.again) } : { t: 'Is something wrong with your painting?', f: () => { q.view = 1; say(QUESTS.view.ask); this.keep(); } });
+    if (p.name === QUESTS.view.who && q.view !== 9) o.push(q.view ? { t: 'What is missing?', f: () => say(QUESTS.view.again) } : { t: 'Is something wrong with your painting?', f: () => this.take('view', QUESTS.view.ask, p.name) });
     // water
-    if (p.name === QUESTS.water.who && q.water !== 9) { if (q.water === 2) o.push({ t: 'Here, this is for you', hot: true, f: () => end('water', QUESTS.water.done) }); else o.push(q.water ? { t: 'Where can I fill it?', f: () => say(QUESTS.water.again) } : { t: 'Are you all right?', f: () => { q.water = 1; say(QUESTS.water.ask); this.keep(); } }); }
-    if (p.name === QUESTS.water.from && !q.water) o.push({ t: 'The people down there look hot', f: () => { q.water = 1; say(QUESTS.water.give); this.keep(); } });
+    if (p.name === QUESTS.water.who && q.water !== 9) { if (q.water === 2) o.push({ t: 'Here, this is for you', hot: true, f: () => end('water', QUESTS.water.done) }); else o.push(q.water && q.by === p.name ? { t: 'Where can I fill it?', f: () => say(QUESTS.water.again) } : { t: 'Are you all right?', f: () => this.take('water', QUESTS.water.ask, p.name) }); } // also for whoever has the bottle from the man at the fountain
+    if (p.name === QUESTS.water.from && !q.water) o.push({ t: 'The people down there look hot', f: () => this.take('water', QUESTS.water.give, p.name) });
     if (['Sr. Fausto', 'Dona Emília', 'Dona Palmira', 'Sr. Abel'].includes(p.name)) o.push({ t: 'How do I get to Lisbon?', f: () => say({ 'Sr. Fausto': p.say[1], 'Dona Emília': p.say[(this.n = (this.n | 0) + 1) & 1], 'Dona Palmira': p.say[2], 'Sr. Abel': (T.u > LAST ? p.last : p.say)[0] }[p.name]) });
     o.push({ t: 'Goodbye', f: () => this.close() }); this.panel(p.name, o);
   }
-  close() { this.asked = false; super.close(); }
+  close() { this.asked = false; super.close(); if (this.fresh && !this.trip.end) toast(this.fresh, 'You can read it again in your notebook', 4200); this.fresh = ''; }
   // What stands around and can be used.
   offer(f, riding) {
     const T = this.trip, { pl, actors: A } = this.g, p = pl.p, near = (q, r) => hypot(q[0] - p[0], q[2] - p[2]) < r && abs(q[1] - p[1]) < 5; if (T.end) return ['', null];
@@ -134,8 +149,10 @@ export class TownStory extends Story {
     return f ? [`Talk to ${TOWNFOLK[f.i - FIRST].name}`, () => this.talk(f)] : ['', null];
   }
   key(c) { if (c === 'Escape' && this.trip.look) { this.trip.stop(); return true; } return super.key(c); }
-  update(dt, live, vis) { this.goal(); super.update(dt, live, vis); $('act').classList.toggle('pour', this.trip.fill >= 0); }
+  update(dt, live, vis) { this.goal(); super.update(dt, live, vis); $('act').classList.toggle('pour', this.trip.fill >= 0); const n = this.due().length; if (n !== this.dueN) { this.dueN = n; document.body.classList.toggle('due', n > 0); $('bBook').setAttribute('aria-label', `Notebook with the words you know${n ? `, and ${n} open ${n === 1 ? 'favour' : 'favours'}` : ''}`); } }
+  due() { return owed(this.trip.q, this.trip.heat); }
+  dues(l) { const u = el('ul', 'dues'); for (const { k, who, pt } of l) { const i = el('li'), d = el('div'), b = el('b'); i.innerHTML = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${ICON[k]}</svg>`; b.lang = 'pt-PT'; d.append(el('strong', '', who), this.text(b, pt)); i.append(d); u.append(i); } return u; }
   marker() { return this.known.has('estação') && !this.trip.end ? [137, 72, 60] : null; }
-  book() { sheet('My notebook', b => { const n = this.known.size, T = this.trip; b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); if (T.kept.length) b.append(el('h3', '', 'Things you were given'), T.shelf()); const l = el('dl', 'words'); for (const k of this.known) l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); b.append(l);
+  book() { sheet('My notebook', b => { const n = this.known.size, T = this.trip, open = this.due(); if (open.length) b.append(el('h3', '', open.length === 1 ? 'An open favour' : 'Open favours'), this.dues(open)); b.append(el('p', '', n ? `${n} of ${Object.keys(WORDS).length} words, the way they are said in Portugal. They show their meaning when people use them.` : 'No words yet. Everyone you meet can teach you one or two.')); if (T.kept.length) b.append(el('h3', '', 'Things you were given'), T.shelf()); const l = el('dl', 'words'); for (const k of this.known) l.append(el('dt', '', WORDS[k][0]), el('dd', '', WORDS[k][1])); b.append(l);
     b.append(sure('Back to the last tram stop', 'The afternoon in Sintra starts again. You keep your words and what you were given. Go back to the stop?', 'Start the afternoon again', 'Keep playing', () => { shut(); T.white(() => T.again()); }), sure('Back to Azenhas do Mar', 'The village by the sea is built again, which takes a moment. The tram will bring you back here. Leave Sintra?', 'Leave Sintra', 'Stay', () => { shut(); T.home(); })); }); }
 }
