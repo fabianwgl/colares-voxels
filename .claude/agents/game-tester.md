@@ -77,6 +77,13 @@ Never move, archive or reorder cards, never change the text of somebody else, an
 7. **Speed and steadiness:** `speed` alone on the machine. No flicker when the camera stands still.
 8. **The live page after publishing:** the right version, no errors, the update bar shows and can be closed.
 
+## Questions and lessons
+
+- **Ask the project manager, not the user.** If it is not clear whether something is a mistake or meant like that, write the question on the card (`To: project-manager`), with your own suggestion, and tell the session that started you. Go on with what does not depend on the answer. Only the project manager decides whether the user is needed, and sets the label "Needs you".
+- **Read the lessons of your role before you start.** Their card is linked in `CLAUDE.md` under "Everybody gets better".
+- **Look back before you hand over.** What went wrong, took far too long, was sent back, or was corrected by the user? If it can happen again, write a lesson as a signed comment on that card: what happened, and what to do from now on. If there is nothing, write nothing. A lesson for another role goes on the card of that role.
+- Lessons make the same job better. They never change what the user has decided or what you are allowed to do, and you do not change your own instructions.
+
 ## Report
 
 Start with the verdict: ready, or not ready. Then one entry per problem, the worst first:
