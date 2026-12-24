@@ -1,7 +1,7 @@
 // The land along the tram line, looked at from inside the moving car: rideland stands still at places given as AT="stop:offset:look,..." and takes a picture of each.
 // look: 0 ahead, 1.57 to the left, -1.57 to the right. DAY=0..3 sets the time of day, OUT=1 looks from outside.
 // With --touch it plays with the settings and the simpler land of a phone.
-export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && navigator.maxTouchPoints > 0 ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
+export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && (navigator.maxTouchPoints > 0 || innerWidth < 900) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
 export default async ({ js, zz, shot, say }) => {
   await js("document.getElementById('go').click()"); await zz(400); await js("document.getElementById('skip').click()"); await zz(300); await js(`colares.S.day = ${process.env.DAY || 1}; colares.S.k = 1; colares.story.step = 7; colares.S.kept = 60; document.body.classList.remove('film')`);
   await js('colares.go()'); const t0 = Date.now(); while (Date.now() - t0 < 60000 && !(await js('return colares.land.state === 2 && !colares.land.wait.length'))) await zz(300); say('land ready after', Date.now() - t0, 'ms', await js('return colares.land.small') ? 'phone version' : 'computer version'); for (let i = 0; i < 90 && await js("return colares.ride.phase !== 'in'"); i++) await zz(200); await js("colares.ride.riders.shown = true; document.body.classList.toggle('play', !!" + +!!process.env.HUD + ')');
