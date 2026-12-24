@@ -433,7 +433,7 @@ struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
 @fragment fn fs(i: VO) -> @location(0) vec4f {
   let a = f.ivp * vec4f(i.uv, 0.5, 1.0); let d = normalize(a.xyz / a.w - f.cam.xyz); var c = sky(d); let m = dot(d, f.sun.xyz); var lit = step(0.99962, m);
   c += f.glow.rgb * smoothstep(0.99962, 0.99984, m) * mix(26.0, 5.0, f.sun.w); // sun or moon disc
-  if (f.glow.w > 0.01 && d.y > 0.0) { let g = d.xz / (d.y + 0.35) * 105.0; let q = vec2i(floor(g)); let r = h1(vec3i(q, 3)); let u = abs(fract(g) - 0.5); let star = step(0.988, r) * step(max(u.x, u.y), 0.16); lit = max(lit, star); c += vec3f(0.8, 0.88, 1.0) * star * f.glow.w * (0.45 + 0.55 * sin(f.cam.w * 1.7 + r * 900.0)) * smoothstep(0.0, 0.25, d.y); }
+  if (f.glow.w > 0.01 && d.y > 0.0) { let g = d.xz / (d.y + 0.35) * 105.0; let q = vec2i(floor(g)); let r = h1(vec3i(q, 3)); let u = abs(fract(g) - 0.5); let star = step(0.988, r) * step(max(u.x, u.y), 0.16); lit = max(lit, star); c += vec3f(0.8, 0.88, 1.0) * star * f.glow.w * (0.5 + 0.5 * sin(f.cam.w * 1.7 + r * 900.0)) * smoothstep(0.0, 0.25, d.y); }
   return vec4f(c * mix(1.22, 1.0, f.sun.w), lit); // out of focus, every star would be a big grey disc: what shines in the sky counts as near and stays sharp;
 }
 `;
