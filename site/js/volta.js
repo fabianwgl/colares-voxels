@@ -88,7 +88,7 @@ function board(add) { // hangs between the posts of the sign, whose 53 dots of w
   });
   // The same for the train, on two feet on the pavement: LISBOA, 3,00 €.
   const w = 45, d = 9; add('lisboa', [w, 37, d], [w / 2, 0, d / 2], .125, (set, get, box) => {
-    for (let y = 0; y < 37; y++) { const s = min(3, floor((37 - y) / 9)); for (const x of [1, w - 4]) for (const z of [3 - s, 5 + s]) box(x, y, z, x + 3, y + 1, z + 1, M.IRON); } // the feet spread towards the ground
+    for (const x of [3, w - 6]) { box(x, 0, 0, x + 3, 1, d, M.IRON); box(x, 1, 3, x + 3, 8, 6, M.IRON); }
     box(0, 8, 3, w, 37, 6, M.STONEF); for (const z of [6, 2]) for (let y = 9; y < 36; y++) for (let x = 1; x < w - 1; x++) set(x, y, z, min(x - 1, w - 2 - x, y - 9, 35 - y) < 1 ? M.AZB : M.AZW);
     let t = 0; words('LISBOA', x => { t = max(t, x + 1); }); const a = floor((w - t) / 2), b = floor((w - LISBOA[0].length) / 2), both = (x, y, m) => { set(x, y, 6, m); set(w - 1 - x, y, 2, m); }; words('LISBOA', (x, y) => both(a + x, 25 + y, M.AZB)); art(LISBOA, (x, y, m) => both(b + x, 12 + y, m), { '#': M.IRON });
   });
