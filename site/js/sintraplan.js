@@ -78,3 +78,4 @@ export const HOUSES = [
 ];
 // Where the chapter begins and ends: [x, y, z, direction].
 export const TERMINUS = [166, 92, 512], ARRIVAL = [174.5, 92, 513.5, -2.75], STATION = [139, 67, 60], TRAIN = [190, 69, 60];
+export const CARD = { eye: [262, 158, 236], yaw: 2.93, pitch: -.24 }; // the picture behind the title: over the valley to the palace

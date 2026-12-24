@@ -6,11 +6,15 @@ import { Fine } from './fine.js';
 import { forest } from './forest.js';
 
 export const W = 512, H = 352, D = 640; // twice as high as the other places, to show that each may have its own size
-const { floor, round, hypot, max, min } = Math;
+const { floor, round, hypot, max, min, PI } = Math;
 const LOW = 30, HIGH = H - 46, LEGS = 5, HALF = 2.6; // ground at the foot and at the top (the trees need the rest), bends of the path, half its width
 const rise = z => LOW + (HIGH - LOW) * sstep(-.05, 1.05, z / D);
 // The path: from one side of the slope to the other and back, a little higher each time. [x, z, y]
 export const WAY = curve(Array.from({ length: LEGS + 1 }, (_, k) => { const z = 34 + (D - 68) * k / LEGS; return [W * (k % 2 ? .8 : .2), z, rise(z)]; }), .5);
+// From three corners of the path a way leads out of the box: from its foot, from its top, and to the side at the first bend.
+const out = (x0, z0, x1, z1) => curve([[x0, z0, rise(z0)], [x1, z1, rise(z1)]], .5), LEFT = W * .2, RIGHT = W * .8, BEND = 34 + (D - 68) / LEGS, WAYS = [WAY, out(LEFT, 1, LEFT, 34), out(RIGHT, D - 34, RIGHT, D - 1), out(RIGHT, BEND, W - 1, BEND)];
+const spot = (x, z, yaw) => [x, round(rise(z)) + 1, z, yaw];
+export const ENDS = { foot: { gate: [LEFT, 6, 0, 4], at: spot(LEFT, 23, 0) }, top: { gate: [RIGHT, D - 7, 0, 4], at: spot(RIGHT, D - 24, PI) }, side: { gate: [W - 7, BEND, PI / 2, 4], at: spot(W - 24, BEND, -PI / 2) } };
 export const FOOT = [WAY[8][0], round(WAY[8][2]) + 1, WAY[8][1], 1.2], TOP = (([x, z, y]) => [x, round(y) + 1, z, 3.1])(WAY[WAY.length - 9]);
 export const VIEW = { eye: [W * .5, LOW + (HIGH - LOW) * .75, -90], yaw: Math.PI, pitch: -.12 };
 export const hills = (x, z) => max(27, rise(clamp(z, 0, D)) + (z < 0 ? z * .1 : z > D ? (z - D) * .16 * sstep(1500, 300, z - D) : 0) + (fbm(x * .004 + 3, z * .004, 4) - .5) * 60 * sstep(0, 300, max(-x, x - W, -z, z - D)));
@@ -18,7 +22,7 @@ export const woods = () => .5;
 
 export function* generateHill({ share = 1 } = {}) {
   const N = W * D, vox = new Uint8Array(W * H * D), R = rng(20261224), I = (x, z) => z * W + x, gh = new Float32Array(N), gf = new Float32Array(N), gm = new Uint8Array(N), lock = new Uint8Array(N), far = new Float32Array(N).fill(99), py = new Float32Array(N), warp = new Float32Array(N); yield [.02, 'Raising the hills'];
-  for (const [x, z, y] of WAY) for (let c = max(0, floor(z - 16)); c <= min(D - 1, z + 16); c++) for (let a = max(0, floor(x - 16)); a <= min(W - 1, x + 16); a++) { const d = hypot(a + .5 - x, c + .5 - z), i = I(a, c); if (d < far[i]) { far[i] = d; py[i] = y; } }
+  for (const [x, z, y] of WAYS.flat()) for (let c = max(0, floor(z - 16)); c <= min(D - 1, z + 16); c++) for (let a = max(0, floor(x - 16)); a <= min(W - 1, x + 16); a++) { const d = hypot(a + .5 - x, c + .5 - z), i = I(a, c); if (d < far[i]) { far[i] = d; py[i] = y; } }
   yield [.1, 'Raising the hills'];
   const LAY = []; for (let y = 0; y < H + 60;) { const m = [M.BOULDER1, M.BOULDER2, M.BOULDER1, M.BOULDER3][R() * 4 | 0]; for (let k = 4 + (R() * 8 | 0); k > 0; k--) LAY[y++] = m; }
   for (let z = 0; z < D; z++) { for (let x = 0; x < W; x++) {
