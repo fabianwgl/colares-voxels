@@ -10,7 +10,7 @@ const { hypot, min, max, abs, floor, sin, cos, PI } = Math, clamp = (v, a, b) =>
 // How long the afternoon lasts, in seconds of walking about: talking and reading stop this clock. After the last light the train still waits for `grace`.
 // `late` says what happens to somebody who misses it: 'leaves' (the train goes, and the afternoon starts again) or 'waits' (the light stands still, and so does the train).
 export const RULES = { light: 720, grace: 150, late: 'leaves' };
-export const LATE = .5; // from here on people speak of the evening
+export const LATE = .5, LAST = .9; // from here on people speak of the evening, and of the train that is about to leave
 export const CARD = { eye: [262, 158, 236], yaw: 2.93, pitch: -.24 }; // the picture behind the title: over the valley to the palace
 const DUSK = mixTime(TIMES.afternoon, TIMES.sunset, .75), GOLD = mixTime(TIMES.afternoon, TIMES.sunset, .4), HIGH = { ...TIMES.afternoon, sunDir: [-.35, .71, .61] };
 const STEPS = [[HIGH, .3, 1.08], [TIMES.afternoon, .3, 1.1], [GOLD, .33, 1.2], [DUSK, .35, 1.32], [TIMES.sunset, .36, 1.42]].map(([t, fill, e]) => ({ ...t, fill, exposure: t.exposure * e, zen: t.zen.map((v, i) => v * [1, 1.06, 1.12][i]) })), HOURS = [17, 18.25, 19, 19.5, 20]; // the clock on the tower tells the same time as the light
@@ -31,7 +31,7 @@ export class Town {
   day() { this.S.day = this.u < LATE ? 1 : 2; this.S.k = 1; }
   sky() { return this.S.mode === 'title' && this.u < .02 ? light(.45) : light(this.u); }
   // Everything back to the arrival, except what the player has learned and done for others.
-  again() { this.u = this.stage = 0; this.shown = this.warned = false; /* only now: a moment earlier the last page would open once more */ this.end = ''; this.heat = this.look = this.fk = 0; this.fill = -1; this.t = 0; this.g.actors.late(false); this.train.reset(); for (const k in this.q) if (!this.kept.includes(k)) delete this.q[k]; this.day(); this.move(...ARRIVAL); this.mode('play'); this.cam.close(3); this.story.goalKey = null; this.story.goal(); this.keep(); setTimeout(() => this.veil.style.opacity = 0, 200); }
+  again() { this.u = this.stage = 0; this.shown = this.warned = false; /* only now: a moment earlier the last page would open once more */ this.end = ''; this.heat = this.look = this.fk = 0; this.fill = -1; this.t = 0; this.g.actors.late(0); this.train.reset(); for (const k in this.q) if (!this.kept.includes(k)) delete this.q[k]; this.day(); this.move(...ARRIVAL); this.mode('play'); this.cam.close(3); this.story.goalKey = null; this.story.goal(); this.keep(); setTimeout(() => this.veil.style.opacity = 0, 200); }
   white(f) { this.veil.style.opacity = 1; setTimeout(f, this.calm ? 0 : 320); }
   // ---------- the train ----------
   board() { if (this.end) return; this.story.close(); this.S.halt?.(); this.stop(); this.end = 'aboard'; this.t = 0; this.done = true; this.p0 = this.cam.pose; this.mode('leave'); this.train.leave(); this.whistle(); if (!this.calm) this.cam.start(() => this.p0, p => p, null, 2.6); }
@@ -47,7 +47,7 @@ export class Town {
   update(dt, live) {
     this.t += dt; const { pl, actors: A } = this.g, on = !this.end && live && !this.story.view && this.S.mode === 'play', last = 1 + (this.long ? 0 : RULES.grace / RULES.light);
     if (on) { this.u += dt / (this.long || RULES.light); if (this.u >= last) { this.u = last; if (RULES.late === 'leaves') this.miss(); } if (this.q.box === 1) this.heat = max(0, this.heat - dt); }
-    if ((this.u < LATE ? 1 : 2) !== this.S.day) this.day(); A.late(this.u > LATE); if (this.part !== this.stage) { const n = this.stage = this.part, bell = v => { if (this.snd.ctx && this.snd.on) this.snd.bell(v); }; if (n && !this.end) for (let k = 0; k < (n === 4 ? 8 : 1); k++) setTimeout(() => !this.end && bell(clamp(.16 - hypot(pl.p[0] - 154, pl.p[2] - 480) / 3400, .05, .16)), k * 1700); }
+    if ((this.u < LATE ? 1 : 2) !== this.S.day) this.day(); A.late((this.u > LATE) + (this.u > LAST)); if (this.part !== this.stage) { const n = this.stage = this.part, bell = v => { if (this.snd.ctx && this.snd.on) this.snd.bell(v); }; if (n && !this.end) for (let k = 0; k < (n === 4 ? 8 : 1); k++) setTimeout(() => !this.end && bell(clamp(.16 - hypot(pl.p[0] - 154, pl.p[2] - 480) / 3400, .05, .16)), k * 1700); }
     if (!this.warned && this.u > 1 + (last - 1) * .6 && !this.end) { this.warned = true; this.whistle(); }
     this.g.first = this.fk > .3; this.g.stage = this.end ? 0 : this.part; this.g.hour = hour(this.u); this.fk = clamp(this.fk + (this.look && !this.end ? dt : -dt) / (this.calm ? .01 : .7), 0, 1); if (this.look && (!live || hypot(pl.p[0] - EASEL[0], pl.p[2] - EASEL[2]) > 12)) this.stop(); if (this.look) { this.cam.hand = 0; if (this.fk >= 1) this.seek(dt); }
     if (this.fill >= 0) this.pour(dt, live); pl.carry = this.q.box === 1; this.g.things = this.things();
@@ -65,7 +65,7 @@ export class Town {
     this.stop(); const f = this.g.actors.folk.find(q => q.name === QUESTS.view.who); f.saying = QUESTS.view.done; this.story.sayKey = ''; this.story.gain('view'); this.g.pl.yaw = Math.atan2(f.x - this.g.pl.p[0], f.z - this.g.pl.p[2]); this.cam.yaw = PI - this.g.pl.yaw;
   }
   // ---------- the bottle under the spout: take it away when it is full, not later ----------
-  pour(dt, live) { const a = $('act'); this.fill += dt / 3.4; if (!live) { this.fill = -1; return; } a.style.setProperty('--fill', clamp(this.fill, 0, 1).toFixed(3)); if (this.fill > 1.22) { this.fill = -1; toast('Too much', 'It runs over your shoes. Empty it, and once more.', 3200); if (this.snd.ctx && this.snd.on) this.snd.event(['splash', .4]); } }
+  pour(dt, live) { const a = $('act'); this.fill += dt / 3.4; if (!live) { this.fill = -1; return; } a.style.setProperty('--fill', clamp(this.fill, 0, 1).toFixed(3)); if (this.fill > 1.22) { this.fill = -1; toast('Too much', 'It runs over your shoes. Empty it and try again.', 3200); if (this.snd.ctx && this.snd.on) this.snd.event(['splash', .4]); } }
   // What lies around because somebody needs it, and what the player carries.
   things() {
     const l = [], { pl } = this.g, sn = sin(pl.yaw), cs = cos(pl.yaw), s = this.q; l.push({ n: 'pEasel', x: EASEL[0], y: EASEL[1], z: EASEL[2], r: 1.2, s: 1 });
@@ -82,7 +82,7 @@ export class TownStory extends Story {
   // Goals use only words that the player knows, and never explain a line.
   goal() {
     const T = this.trip, q = k => this.known.has(k), miss = ['comboio', 'pôr do sol', 'estação'].find(k => this.heard.has(k) && !q(k)); let t;
-    if (T.look) t = 'Turn until the missing piece is inside the frame.'; else if (!T.told) t = 'The end of the line, but Lisbon is still far away. Talk to the people at the stop.'; else if (q('comboio') && q('estação')) t = `Go to the station${q('pôr do sol') ? ' and catch the last train, before the sunset' : ', where the train is'}.`; else t = miss ? `What does “${miss}” mean? Find someone who can teach you that word.` : 'Which way to Lisbon? Ask the people around you.';
+    if (T.look) t = 'Turn until the missing piece is inside the frame.'; else if (!T.told) t = 'The end of the line, but Lisbon is still far away. Talk to the people at the stop.'; else if (q('comboio') && q('estação')) t = `Go to the station${q('pôr do sol') ? ' and catch the last train before sunset' : ', where the train is'}.`; else t = miss ? `What does “${miss}” mean? Find someone who can teach you that word.` : 'Which way to Lisbon? Ask the people around you.';
     if (T.g.pl && T.train && T.told && hypot(T.g.pl.p[0] - 186, T.g.pl.p[2] - 60) < 44 && !T.end) t = q('comboio') ? 'Get on the train.' : t; if (T.end) t = ''; if (t === this.goalKey) return; this.goalKey = t; const e = $('goal'); e.hidden = !t; e.textContent = t; e.classList.remove('new'); void e.offsetWidth; e.classList.add('new');
   }
   need() { if (!this.trip.told) return ''; return ['comboio', 'pôr do sol', 'estação'].find(k => this.heard.has(k) && !this.known.has(k)) || ''; }
@@ -102,7 +102,7 @@ export class TownStory extends Story {
     // water
     if (p.name === QUESTS.water.who && q.water !== 9) { if (q.water === 2) o.push({ t: 'Here, this is for you', hot: true, f: () => end('water', QUESTS.water.done) }); else o.push(q.water ? { t: 'Where can I fill it?', f: () => say(QUESTS.water.again) } : { t: 'Are you all right?', f: () => { q.water = 1; say(QUESTS.water.ask); this.keep(); } }); }
     if (p.name === QUESTS.water.from && !q.water) o.push({ t: 'The people down there look hot', f: () => { q.water = 1; say(QUESTS.water.give); this.keep(); } });
-    if (['Sr. Fausto', 'Dona Emília', 'Dona Palmira', 'Sr. Abel'].includes(p.name)) o.push({ t: 'How do I get to Lisbon?', f: () => say({ 'Sr. Fausto': p.say[1], 'Dona Emília': p.say[(this.n = (this.n | 0) + 1) & 1], 'Dona Palmira': p.say[2], 'Sr. Abel': (T.u > LATE ? p.late : p.say)[0] }[p.name]) });
+    if (['Sr. Fausto', 'Dona Emília', 'Dona Palmira', 'Sr. Abel'].includes(p.name)) o.push({ t: 'How do I get to Lisbon?', f: () => say({ 'Sr. Fausto': p.say[1], 'Dona Emília': p.say[(this.n = (this.n | 0) + 1) & 1], 'Dona Palmira': p.say[2], 'Sr. Abel': (T.u > LAST ? p.last : p.say)[0] }[p.name]) });
     o.push({ t: 'Goodbye', f: () => this.close() }); this.panel(p.name, o);
   }
   close() { this.asked = false; super.close(); }

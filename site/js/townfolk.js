@@ -60,7 +60,7 @@ export class TownActors extends Actors {
       const me = hypot(x - pl.p[0], z - pl.p[2]), stop = me < 5.5 && me < (f.me ?? 99) + .01; f.me = me; f.go = clamp((f.go ?? 0) + (stop ? -4 : 2) * dt, 0, 1); const v = f.v * f.go; if (f.x !== undefined && v > .1) { const to = atan2(x - f.x, z - f.z), d = atan2(sin(to - f.yaw), cos(to - f.yaw)); f.yaw += d * min(1, dt * 6); } f.x = x; f.z = z; f.y = this.floor(x, z, Math.round(f.y ?? p[2])) ?? f.y ?? p[2]; f.ph += v * dt * .86; f.amp = min(.8, v / 14); if (end) f.in += v * dt; else f.k += v * dt / l; }
     this.walk = this.walk.filter(f => f.in < 30);
   }
-  late(on) { if (on === this.isLate) return; this.isLate = on; for (const f of this.folk) { f.say = on && f.late ? f.late : f.day; f.line = f.near ? 0 : -1; /* whoever is speaking or stands close by goes on with a new sentence */ } }
+  late(n) { if (n === (this.isLate || 0)) return; this.isLate = n; for (const f of this.folk) { const say = n > 1 && f.last || n && f.late || f.day; if (say === f.say) continue; f.say = say; f.line = f.near ? 0 : -1; /* whoever is speaking or stands close by goes on with a new sentence */ } }
   update(dt, g) { const k = super.update(dt, g); this.train.update(dt); if (!g.still) this.crowd(dt, g); for (const f of this.folk) if (f.point > 0) this.point(f, dt, g.sun || [-.35, .71, .61]); return k; }
   draw(b, g) { this.extra = x => { this.train.draw(x, g.stage > 2);
     { const h = g.hour || 17, r = mk(154.125, 121.65, 480.125, 0); for (let f = 0; f < 4; f++) { const s = mul(r, mk(0, 0, 0, f * PI / 2)); x.put('hand1', mul(s, mk(0, 0, 4.5, 0, 1, 0, -h / 6 * PI))); x.put('hand2', mul(s, mk(0, 0, 4.58, 0, 1, 0, -(h % 1) * 2 * PI))); } } // the tower clock

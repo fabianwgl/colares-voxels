@@ -17,7 +17,7 @@ export const PLACES = [
   { n: 'Rua das Padarias', t: 'Scarves, sugar and very little sky', x: 222, z: 452, r: 24 },
   { n: 'Miradouro da Ferraria', t: 'Above the roofs of the old town', x: 276, z: 402, r: 16 },
   { n: 'Volta do Duche', t: 'A long bend between wall and trees', x: 322, z: 262, r: 34 },
-  { n: 'Fonte Mourisca', t: 'A horseshoe of stone from 1922', x: 360, z: 236, r: 16 },
+  { n: 'Fonte Mourisca', t: 'A stone horseshoe arch from 1922', x: 360, z: 236, r: 16 },
   { n: 'Rio do Porto', t: 'The bottom of the valley', x: 152, z: 272, r: 26 },
   { n: 'Câmara Municipal', t: 'The tower with the painted spire', x: 104, z: 164, r: 34 },
   { n: 'Estação', t: 'Red and white stripes, since 1887', x: 152, z: 60, r: 48 },
