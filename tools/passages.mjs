@@ -1,0 +1,21 @@
+// Without a browser: every passage between two places on foot (site/js/atlas.js), from both sides. node tools/passages.mjs [place ...]
+// Open: whoever comes in stands on free ground, can walk on in the direction they look, and turned round they reach the line that leads out. Closed: nobody gets to the line, however they run and jump.
+import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const dir = path.join(process.env.SITE || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site'), 'js'), { PLACES, PASSAGES, exits, past, berth, passable } = await import(dir + '/atlas.js'), { Player, stampProps } = await import(dir + '/player.js'), only = process.argv.slice(2), ALL = Object.keys(PASSAGES), DT = 1 / 60; let bad = 0;
+const say = (ok, ...t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', ...t); }, build = (n, open) => { const g = PLACES[n].make({ open }); let r; while (!(r = g.next()).done); stampProps(r.value); return r.value; };
+for (const [n, P] of Object.entries(PLACES)) {
+  if (only.length && !only.includes(n)) continue; const w = build(n, ALL), way = exits(n, ALL); say(P.size.every((v, i) => v === [w.W, w.H, w.D][i]) && w.name === n, n, 'has the size and the name of its row', [w.W, w.H, w.D].join(' x '), w.name);
+  for (const e of way) {
+    const [x, y, z, yaw] = e.from, p = new Player(w, x, y, z), free = !p.hit(x, y, z) && p.hit(x, y - 1.05, z), walk = (q, a, run, jump, till) => { const i = { x: Math.sin(a), z: Math.cos(a), run, jump: false }; let far = 0; for (let k = 0; k < 60 * 8; k++) { i.jump = jump && k % 30 === 0; q.update(DT, i, 0); far = Math.max(far, Math.hypot(q.p[0] - x, q.p[2] - z)); if (till(q)) return [true, k * DT, far]; } return [false, 8, far]; };
+    const inn = walk(new Player(w, x, y, z), yaw, 0, false, q => Math.hypot(q.p[0] - x, q.p[2] - z) > 14), to = Math.atan2(e.x - x, e.z - z), out = walk(new Player(w, x, y, z), to, 0, false, q => past(e, q.p[0], q.p[2]) > -3 && past(e, q.p[0], q.p[2]) < 9), back = -Math.cos(to - yaw), gap = (e.x - x) * e.out[0] + (e.z - z) * e.out[1];
+    say(free && inn[0] && out[0] && back > .5 && gap > 8, `${n}, ${e.name}, to ${e.to}:`, free ? 'stands on the ground' : 'does NOT stand on the ground', `${gap.toFixed(0)} before the line,`, inn[0] ? 'walks on' : `is stopped after ${inn[2].toFixed(1)}`, 'and', out[0] ? `out in ${out[1].toFixed(1)} s` : 'does not get out');
+  }
+  if (!w.ends) continue; const shut = build(n, []), names = way.map(e => e.name); let through = []; // closed, as for players while the next place is not ready
+  for (const e of way) for (let s = -1; s <= 1; s += .25) for (const run of [0, 1]) { const [x, y, z] = e.from, q = new Player(shut, x, y, z), a = Math.atan2(e.x + s * e.half * e.out[1] - x, e.z - s * e.half * e.out[0] - z), i = { x: Math.sin(a), z: Math.cos(a), run, jump: false }; for (let k = 0; k < 60 * 6; k++) { i.jump = k % 25 === 3; q.update(DT, i, 0); const d = past(e, q.p[0], q.p[2]); if (d > .5 && d < 9) { through.push(e.name); break; } } }
+  say(!through.length, n, 'with closed gates: nobody gets through', names.join(', '), through.length ? `but ${through.length} times at ${[...new Set(through)]}` : '');
+}
+// Where saved games go on.
+const at = PLACES.sintra.at, one = (t, s, dev, n, p) => { const [a, b] = berth(s, dev); say(a === n && b.join() === p.join(), t, `${a} ${b.map(v => +v.toFixed(1)).join('/')}`); }, any = Object.keys(PLACES).find(n => n !== 'sintra' && !PLACES[n].open);
+one('a save from before there were places:', { on: 1, pos: [150, 92, 410, 1] }, false, 'sintra', [150, 92, 410, 1]); one('no save:', undefined, false, 'sintra', at); one('a place that does not exist:', { on: 1, place: 'moon', pos: [1, 2, 3, 4] }, true, 'sintra', at); one('a position outside the box:', { on: 1, place: 'sintra', pos: [900, 2, 3, 4] }, true, 'sintra', at);
+if (any) { const e = exits(any, ALL)[0], p = [200, 100, 200, 1]; one(`a developer in ${any}:`, { place: any, pos: p }, true, any, p); one(`somebody else with that save stands in the street that leads to ${any}:`, { place: any, pos: p }, false, e.to, e.at); say(!passable(false).some(k => PASSAGES[k].some(q => !PLACES[q.in].open)), 'open for everybody:', passable(false).join(', ') || 'no passage yet'); }
+process.exit(bad ? 1 : 0);

@@ -6,7 +6,7 @@ import { W, H, D, HILL, PADS, ROADS } from './sintraplan.js';
 import { parapets } from './village.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
-import { buildTown, widen } from './sintratown.js';
+import { buildTown, widen, ENDS } from './sintratown.js';
 import { plantTown } from './sintragreen.js';
 
 const { floor, round, hypot, abs, max, min, ceil } = Math;
@@ -25,8 +25,8 @@ export const PLACES = [
   { n: 'Fonte da Pipa', t: 'Four pictures in blue and white, and a basin', x: 258, z: 556, r: 18 },
 ];
 
-// Yields [progress 0-1, label], then returns the world. `ground` gets the shape of the ground as soon as it is there.
-export function* generateSintra(ground) {
+// Yields [progress 0-1, label], then returns the world. `ground` gets the shape of the ground as soon as it is there, `open` names the passages that have no gate.
+export function* generateSintra(ground, open = []) {
   const vox = new Uint8Array(W * H * D), N = W * D, R = rng(19040331);
   const gh = new Float32Array(N), gf = new Float32Array(N), gm = new Uint8Array(N), gs = new Uint8Array(N), lock = new Uint8Array(N), sd = new Float32Array(N).fill(-999), ct = new Float32Array(N), cu = new Float32Array(N), warp = new Float32Array(N);
   const I = (x, z) => z * W + x, inb = (x, z) => x >= 0 && z >= 0 && x < W && z < D;
@@ -66,14 +66,14 @@ export function* generateSintra(ground) {
   }
 
   // --- 3. everything that was built or grows ---
-  const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [];
-  const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS };
+  const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [], ends = ENDS.filter(e => !open.includes(e[5]));
+  const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
   props.push({ t: 'model', n: 'castle', x: 706, y: 300, z: 528, r: -1.45, out: 1 }); // the ridge of the castle, outside the grid
   widen(c); near(); parapets(c); ground?.(c); yield [.4, 'Building the old town']; yield* buildTown(c); near(); yield [.7, 'Planting the hill']; yield* plantTown(c); late.push(() => furnish(c));
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, name: 'sintra', leafy: 1 };
+  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, ends, name: 'sintra', leafy: 1 };
 }
 
 // The middle of the track from the last stop to the station, evenly spaced, as [x, z, y].
