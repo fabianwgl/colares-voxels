@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 export const query = process.env.PLAIN ? '' : '?dev', minutes = 14;
 export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && (navigator.maxTouchPoints > 0 || innerWidth < 900) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
-const HELP = `const { stand } = await import(new URL('js/volta.js', document.baseURI)), $ = i => document.getElementById(i), C = colares, S = C.story, P = S.purse, pl = C.g.pl, V = S.vend; window.requestAnimationFrame = () => 0; C.S.fly = 0;
+export const HELP = `const { stand } = await import(new URL('js/volta.js', document.baseURI)), $ = i => document.getElementById(i), C = colares, S = C.story, P = S.purse, pl = C.g.pl, V = S.vend; window.requestAnimationFrame = () => 0; C.S.fly = 0;
   window.run = async n => { for (let i = 0; i < n; i++) { C.step(1 / 60); if (i % 4 === 0) await C.gpu.dev.queue.onSubmittedWorkDone(); } };
   window.at = async (x, y, z, yaw, n = 50) => { C.move(x, y, z, yaw); await run(n); };
   window.walk = async (x, z, most = 200) => { for (let i = 0; i < most; i++) { const a = x - pl.p[0], b = z - pl.p[2], l = Math.hypot(a, b); if (l < .5) break; const c = Math.cos(C.g.cam.yaw), s = Math.sin(C.g.cam.yaw), k = C.input.R * 1.05; C.input.joy = { id: -99, x: 0, y: 0, dx: (c * a + s * b) / l * k, dy: -(s * a - c * b) / l * k }; await run(1); } C.input.joy = null; await run(8); };
