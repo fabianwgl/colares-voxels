@@ -81,10 +81,8 @@ Status: `open`, `working`, `done`. Push finished work to `main` right away, beca
 - **Meant:** a new chapter on foot after the ride. The time runs from afternoon to sunset, and the player notices it by the light. It ends at the train.
 - **Our own choice:** whoever comes too late loses nothing for good and can try again from the arrival, with the words already learned.
 - **Plan:** the map and the guide for the look are finished. The tram ends in the old town, as it did until the 1950s, and its rails lead through the town to the train station.
-- **State:** merged into the game, open only with `?dev` in the address. Players do not see it yet. Its test still fails in eight places.
-  - Works in the test: the warm box.
-  - Cannot be finished yet: the painting and the water.
-  - Not done: walking the whole way, frame times, phones, and checking that the village is unchanged.
+- **State:** merged into the game, open only with `?dev` in the address. Players do not see it yet. It can be played from the tram to the train, with all three favours.
+  - Not done: phones, places to get stuck, frame times, brighter evenings, and comparing the landmarks with the photos.
 - **Seen since:** on an upright phone the buttons in the top bar are squeezed together in Sintra.
 - **First version:** the whole way with the main landmarks and three side quests: a warm box from the pastry shop to the station, the missing chimney in a painting, and water for a hiker. Shops get invented names.
 - **Questions for the user:**
