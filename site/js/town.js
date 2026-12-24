@@ -9,7 +9,7 @@ import { ARRIVAL } from './sintraplan.js';
 const { hypot, min, max, abs, floor, sin, cos, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 // How long the afternoon lasts, in seconds of walking about: talking and reading stop this clock. After the last light the train still waits for `grace`.
 // `late` says what happens to somebody who misses it: 'leaves' (the train goes, and the afternoon starts again) or 'waits' (the light stands still, and so does the train).
-export const RULES = { light: 720, grace: 150, late: 'leaves' };
+export const RULES = { light: 480, grace: 150, late: 'leaves' };
 export const LATE = .5, LAST = .9; // from here on people speak of the evening, and of the train that is about to leave
 export const CARD = { eye: [262, 158, 236], yaw: 2.93, pitch: -.24 }; // the picture behind the title: over the valley to the palace
 const DUSK = mixTime(TIMES.afternoon, TIMES.sunset, .75), GOLD = mixTime(TIMES.afternoon, TIMES.sunset, .4), HIGH = { ...TIMES.afternoon, sunDir: [-.35, .71, .61] };
