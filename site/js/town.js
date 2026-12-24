@@ -42,7 +42,7 @@ export class Town {
   }
   // Where the camera stands, always between the columns and the train and never inside somebody who waits on the platform. From close by it glides there in a straight line, otherwise it cuts: a flight would take it through the roof or far away over the houses.
   stand(block) {
-    const g = this.gate, l = block.filter(b => b[0] > 184 && b[1] > g + 6).map(b => b[1]), wall = min(111, ...l) - (l.length ? 3.6 : 0); this.near = wall; this.back = min(g + 21, 108, wall);
+    const g = this.gate, l = block.filter(b => b[0] > 184 && b[1] > g + 6 && b[1] < 114).map(b => b[1]), wall = min(111, ...l) - (l.length ? 3.6 : 0); this.near = wall; this.aisle = block.some(b => b[0] > 184 && b[1] > g - 3 && b[1] < g + 9) ? 187.2 : 184.7; /* past whoever stands beside this door */ this.back = min(g + 21, 108, wall);
     const a = this.cam.pose, b = this.view(innerWidth / innerHeight), e = b.eye, d = e.map((v, i) => v - a.eye[i]), q = hypot(...d), clear = ([x, z, r]) => { const t = clamp(((x - a.eye[0]) * d[0] + (z - a.eye[2]) * d[2]) / (d[0] ** 2 + d[2] ** 2 || 1), 0, 1); return hypot(a.eye[0] + d[0] * t - x, a.eye[2] + d[2] * t - z) > r; };
     if (!this.calm && q < 30 && a.eye[1] < 80 && block.every(clear) && this.cam.sees(a.eye, e)) this.cam.start(() => a, p => p, a.eye.map((v, i) => v + d[i] / 2), 1.1);
   }
@@ -54,7 +54,7 @@ export class Town {
   air(ear) { const d = hypot(ear[0] - TRACK.x, ear[2] - clamp(ear[2], 20, 90)); return { hum: this.train.gone ? 0 : clamp(1 - d / 60, 0, 1), hush: this.end ? 1 : this.part / 4 }; }
   // The camera on the platform: it goes behind the traveller to the door, and then back to look along the train.
   view(asp) {
-    const g = this.gate, w = this.path && this.walker, k = ss(0, 1, this.gaze), mix = (a, b, t) => a + (b - a) * t, x = w ? min(w.x, 189) : 189, z = w ? w.z : g, back = this.back, a = [184.7, 75.6, clamp(z + 9, min(g + 12, this.near), this.near)], b = [186.6, 75, back];
+    const g = this.gate, w = this.path && this.walker, k = ss(0, 1, this.gaze), mix = (a, b, t) => a + (b - a) * t, x = w ? min(w.x, 189) : 189, z = w ? w.z : g, back = this.back, a = [this.aisle, 75.6, clamp(z + 9, min(g + 12, this.near), this.near)], b = [186.6, 75, back];
     const eye = a.map((v, i) => mix(v, b[i], k)), at = [mix(x, 189, .5), 72.2, mix(z, g, .5)].map((v, i) => mix(v, [193, 73.5, back - 70 - min(18, this.train.off * .12)][i], k)), d = at.map((v, i) => v - eye[i]), l = hypot(...d); return { eye, yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l), fy: asp < 1 ? 1.15 : .84 };
   }
   page(title, text, b1, f1, b2, f2) { let f = f1; sheet(title, b => { for (const t of text) b.append(el('p', '', t)); if (this.kept.length) b.append(this.shelf()); const r = el('button', 'plain', b1); r.onclick = () => shut(); b.append(r); if (b2) { const s = el('button', 'plain', b2); s.onclick = () => { f = f2; shut(); }; b.append(s); } }, () => f()); }
@@ -63,7 +63,7 @@ export class Town {
   update(dt, live) {
     this.t += dt; const { pl, actors: A } = this.g, on = !this.end && live && !this.story.view && this.S.mode === 'play', last = 1 + (this.long ? 0 : RULES.grace / RULES.light);
     if (on) { this.u += dt / (this.long || RULES.light); if (this.u >= last) { this.u = last; if (RULES.late === 'leaves') this.miss(); } if (this.q.box === 1) this.heat = max(0, this.heat - dt); }
-    if (this.end === 'aboard') { if (this.walker) this.walk(dt); if (!this.path) { this.gaze = min(1, this.gaze + dt / (this.calm ? .01 : 2.4)); if (this.u < 1) { this.u = min(1, this.u + this.early * dt / (this.calm ? 3 : 2 + 4.5 * this.early)); this.S.k = min(this.S.k, .6); /* the walls take on the new light as fast as they can */ } else if (!this.train.go) { this.train.leave(); this.whistle(); } else this.away += dt; } }
+    if (this.end === 'aboard') { if (this.walker) this.walk(dt); if (!this.path) { this.gaze = min(1, this.gaze + dt / (this.calm ? .01 : 2.4)); if (this.u < 1) { this.u = min(1, this.u + this.early * dt / (this.calm ? 3 : 2 + 4.5 * this.early)); this.S.k = min(this.S.k, .6); /* the walls take on the new light as fast as they can */ } else if (!this.train.go) { this.train.leave(); this.whistle(); for (const f of A.folk) if (f.x > 184 && abs(f.y - 69) < 3 && f.z < 114) f.wave = 6; } else this.away += dt; } }
     if ((this.u < LATE ? 1 : 2) !== this.S.day) this.day(); A.late((this.u > LATE) + (this.u > LAST)); if (this.part !== this.stage) { const n = this.stage = this.part, bell = v => { if (this.snd.ctx && this.snd.on) this.snd.bell(v); }; if (n && !this.end) for (let k = 0; k < (n === 4 ? 8 : 1); k++) setTimeout(() => !this.end && bell(clamp(.16 - hypot(pl.p[0] - 154, pl.p[2] - 480) / 3400, .05, .16)), k * 1700); }
     if (!this.warned && this.u > 1 + (last - 1) * .6 && !this.end) { this.warned = true; this.whistle(); }
     this.g.first = this.fk > .3 || this.end === 'aboard'; this.g.boarder = this.end === 'aboard' ? this.walker : null; this.g.stage = this.end === 'missed' ? 0 : this.part; this.g.hour = hour(this.u); this.fk = clamp(this.fk + (this.look && !this.end ? dt : -dt) / (this.calm ? .01 : .7), 0, 1); if (this.look && (!live || hypot(pl.p[0] - EASEL[0], pl.p[2] - EASEL[2]) > 12)) this.stop(); if (this.look) { this.cam.hand = 0; if (this.fk >= 1) this.seek(dt); }
