@@ -112,10 +112,10 @@ function oldGround(x, z) {
 }
 const inside = (x, z) => sstep(0, 60, min(x - OLD[0], OLD[0] + old.W - x, z - OLD[1] + 40, OLD[1] + old.D - z)); // how far one is in the old town, 0 to 1
 // The wooded ridge that closes the view from the garden behind the old town, from the hill of the castle down to the plain in the west: how steeply one looks up at it from the wall, for each direction in degrees, 0 is south and below zero west. Drawn after the photos of the garden.
-const RIDGE = [[-72, 0], [-60, .035], [-48, .075], [-38, .115], [-30, .1], [-22, .125], [-10, .155], [3, .172], [12, .186], [24, .205], [40, .24], [52, .2], [62, 0]], LOOK = [288, 71.5, 545];
+const RIDGE = [[-72, 0], [-60, .04], [-48, .082], [-38, .124], [-30, .112], [-22, .137], [-10, .166], [3, .182], [12, .195], [24, .212], [40, .24], [52, .2], [62, 0]], LOOK = [288, 71.5, 545];
 function ridge(x, z) {
   const a = x - LOOK[0], b = z - LOOK[2], r = hypot(a, b); if (b < 60 || r < 620 || r > 1700) return 0; const t = Math.atan2(a, b) * 180 / PI, i = RIDGE.findIndex(q => q[0] > t); if (i < 1) return 0;
-  const [u, s] = RIDGE[i - 1], [v, e] = RIDGE[i], up = mix(s, e, sstep(u, v, t)), crest = 930 + 60 * sin(t * .13); return up ? LOOK[1] + (up + (n2(t * .21 + 9, 2.7) - .5) * .022 + (n2(x * .017, z * .017) - .5) * .012) * crest * sstep(640, crest, r) * sstep(1700, crest, r) - 40 * (1 - sstep(640, 760, r)) : 0;
+  const [u, s] = RIDGE[i - 1], [v, e] = RIDGE[i], up = mix(s, e, sstep(u, v, t)), crest = 930 + 60 * sin(t * .13); return up ? LOOK[1] + (up + (n2(t * .21 + 9, 2.7) - .5) * .022 + (n2(x * .013, z * .013) - .5) * .012) * crest * sstep(640, crest, r) * sstep(1700, crest, r) - 40 * (1 - sstep(640, 1050, r)) : 0;
 }
 export function hills(x, z) {
   const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), k = sstep(380, 720, z), north = 46 + roll * (.3 + .9 * sstep(200, 1400, hypot(x - 256, z - 320))) + 24 * sstep(300, 700, x) - 14 * g(-160, 200, 220, 260), t = inside(x, z);
