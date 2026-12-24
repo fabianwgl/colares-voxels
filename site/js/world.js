@@ -191,7 +191,7 @@ export function* generate() {
 }
 
 // Parapets, village and plants live in their own files to keep each one readable.
-import { parapets, buildHouses, buildLandmarks, fillHouses } from './village.js';
+import { parapets, buildHouses, buildLandmarks, fillHouses, mend } from './village.js';
 import { plantAll } from './plants.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
@@ -199,7 +199,7 @@ function* buildStage(c) {
   parapets(c); yield [.6, 'Building the houses'];
   buildHouses(c); yield [.7, 'Building the houses'];
   buildLandmarks(c); fillHouses(c); yield [.76, 'Setting the tables'];
-  plantAll(c); c.late.push(() => furnish(c)); yield [.8, 'Planting the hills'];
+  plantAll(c); c.late.push(() => furnish(c), () => mend(c)); yield [.8, 'Planting the hills'];
   let t = 0; for (const f of c.late) { f(); if (++t % 12 === 0) yield [.8 + .16 * t / c.late.length, 'Carving windows and tiles']; }
 }
 
