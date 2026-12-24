@@ -2,6 +2,15 @@
 
 [All folders](https://github.com/fabianwgl/colares-voxels/tree/pictures)
 
+### castle-1-real-plan
+![castle-1-real-plan](castle-1-real-plan.jpg)
+
+### castle-2-game-plan
+![castle-2-game-plan](castle-2-game-plan.jpg)
+
+### castle-3-parts
+![castle-3-parts](castle-3-parts.jpg)
+
 ### path-1-real-plan
 ![path-1-real-plan](path-1-real-plan.jpg)
 
