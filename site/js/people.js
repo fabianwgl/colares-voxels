@@ -3,6 +3,8 @@ import { M } from './materials.js';
 
 const { hypot, abs, round, floor, ceil, max, min, pow, atan2, PI } = Math, S = .11;
 
+export const BAGS = new Set(); // who wears a shoulder bag, filled while the figures are built
+
 export function buildPeople(add) {
   // Brushes for one model. part: an egg or a soft box (k 2 is round, 4 is boxy), where m may be a function of the place.
   const tools = (set, get, [X, Y, Z]) => {
@@ -48,8 +50,9 @@ export function buildPeople(add) {
       if (p.apron) { for (let y = K - 11; y < K + 12; y++) for (let x = 9; x < 23; x++) { if (y > K + 4 && (x < 11 || x > 20)) continue; const e = y === K - 11 || (y < K + 4 && (x === 9 || x === 22)); front(x, y, y === K - 9 ? (x % 3 ? M.CLOTHW : M.CLOTHR) : e ? M.AZL : M.CLOTHW, 1); } for (let x = 13; x < 19; x++) for (let y = K - 5; y < K; y++) if (y === K - 1 || x === 13 || x === 18 || y === K - 5) front(x, y, M.AZL); for (let x = 0; x < 32; x++) for (let z = 0; z < 24; z++) if (get(x, K + 3, z) === p.skirt || get(x, K + 3, z) === p.skirtd) set(x, K + 3, z, M.CLOTHW); part(cx, K + 3, 3.4, 4, 2.2, 1.4, M.CLOTHW); }
       if (p.collar) { for (let z = 0; z < 24; z++) for (let x = 0; x < 32; x++) { const q = hypot(x - cx, (z - cz) * 1.3); if (q < 7.6 && q > 3) set(x, K + 15 - (q > 6 ? 1 : 0), z, p.collar); } for (const x of [13, 14, 17, 18]) front(x, K + 13, p.collar, 0); }
       if (p.kerchief) { for (let z = 0; z < 24; z++) for (let x = 0; x < 32; x++) { const q = hypot(x - cx, (z - cz) * 1.25); if (q < 6.8 && q > 3) { set(x, 15, z, p.kerchief); if (q < 5.8) set(x, 16, z, M.CLOTHRD); } } for (let y = 0; y < 5; y++) for (let x = ceil(cx - 1 - y * 1.25); x <= cx + 1 + y * 1.25; x++) { for (let z = 0; z < 24; z++) if (get(x, 10 + y, z)) { set(x, 10 + y, z - 1, (x + y) % 4 ? p.kerchief : M.CLOTHW); break; } } part(cx, 14, 17.4, 1.7, 1.5, 1.2, M.CLOTHRD); for (const [x, y] of [[14, 13], [14, 12], [13, 12], [13, 11], [17, 13], [17, 12], [18, 12], [18, 11], [18, 10]]) { front(x, y, p.kerchief, 1); } }
-      if (p.bag) { for (let y = 1; y < 16; y++) { const x = round(5 + y * 1.02); for (const a of [0, 1]) { front(x + a, y, a ? M.LEATHER : M.LEATHERD, 1); for (let z = 0; z < 24; z++) if (get(x + a, y, z)) { set(x + a, y, z - 1, a ? M.LEATHER : M.LEATHERD); break; } } }
-        box(1, 0, 6, 6, 10, 18, M.LEATHER); box(0, 1, 7, 1, 9, 17, M.LEATHER); box(0, 5, 6, 1, 10, 18, M.LEATHERD); box(1, 9, 6, 6, 11, 18, M.LEATHERD); for (let z = 7; z < 18; z += 2) { set(0, 5, z, M.STRAW); } box(0, 3, 11, 1, 6, 13, M.WOODD); set(0, 4, 11, M.BRASS); set(0, 4, 12, M.BRASS); box(1, 0, 18, 6, 9, 19, M.LEATHERD); set(3, 11, 9, M.CLOTHW); box(2, 10, 8, 4, 13, 10, M.CLOTHW); box(2, 11, 8, 4, 12, 10, M.CLOTHB); }
+      if (p.bag) { BAGS.add(id); // the strap: over the left shoulder, across chest and back, and round the right hip. The bag itself is a model of its own, see below
+        for (let y = 1; y < 16; y++) { const x = round(5 + y * 1.02); for (const a of [0, 1]) { const m = a ? M.LEATHER : M.LEATHERD; front(x + a, K + y, m, 1); for (let z = 0; z < 24; z++) if (get(x + a, K + y, z)) { set(x + a, K + y, z - 1, m); break; } } }
+        for (let y = 1; y < 3; y++) for (let z = 6; z < 18; z++) for (let x = 0; x < 9; x++) if (get(x, K + y, z)) { set(x, K + y, z, y > 1 ? M.LEATHER : M.LEATHERD); break; } }
       if (p.braces) for (const x of [10, 11, 20, 21]) for (let y = 0; y < 16; y++) { front(x, y, p.braces); for (let z = 0; z < 24; z++) if (get(x, y, z)) { set(x, y, z, p.braces); break; } }
       if (p.beads) for (let x = 11; x < 21; x++) front(x, K + 14 - (abs(x - cx) < 2 ? 2 : abs(x - cx) < 4 ? 1 : 0), x & 1 ? M.CLOTHW : M.LEATHER, 1);
     });
@@ -63,6 +66,11 @@ export function buildPeople(add) {
       if (p.pants) { const h = p.hemAt ?? 8; for (let y = h; y < 18; y++) part(c, y, c, 4.3, .6, 4.5, (x, _, z) => p.pants(y, x, z), 3); if (p.turn) for (let y = h; y < h + 2; y++) part(c, y, c, 4.8, .6, 5, p.turn, 3); }
     });
   };
+  // The shoulder bag of everybody who has one. It hangs behind the hip, where no arm swings, and looks to -z: flap, wooden clasp, rings for the strap and a folded map.
+  make('bag', [9, 11, 7], [4.5, 9, 6], ({ set, box }) => {
+    box(0, 0, 1, 9, 8, 7, M.LEATHER); box(0, 8, 1, 9, 9, 7, M.LEATHERD); box(0, 3, 0, 9, 9, 1, M.LEATHERD); for (let x = 1; x < 9; x += 2) set(x, 3, 0, M.STRAW); for (const x of [0, 8]) { box(x, 0, 3, x + 1, 8, 5, M.LEATHERD); set(x, 8, 3, M.BRASS); set(x, 8, 4, M.BRASS); for (let z = 1; z < 7; z++) set(x, 0, z, 0); }
+    box(4, 1, 0, 5, 5, 1, M.WOODD); set(4, 3, 0, M.BRASS); box(2, 9, 3, 7, 11, 5, M.CLOTHW); box(3, 9, 3, 4, 11, 5, M.CLOTHB); box(5, 10, 3, 7, 11, 5, M.CLOTHB);
+  });
   const stripes = (a, b) => (y, x) => y < 1 ? a : ((y - 1) >> 1) % 2 ? b : a;
   const HERO = { hair: M.HAIR, hair2: M.HAIR2, top: stripes(M.NAVY, M.CLOTHW), vneck: 0, hat: 'straw', band: M.CLOTHR, band2: M.CLOTHRD, bag: 1, fringe: 1, kerchief: M.CLOTHR, pants: (y, x, z) => y < 17 && x === 2 ? M.SHORTSD : (x === 6 && z > 9) ? M.SHORTSD : M.SHORTS, turn: M.RIDGE, shoe: M.CLOTHW, sole: M.STRAW, toe: M.NAVY, lace: M.CLOTHR, sock: M.CLOTHW, sock2: M.CLOTHR, cuff: M.NAVY, watch: 1, grin: 0 };
   person('hero', HERO); person('sad', { ...HERO, worry: 1, only: 1 });
