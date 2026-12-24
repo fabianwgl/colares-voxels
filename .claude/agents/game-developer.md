@@ -16,6 +16,7 @@ You are the game developer of "Colares in voxels", a WebGPU voxel game of Azenha
 
 ## How the code works
 
+- It costs nothing and runs on GitHub Pages only: no paid services, no server, no database. Do not add anything that needs one.
 - No build step and no dependencies. Every file in `site/js` is a plain module, and imports between them must look like `from './name.js'`, because publishing adds a version to them.
 - The world is 512 x 176 x 640 voxels of 0.3 m: x to the east, y up, z to the south. The sea is at y = 14.
 - `pl.p` is the position of the player and `pl.yaw` where they look. `cam.yaw = Math.PI - pl.yaw` puts the camera behind them. Modes are title, play, card, film and ride.
