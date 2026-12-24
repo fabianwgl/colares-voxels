@@ -109,6 +109,7 @@ export function hills(x, z) {
   const far = t < 1 ? max(20, north * (1 - k) + k * oldHills(x - OLD[0], z - OLD[1])) : 0; return t ? mix(far, oldGround(x - OLD[0], z - OLD[1]) - 1, t) : far;
 }
 export const woods = (x, z) => .26 + .2 * n2(x * .006, z * .006) + .22 * sstep(520, 640, z) * (1 - inside(x, z) * .7);
-hills.homes = (x, z) => inside(x, z) > .3 ? -2 : sstep(900, 300, hypot(x - 420, z - 760)) * .35; // more houses near the town, none by chance inside it (land.js): there stand those of its plan
+const FROM = 765; // nearer than this the small models would look coarse from the garden, and the camera would hang between their roofs
+hills.homes = (x, z) => z > FROM && inside(x, z) > .3 ? -2 : sstep(520, 250, hypot(x - 420, z - 760)) * .2; // more houses near the town, none by chance inside it (land.js): there stand those of its plan
 // The houses of the old town, as many as its plan has, drawn with the small models of the country.
-const oldHouses = () => [...old.HOUSES, ...old.MARKS.filter(m => m.w > 24 && m.n !== 'Palácio Nacional' && m.n !== 'tunnel mouth')].map((h, k) => { const [x, z] = [h.x + h.w / 2 + OLD[0], h.z + h.d / 2 + OLD[1]], side = 'senw'.indexOf(h.front); return { t: 'model', n: `home${h.fl > 1 ? [1, 3][k & 1] : [0, 2, 4][k % 3]}@${z < 900 ? 4 : 8}`, x, y: h.y, z, r: side * PI / 2, s: max(1, min(2.6, (h.w + h.d) / 27)), out: 1 }; });
+const oldHouses = () => [...old.HOUSES, ...old.MARKS.filter(m => m.w > 24 && m.n !== 'Palácio Nacional' && m.n !== 'tunnel mouth')].filter(h => h.z + OLD[1] > FROM).map((h, k) => { const [x, z] = [h.x + h.w / 2 + OLD[0], h.z + h.d / 2 + OLD[1]], side = 'senw'.indexOf(h.front); return { t: 'model', n: `home${h.fl > 1 ? [1, 3][k & 1] : [0, 2, 4][k % 3]}@${z < 900 ? 4 : 8}`, x, y: h.y, z, r: side * PI / 2, s: max(1, min(1.6, (h.w + h.d) / 27)), out: 1 }; });
