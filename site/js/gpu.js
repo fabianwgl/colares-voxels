@@ -31,7 +31,7 @@ export const boxIn = (F, x0, y0, z0, x1, y1, z1) => { for (const p of F) if (p[0
 export const inView = (g, F, eye) => { const b = g.box; if (!b) return true; if (g.far) { const x = Math.max(b[0] - eye[0], 0, eye[0] - b[3]), y = Math.max(b[1] - eye[1], 0, eye[1] - b[4]), z = Math.max(b[2] - eye[2], 0, eye[2] - b[5]); if (x * x + y * y + z * z > g.far * g.far) return false; } return boxIn(F, ...b); };
 
 // The blur of the distance: its radius as a part of the picture's height (the view angle goes with the height, so upright phones get the same blur as a computer), and [where it begins, how far behind that it has half its strength] in voxels: outside the fine place, and ahead of the eye on the tram. The sea gets a part of it. OWN is for walking, around the player: sharp up to here, half the strength this far behind that, and how much the distance to the sides and to the front counts. Close by the view is wide, and a wide lens blurs less. WIDER: from far away a whole street looks close to the player, so both distances grow with the distance of the camera.
-const LENS = .01, FAR = { place: [1, 30], ride: [130, 260] }, SEASOFT = .3, OWN = [40, 150, .3, .6], WIDER = [.55, 1.5];
+const LENS = .01, FAR = { place: [1, 30], ride: [130, 260] }, SEASOFT = .3, OWN = [40, 150, .3, .6], WIDER = [.55, .83];
 export async function createGpu(canvas, data, opts) {
   if (!navigator.gpu) throw new Error('no WebGPU'); const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!adapter) throw new Error('no adapter');
   const dev = await adapter.requestDevice(), mobile = opts.mobile, errs = [], SN = NUM.SN = mobile ? 128 : 256;
