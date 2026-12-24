@@ -57,9 +57,9 @@ function square(c, T) {
 // ---------- Jardim da Correnteza ----------
 function garden(c, T) {
   const f = c.fine, y = 66, Z0 = 521 * 4, Z1 = 542 * 4;
-  T.late(() => ground(c, 262, 519, 375, 544, (X, Z, x, z) => { // black and white waves of small stones between two rows of slabs
+  T.late(() => ground(c, 262, 519, 375, 544, (X, Z, x, z) => { // rows of black waves, each like a lying S with round ends, in white stones between two rows of slabs
     if (Z < Z0 || Z >= Z1) { const q = X % 18; return q === 0 || Z === Z0 - 1 || Z === Z1 ? M.PAVE : SLABS[h2(floor(X / 18), Z < Z0 ? 3 : 4) * 4 | 0]; } if (x < 264 || x > 372) return slab(X, Z);
-    const t = (Z - Z0) / 42 * 2 * PI, w = X + 17 * sin(t) + 4 * sin(t * 3), dark = ((w / 36) % 1 + 1) % 1 < .5, s = h2(X >> 1, Z >> 1); return dark ? (s > .75 ? E.BASALTHI : s < .12 ? M.JOINT : E.BASALT) : s > .7 ? M.COBBLEW : s < .14 ? M.COBBLEB : M.COBBLE; }));
+    const v = (Z - Z0) % 28 + .5, k = min(1, max(0, (v - 9.5) / 9)), w = ((X / 21 - .5 * k * k * (3 - 2 * k)) % 1 + 1) % 1, e = min(v, 28 - v) - .4, dark = e > 0 && abs(w - .25) < .25 * (e < 5 ? sqrt(1 - (1 - e / 5) ** 2) : 1), s = h2(X >> 1, Z >> 1); return dark ? (s > .7 ? E.BASALTHI : E.BASALT) : s > .7 ? M.COBBLEW : s < .14 ? M.COBBLEB : M.COBBLE; }));
   // the wall: piers, a rail, and between them two rows of triangles that one can look through
   const pierced = F => { const n = max(1, round(F.L / 44)), S = F.L / n; F.box(0, 0, 0, F.L, 5, 4, E.STUCCO); F.box(0, 17, -1, F.L, 20, 5, E.STUCCO); F.box(0, 5, 1, F.L, 17, 3, E.STUCCO); F.box(0, 0, -1, F.L, 2, 5, E.STUCCOD);
     for (let k = 0; k <= n; k++) { const u = min(F.L - 6, max(0, round(k * S) - 3)); F.box(u, 0, -1, u + 6, 21, 5, E.STUCCO); F.box(u - 1, 21, -2, u + 7, 22, 6, E.STUCCOD); if (k === n) break; const a = u + 8, w = round(S) - 9, m = floor(w / 9); for (let q = 0; q < m; q++) for (let r = 0; r < 2; r++) for (let v = 0; v < 5; v++) { const up = (q + r) & 1 ? v : 4 - v, o = a + q * 9 + (w - m * 9 >> 1); F.box(o + 4 - up, 6 + r * 6 + v, 0, o + 5 + up, 7 + r * 6 + v, 4, 0); } } };
