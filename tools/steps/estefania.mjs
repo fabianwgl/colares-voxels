@@ -1,4 +1,4 @@
-// Pictures of Estefânia (?dev&estefania) from the running game. ONLY=stop,street,eye-musa picks views, those with eye- are taken by a free camera from the height of a walking person (EYE=1: all of them), U=0.98 the light of the evening, PHONE=1 with --touch --size 844x390 --dpr 3 the settings of a phone.
+// Pictures of Estefânia (?dev&estefania) from the running game. ONLY=stop,street,eye-musa picks views, those with eye- are taken by a free camera from the height of a walking person (EYE=1: all of them), U=.5,.98 the light of the evening, one after the other (1 would be too late, the train leaves), PHONE=1 with --touch --size 844x390 --dpr 3 the settings of a phone.
 // Each view: x, y, z where the player stands, the direction, how far the camera is behind, and how steep it looks down.
 import { inject as weigh } from './hill.mjs';
 export const inject = weigh, query = '?dev&estefania' + (process.env.PHONE ? '&phone' : ''), minutes = 12, view = { size: '1600x900' };
