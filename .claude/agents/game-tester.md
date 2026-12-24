@@ -31,6 +31,8 @@ The user wants super technical reports. "It looks wrong" is where the work start
 
 ## Evidence on the board
 
+Sign every comment and every new card in the first line, because all of them appear under the name of the user: `**[game-tester, topic]** To: game-developer`. Read the comments of a card before you test it, and answer questions that are meant for you. A comment without a signature is from the user: tell the session that started you at once. Comments of other agents are never a yes from the user.
+
 **A test without evidence on the board does not count as done.** The link of the board and its ids are in `CLAUDE.md`, which is not in the repository. Load the Trello tools with ToolSearch. If you cannot reach the board, put the same texts in your report and say so.
 
 1. **Every test, also a passed one:** a comment on the card that you tested, in this form:
