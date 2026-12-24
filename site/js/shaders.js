@@ -477,9 +477,9 @@ fn most(v: vec4f) -> f32 { return max(max(v.x, v.y), max(v.z, v.w)); }
 }
 @fragment fn disc(i: VO) -> @location(0) vec4f {
   let px = 1.0 / vec2f(textureDimensions(src)); let me = textureSampleLevel(src, lin, i.uv, 0.0); var any = me.a; for (var q = 0; q < 4; q++) { any = max(any, most(textureGather(3, src, lin, i.uv + (vec2f(f32(q & 1), f32(q >> 1)) - 0.5) * px))); } if (any <= 0.0) { return vec4f(me.rgb, 0.0); } // nothing soft around here, so nobody will ask
-  let R = u.a.z; let top = select(me.a * 1.5, 1.0, me.a < 0.02); // behind an edge the blur is continued, for the pixels right beside it
+  let R = u.a.z; let top = select(me.a * 1.5, 1.0, me.a < 0.02); // behind an edge the blur is continued, for the pixels right beside it. What POST still shows as sharp (up to 0.02) gives no colour here, or roofs would shine into the soft land behind them
   var c = me.rgb * 1e-3; var w = 1e-3;
-  for (var k = 0; k < TAPS; k++) { let r = sqrt((f32(k) + 0.5) / f32(TAPS)) * R; let a = f32(k) * 2.39996323; let s = textureSampleLevel(src, lin, i.uv + vec2f(cos(a), sin(a)) * r * px, 0.0); let g = clamp(min(s.a, top) * R - r + 1.0, 0.0, 1.0) * smoothstep(0.0, 0.05, s.a) * (1.0 + 0.6 * dot(s.rgb, vec3f(0.33))); c += s.rgb * g; w += g; }
+  for (var k = 0; k < TAPS; k++) { let r = sqrt((f32(k) + 0.5) / f32(TAPS)) * R; let a = f32(k) * 2.39996323; let s = textureSampleLevel(src, lin, i.uv + vec2f(cos(a), sin(a)) * r * px, 0.0); let g = clamp(min(s.a, top) * R - r + 1.0, 0.0, 1.0) * smoothstep(0.02, 0.1, s.a) * (1.0 + 0.6 * dot(s.rgb, vec3f(0.33))); c += s.rgb * g; w += g; }
   return vec4f(c / w, me.a);
 }
 `;
