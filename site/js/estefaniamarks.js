@@ -197,9 +197,9 @@ function theatre(c, T) {
     C.box(0, 91, -2, C.L, 93, 0, D); C.box(0, 106, -3, C.L, 108, 0, W); words('OLGA CADAVAL', (a, b) => C.box(9 + a, 96 + b, -1, 10 + a, 97 + b, 0, M.IRON)); // the name on a clean band of plaster, in metal letters
     // two gables: a frame of two flat pillars carries a hood that curls down at both ends
     for (const F of [west, east]) {
-      F.box(0, 0, -1, F.L, 5, 0, G); for (const v of [5, 17, 24]) T.hole(F, 16, v * 4 - (v === 5 ? 4 : 0), 16, 18, { kind: 'flat', frame: v === 5 ? D : E.STUCCOD, fw: 2, bars: 20, deep: 3 });
+      F.box(0, 0, -1, F.L, 5, 0, G); for (const v of [5, 16]) T.hole(F, 16, v * 4 - (v === 5 ? 4 : 0), 16, 18, { kind: 'flat', frame: v === 5 ? D : E.STUCCOD, fw: 2, bars: 20, deep: 3 });
       for (const u of [6, 37]) { F.box(u, 30, -3, u + 5, 116, 0, W); F.box(u + 2, 34, -4, u + 3, 112, -3, D); F.box(u - 1, 28, -4, u + 6, 34, 0, D); }
-      F.box(22, 93, -2, 26, 112, 0, W); F.box(17, 97, -2, 31, 100, 0, W);
+      F.box(11, 92, -2, 37, 94, 0, W); F.box(20, 91, -3, 28, 95, 0, W); F.box(22, 86, -3, 26, 91, 0, W); F.box(23, 84, -2, 25, 86, 0, W); // the blank field under the hood ends in a small white ornament
       for (let u = -3; u < F.L + 3; u++) { const a = abs(u + .5 - F.L / 2), t = 118 + round(a < 12 ? 20 - a * a * .055 : a < 21 ? 12 - (a - 12) * .9 : 4 + (a - 21) * .5); F.box(u, 114, 0, u + 1, t, 10, a < 26 ? Y : W); F.box(u, t - (a < 21 ? 4 : 3), -4, u + 1, t + 1, 12, W); if (a < 21 && a > 3) F.box(u, t - 7, -2, u + 1, t - 5, 0, D); if (a < 5) F.box(u, t + 1, -4, u + 1, t + 4, 6, W); }
     }
     // the lower block on the right: a blind white window, two small ones above it
