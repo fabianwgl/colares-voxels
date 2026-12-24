@@ -20,6 +20,7 @@ Screenshots of Perdido em Colares (Lost in Colares), taken while it is being bui
 - [evidence/QYJd75lz/lastpage](evidence/QYJd75lz/lastpage) (17)
 - [evidence/QYJd75lz/townhands](evidence/QYJd75lz/townhands) (4)
 - [evidence/rqJ3Fe5F](evidence/rqJ3Fe5F) (20)
+- [evidence/SIwAPwgx](evidence/SIwAPwgx) (17)
 - [handover/blur/pictures](handover/blur/pictures) (26)
 - [handover/camera-phones/pictures](handover/camera-phones/pictures) (6)
 - [handover/country-houses](handover/country-houses) (3)
