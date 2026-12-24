@@ -3,7 +3,7 @@
 import { M, MATS, PAT, SOLID, WATERY, hexLin } from './materials.js';
 import { DYES, NEW } from './sintracolors.js';
 import { generateSintra } from './sintra.js';
-import { MARKS, HOUSES } from './sintraplan.js';
+import { W, D, MARKS, HOUSES } from './sintraplan.js';
 import { ENDS } from './sintratown.js';
 import { meshPiece } from './mesh.js';
 
@@ -35,7 +35,7 @@ export class Cut {
   ground() { if (!this.g) { this.g = generateSintra(c => { this.land = { gh: Float32Array.from(c.gh), gm: c.gm, lock: c.lock }; this.fine = c.fine; }); while (!this.land) this.g.next(); } return this.land; }
   *build() { this.ground(); const { g, fine } = this, room = (old, n) => { const v = new old.constructor(n); v.set(old); return v; }; fine.cell = room(fine.cell, 64 * ROOM); fine.blk = room(fine.blk, 64 * 32768); this.fine = null; let r; while (!(r = g.next()).done) yield null; this.g = null; const w = this.w = r.value; this.to = twin(); this.n = new Uint16Array(256); this.bed(); this.clock(); yield null; yield* this.look(); w.fine.head = Int32Array.from(w.fine.head); }
   // Can somebody stand here? On a street or a square, and in no house.
-  open(x, z) { const { lock } = this.ground(); for (const [a, b] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) { const X = floor(x + a), Z = floor(z + b); if (X < 0 || Z < 0 || X >= 512 || Z >= 640 || lock[Z * 512 + X] !== 1 && lock[Z * 512 + X] !== 2 || BUILT.some(h => X >= h.x && X < h.x + h.w && Z >= h.z && Z < h.z + h.d)) return false; } return true; }
+  open(x, z) { const { lock } = this.ground(); for (const [a, b] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) { const X = floor(x + a), Z = floor(z + b); if (X < 0 || Z < 0 || X >= W || Z >= D || lock[Z * W + X] !== 1 && lock[Z * W + X] !== 2 || BUILT.some(h => X >= h.x && X < h.x + h.w && Z >= h.z && Z < h.z + h.d)) return false; } return true; }
   // The street of the ride is a smooth one, in place of the steps between whole voxels: room for it, and above it for the tram.
   // What ends the walk in the next chapter, a gate or a street under repair, stands open for the tram, and a lamp or a pot in its way is not there at all.
   bed() {

@@ -85,7 +85,7 @@ export function* detail(world, fine, pack) {
   }
 
   // ---------- everything else, by kind of material ----------
-  const lowY = new Uint8Array(N), hiY = new Uint8Array(N); for (let i = 0; i < N; i++) { const o = i * H; let a = 0; while (a < H - 1 && FULL[vox[o + a]]) a++; lowY[i] = a; let b = H - 1; while (b > 0 && !vox[o + b]) b--; hiY[i] = b + 1; }
+  const lowY = new Uint16Array(N), hiY = new Uint16Array(N); for (let i = 0; i < N; i++) { const o = i * H; let a = 0; while (a < H - 1 && FULL[vox[o + a]]) a++; lowY[i] = a; let b = H - 1; while (b > 0 && !vox[o + b]) b--; hiY[i] = b + 1; }
   const F4 = [M.STONE, M.STONE, M.STONE2, M.STONEF], F5 = [M.STONEF, M.STONEF, M.CAP, M.STONE], F6 = [M.STONE2, M.STONE2, M.STONE, M.ROCK4];
   const BOU = { [M.BOULDER1]: [M.BOULDER1, M.BOULDER3, M.BOULDER2], [M.BOULDER2]: [M.BOULDER2, M.BOULDER1, M.ROCK4], [M.BOULDER3]: [M.BOULDER3, M.BOULDER1, M.ROCK3], [M.WETROCK]: [M.WETROCK, M.BOULDER2, M.WETROCK], [M.ALGAE]: [M.ALGAE, M.WETROCK, M.ALGAE2], [M.ALGAE2]: [M.ALGAE2, M.WETROCK, M.ALGAE], [M.EARTH]: [M.EARTH, M.PATH, M.ROCK2] };
   const rock = (x, y, z, p, m, e, air) => { // layered cliffs and tumbled boulders

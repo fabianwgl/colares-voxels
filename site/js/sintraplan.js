@@ -1,7 +1,8 @@
 // The plan of Sintra in numbers: the way from the last tram stop to the railway station, and the old town around it. Drawn after OpenStreetMap, a height model and photos.
-// One world of the same size as the village, 0.3 m per voxel. x grows uphill (in reality south-south-east), z grows towards the old town (west-south-west).
+// One world of its own, 0.3 m per voxel. x grows uphill (in reality south-south-east), z grows towards the old town (west-south-west).
 // Ground height y = 92 + (metres above the sea - 216) / 0.6, then smoothed by hand so that every street can be walked.
 
+export const W = 512, H = 176, D = 640; // the size of the old town
 // Height of the free ground: [x, z, y].
 export const HILL = [[0, 0, 40], [0, 100, 44], [0, 170, 48], [0, 235, 38], [0, 270, 34], [0, 330, 46], [0, 420, 54], [0, 520, 52], [0, 639, 50], [30, 60, 47], [30, 420, 64], [40, 500, 66], [60, 560, 66], [60, 620, 64], [110, 600, 76], [100, 560, 76], [60, 250, 44], [120, 262, 44], [180, 250, 44], [225, 262, 46], [260, 240, 50], [200, 300, 54], [240, 300, 64], [290, 215, 60], [318, 200, 66], [150, 235, 50], [150, -14, 92], [200, -14, 96], [232, -10, 96], [280, 20, 92], [280, 110, 92], [330, 60, 104], [330, 120, 92], [400, 40, 116], [400, 120, 104], [420, 190, 104], [400, 230, 104], [380, 270, 106], [440, 290, 124], [380, 340, 116], [420, 400, 128], [360, 440, 122], [350, 520, 124], [340, 600, 124], [420, 520, 134], [420, 620, 134], [511, 0, 132], [511, 120, 130], [511, 220, 134], [511, 320, 142], [511, 420, 146], [511, 520, 146], [511, 639, 144]];
 // Flat places: polygon, level, paving, wall below it.

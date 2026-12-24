@@ -3,8 +3,9 @@
 // Axes: x grows east, z grows south, y is up. The ocean is west (low x), the lookout is south (high z).
 import { M, SOLID, WATERY } from './materials.js';
 
+// The size of the village. Every place has its own and hands it on with its world as W, H and D: W and D in steps of 32 up to 1024, H in steps of 4 up to 508.
 export const W = 512, H = 176, D = 640, SEA = 14;
-export const at = (x, y, z) => (z * W + x) * H + y;
+export const heights = (n, H) => new (H > 255 ? Uint16Array : Uint8Array)(n); // room for one height per column
 export const POSTCARD = { eye: [222, 101, 626], yaw: 0, pitch: -10.6 }; // where the reference photo was taken
 
 // ---------- small maths kit ----------
@@ -206,7 +207,7 @@ function* buildStage(c) {
 // Surface map, sea mask and distance-to-shore field used by the ocean, the minimap and physics.
 function finish(c) {
   const { vox, sd } = c, N = W * D; for (let i = 0; i < N; i++) if (Math.abs(c.gf[i] - c.gh[i]) > .51) c.gf[i] = c.gh[i];
-  const top = new Uint8Array(N), seaOk = new Uint8Array(N);
+  const top = heights(N, H), seaOk = new Uint8Array(N);
   for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
   // ocean = columns reached from the west edge without crossing anything above sea level
   const q = new Int32Array(N); let a = 0, b = 0; for (let z = 0; z < D; z++) { const i = z * W; if (top[i] <= SEA) { seaOk[i] = 1; q[b++] = i; } }
