@@ -149,8 +149,11 @@ function things(c, T, S, ways) {
   for (let x = 126; x < 136; x++) for (let z = 88; z < 90; z++) { const i = I(x, z); for (let v = gh[i]; v < 82; v++) set(x, v, z, E.BLANK); lock[i] = 7; gh[i] = c.gf[i] = 82; }
   void inb; void UP; void S;
 }
-// The wall beside the steps is as low as the real one. Nobody jumps over it into the bushes: posts nobody sees stand on it (stampProps in player.js gives every lamp its nine voxels), pushed after everything else was drawn.
-export function guard({ I, lock, gh, props }) { for (let z = 133; z < 159; z++) for (const x of [79, 80]) if (lock[I(x, z)] === 7) props.push({ t: 'lamp', x, y: gh[I(x, z)], z }); }
+// The walls beside the way are as low as the real ones, and from a slope somebody with a run-up could jump on them and leave the way. So posts that nobody sees stand on every wall
+// beside it (stampProps in player.js gives a lamp nine voxels to bump into). They come after everything else was drawn, so no lamp appears.
+export function guard({ I, lock, gh, props }) {
+  for (let z = 44; z < 216; z++) for (let x = 6; x < 162; x++) { const i = I(x, z); if (lock[i] !== 7) continue; let foot = 1e9; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const j = I(x + a, z + b); if (lock[j] > 0 && lock[j] < 4) foot = Math.min(foot, gh[j]); } if (gh[i] < foot + 14) props.push({ t: 'lamp', x, y: gh[i], z }); }
+}
 // A gate of old green boards between two pillars with points, under a little roof of tiles. Behind it stands the grey house.
 function greenGate(c, T, S) {
   const F = T.wall('n', 126, 71, 88, 136, 90), L = F.L, y0 = 4; for (let u = 0; u < L; u++) for (let v = 0; v < 44; v++) F.dot(u, v, 0, S.STYLE.tall(u, v, 44, 8));
