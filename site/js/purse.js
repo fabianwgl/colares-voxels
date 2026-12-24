@@ -1,8 +1,8 @@
 // Bag and purse of the tourist: the empties that were found, the coins a Volta machine gave for them, and what a ticket costs. They belong to the whole game and not to one place, so they are saved beside the story and go along to the next town.
 // No page and no world here, so the money can be checked in node: tools/money.mjs.
 
-// The one switch. true: everybody finds, returns and pays. /[?&]dev\b/.test(location.search) in its place: only the test link does, and for everybody else Sr. Alberto gives the ticket away as before. Checks without a browser always have it.
-export const OPEN = typeof location === 'undefined' || /[?&]dev\b/.test(location.search);
+// The one switch, on for everybody. `/[?&]dev\b/.test(globalThis.location?.search || '')` in its place shows all of it on the test link only, and for everybody else Sr. Alberto gives the ticket away as before.
+export const OPEN = true;
 export const EACH = 50, FARE = 500, GIFT = 2; // in cents: for every empty, for the tram. How many empties one favour brings
 export const KIND = ['can', 'small', 'soft', 'large'];
 export const euros = c => `${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')} €`; // the way prices are written in Portugal
