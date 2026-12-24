@@ -3,7 +3,7 @@
 import { M, SOLID } from './materials.js';
 import { grower, TONES } from './grow.js';
 
-const { ceil, round, max, min } = Math;
+const { round } = Math;
 const KINDS = [ // foot to the crown and radius of the crown, in world voxels
   ['oak', 13, 7, TONES.green, M.BUSH1], ['oak', 17, 8, TONES.olive, M.BUSH3], ['oak', 10, 6, TONES.fresh, M.BUSH2], ['oak', 20, 7.5, TONES.green, M.BUSH1], ['pine', 24, 8, 0, M.UMBRELLA], ['pine', 28, 7, 0, M.UMBRELLA], ['cedar', 12, 6.5, TONES.pine, M.NORFOLK], ['cedar', 16, 7, TONES.pine, M.NORFOLK], ['oak', 6, 4.6, TONES.green, M.BUSH2], ['shrub', 0, 3, TONES.green, M.BUSH2], ['shrub', 0, 2.2, TONES.fresh, M.BUSH2], ['shrub', 0, 3.6, TONES.olive, M.BUSH1],
 ];
@@ -21,7 +21,7 @@ function shapes(f, [kind, h, r, tones, leaf], sd) {
 export function* forest({ W, H, D, vox, gh, far, taken, fine, h2, n2, share = 1 }, a = 0, b = 1) {
   const kinds = [], none = fresh(fine); for (const [k, s] of KINDS.entries()) { kinds.push(shapes(fine, s, 4001 + k * 77)); yield [a + (b - a) * .3 * k / KINDS.length, 'Planting the hill']; }
   const own = fine.n; let trees = 0, cells = 0;
-  const put = (s, X, Y, Z) => { for (const [x, y, z, n, m] of s) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 < 1 || z1 < 1 || y1 < 0 || x1 >= W - 1 || z1 >= D - 1 || y1 >= H - 1) continue; const o = (z1 * W + x1) * H + y1; if (SOLID[vox[o]] || !n && vox[o]) continue; const k = fine.at(x1, y1, z1, true); if (fine.blk[k] && fine.blk[k] !== none) continue; if (n && !share) { const c = fresh(fine); fine.cell.copyWithin((c - 1) * 64, (n - 1) * 64, n * 64); fine.blk[k] = c; } else fine.blk[k] = n || none; if (n) { cells++; if (m) vox[o] = m; } } trees++; };
+  const put = (s, X, Y, Z) => { for (const [x, y, z, n, m] of s) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 < 1 || z1 < 1 || y1 < 0 || x1 >= W - 1 || z1 >= D - 1 || y1 >= H - 1) continue; const c = z1 * W + x1, o = c * H + y1; if (far[c] < 3.8 && y1 < gh[c] + 8) continue; /* the path stays free */ if (SOLID[vox[o]] || !n && vox[o]) continue; const k = fine.at(x1, y1, z1, true); if (fine.blk[k] && fine.blk[k] !== none) continue; if (n && !share) { const q = fresh(fine); fine.cell.copyWithin((q - 1) * 64, (n - 1) * 64, n * 64); fine.blk[k] = q; } else fine.blk[k] = n || none; if (n) { cells++; if (m) vox[o] = m; } } trees++; };
   const S = 10, nz = D / S | 0, nx = W / S | 0; for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) {
     const x = round(i * S + (j & 1) * S / 2 + h2(i, j) * 6), z = round(j * S + h2(j, i + 9) * 6); if (x < 9 || z < 9 || x > W - 10 || z > D - 10) continue; const at = z * W + x, low = h2(i * 5, j * 3) > .8; if (taken[at] || far[at] < 4.2) continue; const k = low ? 9 + (h2(i, j * 7) * 3 | 0) : far[at] < 7 ? 8 : (n2(x * .02, z * .02) * 9 + h2(i * 3, j) * 8 | 0) % 8;
     if (!low || far[at] > 6) put(kinds[k][h2(i * 7, j) * 4 | 0], x, gh[at], z); const u = x + 5, w = z + 4; if (u < W - 9 && w < D - 9 && h2(i, j * 11) > .55 && far[w * W + u] > 6 && !taken[w * W + u]) put(kinds[9 + (h2(j, i) * 3 | 0)][i + j & 3], u, gh[w * W + u], w);

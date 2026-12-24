@@ -5,7 +5,7 @@ import { W, H, D, SEA, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve } from
 import { Fine } from './fine.js';
 import { forest } from './forest.js';
 
-const { floor, round, hypot, abs, max, min } = Math;
+const { floor, round, hypot, max, min } = Math;
 const LOW = 24, HIGH = H - 46, LEGS = 5, HALF = 2.6; // ground at the foot and at the top (the trees need the rest), bends of the path, half its width
 const rise = z => LOW + (HIGH - LOW) * sstep(-.05, 1.05, z / D);
 // The path: from one side of the slope to the other and back, a little higher each time. [x, z, y]
