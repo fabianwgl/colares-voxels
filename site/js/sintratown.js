@@ -124,7 +124,7 @@ function estates(c, T) {
     for (const [a, t] of top) for (const d of [0, 1]) for (let y = g(a, d) - 1; y < t; y++) vox(a, y, d, y === t - 1 ? M.CAP : M.STONE);
     // stones in rows on both faces, one small voxel deep joints, remains of plaster, moss below the coping
     for (const [a, t] of top) for (let u = a * 4; u < a * 4 + 4; u++) for (const [d, foot, side] of [[0, g(a, -1), 0], [7, g(a, 2), 9]]) for (let v = foot * 4 - 1; v < t * 4 - 3; v++) {
-      const r = floor((v + n2(u * .06, side) * 5) / 4), k = h2(r, side) * 9, w = 5 + floor(h2(r * 3, side + 1) * 5), q = floor((u + k) / w), joint = u + k - q * w < 1 || (v + n2(u * .06, side) * 5) - r * 4 < 1, old = n2(u * .04 + side, v * .06) > .72, moss = n2(u * .09, v * .11 + side) - (t * 4 - v) * .012 > .5;
+      const V = v + n2(u * .06, side) * 5 + n2(u * .19, v * .15 + side) * 3, r = floor(V / 4), k = h2(r, side) * 9 + n2(v * .3, u * .1 + side) * 3, w = 5 + floor(h2(r * 3, side + 1) * 5), q = floor((u + k) / w), joint = u + k - q * w < 1 || V - r * 4 < 1, old = n2(u * .04 + side, v * .06) > .72, moss = n2(u * .09, v * .11 + side) - (t * 4 - v) * .012 > .5;
       dot(u, v, d, moss ? M.MOSS : old ? (h2(u, v) > .2 ? K.PLASTG : K.GRAN2) : joint ? 0 : RUBBLE[floor(h2(q * 7 + r * 13, r + side) * RUBBLE.length)]); if (joint && !old && !moss) dot(u, v, d ? 6 : 1, M.MORTAR); }
     // ivy that hangs over the coping, and tufts that sit in the joints
     for (const [a, t] of top) for (let u = a * 4; u < a * 4 + 4; u++) for (const [d, foot, side, out] of [[0, g(a, -1), 0, -1], [7, g(a, 2), 9, 1]]) {
