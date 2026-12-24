@@ -19,7 +19,7 @@ def contours(im,T,box,s,step=10):                 # shaded heights: T maps pixel
 RING=geo(BY[169389713]);OUTER=geo(BY[199880120]);ROCK=[geo(e) for e in W if e.get('tags',{}).get('natural') in('bare_rock','rock')]
 BLD=[geo(e) for e in W if e.get('tags',{}).get('building')]
 WAY=way((87,-184),(424,-363),(487,-410),(401,-441),(359,-415),(311,-563),(219,-583))
-SPOT=[('Church Igreja de Santa Maria',(503,-420)),('Ramp Rampa do Castelo, cobbles',(462,-475)),('11 steps beside the old church São Miguel',(401,-441)),('First gate, with a passage and an arch',(366,-416)),('151 steps in bends',(330,-430)),('First bend: stone bench, seat cut in a rock, view north',(284,-408)),('Big granite rocks, quietest stretch',(272,-505)),('View east over the plain',(312,-536)),('Second gate, in the outer wall of the castle',(312,-561)),('Hairpin bend along the outer wall',(286,-528)),('Rock steps up to the church',(232,-581)),('Church São Pedro de Canaferrim',(207,-581)),('Guard\'s house, Casa do Guarda',(206,-673)),('Tower with a passage: the way to Pena',(145,-729))]
+SPOT=[('Church Igreja de Santa Maria',(503,-420)),('Ramp Rampa do Castelo, cobbles',(462,-475)),('11 steps beside the old church São Miguel',(401,-441)),('First gate, with a passage and an arch',(366,-416)),('151 steps in bends',(330,-430)),('First bend: stone bench, seat cut in a rock, view north',(284,-408)),('Rocks and a stone bench, quietest stretch',(299,-465)),('View east over the plain',(312,-536)),('Second gate, in the outer wall of the castle',(312,-561)),('Hairpin bend along the outer wall',(286,-528)),('Rock steps up to the church',(232,-581)),('Church São Pedro de Canaferrim',(207,-581)),('Guard\'s house, Casa do Guarda',(206,-673)),('Tower with a passage: the way to Pena',(145,-729))]
 def path():
   k=3.1;E0,N0=-20,-330;w,h=int(560*k),int(430*k);im=Image.new('RGB',(w+620,h+90),'#f6f3ea');T=lambda x,y:(E0+x/k,N0-(y-90)/k);P=lambda e,n:((e-E0)*k,(N0-n)*k+90)
   contours(im,T,(0,90,w,h+90),3);d=ImageDraw.Draw(im);C=im.crop((0,90,w,h+90))
@@ -45,7 +45,7 @@ def path():
   for c,t in((RED,'path'),('#7a1d10','stairs'),('#38342e','castle wall'),('#5c5850','outer wall'),('#a9a497','bare rock in the map'),('#d9a184','houses')):
     d.rectangle((w+28,y+4,w+58,y+20),fill=c);d.text((w+72,y),t,font=F(20),fill=INK);y+=30
   d.line((w+30,y+30,w+30+50*k,y+30),fill=INK,width=5);d.text((w+30,y+38),'50 m, north is up',font=F(20),fill=INK)
-  d.text((w+30,y+72),'Shades change every 10 m of height.\nMap: OpenStreetMap contributors (ODbL).\nHeights: Copernicus DEM. Own drawing.',font=F(17),fill=GREY)
+  d.text((w+30,y+72),'Shades change every 10 m of height.\nMap: OpenStreetMap contributors (ODbL).\nShades: Copernicus DEM (tree tops). Own drawing.',font=F(17),fill=GREY)
   im.save(OUT+'/path-1-real-plan.png')
 def game():
   k=2.6;w,h=int(640*k),int(512*k);im=Image.new('RGB',(w+560,h+90),'#f6f3ea');d=ImageDraw.Draw(im)
@@ -63,7 +63,7 @@ def game():
     if a[1]>-366: continue
     d.line([P(*a),P(*b)],fill=RED if k0!='steps' else '#7a1d10',width=9)
   for a,b,k0 in way((219,-583),(206,-673),(150,-722),(145,-732)): d.line([P(*a),P(*b)],fill='#b98a3a',width=7)
-  d.line([Q(0,100),P(448,-384)],fill=RED,width=9)
+  d.line([Q(0,100),Q(29,74)],fill=RED,width=9)
   im.paste('#f6f3ea',(w,0,w+560,h+90));im.paste('#f6f3ea',(0,0,w+560,90));d.rectangle((0,90,w,h+89),outline=INK,width=3)
   for a in range(0,641,100): d.text((w-a*k-4,h+72),'z%d'%a,font=F(17),fill=INK,anchor='rm')
   for a in range(100,512,100): d.text((8,a*k+90),'x%d'%a,font=F(17),fill=INK)
@@ -77,21 +77,22 @@ def game():
   d.text((w+20,y+10),'x grows to the south, z to the west,\ny upwards, as in the old town.\nThe castle keeps half its real size.\nThe forest is shortened a little more,\nthe streets at the church most.\nShades change every 10 real metres.\nThe drawing follows the real bends.',font=F(19),fill=INK)
   d.line((w+24,h+30,w+24+100*k,h+30),fill=INK,width=5);d.text((w+24,h+38),'100 cubes = 30 m in the game',font=F(18),fill=INK)
   im.save(OUT+'/path-2-game-plan.png')
-HG=[279,291,309,328,350,366,386,387,388,398,416,424,396,421]  # heights of the numbered places, smoothed by hand
+HG=[279,290,303,316,333,345,352,358,359,367,382,388,369,393]  # ground heights: street and castle from Google Street View, forest between them by hand, checked with the number of steps
 def profile():
   im=Image.new('RGB',(1900,760),'#f6f3ea');d=ImageDraw.Draw(im);P=line(WAY);s=0;pts=[]
   for a,b in zip([P[0]]+P,P): s+=math.dist(a,b);pts.append((s,float(cop(*b)),b))
   X=lambda s:70+s*1.42;Y=lambda h:690-(h-225)*2.6
   import bisect
   hs=[];m=0
-  for s,h,b in pts: m=max(m,h);hs.append((X(s),Y(m)))
+  KH=sorted([(min(pts,key=lambda q:math.dist(q[2],SPOT[i][1]))[0],HG[i]) for i in (1,2,3,4,5,6,7,8,9,10,11)])
+  for s,h,b in pts: m=max(m,h if s<KH[0][0] else interp(s,KH));hs.append((X(s),Y(m)))
   d.polygon([(X(0),700)]+hs+[(X(pts[-1][0]),700)],fill='#b9c79a');d.line(hs,fill=RED,width=6)
-  for h in range(225,450,25): d.line((66,Y(h),1850,Y(h)),fill='#d5d0c0');d.text((60,Y(h)),str(h),font=F(17),fill=INK,anchor='rm')
+  for h in range(225,425,25): d.line((66,Y(h),1850,Y(h)),fill='#d5d0c0');d.text((60,Y(h)),str(h),font=F(17),fill=INK,anchor='rm')
   d.line(hs,fill=RED,width=6)
   for q in range(0,1251,100): d.text((X(q),704),'%d m'%q,font=F(16),fill=INK,anchor='ma')
   for i,(n,p) in enumerate(SPOT[:12]):
     j=min(range(len(pts)),key=lambda j:math.dist(pts[j][2],p));x,y=hs[j];tag(d,(x,y-26),i+1,r=15)
   d.text((20,14),'The climb from the side: height in metres above the sea, along the 1230 m of the way (heights drawn 1.8 times too steep)',font=F(26,1),fill=INK)
-  d.text((90,60),'The numbers are the same as in the plan. The height model includes trees, so single points can be 5 to 15 m wrong.',font=F(19),fill=GREY)
+  d.text((90,60),'The numbers are the same as in the plan. Heights from Google Street View, between 3 and 11 estimated (plus or minus 8 m).',font=F(19),fill=GREY)
   im.save(OUT+'/path-3-climb.png')
 if __name__=='__main__': path();game();profile()
