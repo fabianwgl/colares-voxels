@@ -20,11 +20,20 @@
 ### change-whole-4town
 ![change-whole-4town](change-whole-4town.jpg)
 
+### earth-now-brown-at-the-last-stop
+![earth-now-brown-at-the-last-stop](earth-now-brown-at-the-last-stop.jpg)
+
 ### foot-01-inside-the-tram
 ![foot-01-inside-the-tram](foot-01-inside-the-tram.jpg)
 
 ### foot-02-rails-before-left-and-after-right
 ![foot-02-rails-before-left-and-after-right](foot-02-rails-before-left-and-after-right.jpg)
+
+### foot-street-lamp-from-the-other-side
+![foot-street-lamp-from-the-other-side](foot-street-lamp-from-the-other-side.jpg)
+
+### foot-street-lamp-now-beside-the-rails
+![foot-street-lamp-now-beside-the-rails](foot-street-lamp-now-beside-the-rails.jpg)
 
 ### halt-1called
 ![halt-1called](halt-1called.jpg)
@@ -46,6 +55,30 @@
 
 ### night-street-at-the-station
 ![night-street-at-the-station](night-street-at-the-station.jpg)
+
+### phone-01-station-before-left-after-right
+![phone-01-station-before-left-after-right](phone-01-station-before-left-after-right.jpg)
+
+### phone-02-house-opposite-before-left-after-right
+![phone-02-house-opposite-before-left-after-right](phone-02-house-opposite-before-left-after-right.jpg)
+
+### phone-03-the-call-at-the-station
+![phone-03-the-call-at-the-station](phone-03-the-call-at-the-station.jpg)
+
+### phone-04-last-stop
+![phone-04-last-stop](phone-04-last-stop.jpg)
+
+### phone-05-on-foot-in-sintra-after-the-ride
+![phone-05-on-foot-in-sintra-after-the-ride](phone-05-on-foot-in-sintra-after-the-ride.jpg)
+
+### phone-06-home-again-in-the-village
+![phone-06-home-again-in-the-village](phone-06-home-again-in-the-village.jpg)
+
+### phone-07-sintra-after-a-second-ride
+![phone-07-sintra-after-a-second-ride](phone-07-sintra-after-a-second-ride.jpg)
+
+### phone-08-sintra-after-skipping
+![phone-08-sintra-after-skipping](phone-08-sintra-after-skipping.jpg)
 
 ### ride-01-before-closed-gate-across-the-rails
 ![ride-01-before-closed-gate-across-the-rails](ride-01-before-closed-gate-across-the-rails.jpg)
