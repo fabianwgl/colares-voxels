@@ -13,6 +13,7 @@ struct MU {
   lod: vec4f,     // size of a pixel at distance 1, frame number, clamp width, reach of the bounce ray (0 is off)
   eye: vec4f,
   pey: vec4f,     // last frame's eye
+  ply: vec4f,     // the player, and how wide the hole is through which one sees them (0 is off)
 };
 `;
 
@@ -218,11 +219,12 @@ fn history(uv: vec2f) -> vec4f { // sharp bicubic from five bilinear reads
   var r: Out; let now = sum / max(ws, 1e-4); r.t = vec4f(select(mine, near, mine <= 0.0 && near < 1e8), 0.0, 0.0, 0.0); if (r.t.x <= 0.0 && now.a <= 0.0) { r.c = vec4f(0.0); r.t.x = 0.0; return r; }
   let nd = i.uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); let dir = normalize(mu.fw.xyz + mu.rx.xyz * nd.x + mu.ry.xyz * nd.y);
   if (mine > 0.0) { let ax = u32(textureLoad(dst, mip, 0).y + 0.5) >> 9u; let a = rayDir(vec2f(mip) + 0.5)[ax]; let c = dir[ax]; if (abs(c) > 1e-4) { r.t.x = clamp(mine * a / c, near, farT); } } // slide the hit along its face to the middle of the pixel, so the depth does not follow the jitter
-  let z = select(2000.0, near, near < 1e8); let pc = mu.pvp * vec4f(mu.eye.xyz + dir * z, 1.0); let uv = pc.xy / pc.w * vec2f(0.5, -0.5) + 0.5;
-  if (mu.op.w < 0.5 || pc.w <= 0.0 || any(uv < vec2f(0.0)) || any(uv > vec2f(1.0))) { r.c = unsquash(now); return r; }
-  var same = 0.0; if (mine > 0.0) { let was = textureLoad(oldT, clamp(vec2i(floor(uv * mu.sz.zw)), vec2i(0), vec2i(mu.sz.zw) - 1), 0).x; let k2 = was / distance(mu.eye.xyz + dir * r.t.x, mu.pey.xyz); same = 1.0 - smoothstep(0.03, 0.12, abs(k2 - 1.0)); if (abs(k2 - 1.0) < 0.02) { r.t.x *= mix(k2, 1.0, 0.1); } } // a steady depth keeps the line where rock meets water still
+  var z = select(2000.0, near, near < 1e8); if (mu.ply.w > 0.5 && farT > near * 1.01) { let a = mu.ply.xyz - mu.eye.xyz; let L = length(a); let v = dir * near; let l = dot(v, a) / L; if (l < L - 2.4 && length(v - a / L * l) + max(l - L + 8.0 * mu.ply.w, 0.0) * 0.6 < 4.2 * mu.ply.w) { z = farT; } } // where most of a wall is thinned out, what one sees behind it moves on, not the wall
+  let pc = mu.pvp * vec4f(mu.eye.xyz + dir * z, 1.0); let uv = pc.xy / pc.w * vec2f(0.5, -0.5) + 0.5;
+  if (mu.op.w < 0.5 || pc.w <= 0.0 || any(uv < vec2f(0.0)) || any(uv > vec2f(1.0))) { r.c = unsquash(now); r.t.x = bitcast<f32>(bitcast<u32>(r.t.x) & 0xffffff00u); return r; }
+  var same = 0.0; var had = 0.0; if (mine > 0.0) { let was = textureLoad(oldT, clamp(vec2i(floor(uv * mu.sz.zw)), vec2i(0), vec2i(mu.sz.zw) - 1), 0).x; let q2 = was * mine / max(distance(mu.eye.xyz + dir * mine, mu.pey.xyz), 1.0); if (q2 > near * 0.96 && q2 < farT * 1.04) { had = f32(bitcast<u32>(was) & 255u) * 0.125; } let k2 = was / distance(mu.eye.xyz + dir * r.t.x, mu.pey.xyz); same = 1.0 - smoothstep(0.03, 0.12, abs(k2 - 1.0)); if (abs(k2 - 1.0) < 0.02) { r.t.x *= mix(k2, 1.0, 0.1); } } // a steady depth keeps the line where rock meets water still
   let tiny = same * smoothstep(0.1, 0.4, near * mu.lod.x); // small voxels thinner than a pixel: nine samples do not show the true range, so trust the history more
-  let mean = m1 / 9.0; let dev = sqrt(max(m2 / 9.0 - mean * mean, vec4f(0.0))) * mu.lod.z * (1.0 + tiny * 3.5); let h = clamp(squash(history(uv)), mean - dev, mean + dev); r.c = unsquash(mix(h, now, clamp(mu.op.x * sqrt(few) * wm, 0.02 / (few * few), 1.0))); return r;
+  let mean = m1 / 9.0; let dev = sqrt(max(m2 / 9.0 - mean * mean, vec4f(0.0))) * mu.lod.z * (1.0 + tiny * 3.5); let h = clamp(squash(history(uv)), mean - dev, mean + dev); let part = max(mu.op.x * sqrt(few) * wm, wm / (had + wm)); r.c = unsquash(mix(h, now, clamp(part, 0.02 / (few * few), 1.0))); r.t.x = bitcast<f32>((bitcast<u32>(r.t.x) & 0xffffff00u) | u32(min((had + wm) * 8.0 + 0.5, 255.0))); return r; // had: how much this place has gathered so far, kept in the last bits of the depth. Ground that has just come into sight takes the first pictures in full and is sharp sooner
 }
 `;
 
