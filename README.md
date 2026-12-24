@@ -30,7 +30,7 @@ It needs a browser with WebGPU, such as a current Chrome or Edge. Safari 26 has 
 
 ## Play
 
-You came from Lisbon for one day, and your phone died. Find the old tram to Sintra by asking the people of the village, who only speak Portuguese. Each of them teaches you one or two words, and you need those words to understand somebody else. The Portuguese is the one spoken in Portugal, and it is text only.
+You came from Lisbon for one day, and your phone died. Find the old tram to Sintra by asking the people of the village, who only speak Portuguese. Each of them teaches you one or two words, and you need those words to understand somebody else. The ticket costs five euros: collect the empty bottles and cans that lie around, take them to the Volta machine on the main road, which gives fifty cents for each, and pay the tram man. The Portuguese is the one spoken in Portugal, and it is text only.
 
 On the way you can walk the streets, stairs, promenade, beach and chapel square, swim in the tidal pool, meet the village cats, and find the twelve tiles that the wind took from an old panel.
 
@@ -80,7 +80,7 @@ There is also a red button **Auto** (key P, a press of the right stick on a game
 
 Sintra is not finished: with `?dev` the tram ride leads into it, without it the ride ends as before.
 
-The Volta machine, which gives money back for empty bottles and cans, stands on the main road of Azenhas do Mar, and ten empties lie around the village. One can only look at them so far. They show only when `?dev` is written in the address, also on your own machine. `node tools/play.mjs volta` takes pictures of all of it (`VIEWS=play,far,close,sheet,empty` and `DAYS=1,2,3` pick some, `PLAIN=1` checks that a normal player sees none of it), and `node tools/volta-guide/places.mjs` checks the spots without a browser.
+The ticket for the tram costs 5.00 euros. Ten empties lie around the village, Sr. Joaquim and Inês give two each to whoever answers their question, and the Volta machine on the main road pays 0.50 euros for every one, so there are up to 2.00 euros more than one needs. Bag and purse belong to the whole game and are saved beside the story (`purse.js`, no page and no world in it). A saved game that already had the ticket keeps it, and when what is left in the village could not pay the ticket any more, everything lies there again. `node tools/money.mjs` calculates all of it without a browser, and `node tools/play.mjs money` plays it, with a reload at every stage (`PART=look,little,exact,all,again,old` picks parts, `OLD=<folder>` reads older saved games). `node tools/play.mjs volta` takes pictures of the machine and the empties (`VIEWS=play,far,close,sheet,empty` and `DAYS=1,2,3` pick some), and `node tools/volta-guide/places.mjs` checks the spots without a browser.
 
 ## Publishing
 
@@ -136,7 +136,7 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 | `outside.js` | Who and what is there in a place around the old town, and what the chapter in Sintra does there |
 | `hill.js`, `forest.js` | The trial hill, only for `?dev`: its ground and path, and a forest of a dozen trees that share their voxels. It stands in for the new places until they are built |
 | `town.js`, `townfolk.js` | The chapter in Sintra: light, favours and last page, the people, the train |
-| `volta.js` | The Volta machine and the empties: models, spots, and the functions for finding, taking and returning them |
+| `volta.js`, `purse.js` | The Volta machine and the empties: models, spots, glint and the board with the price; bag and purse, what an empty is worth and what the ticket costs. The finding, the favours, the machine and the sale are in `story.js` |
 | `matrix.js` | The two small matrix functions that place a model |
 | `update.js` | The bar that says a newer version is online |
 | `auto.js` | Auto, the script that plays the game by itself. It is loaded only when it is asked for |
