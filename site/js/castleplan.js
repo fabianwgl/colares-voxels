@@ -29,9 +29,9 @@ export const GRID = [
 ];
 // Flat places: polygon, level, paving, wall below it.
 export const PADS = [
-  { n: 'Igreja de Santa Maria', p: [[48, 6], [88, 6], [88, 60], [62, 60], [55, 61.5], [48, 63.5]], y: 59, top: 'COBBLE', side: 'STONE2' },
+  { n: 'Igreja de Santa Maria', p: [[48, 6], [88, 6], [88, 60], [62, 60], [58, 60.6], [58, 57], [48, 57]], y: 59, top: 'COBBLE', side: 'STONE2' },
   { n: 'yard of the church', p: [[88, 14], [114, 14], [114, 58], [100, 60], [98, 62.5], [88, 60.5]], y: 61, top: 'PATH', side: 'STONE2' },
-  { n: 'earth beside the steps', p: [[73, 125], [83, 123], [82, 135], [80, 141], [74, 139]], y: 90, top: 'PATH', side: 'STONE2' },
+  { n: 'earth beside the steps', p: [[73, 125], [83, 123], [82, 135], [80, 141], [74, 139]], y: 88, top: 'PATH', side: 'STONE2' },
   { n: 'Praça de Armas', p: [[190, 478], [214, 468], [242, 474], [246, 492], [228, 522], [212, 524], [198, 504]], y: 249, top: 'PATH', side: 'STONE2' },
 ];
 // Streets and ways in the order of the walk: centre line [x, z, y], half width r. A letter or number in the name of a point is its place in the guide.

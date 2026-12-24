@@ -69,11 +69,11 @@ export function* generateCastle(open = []) {
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends, taken };
   c.boulder = (x, z, r) => boulder(c, x, z, r); for (const [x, z, r] of BOULDERS) boulder(c, x, z, r);
   for (let k = 0; k < 900; k++) { const x = 14 + R() * (W - 28) | 0, z = 14 + R() * (D - 28) | 0, big = deep[I(x, z)] > 2, s = R(), r = s > .93 ? 5 + R() * 5 : s > .68 ? 3 + R() * 2.4 : 1.4 + R() * 1.4; if (!big && k % 3 || far[I(x, z)] < r * 1.3 + 2.5 || taken[I(x, z)]) continue; boulder(c, x, z, r); }
-  parapets(c); yield [.34, 'Building the way to the castle']; yield* buildWay(c); near(); yield [.42, 'Planting the hill'];
-  for (let i = 0; i < N; i++) { if (lock[i] === 1 || lock[i] > 3 || deep[i] > 3) taken[i] = 1; far[i] += 2.6; } // the forest counts from the middle of a way
-  const stats = yield* forest(c, .42, .8); for (let i = 0; i < N; i++) far[i] -= 2.6;
+  parapets(c); yield [.34, 'Building the way to the castle']; yield* buildWay(c); rim(c); late.push(() => furnish(c)); let t = 0; for (const f of late) { f(); if (++t % 4 === 0) yield [.4 + .2 * t / late.length, 'Carving windows and tiles']; }
+  // The trees share their small voxels, so nothing may be cut after them: it would show on every tree of the hill.
+  near(); yield [.6, 'Planting the hill']; for (let i = 0; i < N; i++) { if (lock[i] === 1 || lock[i] > 3 || deep[i] > 3) taken[i] = 1; far[i] += 2.6; } // the forest counts from the middle of a way
+  const stats = yield* forest(c, .6, .98); for (let i = 0; i < N; i++) far[i] -= 2.6;
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i] || deep[i] > 1) continue; const o = i * H + gh[i]; if (vox[o] || fine.has(x, gh[i], z)) continue; const r = h3(x, 1, z); if (r < .05) vox[o] = r < .025 ? M.TUFT : M.BUSH2; }
-  rim(c); late.push(() => furnish(c)); let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
   return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, roads: ROADS, ends, name: 'castle', leafy: 1, stats };

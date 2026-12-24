@@ -29,28 +29,28 @@ export function* buildWay(c) {
   }
 
   // small corners between a street and what stands beside it get the height of the street and its stones
-  const all = [UP, RAMP].flatMap(n => ways[n]), apron = (x0, z0, x1, z1, m = M.COBBLE) => { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { const i = I(x, z); if (lock[i]) continue; let b = 1e9, y = 0; for (const q of all) { const d = (q[1] - x - .5) ** 2 + (q[2] - z - .5) ** 2; if (d < b) { b = d; y = q[3]; } } const g = round(y), o = gh[i]; for (let v = min(o, g) - 2; v < g; v++) set(x, v, z, M.STONE2); col(x, z, g, max(g, o) + 12, 0); set(x, g - 1, z, h2(x * 3, z) > .8 ? M.GRASS : m); gh[i] = g; gf[i] = y; gm[i] = m; lock[i] = 2; } };
-  apron(116, 80, 138, 92); apron(114, 69, 140, 78); apron(44, 68, 63, 74); apron(99, 60, 115, 70, M.PATH);
+  const all = [UP, RAMP].flatMap(n => ways[n]), apron = (x0, z0, x1, z1, m = M.COBBLE, flat = 0) => { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { const i = I(x, z); if (lock[i]) continue; let b = 1e9, y = 0; for (const q of all) { const d = (q[1] - x - .5) ** 2 + (q[2] - z - .5) ** 2; if (d < b) { b = d; y = q[3]; } } if (flat) y = flat; const g = round(y), o = gh[i]; for (let v = min(o, g) - 2; v < g; v++) set(x, v, z, M.STONE2); col(x, z, g, max(g, o) + 12, 0); set(x, g - 1, z, h2(x * 3, z) > .8 ? M.GRASS : m); gh[i] = g; gf[i] = y; gm[i] = m; lock[i] = 2; } };
+  apron(116, 80, 138, 92); apron(114, 69, 140, 78); apron(44, 68, 63, 74); apron(46, 56, 59, 66); apron(97, 57, 115, 70, M.PATH, 61);
   // --- walls along the way ---
   const grey = 'tall', low = 'low';
   const hillside = [...side(UP, 1, 5.1, 10, 60), [45.6, 74.5, 57.6]], valley = [...side(UP, -1, 5.1, 10, 67.5), [46.2, 61, 59], [47, 56.5, 59], [47.6, 50, 59]];
-  S.wall(hillside, { h: 5.4, style: low, seed: 2, w: 2.2 }); S.wall(valley, { out: -1, h: 5.3, style: low, seed: 3, w: 2 });
+  S.wall(hillside, { h: 6.4, style: low, seed: 2, w: 2.2 }); S.wall(valley, { out: -1, h: 6.2, style: low, seed: 3, w: 2 });
   const facing = [[61, 77, 57.5], [61.2, 70, 57.8], ...side(UP, 1, 5.3, 81, 113)], bend = [...side(UP, 1, 5.3, 113, 139), [114.8, 80.2, 68.5], [117.2, 81.6, 71], [115.4, 83.8, 73.5], ...side(RAMP, 1, 5.1, 11, 58.5)];
-  S.wall(facing, { h: t => 8.6 + sin(t * .2) * .3, style: grey, seed: 4, w: 2 }); S.wall(bend, { h: t => t < 26 ? 8 : t < 40 ? 6.6 : 5.6, style: low, seed: 5, w: 2 });
+  S.wall(facing, { h: t => 8.6 + sin(t * .2) * .3, style: grey, seed: 4, w: 2 }); S.wall(bend, { h: t => t < 26 ? 9.2 : 7, style: low, seed: 5, w: 2 });
   // the yard of the church: a bench of stone below the plane tree, the wall down to the garden
-  S.wall([[99.4, 62.4, 61.6], ...side(UP, -1, 5.1, 122, 132), [113.6, 69.6, 67]], { out: -1, h: 1.9, style: grey, seed: 6, w: 1.6, soft: .4 }); S.wall([[107, 13.8, 61], [114.2, 13.8, 61], [114.2, 51, 61]], { out: -1, h: 5.4, style: low, seed: 7 });
+  S.wall([[99.4, 62.4, 61.6], ...side(UP, -1, 5.1, 122, 132), [113.6, 69.6, 67]], { out: -1, h: 1.7, style: grey, seed: 6, w: 1.6, soft: .4 }); S.wall([[107, 13.8, 61], [114.2, 13.8, 61], [114.2, 51, 61]], { out: -1, h: 6, style: low, seed: 7 });
   // the street to the south
-  S.wall([[127, 88.4, 71.5], [122.6, 91.4, 73.4], ...side(RAMP, -1, 5.1, 10, 62), [90.6, 129.4, 89]], { out: -1, h: t => 9 - min(2.4, t * .05), style: grey, seed: 8, w: 2 }); S.wall([[135.4, 87.6, 71.6], ...side(TRI, 1, 5.3, 12, 72)], { h: t => 8.6 - sin(t * .12) * .8, style: grey, seed: 9, w: 2 });
+  S.wall([[127, 88.4, 71.5], [122.6, 91.4, 73.4], ...side(RAMP, -1, 5.1, 10, 62), [90.6, 129.4, 89]], { out: -1, h: t => 9 - min(1, t * .03), style: grey, seed: 8, w: 2 }); S.wall([[135.4, 87.6, 71.6], ...side(TRI, 1, 5.3, 12, 72)], { h: t => 8.6 - sin(t * .12) * .8, style: grey, seed: 9, w: 2 });
   S.wall([[137.8, 73.4, 71.5], ...side(TRI, -1, 5.1, 13, 72)], { out: -1, h: 5.4, style: low, seed: 10 });
   yield [.38, 'Building the way to the castle'];
   // beside the steps, the patch of earth, and the wall with moss up to the first gate
-  const rail = [[80.7, 133.4, 90], [80.7, 135.5, 90], [80.7, 157.8, 101]]; S.wall(rail, { h: t => 2.2 + min(1, t * .3) + 0, style: low, seed: 11, w: 1.7, soft: 1.4 }); S.wall([[74.5, 142, 93.5], [79.2, 141.2, 93.5], [79.2, 157.5, 102], [78.8, 162, 102]], { h: t => 9 + sin(t * .5) * .5, style: 'leaves', seed: 18, w: 2.4, rough: 1.2, soft: 2 });
-  S.wall([[84.6, 121.2, 90.6], [82.9, 122.2, 90.6], [73.2, 124, 90.6], [72.4, 139.4, 91], [79.4, 142.4, 91.6]], { out: 1, h: 5.6, style: 'bank', seed: 12, w: 2.6, rough: .8 });
-  S.wall([[80.2, 159, 101], ...side(PATH, 1, 4.6, 7, 31), [60, 167, 109]], { h: t => 5.4 + max(0, 5 - t) * .9, style: 'green', seed: 13, w: 2 });
-  const slope = [[87.6, 150.5, 98], [88.6, 156, 101], ...side(PATH, -1, 4.6, 2, 29), [62, 180.2, 109]]; S.wall(slope, { out: -1, h: 6.6, style: 'bank', seed: 14, w: 3, rough: 1.2, soft: 2 });
+  const rail = [[80.7, 133.4, 90], [80.7, 135.5, 90], [80.7, 157.8, 101]]; S.wall(rail, { h: 5.6, style: low, seed: 11, w: 1.7, soft: 1.4 }); S.wall([[74.5, 142, 93.5], [79.2, 141.2, 93.5], [79.2, 157.5, 102], [78.8, 162, 102]], { h: t => 9 + sin(t * .5) * .5, style: 'leaves', seed: 18, w: 2.4, rough: 1.2, soft: 2 });
+  S.wall([[84.6, 121.2, 90.6], [82.9, 122.2, 90.6], [73.2, 124, 90.6], [72.4, 139.4, 91], [79.4, 142.4, 91.6]], { out: 1, h: t => 6.4 + min(4.6, t * .5), style: 'leaves', seed: 12, w: 2.6, rough: 1.2 });
+  S.wall([[80.2, 159, 101], ...side(PATH, 1, 4.6, 7, 31), [60, 167, 109]], { h: t => 5.8 + max(0, 6 - t) * .9, style: 'green', seed: 13, w: 2 });
+  const slope = [[87.6, 150.5, 98], [88.6, 156, 101], ...side(PATH, -1, 4.6, 2, 29), [62, 180.2, 109]]; S.wall(slope, { out: -1, h: t => t < 14 ? 9.6 : max(6.6, 9.6 - (t - 14) * .4), style: 'bank', seed: 14, w: 3, rough: 1.2, soft: 2 });
   gate(c, S);
-  S.wall([[52, 169, 111], ...side(PATH, 1, 4.6, 39, 46), ...side(WOOD, 1, 4.5, 2, 34)], { h: 5.9, style: 'wild', seed: 15, w: 2, rough: .4 }); S.wall(side(WOOD, 1, 4.6, 25, 64), { h: 8.8, style: 'bank', seed: 16, w: 3, rough: 1.4, soft: 2 });
-  S.wall([[52, 179.6, 111], [47, 180.4, 111.5], [43.4, 183, 113], [40.6, 187.4, 115.6], [44.4, 189.8, 118.4], ...side(WOOD, -1, 4.6, 38, 66)], { out: -1, h: 5.9, style: 'wild', seed: 17, w: 2, rough: .4 });
+  S.wall([[52, 169, 111], ...side(PATH, 1, 4.6, 39, 46), ...side(WOOD, 1, 4.5, 2, 26)], { h: 7, style: 'wild', seed: 15, w: 2, rough: .4 }); S.wall(side(WOOD, 1, 4.6, 23, 64), { h: 8.8, style: 'bank', seed: 16, w: 3, rough: 1.4, soft: 2 });
+  S.wall([[52, 179.6, 111], [47, 180.4, 111.5], [43.4, 183, 113], [40.6, 187.4, 115.6], [44.4, 189.8, 118.4], ...side(WOOD, -1, 4.6, 38, 66)], { out: -1, h: 7, style: 'wild', seed: 17, w: 2, rough: .4 });
   // --- houses: the options of house(), and what is added afterwards ---
   const plain = (n, o) => { const h = at[n]; house(c, { ...h, trim: 'STONEF', pil: 0, frame: 'STONEF', gap: 8, old: 1, ...o }); return h; };
   plain('pink house below the church', { wall: 'ROSE', roof: 'hip', old: 0, front: 's', sides: 'se', doorCol: 'DWOOD', chim: [[4, 6, 3], [11, 6, 3]] }); plain('house below the wall', { wall: 'ROSE', roof: 'gz', old: 0, front: 'n', sides: 'nw', chim: [[4, 5, 3]] });
@@ -58,7 +58,7 @@ export function* buildWay(c) {
   plain('long pink house', { wall: 'OLDROSE', roof: 'gx', front: 'w', sides: 'w', shut: 'WOODD', slope: .4 }); plain('long pink house, upper part', { wall: 'ROSE', roof: 'gx', front: 's', sides: 's', slope: .4, doorCol: 'DGREEN' });
   { const h = plain('house behind the green gate', { wall: 'YARDD', roof: 'gx', front: 'n', sides: 'n', noDoor: 1, chim: [] }); late.push(() => { for (const f of 'snew') { const F = T.wall(f, h.x, h.y, h.z, h.x + h.w, h.z + h.d), L = F.L; for (let u = 0; u < L; u++) for (let v = 0; v < 74; v++) if (F.at(u, v, 0) === M.YARDD) { const m = S.STYLE.blank(u, v, 74, 7 + f.charCodeAt(0)); F.dot(u, v, 0, m); } } }); }
   late.push(() => { // bars of iron before the windows of the grey house, stains on its wall
-    const h = at['grey house'], F = T.wall('n', h.x, h.y, h.z, h.x + h.w, h.z + h.d); for (let u = 0; u < F.L; u++) for (let v = 0; v < 74; v++) if (F.at(u, v, 0) === E.PLASTG && n2(u * .06, v * .05) > .6) F.dot(u, v, 0, E.BLANK); else if (F.at(u, v, 0) === E.PLASTG && n2(u * .2, 3) - (74 - v) * .008 > .5) F.dot(u, v, 0, E.BLANKLO);
+    const h = at['grey house'], F = T.wall('n', h.x, h.y, h.z, h.x + h.w, h.z + h.d); for (let u = 0; u < F.L; u++) for (let v = 0; v < 74; v++) if (F.at(u, v, 0) === E.PLASTG && n2(u * .06, v * .05) * .8 + h2(u, v) * .2 > .58) F.dot(u, v, 0, E.BLANK); else if (F.at(u, v, 0) === E.PLASTG && n2(u * .2, 3) - (74 - v) * .008 + h2(u, v) * .1 > .55) F.dot(u, v, 0, E.BLANKLO);
     for (let u = 1; u < F.L - 1; u++) for (let v = 6; v < 36; v++) { const m = F.at(u, v, 2) || F.at(u, v, 3); if ((m === M.GLASS || m === M.GLASSLIT || m === M.MULLION) && !F.at(u, v, 0) && (u % 3 === 0 || v % 7 === 0)) F.dot(u, v, 0, M.IRON); }
   });
   // the loose stones in front of the gate, and on the steep earth
@@ -125,16 +125,16 @@ function things(c, T, S, ways) {
   const { fine: f, I, inb, gh, lock, set, late, topOf, h2 } = c, UP = ways['Calçada dos Clérigos'], ground = (x, z) => topOf(floor(x), floor(z)) * 4;
   late.push(() => {
     // poles of wood with a lamp on an arm, and one cable from pole to pole that crosses in front of the church
-    const poles = [[33.5, 83.4, 26, 1], [57.2, 70.4, 30, 1], [98.6, 73.2, 30, 0], [119.2, 78.8, 30, 1]], tops = poles.map(([x, z, h, lamp]) => { const X = floor(x * 4), Z = floor(z * 4), Y = ground(x, z), t = Y + h * 4 - 24; f.box(X, Y, Z, X + 2, t, Z + 2, M.WOODD); f.box(X - 3, t - 5, Z, X + 5, t - 4, Z + 1, M.WOODD); if (lamp) { f.box(X, t - 12, Z - 9, X + 1, t - 11, Z, E.PLASTG); f.box(X - 1, t - 12, Z - 14, X + 2, t - 10, Z - 8, E.PLASTG); f.box(X - 1, t - 13, Z - 13, X + 2, t - 12, Z - 9, M.LAMP); c.lamps.push([x, (t - 14) / 4, z - 3]); } return [X, t - 3, Z]; });
+    const poles = [[33.5, 83.4, 26, 1], [57.2, 70.4, 30, 1], [98.6, 73.2, 30, 0], [119.2, 78.8, 30, 1]], tops = poles.map(([x, z, h, lamp]) => { const X = floor(x * 4), Z = floor(z * 4), Y = ground(x, z), t = Y + h * 4 - 24; f.box(X, Y, Z, X + 2, t, Z + 2, E.GRAN3); f.box(X - 3, t - 5, Z, X + 5, t - 4, Z + 1, E.GRAN3); if (lamp) { f.box(X, t - 12, Z - 9, X + 1, t - 11, Z, E.PLASTG); f.box(X - 1, t - 12, Z - 14, X + 2, t - 10, Z - 8, E.PLASTG); f.box(X - 1, t - 13, Z - 13, X + 2, t - 12, Z - 9, M.LAMP); c.lamps.push([x, (t - 14) / 4, z - 3]); } return [X, t - 3, Z]; });
     for (let k = 0; k < tops.length - 1; k++) { const [a, b, d] = tops[k], [e, g, h] = tops[k + 1], n = Math.ceil(hypot(e - a, h - d)); for (let i = 0; i <= n; i++) { const t = i / n; f.box(round(a + (e - a) * t), round(b + (g - b) * t - sin(t * PI) * n * .035), round(d + (h - d) * t), round(a + (e - a) * t) + 1, round(b + (g - b) * t - sin(t * PI) * n * .035) + 1, round(d + (h - d) * t) + 1, M.EYE); } }
     // signs: boards at the wall across from the church, an arrow of wood where the lane to the castle begins, the plate of the church
     const post = (x, z, h, m) => { const X = floor(x * 4), Z = floor(z * 4), Y = ground(x, z); f.box(X, Y, Z, X + 1, Y + h, Z + 1, m); return [X, Y, Z]; };
     { const [X, Y, Z] = post(83, 67.4, 26, M.EYE); for (const v of [14, 18, 22]) { f.box(X - 9, Y + v, Z, X, Y + v + 3, Z + 1, M.CLOTHW); f.box(X - 7, Y + v + 1, Z - 1, X - 1, Y + v + 2, Z, M.IRON); } }
     { const [X, Y, Z] = post(114.9, 85.1, 15, M.WOODD); for (let k = 0; k < 12; k++) f.box(X - 9 + k, Y + 11 - (k > 1 ? 0 : -1), Z - 1, X - 8 + k, Y + 14 - (k > 1 ? 0 : 1), Z, M.WOOD); f.box(X - 11, Y + 12, Z - 1, X - 9, Y + 13, Z, E.LICHO); }
-    { const [X, Y, Z] = post(130.6, 86.4, 24, M.ZINC); for (const v of [16, 20]) f.box(X - 12, Y + v, Z, X + 2, Y + v + 3, Z + 1, M.CLOTHW); }
+    { const [X, Y, Z] = post(124.6, 88.2, 24, M.ZINC); for (const v of [16, 20]) f.box(X - 12, Y + v, Z, X + 2, Y + v + 3, Z + 1, M.CLOTHW); }
     { const [X, Y, Z] = post(92.4, 60.8, 11, E.TRAINR); f.box(X - 1, Y, Z - 1, X + 2, Y + 8, Z + 2, E.TRAINR); f.box(X - 2, Y + 5, Z, X + 3, Y + 7, Z + 1, E.TRAINR); f.box(X, Y + 8, Z, X + 1, Y + 10, Z + 1, E.TRAINR); } // hydrant
     // green containers below the church
-    for (const z of [60.6, 56.4]) { const X = 43 * 4, Z = floor(z * 4), Y = ground(43, z); f.box(X, Y + 2, Z, X + 10, Y + 13, Z + 14, M.SHUTG); f.box(X - 1, Y + 13, Z - 1, X + 11, Y + 15, Z + 15, M.DGREEN); for (const a of [1, 8]) for (const b of [1, 12]) f.box(X + a, Y, Z + b, X + a + 1, Y + 2, Z + b + 1, M.EYE); }
+    for (const x of [48.4, 51.6]) { const X = floor(x * 4), Z = 57 * 4, Y = gh[I(floor(x + 1), 58)] * 4; f.box(X, Y + 2, Z, X + 11, Y + 13, Z + 10, M.SHUTG); f.box(X - 1, Y + 13, Z - 1, X + 12, Y + 15, Z + 11, M.DGREEN); for (const a of [1, 9]) for (const b of [1, 8]) f.box(X + a, Y, Z + b, X + a + 1, Y + 2, Z + b + 1, M.EYE); }
     // edges of the steps: flat stones, worn in the middle
     for (let k = 0; k < 11; k++) { const z = 135 + k * 2; for (let x = 82; x < 87; x++) if (h2(x, k) > .4) f.box(x * 4, (90 + k + 1) * 4 - 1, z * 4 + 4, x * 4 + 1, (90 + k + 1) * 4, z * 4 + 8, M.JOINT); }
     greenGate(c, T, S);
