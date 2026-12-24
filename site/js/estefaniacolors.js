@@ -6,7 +6,7 @@ const P = PAT;
 // [name in the table, colour, how uneven, pattern]: what it is here
 const HERE = [
   ['COBBLE', '#aaa08f', .1, P.COBBLE], ['COBBLEW', '#bdb4a3', .08, P.PLAIN], ['COBBLEG', '#968d7e', .12, P.PLAIN], ['COBBLEB', '#8a8071', .12, P.PLAIN], // the white pavement of every Portuguese town
-  ['PATH', '#988f81', .16, P.PLAIN], ['PATHHI', '#aca394', .14, P.PLAIN], // ballast between the rails
+  ['BALLAST', '#8d8579', .16, P.PLAIN], ['PATH', '#988f81', .16, P.PLAIN], ['PATHHI', '#aca394', .14, P.PLAIN], // ballast between the rails
   ['JOINT', '#8d8475', .1, P.PLAIN], ['CALC', '#a59f93', .05, P.PLAIN], ['PAVE', '#79736b', .08, P.PLAIN], ['ASPHALT', '#6f6b67', .06, P.ASPHALT], ['COBBLED', '#625f5b', .08, P.PLAIN], ['RAIL', '#6a5346', .08, P.PLAIN], // slabs of the street without cars, its darker edges, the roads
   ['SALMON', '#c4684a', .04, P.LIME], ['OCHRE', '#cd973e', .03, P.LIME], ['SAGE', '#afc0cf', .03, P.LIME], ['ROSE', '#d6989c', .03, P.LIME], ['OLDROSE', '#d3a29b', .03, P.LIME], ['CREAM', '#ddcba2', .03, P.LIME], ['WHITE', '#dedad0', .04, P.LIME],
 ];
