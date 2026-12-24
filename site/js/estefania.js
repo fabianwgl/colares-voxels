@@ -4,12 +4,13 @@ import { M, SOLID } from './materials.js';
 import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
 import { W, H, D, HILL, PADS, ROADS, WAYS, ENDS, STATION, rise } from './estefaniaplan.js';
 import { hills as oldHills } from './sintra.js';
+import * as old from './sintraplan.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
 import { buildEstefania } from './estefaniatown.js';
 import { plantEstefania } from './estefaniagreen.js';
 
-const { floor, round, hypot, abs, max, min } = Math;
+const { floor, round, hypot, abs, max, min, PI } = Math;
 // Names shown when you walk in. They never say what the name means.
 export const PLACES = [
   { n: 'Vila Alda', t: 'Where the rails of the tram end', x: 338, z: 92, r: 26 },
@@ -67,11 +68,11 @@ export function* generateEstefania(open = []) {
   // --- 3. everything that was built or grows ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [];
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct: new Float32Array(N), cu: new Float32Array(N), road, rail, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
-  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: round(hills(309, 958)) - 2, z: 958, r: .25, out: 1 }); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => furnish(c));
+  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => furnish(c));
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, smooth: 1, roads: [...ROADS.filter(r => !r.tram), ...WAYS], ends, name: 'estefania', leafy: 1 };
+  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, smooth: 1, trails: [{ x: 427, z: 639, from: [427, 0, 600], half: 21, far: 90 }], roads: [...ROADS.filter(r => !r.tram), ...WAYS], ends, name: 'estefania', leafy: 1 };
 }
 
 // What lies on the long street: pavements, kerbs, lanes, the cobbled strip between the lanes, crossings.
@@ -95,13 +96,19 @@ function surfaces({ I, gm, lock }) {
 export function tramLine(step = .25) { return curve(ROADS.find(r => r.tram).p, step); }
 
 // The land around the grid. In the south-west lies the old town with the wooded ridge of the castle behind it, in the north-west the plain and the sea.
-// The south is the country of sintra.js, moved by the place of its box, so that the castle and the palace stand where they stand there. Inside that box lies the old town on its hill, and before it the deep green valley.
-const OLD = [258, 635];
-export function hills(x, z) {
-  const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), k = sstep(380, 720, z), north = 46 + roll * (.3 + .9 * sstep(200, 1400, hypot(x - 256, z - 320))) + 24 * sstep(300, 700, x) - 14 * g(-160, 200, 220, 260);
-  return max(20, north * (1 - k) + k * (oldHills(x - OLD[0], z - OLD[1]) + 46 * g(400, 1030, 160, 170) - 36 * g(300, 730, 190, 80)));
+// The south is the country of sintra.js, moved by the place of its box, so that the castle and the palace stand where they stand there. Inside that box the ground follows the streets, squares and heights of its plan: the old town on its hill, and before it the deep green valley.
+const OLD = [258, 635]; let ground = null;
+function oldGround(x, z) {
+  const S = 16, N = old.W / S + 1, K = old.D / S + 1;
+  if (!ground) { const P = [...old.HILL, ...old.PADS.flatMap(q => [...q.p, q.p.reduce((s, v) => [s[0] + v[0] / q.p.length, s[1] + v[1] / q.p.length], [0, 0])].map(([a, b]) => [a, b, q.y])), ...old.ROADS.flatMap(r => curve(r.p, 12).map(([a, b, y]) => [a, b, y])), ...old.HOUSES.map(h => [h.x + h.w / 2, h.z + h.d / 2, h.y])]; ground = new Float32Array(N * K); for (let b = 0; b < K; b++) for (let a = 0; a < N; a++) { let s = 0, w = 0; for (const [u, v, y] of P) { const k = 1 / ((u - a * S) ** 2 + (v - b * S) ** 2 + 60) ** 2; s += y * k; w += k; } ground[b * N + a] = s / w; } }
+  const a = clamp(x / S, 0, N - 1.001), b = clamp(z / S, 0, K - 1.001), i = a | 0, k = b | 0, q = k * N + i; return mix(mix(ground[q], ground[q + 1], a - i), mix(ground[q + N], ground[q + N + 1], a - i), b - k);
 }
-export const woods = (x, z) => .26 + .2 * n2(x * .006, z * .006) + .22 * sstep(520, 640, z) * (1 - TOWN(x, z) * 1.6);
-// Where the houses of the old town stand close together, 0 to 1 (land.js).
-const TOWN = (x, z) => sstep(1, .35, hypot((x - 420) / 210, (z - 1010) / 200));
-hills.homes = TOWN;
+const inside = (x, z) => sstep(0, 60, min(x - OLD[0], OLD[0] + old.W - x, z - OLD[1] + 40, OLD[1] + old.D - z)); // how far one is in the old town, 0 to 1
+export function hills(x, z) {
+  const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), k = sstep(380, 720, z), north = 46 + roll * (.3 + .9 * sstep(200, 1400, hypot(x - 256, z - 320))) + 24 * sstep(300, 700, x) - 14 * g(-160, 200, 220, 260), t = inside(x, z);
+  const far = t < 1 ? max(20, north * (1 - k) + k * oldHills(x - OLD[0], z - OLD[1])) : 0; return t ? mix(far, oldGround(x - OLD[0], z - OLD[1]) - 1, t) : far;
+}
+export const woods = (x, z) => .26 + .2 * n2(x * .006, z * .006) + .22 * sstep(520, 640, z) * (1 - inside(x, z) * .7);
+hills.homes = (x, z) => inside(x, z) > .3 ? -2 : sstep(900, 300, hypot(x - 420, z - 760)) * .35; // more houses near the town, none by chance inside it (land.js): there stand those of its plan
+// The houses of the old town, as many as its plan has, drawn with the small models of the country.
+const oldHouses = () => [...old.HOUSES, ...old.MARKS.filter(m => m.w > 24 && m.n !== 'Palácio Nacional' && m.n !== 'tunnel mouth')].map((h, k) => { const [x, z] = [h.x + h.w / 2 + OLD[0], h.z + h.d / 2 + OLD[1]], side = 'senw'.indexOf(h.front); return { t: 'model', n: 'home' + (h.fl > 1 ? [1, 3][k & 1] : [0, 2, 4][k % 3]), x, y: h.y, z, r: side * PI / 2, s: max(1, min(2.6, (h.w + h.d) / 27)), out: 1 }; });

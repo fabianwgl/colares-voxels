@@ -21,17 +21,17 @@ export const PLACES = {
 };
 export const START = 'sintra'; // where the chapter begins, at the `at` of that place
 
-// One street that runs on in another place: both its ends. gate: [middle x, z, direction, half the width] of the line across the street, about 7 voxels before the edge of the box, written like a gate in ENDS. at: where somebody stands who comes in here, on the street, about 17 voxels from the gate, looking into the place.
+// One street that runs on in another place: both its ends. gate: [middle x, z, direction, half the width] of the line across the street, about 7 voxels before the edge of the box, written like a gate in ENDS. far: how long one sees the street run on outside the box, 340 voxels without it. at: where somebody stands who comes in here, on the street, about 17 voxels from the gate, looking into the place.
 const town = (name, ...at) => ({ in: 'sintra', gate: ENDS.find(e => e[5] === name).slice(1, 5), at });
 export const PASSAGES = {
-  station: [town('station', 128.5, 67, 24, 0), { in: 'estefania', ...est.STATION }], // the street in front of the railway station, to Estefânia
+  station: [town('station', 128.5, 67, 24, 0), { in: 'estefania', far: 130, ...est.STATION }], // the street in front of the railway station, to Estefânia
   saldanha: [town('saldanha', 488, 125, 212, -2), { in: 'hill', ...hill.ENDS.foot }], // Rua Marechal Saldanha, uphill to the castle
   pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'hill', ...hill.ENDS.side }], // Rua Consiglieri Pedroso, to Regaleira
 };
 // The passages somebody may use: a developer all of them, everybody else those between two places that are open.
 export const passable = dev => Object.keys(PASSAGES).filter(k => dev || PASSAGES[k].every(e => PLACES[e.in].open));
 // The ways out of a place: { name, x, z, half, out: the direction that leads out, to: the next place, at: where one stands there }.
-export const exits = (n, names) => names.flatMap(name => { const p = PASSAGES[name], i = p.findIndex(e => e.in === n); if (i < 0) return []; const [x, z, r, half] = p[i].gate, [W, , D] = PLACES[n].size, s = (z - D / 2) * cos(r) - (x - W / 2) * sin(r) > 0 ? 1 : -1; return [{ name, x, z, half, out: [-sin(r) * s, cos(r) * s], from: p[i].at, to: p[1 - i].in, at: p[1 - i].at }]; });
+export const exits = (n, names) => names.flatMap(name => { const p = PASSAGES[name], i = p.findIndex(e => e.in === n); if (i < 0) return []; const [x, z, r, half] = p[i].gate, [W, , D] = PLACES[n].size, s = (z - D / 2) * cos(r) - (x - W / 2) * sin(r) > 0 ? 1 : -1; return [{ name, x, z, half, out: [-sin(r) * s, cos(r) * s], from: p[i].at, far: p[i].far, to: p[1 - i].in, at: p[1 - i].at }]; });
 // How far somebody is past the line of a gate, seen from inside: negative before it. 99 beside the street.
 export const past = (e, x, z) => { const a = x - e.x, b = z - e.z, [u, v] = e.out; return Math.abs(a * v - b * u) > e.half + 1 ? 99 : a * u + b * v; };
 // Where a saved game goes on, as [place, position]. A save without a name is from the time when there was only the old town. Whoever may not enter the place any more, or whose place is gone, stands where a street leads there, or at the start.

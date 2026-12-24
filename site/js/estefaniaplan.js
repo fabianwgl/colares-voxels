@@ -29,7 +29,7 @@ export const PADS = [
   { n: 'Largo Afonso de Albuquerque', p: box(380, 418, 442, 447), y: rise, top: 'CALC', side: 'STONE2' },
   { n: 'Avenida Dr. Miguel Bombarda', p: [[380, 446], [402, 446], [402, 640], [376, 640], [376, 486], [380, 486]], y: rise, top: 'ASPHALT', side: 'STONE2' },
   { n: 'Jardim da Correnteza', p: box(258, 511, 378, 555), y: 66, top: 'COBBLE', side: 'STONE' },
-  { n: 'railway', p: box(404, 484, 446, 640), y: 66, top: 'BALLAST', side: 'STONE2' },
+  { n: 'railway', p: box(404, 484, 450, 640), y: 66, top: 'BALLAST', side: 'STONE2' },
 ];
 // Streets: centre line [x, z, y], half width r. `tram` are the rails, `walk` the width of the pavement on both sides.
 export const ROADS = [
@@ -61,7 +61,7 @@ export const ENDS = [
   ['works', 213, 31, Q, 19.5], ['works', 402, 9, .28, 7.5], ['van', 461.6, 53, Q, 5], ['works', 468, 113, Q, 5], ['van', 474, 240, Q, 6], ['works', 474, 440, Q, 5.4], ['works', 262.5, 508, Q, 4], ['iron', 405.5, 303.5, Q, 3], ['iron', 198, 124, Q, 6.4], ['works', 204, 230, Q, 6.4],
 ];
 // Middle of the two tracks of the railway, x.
-export const TRACKS = [412.5, 424];
+export const TRACKS = [431, 441];
 // Walls that close what lies between the houses: kind, points, height above the ground beside it.
 export const WALLS = [
   { k: 'stone', h: 6, along: 'Avenida Nunes de Carvalho', off: -9, x: [210, 312] }, { k: 'stone', h: 6, along: 'Eléctrico de Sintra', off: 5.4, x: [209, 313] }, // both sides of the way of the tram
