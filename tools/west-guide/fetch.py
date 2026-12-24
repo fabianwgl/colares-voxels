@@ -1,5 +1,5 @@
 # fetch.py <folder> <prefix> "<text in the file name>" ...  downloads, renames, notes it in picks.json
-import sys,os,json
+import sys,os,json,shutil,time
 from commons import get,idx,HERE
 PK=os.path.join(HERE,'picks.json');picks=json.load(open(PK)) if os.path.exists(PK) else {}
 def fetch(folder,prefix,names):
@@ -13,6 +13,7 @@ def fetch(folder,prefix,names):
     i=1
     while f'{folder}/{prefix}{i:02}.jpg' in picks: i+=1
     f=f'{folder}/{prefix}{i:02}.jpg'
+    while shutil.disk_usage(HERE).free<2e9: print('disk nearly full, waiting',flush=True);time.sleep(120)
     b=get(idx[k]['thumb'],True);open(os.path.join(HERE,'..',f),'wb').write(b)
-    picks[f]=k;json.dump(picks,open(PK,'w'),indent=0,ensure_ascii=False);print(f,len(b)//1000,'KB',k[5:60],flush=True)
+    picks[f]=k;json.dump(picks,open(PK+'.new','w'),indent=0,ensure_ascii=False);os.replace(PK+'.new',PK);print(f,len(b)//1000,'KB',k[5:60],flush=True)
 if __name__=='__main__': fetch(sys.argv[1],sys.argv[2],sys.argv[3:])
