@@ -64,12 +64,12 @@ function machine(add) {
     for (let x = 18; x < 34; x += 2) box(x, 65, 3, x + 1, 66, 9, J); // vents on top
   });
 }
-// Empties are turned shapes, three to four times as large as real ones, or nobody would find them from the far camera and on a phone: the smaller the thing, the more. First how much larger than its dots, then the width, then rows from the foot upwards: how many, radius, material.
+// Empties are turned shapes, about three times as large as real ones, or nobody would find them from the far camera and on a phone: the smaller the thing, the more, but the can stays the smallest. First how much larger than its dots, then the width, then rows from the foot upwards: how many, radius, material.
 const KINDS = {
-  can: [1.9, 6, [1, 2.6, 'ZINC'], [2, 3.2, 'TRAMR'], [2, 3.2, 'CLOTHW'], [3, 3.2, 'TRAMR'], [1, 2.6, 'ZINC']],
-  small: [1.55, 6, [1, 2.6, 'TILEP'], [3, 3.2, 'TILEP'], [5, 3.2, 'AZB'], [2, 3.2, 'TILEP'], [1, 2.6, 'TILEP'], [2, 1.5, 'TILEP'], [2, 1.5, 'AZB']],
-  soft: [1.45, 8, [1, 3.6, 'TILEGR'], [3, 4.2, 'TILEGR'], [1, 4.2, 'CLOTHR'], [6, 4.2, 'CLOTHY'], [1, 4.2, 'CLOTHR'], [1, 3.6, 'TILEGR'], [1, 2.6, 'TILEGR'], [2, 1.5, 'TILEGR'], [2, 2.3, 'CLOTHR']],
-  large: [1.3, 8, [2, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [3, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [2, 4.2, 'TILEP'], [5, 4.2, 'AZW'], [1, 4.2, 'AZB'], [1, 4.2, 'TILEP'], [1, 3.6, 'TILEP'], [1, 2.6, 'TILEP'], [3, 1.5, 'TILEP'], [2, 2.3, 'CLOTHB']],
+  can: [1.75, 6, [1, 2.6, 'ZINC'], [2, 3.2, 'TRAMR'], [2, 3.2, 'CLOTHW'], [3, 3.2, 'TRAMR'], [1, 2.6, 'ZINC']],
+  small: [1.5, 6, [1, 2.6, 'TILEP'], [3, 3.2, 'TILEP'], [5, 3.2, 'AZB'], [2, 3.2, 'TILEP'], [1, 2.6, 'TILEP'], [2, 1.5, 'TILEP'], [2, 1.5, 'AZB']],
+  soft: [1.5625, 8, [1, 3.6, 'TILEGR'], [3, 4.2, 'TILEGR'], [1, 4.2, 'CLOTHR'], [6, 4.2, 'CLOTHY'], [1, 4.2, 'CLOTHR'], [1, 3.6, 'TILEGR'], [1, 2.6, 'TILEGR'], [2, 1.5, 'TILEGR'], [2, 2.3, 'CLOTHR']],
+  large: [1.375, 8, [2, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [3, 4.2, 'TILEP'], [1, 3.6, 'AZL'], [2, 4.2, 'TILEP'], [5, 4.2, 'AZW'], [1, 4.2, 'AZB'], [1, 4.2, 'TILEP'], [1, 3.6, 'TILEP'], [1, 2.6, 'TILEP'], [3, 1.5, 'TILEP'], [2, 2.3, 'CLOTHB']],
 };
 const high = k => KINDS[k].slice(2).reduce((n, r) => n + r[0], 0);
 // What the board under PARAGEM says: where the tram goes, and what that costs.
