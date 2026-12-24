@@ -3,6 +3,8 @@ import { M } from './materials.js';
 import { E } from './estefaniacolors.js';
 import { seeded, windowAt } from './facade.js';
 import { words } from './font.js';
+import { h2 } from './world.js';
+import { townModels } from './sintramodels.js';
 import { MARKS, ROADS } from './estefaniaplan.js';
 
 const { abs, max, min, floor, round, sqrt, hypot, sin, cos, PI } = Math;
@@ -217,5 +219,15 @@ function theatre(c, T) {
     // the gate: four slanting pillars of dark concrete, a frame on them, a pointed roof of metal in its middle
     f.wipe(gx, y, gz, gx + 14, y + 17, gz + 12); for (const [a, i] of [[gx, 1], [gx + 11, -1]]) for (const [b, j] of [[gz, 1], [gz + 9, -1]]) for (let v = 0; v < 60; v++) { const t = v < 6 ? 0 : round((v - 6) * .045), A = a * 4 + (i > 0 ? 0 : t), B = b * 4 + (j > 0 ? 0 : t); f.box(A, y * 4 + v, B, A + 12 - t, y * 4 + v + 1, B + 12 - t, (v + a) % 13 === 0 ? E.GRAN2 : G); }
     f.box(gx * 4, y * 4 + 60, gz * 4, (gx + 14) * 4, y * 4 + 66, (gz + 12) * 4, G); f.box((gx + 2) * 4, y * 4 + 60, (gz + 2) * 4, (gx + 12) * 4, y * 4 + 66, (gz + 10) * 4, 0); for (let k = 0; k < 13; k++) { const X = (gx + 2) * 4 + k, Z = (gz + 2) * 4 + k, A = (gx + 12) * 4 - k, B = (gz + 10) * 4 - k; for (const [a, b, A1, B1] of [[X, Z, A, Z + 1], [X, B - 1, A, B], [X, Z, X + 1, B], [A - 1, Z, A, B]]) f.box(a, y * 4 + 66 + k, b, A1, y * 4 + 67 + k, B1, k % 4 === 0 ? M.ZINC : E.CONC); }
+  });
+}
+
+// What stands far away: the castle and the train of Sintra, and the palace of the old town, white walls, old roofs, two tall white cones. One model voxel is one world voxel.
+export function estefaniaModels(add) {
+  townModels(add);
+  add('palaceFar', [76, 66, 48], [38, 14, 24], 1, (set, get, box) => {
+    const hip = (x0, z0, x1, z1, y) => { for (let z = z0 - 1; z <= z1; z++) for (let x = x0 - 1; x <= x1; x++) { const k = min(x - x0 + 1, x1 - x, z - z0 + 1, z1 - z), t = y + floor(k * .45); for (let v = max(y, t - 1); v <= t; v++) set(x, v, z, h2(x + v, z) > .7 ? M.TILE3 : (x + z) & 1 ? M.TILE1 : M.TILE2); } }, wing = (x0, z0, x1, z1, h) => { box(x0, 0, z0, x1, 14 + h, z1, M.WHITE); for (let y = 18; y < 12 + h; y += 7) for (let x = x0 + 2; x < x1 - 2; x += 5) for (const z of [z0, z1 - 1]) box(x, y, z, x + 2, y + 4, z + 1, M.GLASS); for (let y = 18; y < 12 + h; y += 7) for (let z = z0 + 2; z < z1 - 2; z += 5) for (const x of [x0, x1 - 1]) box(x, y, z, x + 1, y + 4, z + 2, M.GLASS); hip(x0, z0, x1, z1, 14 + h); };
+    wing(6, 10, 42, 30, 14); wing(40, 14, 70, 40, 18); wing(14, 28, 44, 44, 9); wing(2, 14, 14, 40, 8);
+    for (const [cx, cz] of [[22, 20], [35, 27]]) for (let y = 14; y < 64; y++) { const t = (y - 14) / 50, r = y > 60 ? 1.1 : y > 57 ? 1.6 : 6.4 - t * 4.4; for (let z = floor(cz - r); z <= cz + r; z++) for (let x = floor(cx - r); x <= cx + r; x++) if (hypot(x + .5 - cx, z + .5 - cz) < r) set(x, y, z, E.CONEW); }
   });
 }

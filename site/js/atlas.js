@@ -7,6 +7,7 @@ import * as hill from './hill.js';
 import { generateEstefania, hills as estHills, woods as estWoods } from './estefania.js';
 import * as est from './estefaniaplan.js';
 import { dye as estDye } from './estefaniacolors.js';
+import { estefaniaModels } from './estefaniamarks.js';
 
 const { sin, cos } = Math, size = p => [p.W, p.H, p.D];
 export const PLACES = {
@@ -15,7 +16,7 @@ export const PLACES = {
   // hills(x, z), woods(x, z): height and trees of the land around the box. at: where one arrives without a passage, [x, y, z, direction]. card: the postcard view.
   // open: good enough for everybody. Without it only ?dev gets there, and every passage that leads there looks closed. clock: the afternoon goes on here. Without it light, train and pastry wait. dye: gives the table of materials the colours of this place, without it those of Sintra.
   sintra: { n: 'Sintra', t: 'Vila Velha, Portugal', size: size(plan), make: ({ open }) => generateSintra(null, open), hills, woods, at: plan.ARRIVAL, card: plan.CARD, open: true, clock: true },
-  estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, clock: true, dye: estDye },
+  estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, clock: true, dye: estDye, models: estefaniaModels },
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
 };
 export const START = 'sintra'; // where the chapter begins, at the `at` of that place
