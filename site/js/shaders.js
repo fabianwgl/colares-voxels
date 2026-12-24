@@ -72,7 +72,7 @@ const G = vec3f(${GX}.0, ${GY}.0, ${GZ}.0);
 const GMAX = 4.0;
 const AXES = array<vec3f, 6>(vec3f(1, 0, 0), vec3f(-1, 0, 0), vec3f(0, 1, 0), vec3f(0, -1, 0), vec3f(0, 0, 1), vec3f(0, 0, -1));
 ` + NOISE + SKY + /* wgsl */`
-fn giDir(p: vec3f, k: u32) -> vec4f { if (any(p < vec3f(-3.0)) || any(p > G * 4.0 + 3.0)) { return vec4f(0.0); } let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0); }
+fn giDir(p: vec3f, k: u32) -> vec4f { let o = length(max(max(-p, p - G * 4.0), vec3f(0.0))); if (o > 60.0) { return vec4f(0.0); } let fade = 1.0 - smoothstep(0.0, 60.0, o); /* beyond the traced place its light dies away slowly, or the rock changes colour in one line, most of all at night */ let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0) * fade * fade * fade; }
 fn hemi(n: vec3f) -> vec3f { return mix(f.gnd.rgb * 1.2, mix(f.hor.rgb, f.zen.rgb, 0.55), n.y * 0.5 + 0.5); }
 fn unpackGi(s: vec4f, n: vec3f) -> vec3f  { let c = s.rgb / max(s.a, 0.02); return mix(hemi(n) * 0.75, c * c * GMAX, clamp(s.a * 5.0, 0.0, 1.0) * f.res.z) + hemi(n) * f.sea[0].w; }
 fn ambient(p: vec3f, n: vec3f) -> vec3f { // smooth normals blend three directions
