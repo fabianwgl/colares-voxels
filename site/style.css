@@ -151,6 +151,7 @@ body.touch #stick.on { opacity: 1; }
 #sheetBody a { color: var(--cobalt); }
 #sheetBody claude-share { --claude-color: #1f4fa3; --claude-background: #dfe8f6; --claude-radius: 6px; --claude-height: 44px; --claude-font-family: Figtree, system-ui, sans-serif; }
 .plain { min-height: 44px; padding: 0 16px; border-radius: 6px; font-weight: 700; color: var(--cobalt); box-shadow: inset 0 0 0 2px rgba(31, 79, 163, .5); }
+.plain + .plain { margin-left: 10px; } @media (max-width: 560px) { .plain + .plain { margin: 10px 0 0; } }
 .plain:hover { background: var(--wash); }
 /* A newer version is online: a bar on top that pushes the controls down. */
 #news { position: absolute; top: 0; left: 0; right: 0; z-index: 8; min-height: 48px; padding: calc(4px + env(safe-area-inset-top, 0px)) calc(4px + var(--r)) 4px calc(16px + var(--l)); display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--ink); background: var(--gold); box-shadow: inset 0 -3px 0 rgba(20, 50, 107, .22), 0 4px 16px rgba(8, 26, 60, .3); }
@@ -167,7 +168,7 @@ body.touch #stick.on { opacity: 1; }
   #hud { left: calc(8px + var(--l)); right: calc(8px + var(--r)); --h: 36px; top: calc(8px + var(--t)); gap: 6px; flex-wrap: wrap; }
   #hud nav { flex: 1 1 0; min-width: 0; gap: 4px; } #hud nav button, #hud #bBook { flex: 1 1 0; min-width: 0; max-width: 56px; padding: 0; } #hud #bSkip { flex: 0 0 auto; max-width: none; padding: 0 8px 0 11px; }
   #bookN:not(:empty) { position: absolute; top: -5px; right: -4px; min-width: 19px; padding: 0 4px; font-size: 12px; line-height: 19px; text-align: center; color: var(--ink); background: var(--gold); border-radius: 10px; }
-  body.ride #hud:has(#goal:not([hidden])) nav { flex-basis: 100%; } /* the counter is gone on the tram: without this the goal would squeeze into the row of the buttons */
+  body:is(.ride, .town) #hud:has(#goal:not([hidden])) nav { flex-basis: 100%; } /* the counter is gone on the tram and in Sintra: without this the goal would squeeze into the row of the buttons */
   #goal { order: 3; max-width: none; flex: 1 0 100%; min-height: 30px; font-size: 13.5px; } #hud #dev { order: 4; min-width: 40px; height: auto; min-height: 30px; align-self: stretch; } #hud:has(#dev:not([hidden])) #goal { flex-basis: calc(100% - 46px); }
   #film::after { height: 25vh; } #film p { width: 90vw; bottom: 15vh; font-size: 18px; } #film button { bottom: calc(14px + var(--b)); }
   #hud #count { padding: 0 9px 0 5px; gap: 6px; } .mini { width: 30px; } #countText { word-spacing: -.18em; } #talk { padding: 12px; bottom: calc(10px + var(--b)); }
@@ -192,7 +193,7 @@ body.touch #stick.on { opacity: 1; }
 @media (max-height: 460px) and (max-width: 660px) { #hud .mini { display: none; } #hud #count { padding: 0 9px; } #hud nav { gap: 3px; } #goal { padding: 3px 10px; font-size: 13px; line-height: 1.2; } }
 @media (prefers-reduced-motion: reduce) { .panel i.on, body:not(.loading) #loadPanel i, #goal.new, body.late #say em, body.late #talk::before { animation: none; } #place, #found, #title { transition: none; } }
 #load.stop p { max-width: 46ch; text-align: center; font-weight: 400; color: var(--ink); font-size: 1.06rem; -webkit-user-select: text; user-select: text; }
-.sure { display: flex; flex-wrap: wrap; gap: 10px; } #sheetBody .sure p { flex: 1 0 100%; margin: 0; font-weight: 600; } .erase { color: #a3291b; box-shadow: inset 0 0 0 2px rgba(163, 41, 27, .5); } /* asks before something is erased */
+.sure + .sure { margin-top: 10px; } .sure { display: flex; flex-wrap: wrap; gap: 10px; } #sheetBody .sure p { flex: 1 0 100%; margin: 0; font-weight: 600; } .erase { color: #a3291b; box-shadow: inset 0 0 0 2px rgba(163, 41, 27, .5); } /* asks before something is erased */
 
 /* Sintra: no lost tiles, and the light tells the time by itself */
 body.town #count, body.town #bTime, body.town.play #hud #count { display: none; }
