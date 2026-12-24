@@ -60,7 +60,8 @@ export class Pad {
   }
   use(on) { if (on === this.on) return; this.on = on; document.body.classList.toggle('pad', on); const h = $('hint'); if (on) { this.hint = h.textContent; h.textContent = `Left stick walks, right stick looks, ${this.name('X')} to talk.`; } else h.textContent = this.hint; }
   name(k) { return NAMES.find(n => n[0].test(this.id))?.[1][k] || k; }
-  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by, sit down on the tram'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place. On the tram: skip the rest of the ride'], [n('Menu'), 'Controls, sound, and hiding the buttons'], [`${n('LT')} and ${n('RS')}`, 'Load the new version or close the message, when a bar says there is one'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
+  fullSet() { return this.input.pads.raw()?.mapping === 'standard'; } // one that the player has set up has no trigger and no stick press for the bar about a new version: the page of the controls does it there
+  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Right trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by, sit down on the tram'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place. On the tram: skip the rest of the ride'], [n('Menu'), 'Controls, sound, and hiding the buttons'], ...(this.fullSet() ? [[`Hold ${n('LT')}, or press ${n('RS')}`, 'Load the new version, or close the message, when a bar says there is one']] : []), ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
 
   // The buttons on the page of the controls, for what has no button of its own on a controller.
   extras() {
@@ -77,7 +78,9 @@ export class Pad {
     if (!g) { this.was = []; this.use(false); this.care(pads, mode0, false, now); return; } this.id = g.id || '';
     const down = g.buttons.map(b => b.pressed), hit = i => down[i] && !this.was[i], any = down.some((d, i) => d && !this.was[i]) || g.axes.slice(0, 4).some(v => Math.abs(v) > .4); if (any) this.use(true); this.care(pads, mode0, any, now);
     const mode = this.do.mode(), key = this.do.key, talk = !$('talk').hidden; let used = true;
-    if (!$('news').hidden && (hit(LT) || hit(RS))) { $(hit(LT) ? 'newsGo' : 'newsX').click(); this.was = down; return; } // the bar about a new version, in every part of the game
+    // The bar about a new version, in every part of the game. The left trigger has to be held for a second: whoever looks for the one that runs must not load the game again by accident.
+    if (!down[LT] || $('news').hidden) this.held = 0; else this.held ||= now; const load = this.held && now - this.held > 1000; if (load) this.held = Infinity;
+    if (!$('news').hidden && (load || hit(RS))) { $(load ? 'newsGo' : 'newsX').click(); this.was = down; return; }
     if (sheetOpen()) this.sheet(g, dt, hit);
     else if (mode === 'title' || mode === 'film') { if (hit(A) || hit(MENU) || (mode === 'film' && hit(B))) key('Enter'); }
     else if (mode === 'card') { if (hit(A) || hit(B) || hit(UP)) key('Escape'); }
@@ -98,7 +101,7 @@ export class Pad {
   sign(b, text) { let k = b.querySelector('kbd'); if (text === null) { k?.remove(); return; } if (!k) { k = document.createElement('kbd'); b.prepend(k); } if (k.textContent !== text) { k.textContent = text; k.style.visibility = text ? '' : 'hidden'; } }
   signs() {
     const on = this.on, keys = !document.body.classList.contains('touch'); for (const [id, p, k] of [['act', 'X', 'F'], ['look', 'Y', 'Z'], ['go', 'A', null], ['skip', 'A', null], ['bSkip', 'View', 'K'], ['back', 'B', null]]) this.sign($(id), on ? this.name(p) : keys ? k : null);
-    if (!$('news').hidden) { this.sign($('newsGo'), on ? this.name('LT') : null); this.sign($('newsX'), on ? this.name('RS') : null); }
+    if (!$('news').hidden) { const has = on && this.fullSet(); this.sign($('newsGo'), has ? `Hold ${this.name('LT')}` : null); this.sign($('newsX'), has ? this.name('RS') : null); }
     if (on && sheetOpen()) for (const b of $('sheet').querySelectorAll('button')) b.classList.toggle('at', b === document.activeElement);
     const t = $('talk'); if (t.hidden) { this.menu = null; return; } const l = [...t.querySelectorAll('button')]; if (l[0] !== this.menu) { this.menu = l[0]; this.sel = 0; }
     l.forEach((b, i) => { b.classList.toggle('sel', on && i === this.sel); this.sign(b, on ? (i === this.sel ? this.name('A') : i === l.length - 1 ? this.name('B') : '') : keys && i < 9 ? `${i + 1}` : null); });
