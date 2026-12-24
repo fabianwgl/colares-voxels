@@ -1,6 +1,6 @@
 COMMON BRIEFING FOR ALL AGENTS (from the orchestrator). MAIN stands for the main folder, the orchestrator writes its path into the task.
 
-THE GAME: "Perdido em Colares" (Lost in Colares), a WebGPU voxel game in plain JavaScript. The team has 3 agents at the same time, by wish of the user, to save usage: work economically.
+THE GAME: "Perdido em Colares" (Lost in Colares), a WebGPU voxel game in plain JavaScript. The team has 5 agents at the same time, by wish of the user. Work economically, the subscription has a limit.
 THE BOARD: https://trello.com/b/XhpYTPwK. Your card holds the task. Read it with ALL its comments, from the newest handover on. A comment without a signature is from the user and counts most: tell me about it at once.
 LESSONS of your role, with comments, before you start: game-developer https://trello.com/c/MuxVON2T, game-tester https://trello.com/c/F2Y2X39v, art-director https://trello.com/c/v4ccBPbf
 
@@ -8,6 +8,7 @@ YOUR WORKTREE
 - Work only in your own worktree and on your own branch. Start: git switch -c <your branch> <start commit>, both are in your task.
 - refs/ and tools/out exist only in the main folder: read them there, write nothing there. New photos go to refs/ in your worktree, with SOURCES.md (link, author, licence). Photos of other people never go online or into git.
 - Change only the files that your task gives you. If you need another file, ask me (SendMessage to "main") and go on with something else until I answer. A few lines in a foreign file are possible if you write them on your card, so that I can merge them.
+- Work in the scratch folder only inside a folder with the name of your topic. Never change or replace a folder of somebody else there.
 - Commit early and often, "WIP" in the title if unfinished. Work that is only on the disk is lost if the session stops. Do not push. Do not move cards. The repository is public: nothing private in commits, file names or code.
 
 TEST BROWSERS ARE SCARCE. This is the biggest limit today: only two can run at once.
