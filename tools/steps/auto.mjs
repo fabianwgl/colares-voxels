@@ -23,6 +23,9 @@ export default async ({ js, cmd, zz, shot, say }) => {
   await zz(900); const b = await pos(); await zz(2500); ok('then the tourist stands still', far(b, await pos()) < .5); ok('paused: nothing covers anything', !(await clash()).length, await clash());
   await js('colares.move(386, 116, 183, 3.1)'); await zz(1200); const c = await pos(); await tap('#auto .go'); ok('a tap lets it go on', !await js('return colares.auto.paused')); ok('from the other place', await till(`Math.hypot(colares.g.pl.p[0] - ${c[0]}, colares.g.pl.p[2] - ${c[2]}) > 15 && colares.g.pl.speed > 5`, 60), await strip()); await shot('6on');
   { const s = JSON.parse(await own()); ok('the own progress has not changed', s.pos.join() === saved.pos.join() && s.story.known.join() === 'mar' && s.found === saved.found); }
+  // Twice as fast, and a note of the place.
+  await tap('#auto .fast'); { const m = await js("const t = colares.S.t, n = performance.now(); await new Promise(r => setTimeout(r, 3000)); return (colares.S.t - t) / (performance.now() - n) * 1000"); ok('twice as fast', await js('return colares.S.speed') === 2 && m > 1.5, `${m.toFixed(2)} seconds of the game in one second`); }
+  await tap('#auto .note'); await zz(400); const noted = await js('return colares.auto.noted'), there = await pos(); await shot('6note'); say(noted.split('\n').map(l => '     | ' + l).join('\n')); ok('the note has the place, the time and a link', /^Azenhas do Mar.*\nPosition .*\nAuto: .*\nVersion .*\nhttps?:.*\?dev&at=azenhas,/.test(noted)); ok('with the note: it plays on', !await js('return colares.auto.paused')); await tap('#auto .go'); ok('a pause plays at normal speed', await js('return colares.S.speed') === 1); await tap('#auto .go');
   if (process.env.ONLY === 'start') { if (bad.length) throw new Error(bad.join(' / ')); return; }
 
   // Jump into the tram and into Sintra: it plays on there.
@@ -33,5 +36,7 @@ export default async ({ js, cmd, zz, shot, say }) => {
 
   // Stop: everything is as it was.
   await tap('#auto .stop'); await zz(900); await up(); await till("colares.S.mode === 'play'", 20); await zz(500); const e = await js("return { town: !!colares.town, words: [...colares.story.known], tiles: colares.g.actors.tiles.map((t, i) => t.got ? i : -1).filter(i => i >= 0), copy: localStorage.getItem('colares-voxels-auto'), strip: !!document.getElementById('auto'), search: location.search }"); ok('Stop brings the own game back', !e.town && e.words.join() === 'mar' && e.tiles.join() === '11' && far(await pos(), saved.pos) < 3 && !e.copy && !e.strip && e.search === '?dev', { ...e, at: await pos() }); await zz(4500); await shot('9own');
+  // The link of the note leads to the place, and the own game still stays as it is.
+  const own2 = await own(); await cmd('Page.navigate', { url: noted.split('\n').at(-1) }); await zz(900); await up(); await till('colares.auto', 20); await zz(1200); const f = await pos(), o1 = JSON.parse(await own()), o2 = JSON.parse(own2); ok('the link opens that place, and waits', far(f, there) < 6 && await js("return colares.auto?.paused && colares.S.mode === 'play' && location.search === '?dev'"), [f, there, await strip()]); ok('the own game is still untouched', o1.pos.join() === o2.pos.join() && o1.found === o2.found && o1.story.known.join() === o2.story.known.join()); await shot('a-link');
   if (bad.length) throw new Error(`${bad.length} failed: ${bad.join(' / ')}`); say('all fine');
 };

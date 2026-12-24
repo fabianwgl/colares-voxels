@@ -61,21 +61,28 @@ export default function play(h) {
   // ---------- the strip: what is happening, what has been found, and the buttons ----------
   const el = (tag, cls, t) => Object.assign(document.createElement(tag), { className: cls || '', textContent: t || '' }), bar = el('div'), line = el('p'), L = el('b'), R = el('span'), root = document.documentElement; bar.id = 'auto'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Auto: the game plays itself'); line.append(L, R);
   const button = (cls, label, f) => { const b = el('button', cls); b.append(el('i'), el('span')); b.title = label; b.setAttribute('aria-label', label); b.onclick = () => { b.blur(); f(); }; return b; }, name = (b, t) => { const s = b.lastChild; if (s.textContent !== t) s.textContent = t; }, set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
-  const bGo = button('go', 'Pause, or let the game play on', () => toggle()), bStop = button('stop', 'Stop, and go back to your own game', () => stop()); bar.append(line, bGo, ...(h.tell ? [] : [bStop])); name(bStop, 'Stop'); document.body.append(bar); document.body.classList.add('auto');
+  const bGo = button('go', 'Pause, or let the game play on', () => toggle()), bStop = button('stop', 'Stop, and go back to your own game', () => stop()); const bFast = button('fast', 'Play twice as fast, or at normal speed', () => { speed = speed === 1 ? 2 : 1; if (!paused) C.S.speed = speed; name(bFast, speed + '×'); }), bNote = button('note', 'Copy the place on the screen, with a link that leads there', () => jot()); bar.append(line, bGo, bFast, bNote, ...(h.tell ? [] : [bStop])); name(bStop, 'Stop'); name(bNote, 'Note'); name(bFast, '1×'); document.body.append(bar); document.body.classList.add('auto');
   const fit = () => root.style.setProperty('--auto', bar.offsetHeight + 'px'), size = new ResizeObserver(fit); size.observe(bar); fit();
-  let doing = '', hint = h.tell ? '' : OWN, hintT = performance.now() + 7000, known = -1, tiles = -1; const words = new Set(h.words);
+  let doing = '', hint = h.hint || (h.tell || h.hold ? '' : OWN), hintT = performance.now() + 7000, known = -1, tiles = -1; const words = new Set(h.words);
   const count = () => { const n = C.story.known.size, t = C.town ? tiles : C.g.actors.tiles.filter(q => q.got).length; if (n !== known || t !== tiles) { known = n; tiles = t; for (const k of C.story.known) words.add(k); tell('count', { words: [...C.story.known], tiles: t }); } return `${h.round ? `Round ${h.round} · ` : ''}${C.town ? `Favours ${C.town.kept?.length || 0}/3` : `Tiles ${t}/12`} · Words ${n}/${all.length}${h.round ? ` · In all rounds ${words.size}` : ''}`; };
-  const paint = () => { const s = h.sign(), k = bGo.firstChild; bar.classList.toggle('hold', paused); set(L, paused ? over ? 'That was the whole game' : 'Paused. You have the controls' : hint && performance.now() < hintT ? hint : doing); set(R, paused && !over && !h.tell ? OWN : count()); name(bGo, over ? 'Again' : paused ? 'Go on' : 'Pause'); set(k, s); k.hidden = !s; };
+  const paint = () => { const s = h.sign(), k = bGo.firstChild; bar.classList.toggle('hold', paused); set(L, hint && performance.now() < hintT ? hint : paused ? over ? 'That was the whole game' : 'Paused. You have the controls' : doing); set(R, paused && !over && !h.tell ? OWN : count()); name(bGo, over ? 'Again' : paused ? 'Go on' : 'Pause'); set(k, s); k.hidden = !s; };
   const say = t => { if (t === doing) return; doing = t; paint(); tell('doing', { text: t }); }, tick = setInterval(() => { paint(); tell('alive', { t: now() }); }, 500), note = (t, ms = 4000) => { hint = t; hintT = performance.now() + ms; paint(); };
   const trouble = t => { const o = { text: t, at: C.g.pl.p.map(v => +v.toFixed(1)), place: C.town ? 'Sintra' : C.S.mode === 'ride' ? 'tram' : 'Azenhas do Mar' }; troubles.push(o); tell('trouble', o); };
 
+  // ---------- a note: where the picture on the screen is, in words and as a link that opens the test version there ----------
+  const spot = () => {
+    const T = C.town, S = C.S, n = v => +v.toFixed(1), yaw = PI - C.g.cam.yaw, to = +wrap(yaw).toFixed(2), wind = WIND[(round(C.g.cam.yaw / (PI / 4)) % 8 + 8) % 8], day = ['morning', 'afternoon', 'sunset', 'night'][S.day], by = C.world.places.map(q => [hypot(q.x - C.g.pl.p[0], q.z - C.g.pl.p[2]) / q.r, q.n]).sort((a, b) => a[0] - b[0])[0], near = by ? `, ${by[0] < 1 ? 'at' : 'near'} ${by[1]}` : '', p = C.g.pl.p.map(n);
+    if (S.mode === 'ride' && !T) { const t = C.g.actors.tram, l = t.k.stops, i = l.findLastIndex(q => q.s <= t.s + 1), k = S.car?.look || 0; return [`Tram ride, ${i < 0 ? 'before the first stop' : i + 1 < l.length ? `between ${l[i].name} and ${l[i + 1].name}` : `at ${l[i].name}`}`, `${round(t.s)} blocks along the line, looking ${abs(k) < .6 ? 'ahead' : abs(k) > 2.5 ? 'back' : k > 0 ? 'to the left' : 'to the right'}, ${day}`, `tram,${round(t.s)},${S.day}`]; }
+    if (T) { const m = round(T.u * 100); return [`Sintra${near}`, `Position ${p.join(' / ')}, looking ${wind}, ${m} % of the afternoon is gone`, `sintra,${p},${to},${+T.u.toFixed(3)}`]; } return [`Azenhas do Mar${near}`, `Position ${p.join(' / ')}, looking ${wind}, ${day}`, `azenhas,${p},${to},${S.day}`];
+  };
+  const jot = async () => { const [a, b, link] = spot(), t = [a, b, `Auto: ${paused ? 'paused' : doing}`, `Version ${document.querySelector('meta[name=version]')?.content || 'dev'}`, `${location.origin}${location.pathname}?dev&at=${link}`].join('\n'); api.noted = t; box?.remove(); box = null; try { await navigator.clipboard.writeText(t); note('Copied. Paste it on a card'); } catch { box = el('textarea'); box.readOnly = true; box.rows = 5; box.value = t; bar.append(box); box.focus(); box.select(); note('Copy this text and paste it on a card', 9000); } }; let box = null; // some browsers do not let a page copy: then the text stands there to be copied by hand
   // ---------- who has the controls ----------
-  const pause = why => { if (paused || dead) return; paused = true; by = why || ''; turn++; still(); C.S.speed = 1; h.flag('hold'); paint(); };
-  const go = () => { if (over) { over = false; forget(); h.fresh(); } else if (!paused) return; paused = false; by = ''; turn++; C.S.speed = speed; h.flag('run'); paint(); const l = wake; wake = []; for (const f of l) f(); };
+  const pause = why => { if (paused || dead) return; paused = true; by = why || ''; hintT = 0; turn++; still(); C.S.speed = 1; h.flag('hold'); paint(); };
+  const go = () => { box?.remove(); box = null; if (over) { over = false; forget(); h.fresh(); } else if (!paused) return; paused = false; by = ''; turn++; C.S.speed = speed; hintT = 0; h.flag('run'); paint(); const l = wake; wake = []; for (const f of l) f(); };
   const toggle = () => paused ? go() : pause(), stop = () => { end(); h.back(); };
   const end = () => { dead = true; still(); C.S.speed = 1; clearInterval(tick); size.disconnect(); for (const [n, f] of hear) removeEventListener(n, f, true); bar.remove(); document.body.classList.remove('auto'); root.style.removeProperty('--auto'); const l = wake; wake = []; for (const f of l) f(); };
   // Buttons that do not need the hands of the tourist leave it playing: skipping the film, the sound, the time of day. A lone Shift or a picture of the screen (Cmd, Ctrl) is no touch either.
-  const hear = [
+  const api = { toggle, pause, go, stop, forget, troubles, noted: '', get by() { return by; }, get paused() { return paused; }, get doing() { return doing; }, get over() { return over; } }, hear = [
     ['pointerdown', e => { if (!e.isTrusted || bar.contains(e.target) || e.target.closest?.('#skip, #bSound, #bTime, #bAuto, #news')) return; pause(e.target.closest?.('#dev') ? 'jump' : ''); }],
     ['wheel', e => { if (e.isTrusted && !bar.contains(e.target)) pause(); }],
     ['keydown', e => { if (!e.isTrusted || e.metaKey || e.ctrlKey || e.altKey || e.code === 'KeyP' || !/^(Key|Digit|Numpad|Arrow|Space|Enter|Escape)/.test(e.code) || bar.contains(document.activeElement)) return; pause(e.code === 'KeyJ' ? 'jump' : ''); }],
@@ -169,5 +176,5 @@ export default function play(h) {
     }
   })();
   if (!paused) { h.flag('run'); C.S.speed = speed; }
-  return { toggle, pause, go, stop, forget, troubles, get by() { return by; }, get paused() { return paused; }, get doing() { return doing; }, get over() { return over; } };
+  return api;
 }
