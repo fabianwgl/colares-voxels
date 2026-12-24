@@ -5,7 +5,7 @@ import { M } from './materials.js';
 import { words } from './font.js';
 import { slope } from './player.js';
 
-const { sin, cos, PI, hypot, abs, floor, min, max } = Math, S = 1 / 12; // one dot is 2.5 cm, a third of a small voxel of 7.5 cm
+const { sin, cos, PI, hypot, abs, floor } = Math, S = 1 / 12; // one dot is 2.5 cm, a third of a small voxel of 7.5 cm
 // Until one can collect and return something, only the test link (?dev) shows them. This is stricter than DEV in main.js: a local game without ?dev is what a normal player gets. The checks without a browser always see them.
 export const SHOWN = typeof location === 'undefined' || /[?&]dev\b/.test(location.search);
 
