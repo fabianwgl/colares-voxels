@@ -3,7 +3,10 @@
 Screenshots of Perdido em Colares (Lost in Colares), taken while it is being built and tested. Tap a folder to see its pictures. The game: https://fabianwgl.github.io/colares-voxels/
 
 - [art-director/pics](art-director/pics) (17)
+- [evidence/gBrioxCK](evidence/gBrioxCK) (23)
+- [evidence/gBrioxCK/before](evidence/gBrioxCK/before) (3)
 - [evidence/Ib0NxJcV](evidence/Ib0NxJcV) (11)
+- [evidence/MS6Gj1m8](evidence/MS6Gj1m8) (1)
 - [evidence/rqJ3Fe5F](evidence/rqJ3Fe5F) (20)
 - [handover/blur/pictures](handover/blur/pictures) (26)
 - [handover/camera-phones/pictures](handover/camera-phones/pictures) (6)
