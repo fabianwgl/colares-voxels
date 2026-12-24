@@ -230,3 +230,11 @@ body.portrait #frame i, body.touch #frame i { width: min(74vw, 58vh); } body.loo
 .leap svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.700; stroke-linecap: round; stroke-linejoin: round; } .leap:hover { color: #fff; background: var(--cobalt); } .leap:disabled { opacity: .5; }
 #title .leaps { position: absolute; left: 50%; top: calc(50% + 58px); width: min(420px, 100% - 44px); margin: 0; transform: translateX(-50%); } #title .leap { pointer-events: auto; min-height: 74px; font-size: 13.500px; box-shadow: inset 0 0 0 2px rgba(150, 44, 26, .8), 0 6px 20px rgba(8, 26, 60, .3); } #title .leap svg { width: 26px; height: 26px; }
 @media (max-height: 460px) { #title .leaps { top: calc(50% + 40px); } #title .leap { grid-auto-flow: column; min-height: 44px; font-size: 12.500px; } #title .leap svg { width: 20px; height: 20px; } }
+
+/* a controller in use (pad.js): the thumb stick and the jump button step aside, the next touch brings them back */
+body.touch.pad #stick, body.touch.pad #jump { display: none; }
+body.touch.pad #acts { bottom: calc(28px + var(--b)); }
+@media (max-height: 460px) { body.touch.pad #acts { bottom: calc(14px + var(--b)); } }
+body.pad #newsX { width: auto; grid-auto-flow: column; align-items: center; gap: 6px; padding: 0 8px; } body.pad #newsX svg { width: 20px; height: 20px; }
+#news kbd { margin-right: 8px; } #newsX kbd { margin: 0; }
+.padrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; } .padrow .plain + .plain { margin: 0; }

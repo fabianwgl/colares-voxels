@@ -2,17 +2,17 @@
 import { $, sheetOpen } from './ui.js';
 import { Lesson, STEPS } from './input.js';
 
-const NAMES = [[/054c|playstation|dualshock|dualsense/i, { A: '✕', B: '○', X: '□', Y: '△', LB: 'L1', RB: 'R1', View: 'Create', Menu: 'Options' }], [/057e|nintendo|joy-con/i, { A: 'B', B: 'A', X: 'Y', Y: 'X', LB: 'L', RB: 'R', View: 'Minus', Menu: 'Plus' }]]; // by the place of the button, not its letter
+const NAMES = [[/054c|playstation|dualshock|dualsense/i, { A: '✕', B: '○', X: '□', Y: '△', LB: 'L1', RB: 'R1', View: 'Create', Menu: 'Options', LT: 'L2', RS: 'R3' }], [/057e|nintendo|joy-con/i, { A: 'B', B: 'A', X: 'Y', Y: 'X', LB: 'L', RB: 'R', View: 'Minus', Menu: 'Plus', LT: 'ZL' }]]; // by the place of the button, not its letter
 const kind = id => /054c|playstation|dualshock|dualsense/i.test(id) ? 'PlayStation controller' : /057e|nintendo|joy-con/i.test(id) ? 'Nintendo controller' : /045e|xbox/i.test(id) ? 'Xbox controller' : 'Controller';
 const STYLE = '#padbox{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(440px,calc(100vw - 20px));pointer-events:none;text-align:center}#padbox p{margin:0;padding:6px 14px;border-radius:6px;font-weight:700;font-size:14px;color:#fff;background:rgba(20,50,107,.92)}#padbox [hidden]{display:none}#padlesson{pointer-events:auto;width:100%;max-height:calc(100vh - 80px);overflow:auto;padding:10px 14px 12px;border-radius:10px;background:var(--glaze);box-shadow:inset 0 0 0 3px var(--cobalt),0 8px 26px rgba(8,26,60,.35)}#padlesson b{display:block;font-size:17px;line-height:1.3;color:var(--cobalt)}#padlesson span{display:block;font-size:13.5px;line-height:1.35;margin-top:3px}#padlesson div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}#padlesson button{min-height:38px;padding:0 12px;border-radius:6px;font-weight:700;font-size:14px;color:var(--cobalt);background:#fff;box-shadow:inset 0 0 0 1.5px var(--cobalt)}';
 
-const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, VIEW = 8, MENU = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
+const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, LT = 6, VIEW = 8, MENU = 9, RS = 11, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 
 export class Pad {
   constructor(input, on) { // on: key(code), help(), tiles(), mode()
     this.input = input; this.do = on; this.on = false; this.was = []; this.sel = 0; this.menu = null; this.id = '';
-    const off = () => this.use(false); for (const n of ['keydown', 'pointerdown', 'wheel']) addEventListener(n, off, { capture: true, passive: true });
-    this.known = new Map(); this.lesson = null; this.shown = ''; this.until = this.touched = this.hold = this.quiet = this.retry = 0; this.redo = null; this.lock = null; this.asking = this.warned = false;
+    const off = e => { this.use(false); if (e.type === 'pointerdown' && this.hid) { this.hid = false; this.do.hide(false); } }; for (const n of ['keydown', 'pointerdown', 'wheel']) addEventListener(n, off, { capture: true, passive: true });
+    this.hid = false; this.known = new Map(); this.lesson = null; this.shown = ''; this.until = this.touched = this.hold = this.quiet = this.retry = 0; this.redo = null; this.lock = null; this.asking = this.warned = false;
     const style = document.createElement('style'), box = this.box = document.createElement('div'); style.textContent = STYLE; document.head.append(style); box.id = 'padbox'; box.innerHTML = '<p id="padnews" role="status" hidden></p><p id="padsound" role="status" hidden></p><div id="padlesson" role="dialog" aria-label="Set up this controller" hidden><b></b><span></span><div></div></div>'; document.body.append(box); [this.news, this.mute, this.card] = box.children;
     // Browsers allow sound after a touch, a click or a key, and may not count a controller button: the first of these wakes it.
     for (const n of ['pointerup', 'touchend', 'mousedown', 'keydown']) addEventListener(n, () => { const s = window.colares?.snd; if (s?.ctx && s.ctx.state !== 'running' && !document.hidden) s.start(); }, { capture: true, passive: true });
@@ -60,7 +60,16 @@ export class Pad {
   }
   use(on) { if (on === this.on) return; this.on = on; document.body.classList.toggle('pad', on); const h = $('hint'); if (on) { this.hint = h.textContent; h.textContent = `Left stick walks, right stick looks, ${this.name('X')} to talk.`; } else h.textContent = this.hint; }
   name(k) { return NAMES.find(n => n[0].test(this.id))?.[1][k] || k; }
-  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by, sit down on the tram'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place. On the tram: skip the rest of the ride'], [n('Menu'), 'Controls'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
+  rows() { const n = k => this.name(k); return [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('A'), 'Jump, or pick the marked answer'], ['Trigger', 'Run'], [n('X'), 'Talk to someone, and whatever else the button says'], ['D-pad up and down', 'Move between the answers'], [n('B'), 'Close a conversation or a sheet'], [n('Y'), 'Look closer at a cat that comes by, sit down on the tram'], [n('LB'), 'Notebook with the words you know'], [n('RB'), 'The lost tiles'], [n('View'), 'Map. The D-pad goes from place to place. On the tram: skip the rest of the ride'], [n('Menu'), 'Controls, sound, and hiding the buttons'], [`${n('LT')} and ${n('RS')}`, 'Load the new version or close the message, when a bar says there is one'], ['D-pad left and right', 'Camera closer or further'], ['D-pad up', 'Postcard view'], ['D-pad down', 'Time of day']]; }
+
+  // The buttons on the page of the controls, for what has no button of its own on a controller.
+  extras() {
+    const snd = () => window.colares?.snd, label = () => `Sound: ${snd()?.on === false ? 'off' : 'on'}`, list = [[label(), () => { $('bSound').click(); return label(); }]], p = this.input.pads.raw();
+    list.push(this.do.hidden() ? ['Show the buttons', () => { this.hid = false; $('shut').click(); this.do.hide(false); }] : ['Hide the buttons', () => { this.hid = true; $('shut').click(); this.do.hide(true, this.name('Menu')); }]);
+    if (!$('news').hidden) list.push(['Load the new version', () => $('newsGo').click()], ['Close that message', () => { $('newsX').click(); $('shut').click(); }]);
+    if (p && p.mapping !== 'standard') list.push(['Set up the buttons again', () => { $('shut').click(); this.redo = p.id; this.input.pads.off.delete(p.id); }]);
+    return list;
+  }
 
   // Before the walking is read: a press that is used here does not make the walker jump as well.
   update(dt) {
@@ -68,6 +77,7 @@ export class Pad {
     if (!g) { this.was = []; this.use(false); this.care(pads, mode0, false, now); return; } this.id = g.id || '';
     const down = g.buttons.map(b => b.pressed), hit = i => down[i] && !this.was[i], any = down.some((d, i) => d && !this.was[i]) || g.axes.slice(0, 4).some(v => Math.abs(v) > .4); if (any) this.use(true); this.care(pads, mode0, any, now);
     const mode = this.do.mode(), key = this.do.key, talk = !$('talk').hidden; let used = true;
+    if (!$('news').hidden && (hit(LT) || hit(RS))) { $(hit(LT) ? 'newsGo' : 'newsX').click(); this.was = down; return; } // the bar about a new version, in every part of the game
     if (sheetOpen()) this.sheet(g, dt, hit);
     else if (mode === 'title' || mode === 'film') { if (hit(A) || hit(MENU) || (mode === 'film' && hit(B))) key('Enter'); }
     else if (mode === 'card') { if (hit(A) || hit(B) || hit(UP)) key('Escape'); }
@@ -88,6 +98,7 @@ export class Pad {
   sign(b, text) { let k = b.querySelector('kbd'); if (text === null) { k?.remove(); return; } if (!k) { k = document.createElement('kbd'); b.prepend(k); } if (k.textContent !== text) { k.textContent = text; k.style.visibility = text ? '' : 'hidden'; } }
   signs() {
     const on = this.on, keys = !document.body.classList.contains('touch'); for (const [id, p, k] of [['act', 'X', 'F'], ['look', 'Y', 'Z'], ['go', 'A', null], ['skip', 'A', null], ['bSkip', 'View', 'K'], ['back', 'B', null]]) this.sign($(id), on ? this.name(p) : keys ? k : null);
+    if (!$('news').hidden) { this.sign($('newsGo'), on ? this.name('LT') : null); this.sign($('newsX'), on ? this.name('RS') : null); }
     if (on && sheetOpen()) for (const b of $('sheet').querySelectorAll('button')) b.classList.toggle('at', b === document.activeElement);
     const t = $('talk'); if (t.hidden) { this.menu = null; return; } const l = [...t.querySelectorAll('button')]; if (l[0] !== this.menu) { this.menu = l[0]; this.sel = 0; }
     l.forEach((b, i) => { b.classList.toggle('sel', on && i === this.sel); this.sign(b, on ? (i === this.sel ? this.name('A') : i === l.length - 1 ? this.name('B') : '') : keys && i < 9 ? `${i + 1}` : null); });
