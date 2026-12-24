@@ -3,8 +3,8 @@
 // Axes: x grows east, z grows south, y is up. The ocean is west (low x), the lookout is south (high z).
 import { M, SOLID, WATERY } from './materials.js';
 
+// The size of the village. Every place has its own and hands it on with its world as W, H and D: W and D in steps of 32 up to 512 and 1024, H in steps of 4 up to 252.
 export const W = 512, H = 176, D = 640, SEA = 14;
-export const at = (x, y, z) => (z * W + x) * H + y;
 export const POSTCARD = { eye: [222, 101, 626], yaw: 0, pitch: -10.6 }; // where the reference photo was taken
 
 // ---------- small maths kit ----------

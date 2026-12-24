@@ -1,8 +1,6 @@
 // WGSL for the WebGPU renderer. World units are voxels (0.3 m), y up, west is the open sea.
 import { M } from './materials.js';
 
-export const GX = 128, GY = 44, GZ = 160; // light volume, one cell per 4 voxels
-
 export const FRAME = /* wgsl */`
 struct Frame {
   vp: mat4x4f, ivp: mat4x4f, sm: mat4x4f, dm: mat4x4f,
@@ -20,6 +18,8 @@ struct Frame {
   org: vec4f,    // origin of moving things: the eye during the ride, else zero. w: riding or not
   car: array<vec4f, 3>, // from there to the inside of the tram: x across, y up, z along
   wm: mat4x4f, wn: mat4x4f, // the wide sun map of the ride that is in use, and the next one while it is drawn
+  box: vec4i,    // size of the place in voxels: every place has its own
+  grid: vec4i, vol: vec4f, // its size in cells of 4 x 4 x 4 voxels, for the bricks and for the light volume: as whole numbers and as fractions
 };
 @group(0) @binding(0) var<uniform> f: Frame;
 `;
@@ -68,11 +68,10 @@ export const LIT = FRAME + /* wgsl */`
 @group(0) @binding(9) var seaT: texture_2d<f32>; // bed height, distance to rock, smooth shore distance, mask
 @group(0) @binding(10) var lmT: texture_depth_2d;
 @group(0) @binding(11) var wmT: texture_depth_2d;
-const G = vec3f(${GX}.0, ${GY}.0, ${GZ}.0);
 const GMAX = 4.0;
 const AXES = array<vec3f, 6>(vec3f(1, 0, 0), vec3f(-1, 0, 0), vec3f(0, 1, 0), vec3f(0, -1, 0), vec3f(0, 0, 1), vec3f(0, 0, -1));
 ` + NOISE + SKY + /* wgsl */`
-fn giDir(p: vec3f, k: u32) -> vec4f { let o = length(max(max(-p, p - G * 4.0), vec3f(0.0))); if (o > 60.0) { return vec4f(0.0); } let fade = 1.0 - smoothstep(0.0, 60.0, o); /* beyond the traced place its light dies away slowly, or the rock changes colour in one line, most of all at night */ let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0) * fade * fade * fade; }
+fn giDir(p: vec3f, k: u32) -> vec4f { let G = f.vol.xyz; let o = length(max(max(-p, p - G * 4.0), vec3f(0.0))); if (o > 60.0) { return vec4f(0.0); } let fade = 1.0 - smoothstep(0.0, 60.0, o); /* beyond the traced place its light dies away slowly, or the rock changes colour in one line, most of all at night */ let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0) * fade * fade * fade; }
 fn hemi(n: vec3f) -> vec3f { return mix(f.gnd.rgb * 1.2, mix(f.hor.rgb, f.zen.rgb, 0.55), n.y * 0.5 + 0.5); }
 fn unpackGi(s: vec4f, n: vec3f) -> vec3f  { let c = s.rgb / max(s.a, 0.02); return mix(hemi(n) * 0.75, c * c * GMAX, clamp(s.a * 5.0, 0.0, 1.0) * f.res.z) + hemi(n) * f.sea[0].w; }
 fn ambient(p: vec3f, n: vec3f) -> vec3f { // smooth normals blend three directions
@@ -90,7 +89,7 @@ fn lineShadow(p: vec3f, n: vec3f) -> f32 { // along the line to Sintra two sun m
   if (far <= 0.0) { return s; } return mix(s, wideShadow(p, n), far);
 }
 fn sunShadow(p: vec3f, n: vec3f) -> f32 {
-  if (f.org.w > 0.5 && (p.x > 512.0 || p.z > 640.0 || p.z < 0.0)) { return lineShadow(p, n); }
+  if (f.org.w > 0.5 && (p.x > f32(f.box.x) || p.z > f32(f.box.z) || p.z < 0.0)) { return lineShadow(p, n); }
   let q = f.sm * vec4f(p + n * 0.45, 1.0); let uv = q.xy * vec2f(0.5, -0.5) + 0.5;
   if (any(uv <= vec2f(0.0)) || any(uv >= vec2f(1.0)) || q.z >= 1.0) { return 1.0; }
   let px = 1.0 / f32(textureDimensions(smT).x); var s = 0.0;
@@ -108,10 +107,10 @@ fn cloudShade(p: vec3f) -> f32 { let q = p.xz + f.sun.xz / max(f.sun.y, 0.25) * 
 // March through 4x4x4 bricks, then single voxels. Returns the face normal and distance, or distance -1.
 fn trace(o: vec3f, dir: vec3f, tmax: f32) -> vec4f {
   let d = select(dir, vec3f(1e-5), abs(dir) < vec3f(1e-5)); let inv = 1.0 / d; let st = vec3i(sign(d)); let up = step(vec3f(0.0), d);
-  var b = vec3i(floor(o * 0.25)); var t = 0.0; var ax = 1;
+  var b = vec3i(floor(o * 0.25)); var t = 0.0; var ax = 1; let G = f.grid.xyz;
   for (var i = 0; i < 72; i++) {
-    if (any(b < vec3i(0)) || any(b >= vec3i(G)) || t > tmax) { break; }
-    let k = u32((b.z * ${GX} + b.x) * ${GY} + b.y) * 2u; let w = vec2u(occ[k], occ[k + 1u]);
+    if (any(b < vec3i(0)) || any(b >= G) || t > tmax) { break; }
+    let k = u32((b.z * G.x + b.x) * G.y + b.y) * 2u; let w = vec2u(occ[k], occ[k + 1u]);
     if ((w.x | w.y) != 0u) {
       let lo = b * 4; var v = clamp(vec3i(floor(o + d * (t + 1e-3))), lo, lo + 3); var tm = (vec3f(v) + up - o) * inv;
       for (var j = 0; j < 12; j++) {
@@ -301,7 +300,7 @@ struct GP { start: u32, count: u32, iter: u32, rays: u32, blend: f32, lamps: u32
 @group(1) @binding(1) var<storage, read_write> acc: array<vec4f>;
 @group(1) @binding(2) var<storage, read> lampL: array<vec4f>;
 @group(1) @binding(3) var<uniform> gp: GP;
-fn solid(v: vec3i) -> bool { let b = v >> vec3u(2u); let k = u32((b.z * ${GX} + b.x) * ${GY} + b.y) * 2u; let l = vec3u(v & vec3i(3)); return ((occ[k + (l.z >> 1u)] >> (l.x + ((l.z & 1u) << 4u) + (l.y << 2u))) & 1u) == 1u; }
+fn solid(v: vec3i) -> bool { let b = v >> vec3u(2u); let k = u32((b.z * f.grid.x + b.x) * f.grid.y + b.y) * 2u; let l = vec3u(v & vec3i(3)); return ((occ[k + (l.z >> 1u)] >> (l.x + ((l.z & 1u) << 4u) + (l.y << 2u))) & 1u) == 1u; }
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= gp.count) { return; }
   let ci = gp.start + id.x; let w = cells[ci]; let c = vec3i(vec3u(w & 255u, (w >> 8u) & 255u, w >> 16u)); var o = vec3f(0.0); var ok = false;
@@ -325,8 +324,8 @@ struct GP { start: u32, count: u32, iter: u32, rays: u32, blend: f32, lamps: u32
 @group(0) @binding(2) var<uniform> gp: GP;
 @group(0) @binding(3) var out: texture_storage_3d<rgba8unorm, write>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
-  if (id.x >= gp.count) { return; } let ci = gp.start + id.x; let w = cells[ci]; let c = vec3u(w & 255u, (w >> 8u) & 255u, w >> 16u);
-  for (var k = 0u; k < 6u; k++) { let v = acc[ci * 6u + k]; textureStore(out, c + vec3u(0u, 0u, k * ${GZ}u), vec4f(sqrt(clamp(v.rgb / 4.0, vec3f(0.0), vec3f(1.0))) * v.a, v.a)); }
+  if (id.x >= gp.count) { return; } let ci = gp.start + id.x; let w = cells[ci]; let c = vec3u(w & 255u, (w >> 8u) & 255u, w >> 16u); let deep = textureDimensions(out).z / 6u; // six volumes behind each other, one for each direction
+  for (var k = 0u; k < 6u; k++) { let v = acc[ci * 6u + k]; textureStore(out, c + vec3u(0u, 0u, k * deep), vec4f(sqrt(clamp(v.rgb / 4.0, vec3f(0.0), vec3f(1.0))) * v.a, v.a)); }
 }
 `;
 

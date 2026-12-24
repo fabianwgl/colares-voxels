@@ -1,8 +1,8 @@
-// World generator of the second chapter: the old town of Sintra, the Volta do Duche and the railway station, as a grid of the same size as the village.
+// World generator of the second chapter: the old town of Sintra, the Volta do Duche and the railway station, as a grid of its own.
 // Pure code, no DOM: it runs in a worker during the tram ride, in Node for the tests, and in the page when a reload starts here.
 import { M, SOLID } from './materials.js';
-import { W, H, D, SEA, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
-import { HILL, PADS, ROADS } from './sintraplan.js';
+import { SEA, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
+import { W, H, D, HILL, PADS, ROADS } from './sintraplan.js';
 import { parapets } from './village.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';

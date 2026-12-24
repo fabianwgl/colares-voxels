@@ -5,6 +5,7 @@ import { M } from './materials.js';
 import { n2, fbm, h2, W, D } from './world.js';
 import { coastX, hills, scarp, LAY } from './land.js';
 import { hills as serra } from './sintra.js';
+import { W as TW, D as TD } from './sintraplan.js';
 
 const { floor, round, abs, min, max, hypot, ceil, exp } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
@@ -45,7 +46,7 @@ export function survey(way) {
   const { n, x: px, z: pz, y: py, stops, inside, gh } = way, at = ([k, o]) => clamp(round(stops[k].s + o), 0, n - 1), zones = ZONES.map(z => ({ ...z, s: at(z.from) })), roads = ROAD.map(([k, o, c]) => [stops[k].s + o, c]), streams = STREAMS.map(([k, o, deep, w]) => ({ s: at([k, o]), deep, w }));
   zones[0].s = 0; const T = way.town, [tx, ty, tz] = T.at; zones[zones.length - 1].s = T.from;
   // how far a place is from the old town of Sintra, and the ground there; around it the hills are those of the next chapter
-  const off = (x, z) => hypot(max(tx - x, 0, x - tx - W), max(tz - z, 0, z - tz - D)), old = (x, z) => T.ground().gh[clamp(floor(z - tz), 0, D - 1) * W + clamp(floor(x - tx), 0, W - 1)] + ty;
+  const off = (x, z) => hypot(max(tx - x, 0, x - tx - TW), max(tz - z, 0, z - tz - TD)), old = (x, z) => T.ground().gh[clamp(floor(z - tz), 0, TD - 1) * TW + clamp(floor(x - tx), 0, TW - 1)] + ty;
   // nearest point of the line on a raster of 8 voxels, spread outwards from the line in two sweeps
   const C = 8, X0 = -2400, Z0 = -2400, nx = 1200, nz = 950, idx = new Int32Array(nx * nz).fill(-1), dist = (k, x, z) => (px[k] - x) ** 2 + (pz[k] - z) ** 2;
   for (let i = 0; i < n; i++) { const c = floor((pz[i] - Z0) / C) * nx + floor((px[i] - X0) / C); if (idx[c] < 0) idx[c] = i; }

@@ -1,10 +1,11 @@
 // A trial, only for developers: a steep slope with a dense forest and one winding path. It answers how large a place around Sintra may be, see tools/sizes.mjs.
-// Same kind of world as the village and the town: pure code, no DOM. Its size comes from world.js, nothing here knows it by heart.
+// Same kind of world as the village and the town: pure code, no DOM. Its size stands in one line below, everything here follows from it.
 import { M, SOLID } from './materials.js';
-import { W, H, D, SEA, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve } from './world.js';
+import { SEA, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve } from './world.js';
 import { Fine } from './fine.js';
 import { forest } from './forest.js';
 
+export const W = 512, H = 252, D = 640; // higher than the other places, to show that each may have its own size
 const { floor, round, hypot, max, min } = Math;
 const LOW = 30, HIGH = H - 46, LEGS = 5, HALF = 2.6; // ground at the foot and at the top (the trees need the rest), bends of the path, half its width
 const rise = z => LOW + (HIGH - LOW) * sstep(-.05, 1.05, z / D);

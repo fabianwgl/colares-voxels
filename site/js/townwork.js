@@ -22,7 +22,7 @@ export function* town(small, place = 'sintra', how) {
 }
 // Everything a message can hand over without a copy.
 const buffers = (o, l = new Set()) => { if (ArrayBuffer.isView(o)) l.add(o.buffer); else if (o && typeof o === 'object' && !(o instanceof ArrayBuffer)) for (const v of Array.isArray(o) ? [] : Object.values(o)) buffers(v, l); return l; };
-const ready = d => { d.world.over = over(d.world.over); d.paint = dye; return d; };
+const ready = d => { d.world.over = over(d.world.over, d.world.W); d.paint = dye; return d; };
 // The page asks for the town once. `say` hears how far it is, as (0-1, text).
 export function makeTown(small, say = () => {}, place) {
   const here = async () => { const g = town(small, place); let r, t = performance.now(); while (!(r = g.next()).done) { say(...r.value); if (performance.now() - t > 24) { await new Promise(q => setTimeout(q)); t = performance.now(); } } return ready(r.value); };
