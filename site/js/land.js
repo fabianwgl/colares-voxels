@@ -36,7 +36,7 @@ let into = 0, stone = false;
 function shore(world, x, z, d) {
   const { W, D, gh } = world, s = z > D / 2 ? 1 : 0, F = footX(z), e = into = x - F, X = Math.min(W - 3, Math.max(2, x - (F - FOOT[s]) * (1 - ss(60, 220, e)))), row = brim(world).rows[s], q = Math.min(W - 3, Math.max(2, X - .5 + (n2(x * .11, z * .11) - .5) * 11 * ss(1, 11, d)));
   let near = mix(row[q | 0], row[(q | 0) + 1], q % 1); if (e < 2) near = 8 + (near - 8) * (1 - ss(1, 14 + 12 * n2(x * .1, z * .1), d));
-  const flat = mix(gh[(s ? D - 3 : 2) * W + (X | 0)], hills(x, z), ss(10, 260, d)), far = e > 0 ? ledge(Math.max(16, flat), e + (n2(x * .09, z * .09) - .5) * 10, x, z, 1.7) : 0;
+  const flat = mix(gh[(s ? D - 3 : 2) * W + (X | 0)], hills(x, z), ss(10, 260, d)), far = e > 0 ? ledge(Math.max(16, flat), e + (n2(x * .09, z * .09) - .5) * 10, x, z, 1.7 - .7 * ss(120, 260, d)) : 0;
   const h = mix(near, far, ss(4, 84, d + (n2(x * .05, z * .05) - .5) * 44 * ss(4, 30, d))), r = rocks(x, z, e) * ss(0, 5, d); stone = r > h; return stone ? r : h < 11 ? 0 : h;
 }
 // Ground height at any point outside the village; near the border it follows the village's own ground.
