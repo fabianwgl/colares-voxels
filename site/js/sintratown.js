@@ -1,5 +1,5 @@
 // Buildings of Sintra: the houses of the plan by type, smaller landmarks, the Volta do Duche with its walls, posts and lamps, and the gates where streets end.
-import { M } from './materials.js';
+import { M, SOLID } from './materials.js';
 import { K } from './sintracolors.js';
 import { house } from './village.js';
 import { kit } from './sintrakit.js';
@@ -68,7 +68,7 @@ export function* buildTown(c) {
     });
     if (++n % 10 === 0) yield [.5 + .18 * n / HOUSES.length, 'Building the old town'];
   }
-  pipa(c); gates(c, T); street(c, T);
+  pipa(c); gates(c, T); estates(c, T); street(c, T);
 }
 
 // ---------- Volta do Duche ----------
@@ -108,6 +108,30 @@ function gates(c, T) {
       else for (let s = -half; s <= half; s += .25) { const u = round((s + half) * 4), post = u % 28 < 2; for (let v = -6; v < (post ? 20 : 0); v++) p(s, v, M.WOODD, 2); for (const v0 of [6, 14]) for (let v = 0; v < 5; v++) p(s, v0 + v, (u + v >> 2) & 1 ? M.CLOTHR : M.CLOTHW, 1); }
     });
   }
+}
+// ---------- walls of the estates beside the streets that lead out ----------
+// Rua Marechal Saldanha really runs along a tall wall of rough brown stones with ivy in its joints. Here such walls stand on both sides of an end of a street, where the low wall around the map could be climbed: whoever wants to go on has to take the street. How long they are is a guess.
+// [the edge they stand on: x or z, its first row of voxels, from, to]. They leave out the streets, end at a pillar where nothing else stops them, and come after the plants, which grow as if they were not there.
+const TALL = 9, WALLS = [['x', 506, 126, 286], ['z', 634, 112, 248]];
+function estates(c, T) {
+  const { I, W, D, inb, gh, lock, set, get, fine: f, n2, h2 } = c, RUBBLE = [M.BOULDER1, M.STONE, K.GRAN3, M.STONE, M.BOULDER3, M.STONE2, K.GRAN3];
+  T.late(() => { for (const [axis, row, from, to] of WALLS) {
+    const X = axis === 'x', at = (a, d) => X ? [row + d, a] : [a, row + d], g = (a, d) => round(gh[I(...at(min((X ? D : W) - 1, max(0, a)), d))]), way = a => [0, 1].some(d => lock[I(...at(a, d))]), floorAt = a => max(...[-2, -1, 0, 1, 2].map(k => max(g(a + k, -1), g(a + k, 0), g(a + k, 1))));
+    const vox = (a, y, d, m) => { const [x, z] = at(a, d); set(x, y, z, m); if (f.has(x, y, z)) { const o = f.open(x, y, z); f.cell.fill(m, o, o + 64); } }, dot = (u, v, d, m) => { const s = row * 4 + d; if (X) f.set(s, v, u, m); else f.set(u, v, s, m); }, clear = (u, v, d) => { const s = row * 4 + d; return !(X ? f.get(s, v, u) : f.get(u, v, s)); };
+    // where somebody can stand in front of the wall, on the ground or on what lies there: a running jump from there, up to 16 voxels away, has to end below the top
+    const stand = a => { let y = 0; for (let d = -6; d < 0; d++) { const [x, z] = at(a, d); if (inb(x, z)) for (let v = g(a, d); v < g(a, d) + TALL; v++) if (!SOLID[get(x, v, z)] && SOLID[get(x, v - 1, z)]) y = max(y, v); } return y; }, high = []; for (let a = from - 16; a < to + 16; a++) high.push(stand(a));
+    const top = new Map(), end = a => a - from < 3 || to - a <= 3; for (let a = from; a < to; a++) if (!way(a)) top.set(a, max(floorAt(a) + TALL, max(...high.slice(a - from, a - from + 33)) + 6) + (end(a) ? 4 : 0));
+    for (const [a, t] of top) for (const d of [0, 1]) for (let y = g(a, d) - 1; y < t; y++) vox(a, y, d, y === t - 1 ? M.CAP : M.STONE);
+    // stones in rows on both faces, one small voxel deep joints, remains of plaster, moss below the coping
+    for (const [a, t] of top) for (let u = a * 4; u < a * 4 + 4; u++) for (const [d, foot, side] of [[0, g(a, -1), 0], [7, g(a, 2), 9]]) for (let v = foot * 4 - 1; v < t * 4 - 3; v++) {
+      const r = floor((v + n2(u * .06, side) * 5) / 4), k = h2(r, side) * 9, w = 5 + floor(h2(r * 3, side + 1) * 5), q = floor((u + k) / w), joint = u + k - q * w < 1 || (v + n2(u * .06, side) * 5) - r * 4 < 1, old = n2(u * .04 + side, v * .06) > .72, moss = n2(u * .09, v * .11 + side) - (t * 4 - v) * .012 > .5;
+      dot(u, v, d, moss ? M.MOSS : old ? (h2(u, v) > .2 ? K.PLASTG : K.GRAN2) : joint ? 0 : RUBBLE[floor(h2(q * 7 + r * 13, r + side) * RUBBLE.length)]); if (joint && !old && !moss) dot(u, v, d ? 6 : 1, M.MORTAR); }
+    // ivy that hangs over the coping, and tufts that sit in the joints
+    for (const [a, t] of top) for (let u = a * 4; u < a * 4 + 4; u++) for (const [d, foot, side, out] of [[0, g(a, -1), 0, -1], [7, g(a, 2), 9, 1]]) {
+      const l = (n2(u * .035, side + 3) - .5) * 70 + h2(u, side) * 7; for (let v = 2; v > -l && t * 4 + v > foot * 4; v--) if (h2(u * 3 + v, side) > .3 + max(0, 4 - l - v) * .1) for (let q = 0; q < (h2(u, v + 50) > .55 ? 2 : 1); q++) if (clear(u, t * 4 + v, d + out * (q + 1))) dot(u, t * 4 + v, d + out * (q + 1), h2(u + v, v * 3) > .75 ? M.LEAFHI : h2(v, u) > .4 ? M.BUSH2 : M.BUSH1);
+      if (l > 0) for (let q = 0; q < 4; q++) if (h2(u, q + side) > .35) dot(u, t * 4 + (h2(q, u) > .6 ? 1 : 0), d + -out * q, h2(u, q) > .5 ? M.BUSH2 : M.BUSH1);
+      if (h2(u, side + 20) > .955) { const V = t * 4 - 8 - floor(h2(u, 21) * 20); if (V > foot * 4 + 3) for (let b = -2; b <= 2; b++) for (let e = -2; e <= 2; e++) if (abs(b) + abs(e) < 3 + h2(b + u, e) && h2(u + b, V + e) > .2 && top.has(u + b >> 2)) dot(u + b, V + e, d + out, h2(e, b + u) > .5 ? M.LEAFHI : M.BUSH2); } }
+  } });
 }
 // ---------- things that stand in the streets ----------
 function street(c, T) {
