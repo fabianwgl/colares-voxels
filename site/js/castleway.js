@@ -45,7 +45,7 @@ export function* buildWay(c) {
   yield [.38, 'Building the way to the castle'];
   // beside the steps, the patch of earth, and the wall with moss up to the first gate
   const rail = [[80.7, 133.4, 90], [80.7, 135.5, 90], [80.7, 157.8, 101]]; S.wall(rail, { h: 5.6, style: low, seed: 11, w: 1.7, soft: 1.4 }); S.wall([[74.5, 142, 93.5], [79.2, 141.2, 93.5], [79.2, 157.5, 102], [78.8, 162, 102]], { h: t => 9 + sin(t * .5) * .5, style: 'leaves', seed: 18, w: 2.4, rough: 1.2, soft: 2 });
-  S.wall([[84.6, 121.2, 90.6], [82.9, 122.2, 90.6], [73.2, 124, 90.6], [72.4, 139.4, 91], [79.4, 142.4, 91.6]], { out: 1, h: t => 6.4 + min(4.6, t * .5), style: 'leaves', seed: 12, w: 2.6, rough: 1.2 });
+  S.wall([[84.6, 121.2, 90.6], [82.9, 122.2, 90.6], [73.2, 124, 90.6], [72.4, 139.4, 91], [79.4, 142.4, 91.6]], { out: 1, h: t => 8.6 + min(3, t * .4), style: 'leaves', seed: 12, w: 2.6, rough: 1.2 });
   S.wall([[80.2, 159, 101], ...side(PATH, 1, 4.6, 7, 31), [60, 167, 109]], { h: t => 5.8 + max(0, 6 - t) * .9, style: 'green', seed: 13, w: 2 });
   const slope = [[87.6, 150.5, 98], [88.6, 156, 101], ...side(PATH, -1, 4.6, 2, 29), [62, 180.2, 109]]; S.wall(slope, { out: -1, h: t => t < 14 ? 9.6 : max(6.6, 9.6 - (t - 14) * .4), style: 'bank', seed: 14, w: 3, rough: 1.2, soft: 2 });
   gate(c, S);
@@ -62,17 +62,19 @@ export function* buildWay(c) {
     for (let u = 1; u < F.L - 1; u++) for (let v = 6; v < 36; v++) { const m = F.at(u, v, 2) || F.at(u, v, 3); if ((m === M.GLASS || m === M.GLASSLIT || m === M.MULLION) && !F.at(u, v, 0) && (u % 3 === 0 || v % 7 === 0)) F.dot(u, v, 0, M.IRON); }
   });
   // the loose stones in front of the gate, and on the steep earth
-  for (const [x, z, r] of [[90, 153.5, 2.7], [89.4, 157.4, 3.1], [88, 165, 2.2], [60, 184, 3], [48, 184.6, 2.4], [31, 193, 3.4], [40, 204, 3], [62, 206, 3.4], [75, 125, 2]]) c.boulder(x, z, r);
+  for (const [x, z, r] of [[90, 153.5, 3.6], [89.6, 157.6, 4], [88, 165, 2.2], [60, 184, 3], [48, 184.6, 2.4], [31, 193, 3.4], [40, 204, 3], [62, 206, 3.4], [75, 125, 2]]) c.boulder(x, z, r);
   yield [.39, 'Building the way to the castle']; ends(c, T, S);
 
   // --- where no tree of the forest may stand: the gardens, and the view over the roofs to the plain ---
   for (let z = 5; z < 100; z++) for (let x = 5; x < 47; x++) taken[I(x, z)] = 1; for (let z = 5; z < 64; z++) for (let x = 86; x < 124; x++) taken[I(x, z)] = 1; for (let z = 90; z < 130; z++) for (let x = 68; x < 150; x++) if (h2(x >> 3, z >> 3) > .4) taken[I(x, z)] = 1;
+  // The wood is thin above the steps of São Miguel and the first gate, so that the sun falls on the way.
+  for (let z = 122; z < 216; z++) for (let x = 26; x < 112; x++) if (h2(x >> 3, (z >> 3) + 40) > .3) taken[I(x, z)] = 1;
   // --- plants: what hangs over the walls, the plane tree, the two tall araucarias behind the church ---
   late.push(() => {
     S.hedge(facing, { out: 1, off: 2.4, every: 2.2, size: 2.3, seed: 21, lift: .2 }); S.hedge(bend.slice(0, 60), { off: 1.2, every: 1.9, size: 2.2, seed: 22, tones: TONES.fresh }); S.hedge(bend.slice(60), { off: 1.4, every: 1.8, size: 2.3, seed: 23, spot: .02, spotM: M.FWHITE });
     S.hedge(hillside, { off: 3.4, every: 3, size: 2.4, seed: 24, skip: .25 }); S.hedge(rail.slice(1), { off: 2, every: 1.6, size: 2, seed: 25, lift: -.4 }); S.hedge(side(TRI, -1, 5, 14, 70), { out: -1, off: 2.6, every: 2.6, size: 2.5, seed: 26 }); S.hedge(side(RAMP, -1, 5, 22, 60), { out: -1, off: 2.6, every: 3, size: 2.2, seed: 27, skip: .3 });
     S.hedge(side(PATH, 1, 5, 6, 30), { off: 2.4, every: 2, size: 2.4, seed: 28 }); S.hedge(side(WOOD, 1, 5, 2, 30), { off: 2.2, every: 2, size: 2.3, seed: 29 }); S.hedge(side(WOOD, -1, 5, 40, 66), { out: -1, off: 2.2, every: 2.2, size: 2.2, seed: 30 }); S.hedge(slope, { out: -1, off: 2.4, every: 2.4, size: 1.8, seed: 31, tones: TONES.fresh, skip: .3 }); S.hedge([[72.6, 124, 90], [72, 139, 90], [79, 143, 90]], { off: .6, every: 1.6, size: 2.2, seed: 32 }); S.hedge(valley.slice(0, 80), { out: -1, off: 3, every: 3.4, size: 1.6, seed: 33, skip: .4, spot: .05, spotM: M.FPINK });
-    S.ivy(facing, { h: 5, seed: 41, much: .42 }); S.ivy(bend, { h: 5, seed: 42, much: .62 }); S.ivy(rail, { h: 3, seed: 43, much: .5 }); S.ivy(rail, { off: 1.7, side: 1, h: 6, seed: 44, much: .9 }); S.ivy(hillside, { h: 3, seed: 45, much: .38 }); S.ivy([[62.8, 164, 110], [62.8, 186, 110]], { out: 1, h: 4, side: -1, seed: 46, much: .62 });
+    S.ivy(facing, { h: 5, seed: 41, much: .42 }); S.ivy(bend, { h: 5, seed: 42, much: .62 }); S.ivy(rail.slice(1), { h: 2.6, seed: 43, much: .72, tones: TONES.fresh }); S.ivy(rail, { off: 1.7, side: 1, h: 6, seed: 44, much: .9, tones: TONES.fresh }); S.ivy(hillside, { h: 3, seed: 45, much: .38 }); S.ivy([[62.8, 164, 110], [62.8, 186, 110]], { out: 1, h: 4, side: -1, seed: 46, much: .62 });
     // the plane tree beside the tower, with a trunk as thick as a door is wide
     const tree = (x, z, h, r, sd, o) => { S.g.crown([x * 4 + 2, c.topOf(x, z) * 4 - 1, z * 4 + 2], h * 4, r * 4, sd, { lean: 6, fork: .52, limbs: 5, trunk: 5, pad: 1.9, fill: 1.25, rise: .7, under: .2, flat: .7, spot: .05, spotM: M.LEAFGO, tones: TONES.fresh, bark: E.GRAN2, ...o }); S.done(M.BUSH2, E.GRAN2); };
     tree(103, 60, 11, 8, 907); tree(108, 24, 9, 6, 411, { trunk: 3 }); for (const [x, z, h] of [[42, 12, 50], [112, 8, 44]]) { S.g.norfolk([x * 4 + 2, c.topOf(x, z) * 4 - 1, z * 4 + 2], h * 4, x * 31 + z); S.done(M.NORFOLK); }
@@ -122,7 +124,7 @@ function ends(c, T, S) {
 
 // ---------- things that stand in the streets ----------
 function things(c, T, S, ways) {
-  const { fine: f, I, inb, gh, lock, set, late, topOf, h2 } = c, UP = ways['Calçada dos Clérigos'], ground = (x, z) => topOf(floor(x), floor(z)) * 4;
+  const { fine: f, I, inb, gh, lock, set, late, topOf, h2, n2 } = c, UP = ways['Calçada dos Clérigos'], ground = (x, z) => topOf(floor(x), floor(z)) * 4;
   late.push(() => {
     // poles of wood with a lamp on an arm, and one cable from pole to pole that crosses in front of the church
     const poles = [[33.5, 83.4, 26, 1], [57.2, 70.4, 30, 1], [98.6, 73.2, 30, 0], [119.2, 78.8, 30, 1]], tops = poles.map(([x, z, h, lamp]) => { const X = floor(x * 4), Z = floor(z * 4), Y = ground(x, z), t = Y + h * 4 - 24; f.box(X, Y, Z, X + 2, t, Z + 2, E.GRAN3); f.box(X - 3, t - 5, Z, X + 5, t - 4, Z + 1, E.GRAN3); if (lamp) { f.box(X, t - 12, Z - 9, X + 1, t - 11, Z, E.PLASTG); f.box(X - 1, t - 12, Z - 14, X + 2, t - 10, Z - 8, E.PLASTG); f.box(X - 1, t - 13, Z - 13, X + 2, t - 12, Z - 9, M.LAMP); c.lamps.push([x, (t - 14) / 4, z - 3]); } return [X, t - 3, Z]; });
@@ -137,6 +139,8 @@ function things(c, T, S, ways) {
     for (const x of [48.4, 51.6]) { const X = floor(x * 4), Z = 57 * 4, Y = gh[I(floor(x + 1), 58)] * 4; f.box(X, Y + 2, Z, X + 11, Y + 13, Z + 10, M.SHUTG); f.box(X - 1, Y + 13, Z - 1, X + 12, Y + 15, Z + 11, M.DGREEN); for (const a of [1, 9]) for (const b of [1, 8]) f.box(X + a, Y, Z + b, X + a + 1, Y + 2, Z + b + 1, M.EYE); }
     // edges of the steps: flat stones, worn in the middle
     for (let k = 0; k < 11; k++) { const z = 135 + k * 2; for (let x = 82; x < 87; x++) if (h2(x, k) > .4) f.box(x * 4, (90 + k + 1) * 4 - 1, z * 4 + 4, x * 4 + 1, (90 + k + 1) * 4, z * 4 + 8, M.JOINT); }
+    // leaves of the trees: on the patch of earth, in the corners of the steps and along both sides of the way
+    for (let z = 112; z < 206; z++) for (let x = 24; x < 104; x++) { const i = I(x, z); if (lock[i] < 1 || lock[i] > 3) continue; const at = (a, b) => inb(x + a, z + b) && lock[I(x + a, z + b)] === 7, near = at(1, 0) || at(-1, 0) || at(0, 1) || at(0, -1) || at(2, 0) || at(-2, 0), n = n2(x * .13, z * .13) * (near ? 3.4 : lock[i] === 1 ? 4 : .9) + h2(x, z + 5) * .8 - .3 | 0; for (let k = 0; k < n; k++) { const X = x * 4 + (h2(x + k * 7, z) * 4 | 0), Z = z * 4 + (h2(x, z + k * 7) * 4 | 0); if (!f.get(X, gh[i] * 4, Z)) f.box(X, gh[i] * 4, Z, X + 1, gh[i] * 4 + 1, Z + 1, [E.LITTER, E.LITTER, M.EARTH, E.LICHO, M.LEAFGO][h2(X, Z) * 5 | 0]); } }
     greenGate(c, T, S);
   });
   // the wall with the green gate, for the player

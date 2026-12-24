@@ -13,10 +13,10 @@ export const PLACES = {
   // n, t: the name on the screen, and what stands below it. size: width, height, depth in voxels.
   // make({ open }): the builder, a generator that yields [0-1, text] and returns the world. `open` names the passages that are open: there the street runs on to the edge of the box, at all others something visible ends it.
   // hills(x, z), woods(x, z): height and trees of the land around the box. at: where one arrives without a passage, [x, y, z, direction]. card: the postcard view.
-  // open: good enough for everybody. Without it only ?dev gets there, and every passage that leads there looks closed. clock: the afternoon goes on here. Without it light, train and pastry wait. dye: gives the table of materials the colours of this place, without it those of Sintra.
+  // open: good enough for everybody. Without it only ?dev gets there, and every passage that leads there looks closed. clock: the afternoon goes on here. Without it light, train and pastry wait. dye: gives the table of materials the colours of this place, without it those of Sintra. fill: how much more light from the sky reaches the shade than in Sintra, for a place under trees.
   sintra: { n: 'Sintra', t: 'Vila Velha, Portugal', size: size(plan), make: ({ open }) => generateSintra(null, open), hills, woods, at: plan.ARRIVAL, card: plan.CARD, open: true, clock: true },
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
-  castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, dye: castleDye },
+  castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, dye: castleDye, fill: 3.6 },
 };
 export const START = 'sintra'; // where the chapter begins, at the `at` of that place
 

@@ -41,7 +41,7 @@ export class Town {
   get train() { return this.g.actors.train; }
   bye() {} quit() {} ask() {}
   day() { this.S.day = this.u < LATE ? 1 : 2; this.S.k = 1; }
-  sky() { return this.S.mode === 'title' && this.u < .02 ? light(.45) : light(this.u); }
+  sky() { const s = this.S.mode === 'title' && this.u < .02 ? light(.45) : light(this.u), k = PLACES[this.place].fill; return k ? { ...s, fill: s.fill * k } : s; }
   // Everything back to the arrival, except what the player has learned and done for others.
   again() { this.u = this.stage = 0; this.shown = this.warned = false; /* only now: a moment earlier the last page would open once more */ this.face = undefined; this.end = ''; this.heat = this.look = this.fk = 0; this.fill = -1; this.t = 0; this.g.actors.late(0); this.train.reset(); for (const k in this.q) if (!this.kept.includes(k)) delete this.q[k]; this.day(); if (this.place !== START) { this.visit(START); return; } this.move(...PLACES[START].at); this.mode('play'); this.cam.close(3); this.story.goalKey = null; this.story.goal(); this.keep(); setTimeout(() => this.veil.style.opacity = 0, 200); }
   white(f) { this.veil.style.opacity = 1; setTimeout(f, this.calm ? 0 : 320); }

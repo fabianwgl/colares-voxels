@@ -22,7 +22,7 @@ export function church(c, T) {
   late.push(() => {
     fine.wipe(57, Y, Z1, 76, Y + 26, Z1 + 3); const F = T.wall('s', X0, Y, Z0, X1, Z1);
     for (let u = 0; u < L; u++) { const t = out(u), b = (min(out(u & ~3), out(u | 1), out(u | 2), out(u | 3), t) >> 2) * 4; if (t > b) F.box(u, b, 0, u + 1, t, 12, YEL); F.box(u, t, -2, u + 1, t + 2, 13, u > 44 && u < 104 && h2(u, 1) > .7 ? E.LIME2 : E.LIME3); }
-    weather(F, 0, L, 118, 13, 5, u => out(u) - 1);
+    weather(F, 0, L, 118, 13, 5, u => out(u) - 1, [50, 98]);
     // corner stones, two flat pillars, the long ledge
     blocks(F, 0, 9, 0, 98, -1, [E.LIME1, E.LIME2]); blocks(F, L - 10, L, 0, 98, 1, [E.GRAN3, E.GRAN2, M.STONE2]);
     for (const u of [44, 98]) { for (let v = 60; v < 118; v++) F.box(u, v, -1, u + 6, v + 1, 1, v % 13 === 0 ? E.LIME2 : E.LIME1); F.box(u - 1, 114, -2, u + 7, 117, 0, E.LIME2); }
@@ -53,7 +53,7 @@ export function church(c, T) {
     for (const u of [82, 130]) { for (let v = 50; v < 80; v++) { G.box(u, v, 0, u + 4, v + 1, 2, 0); G.box(u, v, 2, u + 4, v + 1, 3, (v + u) % 5 < 1 ? M.IRON : (v >> 2) % 3 ? E.TILEG : E.OLDGREEN); } G.box(u + 1, 80, 0, u + 3, 81, 2, 0); G.box(u + 1, 80, 2, u + 3, 81, 3, E.TILEG); }
     portal(G, 106, 8, { half: [16, 12, 9], deep: [-3, 0, 2, 4], door: 30, spring: 34, wide: 19, shoulder: 34, tip: 58, cols: 1, side: 1 }, c);
     // the yard: brown sand trodden flat, dark where the rain stays
-    for (let z = 9; z < 64; z++) for (let x = 88; x < 114; x++) { const i = I(x, z), y = gh[i]; if (lock[i] !== 1 || gm[i] !== M.PATH || fine.has(x, y - 1, z)) continue; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const X = x * 4 + a, Z = z * 4 + b, n = n2(X * .035, Z * .05 + 4) * .75 + n2(X * .17, Z * .17) * .25 + h2(X, Z) * .08; fine.box(X, y * 4 - 4, Z, X + 1, y * 4, Z + 1, n > .69 ? M.EARTH : n > .6 ? E.STAIN : h2(Z, X) > .9 ? M.PATHHI : M.PATH, true); } }
+    for (let z = 9; z < 64; z++) for (let x = 88; x < 114; x++) { const i = I(x, z), y = gh[i]; if (lock[i] !== 1 || gm[i] !== M.PATH || fine.has(x, y - 1, z)) continue; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const X = x * 4 + a, Z = z * 4 + b, n = n2(X * .035, Z * .05 + 4) * .75 + n2(X * .17, Z * .17) * .25 + h2(X, Z) * .08; fine.box(X, y * 4 - 4, Z, X + 1, y * 4, Z + 1, n > .72 ? E.STAIN : n > .62 ? E.LICHO : h2(Z, X) > .9 ? M.PATHHI : M.PATH, true); } }
     // sacristy
     const A = T.wall('s', X1, Y + 2, 8, 106, 20), Q = A.L; damp(A, 0, Q, 0); damp(T.wall('e', X1, Y + 2, 8, 106, 20), 0, 48, 0); blocks(A, Q - 9, Q, 0, 38, 1, [E.GRAN3, E.GRAN2]); blocks(T.wall('e', X1, Y + 2, 8, 106, 20), 0, 7, 0, 38, -1, [E.GRAN3, E.GRAN2]);
     T.hole(A, 32, 0, 11, 23, { kind: 'flat', fw: 3, deep: 3, fill: M.DRED, bar: M.DREDD, bars: 9, frame: E.GRAN2, sill: 0 }); for (const u of [12, 55]) T.hole(A, u, 21, 6, 14, { kind: 'flat', fw: 2, deep: 4, fill: M.EYE, bar: 0, frame: E.GRAN2, sill: 0 });
@@ -62,9 +62,14 @@ export function church(c, T) {
     for (let z = 20; z < 53; z++) fine.box(352, (Y + 2) * 4, z * 4, 357, (Y + 2) * 4 + 1, z * 4 + 4, z & 1 ? E.LIME2 : E.GRAN1);
   });
 
-  // Rain: black runs from the ledges down, wide and thin ones, and the yellow is darker below them.
-  function weather(F, u0, u1, top, bottom, seed, line) { for (let u = u0; u < u1; u++) { const a = n2(u * .13, seed) * .75 + n2(u * .45, seed + 3) * .35, t = line(u); if (a < .47) continue; const len = (a - .47) * 3.2 * (top - bottom) * (.75 + h2(u, seed) * .5); for (let v = t; v > max(bottom, t - len); v--) { if (F.at(u, v, 0) !== YEL) continue; const k = (t - v) / len; if (h2(u, v) < k * .7) continue; F.dot(u, v, 0, k < .6 && a > .56 ? (a > .64 && k < .4 ? E.BLANKDK : E.STAIN) : E.MARIALO); } } }
-  function damp(F, u0, u1, v0) { for (let u = u0; u < u1; u++) { const h = 3 + n2(u * .11, 5) * 9; for (let v = v0; v < v0 + h; v++) if (F.at(u, v, 0) === YEL && h2(u, v) > (v - v0) / h * .7) F.dot(u, v, 0, h2(u + 9, v) > .5 ? E.STAIN : E.MARIALO); for (let v = v0; v < 86; v++) if (F.at(u, v, 0) === YEL && n2(u * .05, v * .05 + 9) * .7 + n2(u * .21, v * .21) * .22 + h2(u, v + 3) * .12 > .72) F.dot(u, v, 0, E.MARIALO); } }
+  // Rain: narrow dark runs from the ledges down, black where the water leaves the stone, olive further down, and each one as long as it likes. Between u = calm[0] and calm[1] there are few.
+  function weather(F, u0, u1, top, bottom, seed, line, calm = [0, 0]) {
+    for (let j = floor(u0 / 5); j * 5 < u1; j++) { if (h2(j, seed) < (j * 5 >= calm[0] && j * 5 < calm[1] ? .86 : .3)) continue; const c0 = floor(j * 5 + h2(j, seed + 1) * 4), wide = 1 + floor(h2(j, seed + 2) * 3.4), long = (.2 + h2(j, seed + 3) ** 1.5 * .75) * (top - bottom);
+      for (let q = 0; q < wide; q++) { const u = c0 + q; if (u < u0 || u >= u1) continue; const core = wide < 3 || q > 0 && q < wide - 1, len = long * (core ? 1 : .4 + h2(u, seed) * .35), t = line(u); for (let v = t; v > max(bottom, t - len); v--) { if (F.at(u, v, 0) !== YEL) continue; const k = (t - v) / len; if (k > .7 && h2(u, v >> 1) < (k - .7) * 2.6) continue; F.dot(u, v, 0, core && k < .45 ? E.SOOT : k < .78 ? E.STAIN : E.MARIALO); } } }
+    for (let u = u0; u < u1; u++) for (let v = line(u), n = 1 + h2(u >> 1, seed + 7) * 4; n > 0; v--) { if (F.at(u, v, 0) === YEL) { F.dot(u, v, 0, E.STAIN); n--; } else n -= .25; }
+  }
+  // Damp that climbs from the ground, highest where the water stands, and a few spots where the paint has gone.
+  function damp(F, u0, u1, v0) { for (let u = u0; u < u1; u++) { const h = 2 + n2(u * .09, 5) * 10 + h2(u, 2) * 2.5; for (let v = v0; v < v0 + h; v++) if (F.at(u, v, 0) === YEL) { const k = (v - v0) / h; F.dot(u, v, 0, k < .4 ? (h2(u, v) > .3 ? E.SOOT : E.STAIN) : k < .75 ? E.STAIN : E.MARIALO); } for (let v = v0; v < 86; v++) if (F.at(u, v, 0) === YEL && n2(u * .05, v * .05 + 9) * .74 + n2(u * .21, v * .21) * .22 > .74) F.dot(u, v, 0, E.MARIALO); } }
   // Corner stones, long and short in turn; s: the side where their ends are ragged.
   function blocks(F, u0, u1, v0, v1, s, C) { for (let v = v0; v < v1; v++) { const k = floor((v - v0) / 6), cut = k & 1 ? 3 : 0, m = (v - v0) % 6 === 5 ? E.LIME3 : C[floor(h2(k, u0 + 3) * C.length)]; F.box(s < 0 ? u0 - 1 : u0 + cut, v, -1, s < 0 ? u1 - cut : u1 + 1, v + 1, 1, m); } }
   function scroll(F, u, v, r, s) { for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) { const d = hypot(a, b), w = atan2(b, a * s) / (2 * PI) + .5; if (d > r) continue; const line = d > r - 1.3 || abs(d - (r - 1.3) * (1 - w) * .8) < .75; F.box(u + a, v + b, line ? -2 : -1, u + a + 1, v + b + 1, 2, line ? E.LIME1 : E.LIME3); } }
@@ -81,7 +86,7 @@ function portal(F, c, v0, o, { h2 }) {
     for (const u of [c + a, c - 1 - a]) {
       const stone = h2(floor((v + (k & 1) * 3) / 6) * 5 + k, floor(a / 9) + (u < c ? 9 : 0)) > .62 ? E.LIME2 : E.LIME1, joint = (v + (k & 1) * 3) % 6 === 0 && h2(a >> 2, v) > .3 ? E.LIME2 : stone;
       if (a < inner && v < door + head(a) && v >= (two ? 3 : 1)) { // the door: dark red, raised panels with a dark edge
-        F.box(u, v0 + v, deep[0] - 2, u + 1, v0 + v + 1, 0, 0); F.box(u, v0 + v, 0, u + 1, v0 + v + 1, d + 2, 0); const x = two ? (a - 1) % (inner - 1) : a, y = (v - 4) % 9, in1 = x > 2 && x < (two ? inner - 3 : inner - 2) && y > 1 && y < 8, in2 = x > 4 && x < inner - 5 && y > 3 && y < 6; F.dot(u, v0 + v, d + 2, a === 0 && !two ? M.DREDD : x < 1 ? M.DREDD : in1 && !in2 && (y === 2 || x === 3) ? M.DREDD : M.DRED); if (in1) F.dot(u, v0 + v, d + 1, in2 ? M.DRED : y === 7 ? E.STRED : M.DRED); continue; }
+        F.box(u, v0 + v, deep[0] - 2, u + 1, v0 + v + 1, 0, 0); F.box(u, v0 + v, 0, u + 1, v0 + v + 1, d + 2, 0); const x = two ? (a - 1) % (inner - 1) : a, x1 = two ? inner - 3 : inner - 2, y = (v - 4) % 11, field = v > 4 && x > 1 && x < x1 && y > 0 && y < 10, gem = abs(x - (1 + x1) / 2) / ((x1 - 1) / 2) + abs(y - 5) / 4.6; F.dot(u, v0 + v, d + 2, x < 1 || field && gem >= .8 ? M.DREDD : M.DRED); if (field && gem < .8) F.dot(u, v0 + v, d + 1, M.DRED); if (field && gem < .34) F.dot(u, v0 + v, d, M.DRED); continue; }
       const front = edge ? deep[0] - 2 : v < 8 && a > inner ? d - 2 : d; if (d > 0) F.box(u, v0 + v, 0, u + 1, v0 + v + 1, d, 0); if (front < 0) F.box(u, v0 + v, front, u + 1, v0 + v + 1, 0, edge ? E.LIME3 : joint); F.box(u, v0 + v, max(0, front), u + 1, v0 + v + 1, max(1, d + 1), edge ? (h2(a, v) > .3 ? E.LIME3 : E.LIME2) : top && k === 0 && h2(a, v) > .93 ? E.LIME3 : v < 8 && v % 4 === 3 ? E.LIME2 : joint);
     }
   }
