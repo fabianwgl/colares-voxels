@@ -66,7 +66,16 @@ export function* meshWorld(w) {
     }
     if (cz % 4 === 3) yield (cz + 1) / CZ;
   }
-  return { quads: out.d.slice(0, out.n), water: wat.d.slice(0, wat.n), chunks };
+  const inner = out.n; cut(w, out, chunks); return { quads: out.d.slice(0, out.n), water: wat.d.slice(0, wat.n), chunks, inner };
+}
+// The four sides where the world is cut off, for an eye that looks at it from outside, as from the tram. The outermost voxels are never drawn, but they hide the faces of the next ones, so without this there is no wall under the last plants.
+// Each part is a chunk without width: from inside it faces away, and it casts no shadow, so in the world itself nothing changes.
+function cut({ W, H, D, vox, SEA }, out, chunks) {
+  for (const [dir, n] of [[0, D], [1, D], [4, W], [5, W]]) {
+    const across = dir > 1, far = across ? D : W, last = dir % 2 ? 1 : far - 2, base = last - 1, slab = new Uint8Array(3 * n * H), X = across ? n : 3; for (let k = 0; k < 3; k++) { if (k === (dir % 2 ? 0 : 2)) continue; for (let q = 0; q < n; q++) { const o = (across ? (base + k) * W + q : q * W + base + k) * H, t = (across ? k * n + q : q * 3 + k) * H; slab.set(vox.subarray(o, o + H), t); } }
+    for (let a = 1; a < n - 1; a += CH - (a === 1)) { const b = Math.min(n - 1, a === 1 ? CH : a + CH), f = out.n / 2; block(slab, X, H, across ? a : 1, across ? b : 2, SEA - 3, H - 1, across ? 1 : a, across ? 2 : b, dir, out, false); const c = out.n / 2 - f; if (!c) continue; for (let i = f * 2; i < out.n; i += 2) out.d[i] += base * (across ? 131072 : 1);
+      const at = last + (dir % 2 ? 0 : 1), d = [f + c, 0, f, 0, f, 0, f, 0, f, 0, f, 0]; d[dir * 2] = f; d[dir * 2 + 1] = c; chunks.push(across ? { x0: a, x1: b, z0: at, z1: at, y0: SEA - 3, y1: H - 1, d, w: [0, 0] } : { x0: at, x1: at, z0: a, z1: b, y0: SEA - 3, y1: H - 1, d, w: [0, 0] }); }
+  }
 }
 
 // Small models: fill(set) writes voxels, result is a face list in model space.
@@ -83,9 +92,9 @@ const TINY = new Uint8Array(256); for (const k of ['TUFT', 'TUFTDRY', 'FPINK', '
 export function bricks(w, mesh) {
   const { W, H, D, vox } = w, bx = W / BR, by = H / BR, bz = D / BR, occ = new Uint32Array(bx * by * bz * 2);
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const o = (z * W + x) * H, b0 = ((z >> 2) * bx + (x >> 2)) * by, hiw = (z & 3) >> 1, sh = (x & 3) + ((z & 1) << 4); let y = 0; for (; y < H; y++) { const m = vox[o + y]; if (m && !WATERY[m] && !TINY[m]) occ[(b0 + (y >> 2)) * 2 + hiw] |= 1 << sh + ((y & 3) << 2); } }
-  const n = bx * by * bz, acc = new Float32Array(n * 5), act = new Uint8Array(n), q = mesh.quads;
+  const n = bx * by * bz, acc = new Float32Array(n * 5), act = new Uint8Array(n), q = mesh.quads, end = mesh.inner ?? q.length;
   const mark = (x, y, z) => { x = Math.floor(x / 4 - .5); y = Math.floor(y / 4 - .5); z = Math.floor(z / 4 - .5); for (let c = 0; c < 2; c++) for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const X = x + a, Y = y + b, Z = z + c; if (X >= 0 && Y >= 0 && Z >= 0 && X < bx && Y < by && Z < bz) act[(Z * bx + X) * by + Y] = 1; } };
-  for (let i = 0; i < q.length; i += 2) {
+  for (let i = 0; i < end; i += 2) {
     const a = q[i], b = q[i + 1], x = a & 511, y = a >>> 9 & 255, z = a >>> 17 & 1023, d = a >>> 27, wd = (b & 63) + 1, ht = (b >>> 6 & 63) + 1, m = MATS[b >>> 12 & 255], ax = d >> 1, s = d & 1 ? -1 : 1;
     for (let v = 0; v < ht; v += 4) for (let u = 0; u < wd; u += 4) {
       const aw = Math.min(4, wd - u), ah = Math.min(4, ht - v), cu = u + aw / 2, cv = v + ah / 2, area = aw * ah;
