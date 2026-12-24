@@ -69,7 +69,7 @@ body:not(.play) #hud, body:not(.play) #jump, body:not(.play) #stick { opacity: 0
 
 #place { position: absolute; left: 50%; top: calc(70px + var(--t)); width: min(90vw, 620px); transform: translate(-50%, -8px); text-align: center; color: #fff; pointer-events: none; opacity: 0; transition: opacity .5s, transform .5s; text-shadow: 0 1px 3px rgba(8, 26, 60, .8), 0 2px 22px rgba(8, 26, 60, .75); }
 #place.on { opacity: 1; transform: translate(-50%, 0); }
-body:has(#talk:not([hidden])) #place { opacity: 0; transition-duration: .15s; }
+body:has(#talk:not([hidden])) #place, body:has(#till:not([hidden])) #place { opacity: 0; transition-duration: .15s; }
 #place strong { display: block; font: 400 clamp(30px, 6vmin, 50px)/1.1 "Yeseva One", Georgia, serif; }
 #place span { font-weight: 600; }
 #found { position: absolute; left: 50%; top: calc(72px + var(--t)); transform: translate(-50%, -16px) scale(.94); display: grid; justify-items: center; gap: 8px; padding: 12px 12px 10px; background: var(--glaze); border-radius: 8px; box-shadow: 0 12px 40px rgba(8, 26, 60, .4); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
@@ -216,7 +216,7 @@ body.touch #stick.on { opacity: 1; }
 }
 @media (max-width: 560px) { #found { top: calc(102px + var(--t)); } }
 @media (max-width: 560px) { #purse { order: 5; height: 30px; padding: 0 9px 0 6px; font-size: 14px; } #purse svg { width: 18px; height: 18px; } body.play:not(.ride):not(.town):has(#purse:not([hidden])) #place { top: calc(134px + var(--t)); } body:not(.ride):not(.town):has(#purse:not([hidden])) #found { top: calc(138px + var(--t)); } } /* a row of its own on a narrow phone, and what appears in the middle makes room */
-@media (min-width: 561px) and (max-width: 760px) { #purse { position: absolute; left: 0; top: calc(var(--h) + 6px); height: 32px; } } /* beside the counter the goal would have no room left */
+@media (min-width: 561px) and (max-width: 860px) { #purse { position: absolute; left: 0; top: calc(var(--h) + 6px); height: 32px; } #hud:has(#dev:not([hidden])) #purse { left: auto; right: 0; } body.play:not(.ride):not(.town):has(#purse:not([hidden])) #place { top: calc(102px + var(--t)); } } /* beside the counter the goal would have no room left */
 @media (max-width: 350px) { .keys { grid-template-columns: minmax(0, 2fr) 3fr; column-gap: 12px; } #hud .mini { display: none; } #hud #count { padding: 0 9px; } }
 @media (max-height: 460px) { #title .name { --w: min(33.7vw, 75vh); right: calc(2.6vw + var(--r)); top: calc(15px + var(--t)); } #place { top: calc(56px + var(--t)); } #hud { --h: 36px; } }
 /* phones on their side */
