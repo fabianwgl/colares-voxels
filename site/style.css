@@ -173,6 +173,7 @@ body.touch #stick.on { opacity: 1; }
 .map i { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; }
 .map .area { width: 13%; aspect-ratio: 1; background: rgba(255, 205, 70, .26); border: 2px dashed #ffe28a; box-shadow: 0 0 0 1.5px rgba(16, 38, 84, .6), inset 0 0 0 1.5px rgba(16, 38, 84, .35); }
 .map .got { width: 12px; height: 12px; border-radius: 2px; background: var(--cobalt); border: 2px solid #fff; }
+.map .volta { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: #fff; background: #128c8c; box-shadow: 0 0 0 2px #fff, 0 1px 5px rgba(8, 26, 60, .5); } .map .volta svg { width: 18px; height: 18px; }
 .map .me { width: 0; height: 0; border-radius: 0; border: 9px solid transparent; border-bottom: 20px solid #d8352f; border-top: 0; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 1px 3px rgba(0, 0, 0, .5)); }
 .big { width: min(100%, 560px, calc((100vh - 260px) * 1.333)); margin: 0 auto 16px; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0 0 18px; }
