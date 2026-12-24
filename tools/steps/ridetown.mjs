@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 // With --size 390x844 --dpr 2 --touch it plays as on a phone, which gets the simpler land.
 export const query = '?dev'; export const minutes = 9;
-export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && (navigator.maxTouchPoints > 0 || screen.width < 900) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
+export const inject = `() => { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) && (navigator.maxTouchPoints > 0 || innerWidth < 900) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); }`;
 // Memory of this test's own browser in MB: all its processes, and the page alone.
 const memory = () => { const l = spawnSync('ps', ['-Ao', 'pid=,ppid=,rss=,command='], { encoding: 'utf8' }).stdout.split('\n').map(t => t.trim().match(/^(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean), mine = new Set([String(process.pid)]); for (let n = 0; n < 4; n++) for (const m of l) if (mine.has(m[2])) mine.add(m[1]); let all = 0, page = 0; for (const m of l) if (mine.has(m[1]) && m[1] !== String(process.pid)) { all += m[3] / 1024; if (/type=renderer/.test(m[4])) page = Math.max(page, m[3] / 1024); } return [Math.round(all), Math.round(page)]; };
 export default async ({ js, zz, shot, say }) => {
