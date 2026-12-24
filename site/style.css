@@ -35,8 +35,8 @@ body:not(.loading) #loadPanel i { animation: gone 1.25s cubic-bezier(.5, 0, .8, 
 .sign { width: 100%; height: auto; filter: drop-shadow(0 6px 18px rgba(8, 26, 60, .38)); }
 .odd { transform-box: fill-box; transform-origin: center; } .odd[transform] { transform: rotate(180deg); } /* the origin would shift the one in the drawing */
 @media (min-width: 1900px) and (min-height: 1000px) { #title .name { left: calc(34px + var(--l)); top: calc(30px + var(--t)); } }
-@media (max-aspect-ratio: 1) { #title .name { --w: calc(min(88.5vw, 47.2vh, 76vh - 37vw) - 2.5 * var(--t)); } } /* a bar on top makes it smaller, so that it never reaches the hat */
-@media (max-width: 560px) and (max-aspect-ratio: 1) { #title .name { left: 50%; top: calc(1.9vh + var(--t)); transform: translateX(-50%); } }
+@media (max-aspect-ratio: 1) { #title .name { --w: calc(min(88.5vw, 46vh, 76vh - 37vw) - 2.5 * var(--t)); } } /* a bar on top makes it smaller, so that it never reaches the hat */
+@media (max-width: 560px) and (max-aspect-ratio: 1) { #title .name { left: 50%; top: calc(1.7vh + var(--t)); transform: translateX(-50%); } }
 /* after the loading panel has flown away the sign comes, and its last tile turns the wrong way */
 body.title:not(.loading) .name .sign { animation: hang .6s .9s cubic-bezier(.2, .9, .3, 1.15) backwards; }
 body.title:not(.loading) .name .odd { animation: turn 1s 2s cubic-bezier(.5, 0, .3, 1.25) backwards; }
@@ -198,6 +198,7 @@ body.touch #stick.on { opacity: 1; }
 @media (max-width: 560px) { #found { top: calc(102px + var(--t)); } }
 @media (max-width: 350px) { .keys { grid-template-columns: minmax(0, 2fr) 3fr; column-gap: 12px; } #hud .mini { display: none; } #hud #count { padding: 0 9px; } }
 @media (max-height: 460px) { #title .name { --w: min(33.7vw, 75vh); left: calc(2.6vw + var(--l)); top: calc(15px + var(--t)); } #place { top: calc(56px + var(--t)); } #hud { --h: 36px; } }
+@media (max-height: 560px) and (min-aspect-ratio: 1) and (max-aspect-ratio: 3/2) { #title .name { --w: 30.2vw; } } /* in a low window that is nearly square the tourist stands further left */
 /* phones on their side */
 @media (max-height: 460px) and (orientation: landscape) { #talk .opts button:last-child:nth-child(n + 5) { position: absolute; top: 7px; right: 12px; min-height: 36px; } #talk:has(.opts button:nth-child(n + 5)) { padding-top: 8px; padding-bottom: 8px; } #talk:has(.opts button:nth-child(n + 5)) strong { line-height: 34px; margin-bottom: 4px; } }
 @media (max-height: 460px) and (min-width: 561px) and (max-width: 720px) { #talk { width: min(370px, 52vw); } #talk .opts button { font-size: 14px; padding-left: 8px; padding-right: 8px; gap: 8px; } }
