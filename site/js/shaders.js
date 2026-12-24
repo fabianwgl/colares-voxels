@@ -195,9 +195,10 @@ fn edgeLine(p: vec3f, ax: u32, px: f32) -> f32 { let t = abs(fract(p) - 0.5); va
 `;
 
 export const SEE = /* wgsl */`
-fn seeThrough(p: vec3f, pos: vec2f) -> bool { // true when this pixel hides the player and should thin out
+fn raster(pos: vec2f) -> f32 { let b = vec2u(pos) & vec2u(3u); let y = b.x ^ b.y; return f32((y & 1u) * 8u + (b.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((b.x >> 1u) & 1u)) / 16.0; }
+fn seeThrough(p: vec3f, at: f32) -> bool { // true when this pixel hides the player and should thin out, at: its place in the raster, 0-1
   let a = f.ply.xyz - f.cam.xyz; let L = length(a); let u = a / L; let v = p - f.cam.xyz; let t = dot(v, u); let r = length(v - u * t); if (f.ply.w < 0.5 || t > L - 2.4) { return false; }
-  let k = smoothstep(2.4 * f.ply.w, 6.0 * f.ply.w, r + max(t - L + 8.0 * f.ply.w, 0.0) * 0.6); let b = vec2u(pos) & vec2u(3u); let y = b.x ^ b.y; return k <= f32((y & 1u) * 8u + (b.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((b.x >> 1u) & 1u)) / 16.0;
+  let k = smoothstep(2.4 * f.ply.w, 6.0 * f.ply.w, r + max(t - L + 8.0 * f.ply.w, 0.0) * 0.6); return k <= at;
 }
 `;
 export const WORLD = LIT + ALBEDO + UNPACK + SEE + /* wgsl */`
@@ -221,7 +222,7 @@ fn shadeWorld(i: VO, px: f32) -> vec4f {
 @fragment fn fs(i: VO) -> @location(0) vec4f { let w = fwidth(i.wp); return shadeWorld(i, max(w.x, max(w.y, w.z))); }
 // Same surface, but anything between the camera and the player thins out in an ordered dither.
 @fragment fn fsNear(i: VO) -> @location(0) vec4f {
-  let w = fwidth(i.wp); if (seeThrough(i.wp, i.pos.xy)) { discard; }
+  let w = fwidth(i.wp); if (seeThrough(i.wp, raster(i.pos.xy))) { discard; }
   return shadeWorld(i, max(w.x, max(w.y, w.z)));
 }
 `;
@@ -257,7 +258,7 @@ fn tramLight(a: vec3f, p: vec3f, n: vec3f) -> vec3f {
   let b = c - vec3f(0.0, 4.2, 13.2); let L = length(b); let cone = smoothstep(0.84, 0.985, b.z / max(L, 0.1)); return o + f.gnd.w * vec3f(1.0, 0.82, 0.55) * cone * 520.0 / (L * L + 420.0) * (max(dot(-b / max(L, 0.1), m), 0.0) + 0.05) * step(0.2, b.z);
 }
 @fragment fn fs(i: VO) -> @location(0) vec4f { return shadeModel(i, fwidth(i.lp)); }
-@fragment fn fsNear(i: VO) -> @location(0) vec4f { let w = fwidth(i.lp); if (seeThrough(i.wp, i.pos.xy)) { discard; } return shadeModel(i, w); }
+@fragment fn fsNear(i: VO) -> @location(0) vec4f { let w = fwidth(i.lp); if (seeThrough(i.wp, raster(i.pos.xy))) { discard; } return shadeModel(i, w); }
 // Ground outside the village: colours vary in 7.5 cm steps, like the cut voxels inside it, and settle to their average far away.
 fn turf(base: vec3f, pat: u32, p: vec3f, d: u32, px: f32) -> vec3f {
   let near = 1.0 - smoothstep(0.35, 1.1, px * 4.0); let mid = 1.0 - smoothstep(0.35, 1.1, px * 1.6); let h = h1(vec3i(floor(p * 4.0 + 0.01))); let g = h1(vec3i(floor(p * 1.6 + 9.0))); 
