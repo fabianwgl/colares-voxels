@@ -7,6 +7,10 @@ import { generateCastle, hills as castleHills, woods as castleWoods } from './ca
 import * as castle from './castleplan.js';
 import { dye as castleDye } from './castlecolors.js';
 import * as hill from './hill.js';
+import { generateEstefania, hills as estHills, woods as estWoods } from './estefania.js';
+import * as est from './estefaniaplan.js';
+import { dye as estDye } from './estefaniacolors.js';
+import { estefaniaModels } from './estefaniamarks.js';
 
 const { sin, cos } = Math, size = p => [p.W, p.H, p.D];
 export const PLACES = {
@@ -15,22 +19,23 @@ export const PLACES = {
   // hills(x, z), woods(x, z): height and trees of the land around the box. at: where one arrives without a passage, [x, y, z, direction]. card: the postcard view.
   // open: good enough for everybody. Without it only ?dev gets there, and every passage that leads there looks closed. clock: the afternoon goes on here. Without it light, train and pastry wait. dye: gives the table of materials the colours of this place, without it those of Sintra. fill: how much more light from the sky reaches the shade than in Sintra, for a place under trees.
   sintra: { n: 'Sintra', t: 'Vila Velha, Portugal', size: size(plan), make: ({ open }) => generateSintra(null, open), hills, woods, at: plan.ARRIVAL, card: plan.CARD, open: true, clock: true },
+  estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, clock: true, dye: estDye, models: estefaniaModels },
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
   castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, dye: castleDye, fill: 4.2 },
 };
 export const START = 'sintra'; // where the chapter begins, at the `at` of that place
 
-// One street that runs on in another place: both its ends. gate: [middle x, z, direction, half the width] of the line across the street, about 7 voxels before the edge of the box, written like a gate in ENDS. at: where somebody stands who comes in here, on the street, about 17 voxels from the gate, looking into the place.
+// One street that runs on in another place: both its ends. gate: [middle x, z, direction, half the width] of the line across the street, about 7 voxels before the edge of the box, written like a gate in ENDS. far: how long one sees the street run on outside the box, 340 voxels without it. at: where somebody stands who comes in here, on the street, about 17 voxels from the gate, looking into the place.
 const town = (name, ...at) => ({ in: 'sintra', gate: ENDS.find(e => e[5] === name).slice(1, 5), at });
 export const PASSAGES = {
-  station: [town('station', 128.5, 67, 24, 0), { in: 'hill', ...hill.ENDS.top }], // the street in front of the railway station, to Estefânia. The hill stands in until Estefânia is there
+  station: [town('station', 128.5, 67, 24, 0), { in: 'estefania', far: 130, ...est.STATION }], // the street in front of the railway station, to Estefânia
   saldanha: [town('saldanha', 488, 125, 212, -2), { in: 'castle', ...castle.SALDANHA }], // Rua Marechal Saldanha, uphill to the castle
   pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'hill', ...hill.ENDS.side }], // Rua Consiglieri Pedroso, to Regaleira
 };
 // The passages somebody may use: a developer all of them, everybody else those between two places that are open.
 export const passable = dev => Object.keys(PASSAGES).filter(k => dev || PASSAGES[k].every(e => PLACES[e.in].open));
 // The ways out of a place: { name, x, z, half, out: the direction that leads out, to: the next place, at: where one stands there }.
-export const exits = (n, names) => names.flatMap(name => { const p = PASSAGES[name], i = p.findIndex(e => e.in === n); if (i < 0) return []; const [x, z, r, half] = p[i].gate, [W, , D] = PLACES[n].size, s = (z - D / 2) * cos(r) - (x - W / 2) * sin(r) > 0 ? 1 : -1; return [{ name, x, z, half, out: [-sin(r) * s, cos(r) * s], from: p[i].at, to: p[1 - i].in, at: p[1 - i].at }]; });
+export const exits = (n, names) => names.flatMap(name => { const p = PASSAGES[name], i = p.findIndex(e => e.in === n); if (i < 0) return []; const [x, z, r, half] = p[i].gate, [W, , D] = PLACES[n].size, s = (z - D / 2) * cos(r) - (x - W / 2) * sin(r) > 0 ? 1 : -1; return [{ name, x, z, half, out: [-sin(r) * s, cos(r) * s], from: p[i].at, far: p[i].far, to: p[1 - i].in, at: p[1 - i].at }]; });
 // How far somebody is past the line of a gate, seen from inside: negative before it. 99 beside the street.
 export const past = (e, x, z) => { const a = x - e.x, b = z - e.z, [u, v] = e.out; return Math.abs(a * v - b * u) > e.half + 1 ? 99 : a * u + b * v; };
 // Where a saved game goes on, as [place, position]. A save without a name is from the time when there was only the old town. Whoever may not enter the place any more, or whose place is gone, stands where a street leads there, or at the start.
