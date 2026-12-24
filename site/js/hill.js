@@ -1,11 +1,11 @@
 // A trial, only for developers: a steep slope with a dense forest and one winding path. It answers how large a place around Sintra may be, see tools/sizes.mjs.
 // Same kind of world as the village and the town: pure code, no DOM. Its size stands in one line below, everything here follows from it.
 import { M, SOLID } from './materials.js';
-import { SEA, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve } from './world.js';
+import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve } from './world.js';
 import { Fine } from './fine.js';
 import { forest } from './forest.js';
 
-export const W = 512, H = 252, D = 640; // higher than the other places, to show that each may have its own size
+export const W = 512, H = 352, D = 640; // twice as high as the other places, to show that each may have its own size
 const { floor, round, hypot, max, min } = Math;
 const LOW = 30, HIGH = H - 46, LEGS = 5, HALF = 2.6; // ground at the foot and at the top (the trees need the rest), bends of the path, half its width
 const rise = z => LOW + (HIGH - LOW) * sstep(-.05, 1.05, z / D);
@@ -31,6 +31,6 @@ export function* generateHill({ share = 1 } = {}) {
   yield [.32, 'Planting the hill'];
   const fine = new Fine(W, H, D, vox), stats = yield* forest({ W, H, D, vox, gh, far, taken, fine, h2, n2, share }, .32, .9);
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i]) continue; const o = i * H + gh[i]; if (vox[o] || fine.has(x, gh[i], z)) continue; const r = h3(x, 1, z); if (r < .05) vox[o] = r < .035 ? M.TUFT : M.BUSH2; }
-  const top = new (H > 255 ? Uint16Array : Uint8Array)(N); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
+  const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
   return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: new Float32Array(N).fill(-999), props: [], lamps: [], houses: [], spots: [], gh, gf, gm, fine, warp, places: [{ n: 'Serra', t: 'Trial', x: FOOT[0], z: FOOT[2], r: 26 }], lock, roads: [], name: 'hill', leafy: 1, stats };
 }

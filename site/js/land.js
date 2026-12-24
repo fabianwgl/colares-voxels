@@ -1,7 +1,7 @@
 // The country around the village, in bigger and bigger blocks: coast, hamlets, pines and the hazy Serra de Sintra.
 import { M } from './materials.js';
 import { fbm, n2, h2, n3, h3 } from './world.js';
-import { meshModel } from './mesh.js';
+import { meshModel, unpack } from './mesh.js';
 import { HOMES } from './homes.js';
 
 // Trees and shrubs of the near country are separate models, placed here as [name, x, y, z, scale, quarter turns, radius, height].
@@ -113,8 +113,8 @@ export function* buildLand(world, mobile) {
 const EDGE = 320, C = 4; // how far the raster reaches beyond the place, and its step
 export function canopy(land) {
   const X0 = -EDGE, Z0 = -EDGE, nx = (land.W + 2 * EDGE) / C, nz = (land.D + 2 * EDGE) / C, top = new Float32Array(nx * nz);
-  for (const l of land) { if (l.cell > 4) continue; for (let k = 0; k < l.q.length; k += 2) { const a = l.q[k], b = l.q[k + 1]; if (a >>> 27 !== 2) continue; // faces that look up
-    const x = l.x + ((a & 511) - 1) * l.cell, z = l.z + ((a >>> 17 & 1023) - 1) * l.cell, y = l.y + (a >>> 9 & 255) * l.cell, x1 = x + ((b & 63) + 1) * l.cell, z1 = z + ((b >>> 6 & 63) + 1) * l.cell;
+  for (const l of land) { if (l.cell > 4) continue; for (let k = 0; k < l.q.length; k += 2) { const [X, Y, Z, dir] = unpack(l.q[k]), b = l.q[k + 1]; if (dir !== 2) continue; // faces that look up
+    const x = l.x + (X - 1) * l.cell, z = l.z + (Z - 1) * l.cell, y = l.y + Y * l.cell, x1 = x + ((b & 63) + 1) * l.cell, z1 = z + ((b >>> 6 & 63) + 1) * l.cell;
     for (let j = Math.max(0, Math.floor((z - Z0) / C)), j1 = Math.min(nz, Math.ceil((z1 - Z0) / C)); j < j1; j++) for (let i = Math.max(0, Math.floor((x - X0) / C)), i1 = Math.min(nx, Math.ceil((x1 - X0) / C)); i < i1; i++) if (top[j * nx + i] < y) top[j * nx + i] = y; } }
   for (const [, x, y, z, , , r, h] of land.trees || []) for (let j = Math.floor((z - r - Z0) / C); j <= (z + r - Z0) / C; j++) for (let i = Math.floor((x - r - X0) / C); i <= (x + r - X0) / C; i++) if (i >= 0 && j >= 0 && i < nx && j < nz) top[j * nx + i] = Math.max(top[j * nx + i], y + h);
   return over(top, land.W);

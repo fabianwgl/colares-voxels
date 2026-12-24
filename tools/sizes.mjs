@@ -1,4 +1,4 @@
-// How large may a place be? Builds one without a browser and adds up time and memory: node tools/sizes.mjs [place] [size ...], for example node tools/sizes.mjs hill 512x176x640 512x252x640. Only the trial hill can be built in other sizes than its own.
+// How large may a place be? Builds one without a browser and adds up time and memory: node tools/sizes.mjs [place] [size ...], for example node tools/sizes.mjs hill 512x176x640 512x352x640. Only the trial hill can be built in other sizes than its own.
 // Places: sintra, hill, and hill! (every tree with its own small voxels). Times are processor time, so other programs on the machine disturb them little. Memory in MB (millions of bytes).
 import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { bigbox, own as now } from './bigbox.mjs';
 const me = fileURLToPath(import.meta.url), SITE = path.join(path.dirname(me), '..', 'site'), args = process.argv.slice(2), MB = n => +(n / 1e6).toFixed(1);

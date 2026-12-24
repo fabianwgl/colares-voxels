@@ -1,7 +1,7 @@
 // World generator of the second chapter: the old town of Sintra, the Volta do Duche and the railway station, as a grid of its own.
 // Pure code, no DOM: it runs in a worker during the tram ride, in Node for the tests, and in the page when a reload starts here.
 import { M, SOLID } from './materials.js';
-import { SEA, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
+import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
 import { W, H, D, HILL, PADS, ROADS } from './sintraplan.js';
 import { parapets } from './village.js';
 import { Fine } from './fine.js';
@@ -72,7 +72,7 @@ export function* generateSintra(ground) {
   widen(c); near(); parapets(c); ground?.(c); yield [.4, 'Building the old town']; yield* buildTown(c); near(); yield [.7, 'Planting the hill']; yield* plantTown(c); late.push(() => furnish(c));
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
-  const top = new Uint8Array(N); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
+  const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
   return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, name: 'sintra', leafy: 1 };
 }
 
