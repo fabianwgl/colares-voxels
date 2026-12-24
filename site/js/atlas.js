@@ -1,0 +1,36 @@
+// The places on foot in one table, and the passages between them. No DOM: the page, the worker and the checks in Node read the same table. The village is not in it, it is built by a reload.
+// A new place needs three things: a builder in files of its own, a row in PLACES, and its end of a passage in PASSAGES.
+import { generateSintra, hills, woods } from './sintra.js';
+import * as plan from './sintraplan.js';
+import { ENDS } from './sintratown.js';
+import * as hill from './hill.js';
+
+const { sin, cos } = Math, size = p => [p.W, p.H, p.D];
+export const PLACES = {
+  // n, t: the name on the screen, and what stands below it. size: width, height, depth in voxels.
+  // make({ open }): the builder, a generator that yields [0-1, text] and returns the world. `open` names the passages that are open: there the street runs on to the edge of the box, at all others something visible ends it.
+  // hills(x, z), woods(x, z): height and trees of the land around the box. at: where one arrives without a passage, [x, y, z, direction]. card: the postcard view.
+  // open: good enough for everybody. Without it only ?dev gets there, and every passage that leads there looks closed. clock: the afternoon goes on here. Without it light, train and pastry wait.
+  sintra: { n: 'Sintra', t: 'Vila Velha, Portugal', size: size(plan), make: ({ open }) => generateSintra(null, open), hills, woods, at: plan.ARRIVAL, card: plan.CARD, open: true, clock: true },
+  hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
+};
+export const START = 'sintra'; // where the chapter begins, at the `at` of that place
+
+// One street that runs on in another place: both its ends. gate: [middle x, z, direction, half the width] of the line across the street, about 7 voxels before the edge of the box, written like a gate in ENDS. at: where somebody stands who comes in here, on the street, about 17 voxels from the gate, looking into the place.
+const town = (name, ...at) => ({ in: 'sintra', gate: ENDS.find(e => e[5] === name).slice(1, 5), at });
+export const PASSAGES = {
+  station: [town('station', 128.5, 67, 24, 0), { in: 'hill', ...hill.ENDS.top }], // the street in front of the railway station, to Estefânia. The hill stands in until Estefânia is there
+  saldanha: [town('saldanha', 488, 125, 212, -2), { in: 'hill', ...hill.ENDS.foot }], // Rua Marechal Saldanha, uphill to the castle
+  pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'hill', ...hill.ENDS.side }], // Rua Consiglieri Pedroso, to Regaleira
+};
+// The passages somebody may use: a developer all of them, everybody else those between two places that are open.
+export const passable = dev => Object.keys(PASSAGES).filter(k => dev || PASSAGES[k].every(e => PLACES[e.in].open));
+// The ways out of a place: { name, x, z, half, out: the direction that leads out, to: the next place, at: where one stands there }.
+export const exits = (n, names) => names.flatMap(name => { const p = PASSAGES[name], i = p.findIndex(e => e.in === n); if (i < 0) return []; const [x, z, r, half] = p[i].gate, [W, , D] = PLACES[n].size, s = (z - D / 2) * cos(r) - (x - W / 2) * sin(r) > 0 ? 1 : -1; return [{ name, x, z, half, out: [-sin(r) * s, cos(r) * s], from: p[i].at, to: p[1 - i].in, at: p[1 - i].at }]; });
+// How far somebody is past the line of a gate, seen from inside: negative before it. 99 beside the street.
+export const past = (e, x, z) => { const a = x - e.x, b = z - e.z, [u, v] = e.out; return Math.abs(a * v - b * u) > e.half + 1 ? 99 : a * u + b * v; };
+// Where a saved game goes on, as [place, position]. A save without a name is from the time when there was only the old town. Whoever may not enter the place any more, or whose place is gone, stands where a street leads there, or at the start.
+export function berth(s, dev) {
+  const n = s?.place || 'sintra', P = PLACES[n], p = s?.pos, fits = P && p?.length === 4 && p.every(Number.isFinite) && P.size.every((v, i) => p[i] >= 0 && p[i] < v);
+  if (P && (dev || P.open)) return [n, fits ? p : P.at]; const e = P && exits(n, Object.keys(PASSAGES)).find(e => PLACES[e.to].open); return e ? [e.to, e.at] : [START, PLACES[START].at];
+}

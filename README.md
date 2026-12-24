@@ -123,7 +123,9 @@ Three agents for [Claude Code](https://claude.com/claude-code) know the project:
 | `logo.js` | The name as a sign of painted tiles and its symbol, drawn as shapes |
 | `sintraplan.js`, `sintra.js`, `sintrakit.js`, `sintramarks.js`, `sintratown.js`, `sintragreen.js` | Sintra: its plan in numbers, the ground and streets, tools for buildings, the landmarks, the houses and street furniture, the plants |
 | `sintracolors.js`, `sintramodels.js`, `townwork.js` | Its materials, its models such as the train, and the worker that builds it all away from the page |
-| `hill.js`, `forest.js`, `trial.js` | The trial hill, only with `?dev&hill`: its ground and path, a forest of a dozen trees that share their voxels, and the change of places |
+| `atlas.js` | The places on foot in one table (name, size, builder, where one arrives) and the passages between them, the streets that lead from one place into the next |
+| `outside.js` | Who and what is there in a place around the old town, and what the chapter in Sintra does there |
+| `hill.js`, `forest.js` | The trial hill, only for `?dev`: its ground and path, and a forest of a dozen trees that share their voxels. It stands in for the new places until they are built |
 | `town.js`, `townfolk.js` | The chapter in Sintra: light, favours and last page, the people, the train |
 | `update.js` | The bar that says a newer version is online |
 | `auto.js` | Auto, the script that plays the game by itself. It is loaded only when it is asked for |

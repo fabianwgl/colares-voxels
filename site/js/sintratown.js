@@ -91,14 +91,15 @@ function volta(c, T) {
 
 // ---------- where streets end ----------
 // Pillars with an iron gate, a locked wooden door in a wall, or a street that is being repaired. The voxels stop the player, the small ones are what is seen.
-export const ENDS = [ // kind, middle x z, direction, half the width
-  ['iron', 182, 633, 0, 7], ['iron', 254.5, 633, 0, 6], ['iron', 505, 201, PI / 2, 7], ['iron', 77, 6, 0, 7], ['iron', 240, 6, 0, 5], ['iron', 128.5, 6, 0, 8], // the edges of the map
+// Three of them have the name of a passage (atlas.js): where that is open there is no gate, and the street leads on into the next place.
+export const ENDS = [ // kind, middle x z, direction, half the width, name of the passage
+  ['iron', 182, 633, 0, 7, 'pedroso'], ['iron', 254.5, 633, 0, 6], ['iron', 505, 201, PI / 2, 7, 'saldanha'], ['iron', 77, 6, 0, 7], ['iron', 240, 6, 0, 5], ['iron', 128.5, 6, 0, 8, 'station'], // the edges of the map
   ['works', 154, 367, 0, 5], ['works', 212, 353, 0, 4.5], ['works', 97.5, 199, 0, 6], ['works', 348, 229, PI / 2, 4], ['iron', 384, 179, PI / 2, 4.5], // the valley and the park open later
 ];
 function gates(c, T) {
   const { set, topOf, col, inb } = c;
   for (let x = 180; x < 206; x++) for (let z = 229; z < 231; z++) for (let y = c.gh[c.I(x, z)]; y < 63; y++) if (!c.get(x, y, z)) set(x, y, z, M.STONE2); // the slit between the wall of the Volta and the house below it: whoever fell in stayed there
-  for (const [kind, x, z, r, half] of ENDS) {
+  for (const [kind, x, z, r, half] of c.ends) {
     const ux = cos(r), uz = sin(r), y = topOf(round(x), round(z)); for (let s = -half; s <= half; s += .5) { const X = floor(x + ux * s), Z = floor(z + uz * s); if (!inb(X, Z)) continue; const g = c.gh[c.I(X, Z)]; for (let v = g; v < y + 7; v++) set(X, v, Z, M.IRON); c.lock[c.I(X, Z)] = 7; }
     T.late(() => {
       const f = c.fine, base = y * 4; for (let s = -half; s <= half; s += .5) { const X = floor(x + ux * s), Z = floor(z + uz * s); if (!inb(X, Z)) continue; for (let v = min(y, c.gh[c.I(X, Z)]); v < y + 7; v++) if (c.get(X, v, Z) === M.IRON) f.wipe(X, v, Z, X + 1, v + 1, Z + 1); }
