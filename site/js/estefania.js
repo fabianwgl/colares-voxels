@@ -2,7 +2,7 @@
 // Pure code, no DOM, as sintra.js: it runs in a worker, in the page, and in Node for the checks. The numbers are in estefaniaplan.js.
 import { M, SOLID } from './materials.js';
 import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
-import { W, H, D, HILL, PADS, ROADS, rise } from './estefaniaplan.js';
+import { W, H, D, HILL, PADS, ROADS, WAYS, ENDS, STATION, rise } from './estefaniaplan.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
 import { buildEstefania } from './estefaniatown.js';
@@ -20,8 +20,9 @@ export const PLACES = [
   { n: 'Avenida Dr. Miguel Bombarda', t: 'The railway behind the white wall', x: 388, z: 590, r: 30 },
 ];
 
-// Yields [progress 0-1, label], then returns the world. `ground` gets the shape of the ground as soon as it is there.
-export function* generateEstefania(ground) {
+// Yields [progress 0-1, label], then returns the world. `open` names the passages that are open (atlas.js): without `station` the street is closed before the railway station.
+export function* generateEstefania(open = []) {
+  const ends = open.includes('station') ? ENDS : [...ENDS, ['works', ...STATION.gate]];
   const vox = new Uint8Array(W * H * D), N = W * D, R = rng(19040331);
   const gh = new Float32Array(N), gf = new Float32Array(N), gm = new Uint8Array(N), gs = new Uint8Array(N), lock = new Uint8Array(N), sd = new Float32Array(N).fill(-999), warp = new Float32Array(N);
   const I = (x, z) => z * W + x, inb = (x, z) => x >= 0 && z >= 0 && x < W && z < D;
@@ -62,12 +63,12 @@ export function* generateEstefania(ground) {
 
   // --- 3. everything that was built or grows ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [];
-  const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct: new Float32Array(N), cu: new Float32Array(N), road, rail, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS };
-  ground?.(c); yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => furnish(c));
+  const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct: new Float32Array(N), cu: new Float32Array(N), road, rail, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
+  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => furnish(c));
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, name: 'estefania', leafy: 1 };
+  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: [...ROADS.filter(r => !r.tram), ...WAYS], ends, name: 'estefania', leafy: 1 };
 }
 
 // What lies on the long street: pavements, kerbs, lanes, the cobbled strip between the lanes, crossings.

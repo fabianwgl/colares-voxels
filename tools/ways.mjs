@@ -1,7 +1,7 @@
 // Without a browser: spreads from the first place of the player over everything that can be reached by walking, climbing, jumping and falling, and looks for places from which nobody comes back.
-// `node tools/ways.mjs sintra` for Sintra, `estefania` for Estefânia. NEAR=x,z tells how somebody gets there, WALK=1 leaves out the jumps, MAP=<file> writes down every place on the plan that is reached, for tools/peek.mjs. The flood knows only jumps from one cell to the next; long jumps are tried with the real player on every ninth place and added.
-import { w, Player, PLACE, plan, dir } from './place.mjs';
-const { SOLID } = await import(dir + '/materials.js'), { W, H, D, vox, lock, gh } = w, N = W * D, at = (x, z, y) => (z * W + x) * H + y, START = PLACE ? plan.ARRIVAL : w.spawn || [259.5, 25, 434.5];
+// `node tools/ways.mjs sintra` for Sintra. NEAR=x,z tells how somebody gets there, WALK=1 leaves out the jumps, MAP=<file> writes down every place on the plan that is reached, for tools/peek.mjs. The flood knows only jumps from one cell to the next; long jumps are tried with the real player on every ninth place and added.
+import { w, Player, START, dir } from './place.mjs';
+const { SOLID } = await import(dir + '/materials.js'), { W, H, D, vox, lock, gh } = w, N = W * D, at = (x, z, y) => (z * W + x) * H + y;
 // The player is 1.64 wide: standing on a corner of the grid covers 2 x 2 cells, and a step between two corners covers just what both cover.
 const solid = (x, z, y) => y < 0 || (y < H && SOLID[vox[at(x, z, y)]] === 1), row = (x, z, y) => solid(x - 1, z - 1, y) || solid(x, z - 1, y) || solid(x - 1, z, y) || solid(x, z, y), inn = (x, z) => x > 6 && z > 6 && x < W - 6 && z < D - 6, free = (x, z, y) => { for (let v = y; v < y + 6; v++) if (row(x, z, v)) return false; return true; };
 const seen = new Uint8Array(N * H), from = new Map(), list = []; const add = (x, z, y, f) => { const k = at(x, z, y); if (!seen[k]) { seen[k] = 1; list.push(k); from.set(k, f); } }, STEP = [[1, 0], [-1, 0], [0, 1], [0, -1]];

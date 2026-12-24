@@ -89,5 +89,7 @@ export const HOUSES = [
   h('flats 1', 236, 51, 256, 78, 56, 3, 'WHITE', 'n'), h('flats 2', 256, 58, 276, 84, 57, 3, 'WHITE', 'n'), h('flats 3', 276, 66, 296, 88, 58, 3, 'WHITE', 'n'), h('house by the rails 1', 196, 66, 215, 84, 53, 2, 'CREAM', 'n'), h('house by the rails 2', 168, 80, 186, 98, 50, 2, 'WHITE', 'n'),
   h('flats with green balconies', 128, 126, 180, 148, 53, 3, 'WHITE', 'n'), h('bend 1', 486, 88, 508, 108, 65, 2, 'CREAM', 'w'), h('bend 2', 480, 62, 502, 82, 61, 2, 'WHITE', 'w'), h('bend 3', 484, 252, 506, 272, 67, 2, 'WHITE', 'w'), h('bend 4', 482, 204, 506, 226, 68, 3, 'CREAM', 's'), h('bend 5', 484, 446, 506, 468, 77, 2, 'OCHRE', 'w'),
 ];
-// Where one arrives by tram, and from the station: [x, y, z, direction]. DOOR is the way to the station, MACHINE a flat free place of 6 x 6 at the stop for the machine that takes bottles, with the side it looks to.
-export const ARRIVAL = [351.5, 54, 88, .25], STATION = [386.5, 67, 624, Math.PI], DOOR = [386, 67, 631, 9], MACHINE = [321, 54, 79, 'e'];
+// Where one arrives by tram, [x, y, z, direction], the end of the street towards the station, as in atlas.js, and the postcard view.
+export const ARRIVAL = [351.5, 54, 88, .25], STATION = { gate: [389, 633, 0, 12.5], at: [390, 67, 616, Math.PI] }, CARD = { eye: [398, 92, 40], yaw: Math.PI, pitch: -.2 };
+// A flat free place of 6 x 6 at the stop, where a machine or a stall could stand, [x, y, z, side it looks to].
+export const FREE = [321, 54, 79, 'e'];

@@ -3,7 +3,7 @@ import { M } from './materials.js';
 import { K } from './sintracolors.js';
 import { house } from './village.js';
 import { kit } from './sintrakit.js';
-import { MARKS, HOUSES, WALLS, ENDS, ROADS } from './estefaniaplan.js';
+import { MARKS, HOUSES, WALLS, ROADS } from './estefaniaplan.js';
 
 const { abs, max, min, hypot, floor, round, sin, cos, PI } = Math;
 
@@ -33,7 +33,7 @@ function walls(c) {
 // An iron gate, a street that is being repaired, or a van that unloads. The voxels stop the player, the small ones are what is seen.
 function ends(c, T) {
   const { set, topOf, inb } = c;
-  for (const [kind, x, z, r, half] of ENDS) {
+  for (const [kind, x, z, r, half] of c.ends) {
     const ux = cos(r), uz = sin(r), y = c.gh[c.I(round(x), round(z))]; for (let s = -half; s <= half; s += .5) { const X = floor(x + ux * s), Z = floor(z + uz * s); if (!inb(X, Z)) continue; const g = c.gh[c.I(X, Z)]; for (let v = g; v < g + 7; v++) set(X, v, Z, M.IRON); c.lock[c.I(X, Z)] = 7; }
   }
 }

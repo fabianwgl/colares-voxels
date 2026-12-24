@@ -21,6 +21,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 24px; background: var(--glaze); background-image: linear-gradient(rgba(31, 79, 163, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 79, 163, .07) 1px, transparent 1px); background-size: 48px 48px; background-position: center; z-index: 5; transition: background-color .9s, opacity .9s .5s, visibility 0s 1.5s; }
 #load .panel { width: min(440px, 82vw, 88vh); box-shadow: 0 14px 40px rgba(20, 50, 107, .2); }
 #load p { margin: 0; font-weight: 600; color: var(--cobalt); min-height: 1.5em; }
+#load.way p { font: 400 clamp(30px, 7vmin, 54px)/1.15 "Yeseva One", Georgia, serif; text-align: center; } /* on the way to the next place: its name */
 body:not(.loading) #load { opacity: 0; visibility: hidden; pointer-events: none; }
 body:not(.loading) #loadPanel { background: none; box-shadow: none; }
 body:not(.loading) #loadPanel i { animation: gone 1.25s cubic-bezier(.5, 0, .8, .5) forwards; animation-delay: calc(var(--k) * 28ms); }

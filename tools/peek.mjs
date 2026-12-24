@@ -1,8 +1,8 @@
 // A quick picture of a place without a browser and without a graphics card: rays through the voxels, the cut ones included, with sun and shadow. For looking at a building while it is being made; how it really looks, only the game shows.
 // node tools/peek.mjs estefania out.png eye=300,120,60 at=330,60,100 fov=60 size=1200x700 [sun=-.5,.8,-.3]     or: top=x0,z0,x1,z1 zoom=2 for a plan from above, map=<file of tools/ways.mjs> colours what can be reached
 import fs from 'node:fs'; import zlib from 'node:zlib';
-import { w, dir, PLACE, args } from './place.mjs';
-const { MATS, SOLID, PAT } = await import(dir + '/materials.js'), { W, H, D, vox, fine } = w; if (PLACE) (await import(`${dir}/sintracolors.js`)).dye(); if (PLACE === 'estefania') (await import(`${dir}/estefaniacolors.js`)).dye();
+import { w, dir, NAME, args } from './place.mjs';
+const { MATS, SOLID } = await import(dir + '/materials.js'), { PLACES } = await import(dir + '/atlas.js'), { W, H, D, vox, fine } = w; if (NAME) (await import(`${dir}/sintracolors.js`)).dye(); PLACES[NAME]?.dye?.();
 const o = Object.fromEntries(args.filter(a => a.includes('=')).map(a => a.split('='))), num = (k, d) => (o[k] ? o[k].split(',').map(Number) : d), out = args.find(a => /\.png$/.test(a)) || 'peek.png', { floor, hypot, min, max, abs, sqrt } = Math;
 const COL = MATS.map(m => m.rgb), GLOW = MATS.map(m => m.glow || 0), sunv = num('sun', [-.45, .75, -.42]), sl = hypot(...sunv), sun = sunv.map(v => v / sl);
 const cell = (x, y, z) => { const k = fine.at(x, y, z); return k < 0 ? 0 : fine.blk[k]; };

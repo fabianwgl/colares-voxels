@@ -87,6 +87,7 @@ export class Story {
   // What the big button does here: [its text, what happens].
   offer(f, riding) { const T = this.g.actors.tram, { pl } = this.g, d = T.here && !riding ? T.door() : null; if (this.step >= 6 && d && hypot(d[0] - pl.p[0], d[2] - pl.p[2]) < 10 && Math.abs(d[1] - pl.p[1]) < 7) return ['Climb aboard', () => this.door()]; return f ? [`Talk to ${PEOPLE[f.i].name}`, () => this.talk(f)] : ['', null]; }
   get thoughts() { return THOUGHTS; }
+  hush() { this.th = null; $('think').hidden = true; } // before this story makes room for another one
   // Thoughts hang in the air where they were said, trail after the walker and fade.
   think(dt, live, vis) {
     const { pl } = this.g, e = $('think'); this.quiet = live ? this.quiet + dt : 0; if (!this.th) { if (this.quiet > 12 && pl.speed > 3 && !$('place').classList.contains('on')) { let t = ''; for (let k = 0; k < 24 && !t; k++) { const l = this.thoughts, q = l[random() * l.length | 0], v = q(this); if (v && v !== this.last) t = v; } if (t) { this.last = t; this.th = { p: [pl.p[0], pl.vy + 7.6, pl.p[2]], l: 0, L: 3.6 + t.length * .055 }; e.textContent = t; e.hidden = false; } this.quiet = -4 - random() * 9; } return; }
