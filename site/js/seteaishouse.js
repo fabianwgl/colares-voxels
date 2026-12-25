@@ -22,7 +22,7 @@ export function* buildSeteais(c) {
 }
 // ---------- the houses ----------
 // White plaster, a little grey where the rain runs, and stone around everything.
-const white = ({ h2, n2 }) => (u, v) => { const r = n2(u * .04 + 5, v * .05) * .7 + h2(floor(u / 3), floor(v / 3) * 5) * .3; return n2(u * .21, 7) * .8 + n2(u * .05, v * .02) * .4 > .86 ? A.STAIN : r > .66 ? A.WALL3 : r < .32 ? A.WALL2 : A.WALL1; };
+const white = ({ h2, n2 }) => (u, v) => { const r = n2(u * .04 + 5, v * .05) * .7 + h2(floor(u / 3), floor(v / 3) * 5) * .3; return n2(u * .21, 7) * .8 + n2(u * .05, v * .02) * .4 > .97 ? A.STAIN : r > .66 ? A.WALL3 : r < .32 ? A.WALL2 : A.WALL1; };
 const Y = 100, TOP = 24;
 function wings(c) {
   const { h2, late, lock, I } = c, W = white(c), frame = (u, v) => h2(floor(u / 5), floor(v / 7)) > .5 ? A.FRAME : A.FRAME2, flat = { kind: 'flat', frame: A.FRAME, fw: 2 };
@@ -75,7 +75,8 @@ function arch(c) {
   box(30, 108, 21, 82, 131, 22, edge); for (let h = 111; h < 129; h += 3) for (let a = 34; a < 78; a++) if (h2(a >> 1, h) > .3) P.set(a, h, 21, A.FRAME2); // lines nobody can read
   box(16, 134, 0, 96, 137, 24, edge); box(14, 137, -2, 98, 139, 26, edge);
   // on top the round picture between flags and weapons, and the crown
-  for (let a = 18; a < 94; a++) { const d = abs(a + .5 - 56), t = 139 + max(0, 15 - d * .42 + (h2(a >> 1, 5) - .5) * 5); for (let h = 139; h < t; h++) for (let b = 7; b < 17; b++) if (h2(a >> 1, h >> 1) > .12 || d < 12) P.set(a, h, b, (a + (a < 56 ? h : -h)) % 5 === 0 ? A.ARCH2 : A.ARCH1); }
+  for (let a = 17; a < 95; a++) { const d = abs(a + .5 - 56), t = 139 + max(0, 11 - d * .2 + (h2(a >> 1, 5) - .5) * 5); for (let h = 139; h < t; h++) for (let b = 7; b < 17; b++) if (h2(a >> 1, h >> 1) > .12 || d < 12) P.set(a, h, b, (a + (a < 56 ? h : -h)) % 5 === 0 ? A.ARCH2 : A.ARCH1); }
+  for (const s of [-1, 1]) for (const [turn, long, wide] of [[.42, 40, 5], [.68, 38, 3], [.95, 33, 5], [1.2, 27, 3]]) for (let t = 8; t < long; t++) { const x = 56 + s * Math.cos(turn) * t, y = 141 + sin(turn) * t * .86, w = t > long - 4 ? 1 : t > long * .45 ? wide : 1; for (let q = 0; q < w; q++) for (let b = 9; b < 15; b++) P.set(floor(x), floor(y) - q, b, q === 0 ? A.ARCH3 : (q + (t >> 2)) % 2 ? A.ARCH2 : A.ARCH1); }
   for (let a = 44; a < 68; a++) for (let h = 139; h < 163; h++) { const d = hypot(a + .5 - 56, h + .5 - 150); if (d < 11) for (let b = 5; b < 20; b++) P.set(a, h, b, d > 7.6 ? A.ARCH3 : b > 18 ? 0 : b === 18 ? (hypot(a - 53, h - 151) < 2.6 || hypot(a - 59, h - 151) < 2.6 ? A.ARCH3 : A.PICTURE) : A.ARCH1); }
   P.turned(56, 12, 160, 174, t => t < .25 ? 6 : t < .45 ? 4.6 : t < .8 ? 6.4 * sqrt(max(0, 1 - ((t - .55) / .45) ** 2)) + 1.4 : 1.6, (a, h) => h % 4 === 0 ? A.STREAK : A.FRAME2);
   P.stamp((i, x, z, top, low) => { if (low > gh[i] + 6) return; gh[i] = gf[i] = max(gh[i], top); gm[i] = M.STEP; lock[i] = 7; });
@@ -95,16 +96,23 @@ function lookout(c, T) {
 function garden(c, S, T) {
   const { I, set, gh, gf, gm, lock, h2, taken } = c, y = 90;
   low(c, 38, 84, 40, 268, y, 4, M.STONE2); low(c, 40, 84, 90, 86, y, 4, M.STONE2); low(c, 40, 266, 118, 268, y, 4, M.STONE2);
-  const hedge = (x, z, h) => { const i = I(x, z); if (lock[i] !== 1) return; for (let v = y; v < y + h; v++) set(x, v, z, v === y + h - 1 && h2(x, z) > .4 ? M.LAWN : M.ICE1); gh[i] = gf[i] = y + h; gm[i] = M.ICE1; lock[i] = 7; };
+  const cut = new Map(), hedge = (x, z, h) => { const i = I(x, z); if (lock[i] !== 1) return; for (let v = y; v < y + h; v++) set(x, v, z, v === y + h - 1 && h2(x, z) > .4 ? M.LAWN : M.ICE1); gh[i] = gf[i] = y + h; gm[i] = M.ICE1; lock[i] = 7; cut.set(i, [x, z, h]); };
   // below the west wing: four beds, each with its own lines and rings, and walks between them
   for (let z = 190; z < 264; z++) for (let x = 44; x < 113; x++) {
     const u = x + .5 - 78, v = z + .5 - 228, a = abs(u), b = abs(v); if (a < 3.6 || b < 3.6 || a > 30 || b > 32) { if (hypot(u, v) > 8) continue; } if (hypot(u, v) < 9) continue;
     const p = (a - 17) / 13, q = (b - 18) / 14, d = hypot(p, q); const line = abs(p) > .9 || abs(q) > .9 || abs(d - .52) < .07 || d > .52 && abs(abs(p) - abs(q)) < .075 || hypot(u, v) < 11; if (line) hedge(x, z, 2 + (d < .6 ? 1 : 0)); }
+  c.late.push(() => leaves(c, cut, y));
   for (const s of [-1, 1]) for (const t of [-1, 1]) cone(c, T, 78 + s * 17, 228 + t * 18, y, 9, 2.6);
   // below the lookout: hedges cut into balls and blocks, around a small fountain
   for (let k = 0; k < 9; k++) for (let j = 0; j < 7; j++) { const x = 47 + j * 6.4, z = 93 + k * 10.4; if (hypot(x - 66, z - 134) < 12 || abs(z - 134) < 4 || j === 6 && k > 4) continue; const round1 = h2(k, j) > .45, r = 2.5 + h2(j, k) * 1.1, h = 3 + floor(h2(k * 3, j) * 4); for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) { const X = floor(x + a), Z = floor(z + b), d = round1 ? hypot(X + .5 - x, Z + .5 - z) : max(abs(X + .5 - x), abs(Z + .5 - z)); if (d < r) hedge(X, Z, max(1, round1 ? round(h * sqrt(max(.1, 1 - (d / r) ** 2 * .8))) : h)); } }
   c.late.push(() => { T.turned(66, 134, y, y + 2.4, () => 5, (h, a, d) => d > 4.1 ? A.FRAME : h < 7 ? M.WPOOL : 0); T.turned(66, 134, y, y + 6, t => t < .2 ? 1.2 : t < .75 ? .6 : t < .85 ? 1.4 : 2.2, A.ARCH2); });
   for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) if (hypot(a, b) < 5) { const i = I(66 + a, 134 + b); lock[i] = 7; gh[i] = gf[i] = y + 2; }
+}
+// Cut hedges: the outermost small voxels are single leaves in four greens, with gaps along the edges, so that a hedge does not look like painted blocks.
+function leaves(c, cut, y) {
+  const { fine: f, h2, I } = c, G = [M.LAWN, M.ICE1, M.BUSH1, M.BUSH2], high = (x, z) => cut.get(I(x, z))?.[2] || 0;
+  for (const [x, z, h] of cut.values()) for (let v = 0; v < h; v++) { const open = [high(x - 1, z) <= v, high(x + 1, z) <= v, high(x, z - 1) <= v, high(x, z + 1) <= v, v === h - 1]; if (!open.some(Boolean)) continue;
+    for (let q = 0; q < 64; q++) { const a = q & 3, b = q >> 2 & 3, e = q >> 4, X = x * 4 + a, Y4 = (y + v) * 4 + e, Z = z * 4 + b, n = (open[0] && a === 0) + (open[1] && a === 3) + (open[2] && b === 0) + (open[3] && b === 3) + (open[4] && e === 3), r = h2(X * 3 + Y4 * 7, Z * 5 + Y4); f.set(X, Y4, Z, n && r < (n > 1 ? .55 : .16) ? 0 : G[(h2(X + Y4, Z * 3) * 1.7 + (e > 1 ? 0 : .9) + r * .8) | 0] || M.ICE1); } }
 }
 // A cypress or a cut cone: thicker below the middle, closed at the top
 function cone(c, T, x, z, y, h, r) { c.late.push(() => T.turned(x, z, y, y + h, t => r * max(.12, sin(PI * min(1, .14 + t * .86)) ** .62), (v, a) => c.h2(v >> 1, floor(a * 5)) > .5 ? A.CYP1 : A.CYP2)); const { I, lock, gh, gf } = c; for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) if (hypot(a + .5, b + .5) < r - .3) { const i = I(floor(x) + a, floor(z) + b); lock[i] = 7; gh[i] = gf[i] = y + h; } }
@@ -118,6 +126,9 @@ function fence(c, S) {
   const side = (k, d, a, b) => c.lines[0].q.filter(p => p[1] >= a && p[1] <= b).filter((p, i) => i % 3 === 0).map(([x, z, h, nx, nz]) => [x + nx * k * d, z + nz * k * d, h]), left = c.lines[0].q[60][3] > 0 ? 1 : -1;
   S.wall(side(left, 9.4, 4, 316), { out: left, h: 7.5, w: 2, style: 'green', seed: 4 }); for (const [a, b] of [[4, 61], [259, 316]]) S.wall(side(-left, 9.4, a, b), { out: -left, h: 6.5, w: 2, style: 'low', seed: 5 });
   S.wall([[180, 60, y], [357, 60, y]], { out: 1, h: 5, w: 2, style: 'low', seed: 6 }); S.wall([[180, 258, y], [357, 258, y]], { out: 1, h: 5, w: 2, style: 'low', seed: 7 });
+  // cut hedges in blocks between the lawn and the planes
+  const cut = new Map(); for (const z of [93, 225]) for (let k = 0; k < 7; k++) { const x0 = 226 + k * 16, h = 3 + (k % 2); for (let x = x0; x < x0 + 11; x++) for (let q = z; q < z + 4; q++) { const i = I(x, q); if (lock[i] === 7) continue; for (let v = y; v < y + h; v++) set(x, v, q, M.ICE1); gh[i] = gf[i] = y + h; gm[i] = M.ICE1; lock[i] = 7; cut.set(i, [x, q, h]); } }
+  late.push(() => leaves(c, cut, y));
   // low hedges along the houses and around the lawn
   for (const [a, b] of [[69, 127], [193, 251]]) S.wall([[181, a, y], [181, (a + b) / 2 - 4, y]], { out: 1, h: 2, w: 1.6, style: 'leaves', seed: a }), S.wall([[181, (a + b) / 2 + 4, y], [181, b, y]], { out: 1, h: 2, w: 1.6, style: 'leaves', seed: b });
 }
