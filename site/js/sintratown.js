@@ -4,15 +4,18 @@ import { K } from './sintracolors.js';
 import { house } from './village.js';
 import { kit } from './sintrakit.js';
 import { balcony, seeded, wallFrame, doorAt } from './facade.js';
+import { before } from './evening.js';
+import { h2 } from './world.js';
+import { words, wide } from './font.js';
 import { MARKS, HOUSES, ROADS } from './sintraplan.js';
 import { palace, clockTower, postOffice, martinho, pillory, misericordia, mourisca, townHall, station, pipa } from './sintramarks.js';
 
 const { abs, max, min, hypot, floor, round, sin, cos, atan2, PI } = Math, at = Object.fromEntries([...MARKS, ...HOUSES].map(h => [h.n, h]));
-const AWN = [[M.CLOTHW, M.CLOTHR], [M.DGREEN, M.DGREEN], [M.CLOTHW, M.SHUTG], [M.DRED, M.DRED], [M.CLOTHW, M.CLOTHW]], SCARF = [M.CLOTHR, M.CLOTHY, M.CLOTHB, M.TEAL, M.ROSE, M.CLOTHW, M.OCHRE];
+const SCARF = [M.CLOTHR, M.CLOTHY, M.CLOTHB, M.TEAL, M.ROSE, M.CLOTHW, M.OCHRE];
 
 // ---------- what a street front carries ----------
 function awning(F, a, b, v, deep, [m, n]) { for (let k = 0; k < deep; k++) for (let u = a; u < b; u++) F.box(u, v - (k >> 1), -1 - k, u + 1, v - (k >> 1) + 1, -k, (u - a >> 2) & 1 ? m : n); for (let u = a; u < b; u++) F.box(u, v - (deep >> 1) - ((u - a & 3) < 3 ? 3 : 2), -deep, u + 1, v - (deep >> 1) + 1, 1 - deep, (u - a >> 2) & 1 ? m : n); }
-// Ground floor in granite with doors and shop windows; every second one has an awning, and in the lanes goods stand outside.
+// Ground floor in granite with doors and shop windows; every second one has an awning, and in the lanes goods stand outside. Both are models (sintramodels.js), because they go in when the shop closes.
 function shopfront(c, T, h, lane) {
   const F = T.wall(h.front, h.x, h.y, h.z, h.x + h.w, h.z + h.d), R = seeded(h.x * 91 + h.z * 7), L = F.L, one = lane ? 26 : 24, n = max(1, floor((L - 6) / (one + 8))), gap = (L - n * one) / (n + 1), door = R() * n | 0;
   if (!lane) { F.box(0, 0, -1, L, 37, 1, R() < .5 ? K.GRAN1 : K.STSTONE); for (let v = 6; v < 37; v += 7) F.box(0, v, -1, L, v + 1, 0, K.GRAN2); } else F.box(0, 0, -1, L, 6 + R() * 6, 0, K.GRAN2); F.box(-1, 37, -2, L + 1, 39, 1, K.GRAN1);
@@ -20,8 +23,8 @@ function shopfront(c, T, h, lane) {
     const u = round(gap + k * (one + gap)), leaf = [M.DGREEN, M.DRED, M.DWOOD, M.WOODD, M.DBLUE][R() * 4.3 | 0], small = k === door;
     if (small) { T.hole(F, u + 5, 0, 14, 30, { kind: R() < .4 ? 'round' : 'flat', fw: 3, deep: 3, fill: leaf, bar: M.WOODD, bars: 10, sill: 0 }); F.box(u + 17, 14, 1, u + 18, 16, 2, M.BRASS); }
     else { T.hole(F, u, 3, one, 26, { kind: 'flat', fw: 3, deep: 5, fill: M.GLASSLIT, bar: leaf, bars: 20, sill: 0 }); for (let a = u + 2; a < u + one - 3; a += 5) F.box(a, 3, 2, a + 3, 5 + R() * 6, 4, SCARF[R() * 7 | 0]); }
-    if (R() < (lane ? .7 : .5)) awning(F, u - 4, u + one + 4, 36, lane ? 12 : 14, AWN[R() * 5 | 0]);
-    if (lane && !small && R() < .8) { const a = u + one + 2; if (a + 10 < L) { F.box(a, 0, -7, a + 1, 24, -6, M.IRON); F.box(a + 9, 0, -7, a + 10, 24, -6, M.IRON); F.box(a, 23, -7, a + 10, 24, -6, M.IRON); for (let q = 1; q < 9; q += 2) F.box(a + q, 23 - 8 - R() * 9, -7, a + q + 2, 23, -6, SCARF[R() * 7 | 0]); } }
+    if (R() < (lane ? .7 : .5)) c.props.push({ ...before(h, u - 4, 37), n: `awning${R() * 5 | 0}${lane ? 'b' : 'a'}`, eve: h2(h.x + k, h.z), roll: 1 });
+    if (lane && !small && R() < .8) { const a = u + one + 2; if (a + 10 < L) { let n = 0; for (let q = 1; q < 9; q += 2) n += R() * 9 + (R() * 7 | 0); c.props.push({ ...before(h, a, 0), n: `rack${n % 3 | 0}`, eve: h2(h.x + k, h.z) }); } }
   }
   if (lane) { const u = L - 5; F.box(u, 46, -16, u + 1, 47, 0, M.IRON); F.box(u, 34, -15, u + 1, 45, -4, M.WOODD); F.box(u, 36, -13, u + 1, 43, -6, M.CLOTHY); }
   // lantern on an arm
@@ -69,7 +72,7 @@ export function* buildTown(c) {
     });
     if (++n % 10 === 0) yield [.5 + .18 * n / HOUSES.length, 'Building the old town'];
   }
-  pipa(c); gates(c, T); estates(c, T); street(c, T);
+  pipa(c); gates(c, T); estates(c, T); signs(c, T); street(c, T);
 }
 
 // ---------- Volta do Duche ----------
@@ -132,6 +135,19 @@ function estates(c, T) {
       const l = (n2(u * .035, side + 3) - .5) * 70 + h2(u, side) * 7; for (let v = 2; v > -l && t * 4 + v > foot * 4; v--) if (h2(u * 3 + v, side) > .3 + max(0, 4 - l - v) * .1) for (let q = 0; q < (h2(u, v + 50) > .55 ? 2 : 1); q++) if (clear(u, t * 4 + v, d + out * (q + 1))) dot(u, t * 4 + v, d + out * (q + 1), h2(u + v, v * 3) > .75 ? M.LEAFHI : h2(v, u) > .4 ? M.BUSH2 : M.BUSH1);
       if (l > 0) for (let q = 0; q < 4; q++) if (h2(u, q + side) > .35) dot(u, t * 4 + (h2(q, u) > .6 ? 1 : 0), d + -out * q, h2(u, q) > .5 ? M.BUSH2 : M.BUSH1);
       if (h2(u, side + 20) > .955) { const V = t * 4 - 8 - floor(h2(u, 21) * 20); if (V > foot * 4 + 3) for (let b = -2; b <= 2; b++) for (let e = -2; e <= 2; e++) if (abs(b) + abs(e) < 3 + h2(b + u, e) && h2(u + b, V + e) > .2 && top.has(u + b >> 2)) dot(u + b, V + e, d + out, h2(e, b + u) > .5 ? M.LEAFHI : M.BUSH2); } }
+  } });
+}
+// ---------- signs to the famous places ----------
+// A panel of tiles in the wall beside the end of a street, as old roads in Portugal have them: where the way goes, with an arrow. It is there only when that way is open.
+// name of the passage, the wall it hangs on (its axis and first row), the end where the text begins, in which direction it runs along the wall, foot, lines, arrow: 1 points on along the text, -1 back
+const SIGNS = [['pedroso', 'z', 634, 208, -1, 96, ['QUINTA DA', 'REGALEIRA'], 1], ['saldanha', 'x', 506, 210, 1, 132, ['CASTELO', 'DOS MOUROS'], -1]];
+function signs(c, T) {
+  const shut = new Set(c.ends.map(e => e[5])), f = c.fine;
+  T.late(() => { for (const [name, axis, row, from, way, foot, lines, arrow] of SIGNS) {
+    if (shut.has(name)) continue; const w = max(...lines.map(wide)) + 24, h = lines.length * 11 + 7, put = (u, v, m, out = 1) => { const a = from * 4 + way * u; for (let q = 1; q <= out; q++) if (axis === 'x') f.set(row * 4 - q, foot * 4 + v, a, m); else f.set(a, foot * 4 + v, row * 4 - q, m); };
+    for (let u = -1; u <= w; u++) for (let v = -1; v <= h; v++) { const e = min(u, v, w - 1 - u, h - 1 - v); put(u, v, e < 0 ? M.CAP : e === 0 ? M.AZB : e === 1 ? ((u + v) % 4 < 2 ? M.AZL : M.AZW) : e === 2 ? M.AZL : M.AZW, 2); if (e >= 0) for (let q = 3; q < 12; q++) { const X = axis === 'x' ? row * 4 - q : from * 4 + way * u, Z = axis === 'x' ? from * 4 + way * u : row * 4 - q, L = f.get(X, foot * 4 + v, Z); if ([M.LEAFHI, M.LEAFLO, M.BUSH1, M.BUSH2, M.BUSH3, M.MOSS].includes(L)) f.set(X, foot * 4 + v, Z, 0); } } // no ivy over the letters
+    lines.forEach((t, i) => words(t, (x, y) => put(x + (arrow > 0 ? 5 : 18), (lines.length - 1 - i) * 11 + 5 + y, M.AZB, 2)));
+    const o = arrow > 0 ? w - 14 : 5, mid = h >> 1; for (let k = 0; k < 9; k++) put(o + k, mid, M.AZB, 2); for (let k = 1; k < 4; k++) for (const s of [-1, 1]) put(arrow > 0 ? o + 8 - k : o + k, mid + s * k, M.AZB, 2);
   } });
 }
 // ---------- things that stand in the streets ----------

@@ -1,5 +1,6 @@
 // World generator of Estefânia: the last tram stop at Vila Alda, the museum, the street without cars and the road to the railway station, as a grid of its own.
 // Pure code, no DOM, as sintra.js: it runs in a worker, in the page, and in Node for the checks. The numbers are in estefaniaplan.js.
+import { CASTLE } from './serra.js';
 import { M, SOLID } from './materials.js';
 import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
 import { W, H, D, HILL, PADS, ROADS, WAYS, ENDS, STATION, rise } from './estefaniaplan.js';
@@ -69,7 +70,7 @@ export function* generateEstefania(open = [], ground) {
   // --- 3. everything that was built or grows ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [];
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct: new Float32Array(N), cu: new Float32Array(N), road, rail, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
-  ground?.(c); yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...[[292.5, 958], [307, 961.5]].map(([x, z]) => ({ t: 'model', n: 'coneFar', x, y: 102, z, r: -.26, out: 1 })), ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => { furnish(c); guard(c); });
+  ground?.(c); yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', ...CASTLE, x: CASTLE.x + OLD[0], y: CASTLE.y + 9, z: CASTLE.z + OLD[1], out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...[[292.5, 958], [307, 961.5]].map(([x, z]) => ({ t: 'model', n: 'coneFar', x, y: 102, z, r: -.26, out: 1 })), ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => { furnish(c); guard(c); });
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }

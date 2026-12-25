@@ -1,7 +1,8 @@
 // Without a browser: does another version of cam.js show the same picture as before? One walker with a fixed series of keys goes through every place, both cameras follow, and every frame is compared: eye, direction and lens.
 // node tools/campath.mjs <site folder of the old version> [places, village for the first one]
-import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { spawnSync } from 'node:child_process';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { spawnSync } from 'node:child_process';
 const me = fileURLToPath(import.meta.url), old = process.argv[2], ask = process.argv.slice(3);
+if (!old || !fs.existsSync(path.join(old, 'js/cam.js'))) { console.log('Call it like this: node tools/campath.mjs <site folder of the old version> [places]. The folder needs js/cam.js in it.'); process.exit(2); }
 if (!process.env.ONE) { let bad = 0; for (const n of ask.length ? ask : ['village', 'sintra', 'estefania', 'castle']) bad |= spawnSync(process.execPath, [me, old, n], { stdio: 'inherit', env: { ...process.env, ONE: '1' } }).status; process.exit(bad); }
 const { w, Player, START, NAME } = await import('./place.mjs'), A = (await import(path.resolve(old, 'js/cam.js'))).Camera, B = (await import(path.join(path.dirname(me), '..', 'site/js/cam.js'))).Camera;
 let seed = 5; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, pl = new Player(w, ...START.slice(0, 3)), a = new A(w), b = new B(w), inp = { x: 0, z: 0, m: 0, run: 0, jump: false }; pl.yaw = START[3] || 0; let worst = 0, frames = 0, who = null, dir = 0, last = START, turned = 0; for (const c of [a, b]) { c.yaw = Math.PI - pl.yaw; c.close(4); }

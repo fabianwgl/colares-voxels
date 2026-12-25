@@ -1,4 +1,5 @@
 // Pictures of the way to Quinta da Regaleira and of its garden (?dev&regaleira) from a free camera: VIEWS=gate,wall picks some, VIEW='{"name": [[eye], [target], field of view]}' takes others, U=0 to 1 is the time of the day.
+// AT='[[x, y, z, direction], ...]' stands at these places with the camera of the game.
 // WELL=1: the player walks down the deep well, through the tunnel and out at the lake, with the camera of the game, and up again with BACK=1. PHONE=1 --touch --size 390x844 --dpr 3 does it with the settings of a phone. ROAD=1: the same from the old town along the road and through the main gate up to the palace.
 export const query = '?dev&regaleira' + (process.env.PHONE ? '&phone' : '');
 export const inject = `() => { if (/[?&]phone/.test(location.search)) { const raw = window.matchMedia.bind(window); window.matchMedia = q => /pointer: coarse/.test(q) ? Object.defineProperty(raw(q), 'matches', { value: true }) : raw(q); } }`;
@@ -20,6 +21,9 @@ const stroll = async ({ js, shot, say }, name, pts, every) => {
 };
 export default async ({ js, shot, zz, say }) => {
   say(await js("return matchMedia('(pointer: coarse)').matches ? 'phone version' : 'computer version'"), await js("return colares.size.join(' ')"));
+  if (process.env.AT) { // AT='[[x, y, z, direction], ...]': stands there with the camera of the game
+    await js("document.getElementById('go').click()"); await zz(1500); await js("colares.g.cam.fly = null; colares.S.mode = 'play'; window.requestAnimationFrame = () => 0"); for (const [i, [x, y, z, a = 0]] of JSON.parse(process.env.AT).entries()) { await js(`colares.move(${x}, ${y}, ${z}, ${a}); for (let k = 0; k < 240; k++) { colares.step(1 / 60); if (k % 4 === 0) await colares.gpu.dev.queue.onSubmittedWorkDone(); }`); await shot(`at-${i}${process.env.PHONE ? '-phone' : ''}`); say('at', i, await js("return colares.g.pl.p.map(v => +v.toFixed(1)).join('/')")); } return;
+  }
   if (process.env.WELL || process.env.ROAD) {
     await js("document.getElementById('go').click()"); await zz(1500); await js('colares.g.cam.fly = null; colares.S.mode = "play"');
     const pts = await js(`const R = await import('./js/regaleiraplan.js'), { curve } = await import('./js/world.js'), w = R.WELL, way = n => curve(R.ROADS.find(r => r.n === n).p, 3); if (${!!process.env.ROAD}) { const a = way('Rua Barbosa du Bocage').filter(q => q[0] > 113 && q[1] > 16 && q[1] < 340); return [...a, [105, 341, 33], ...way('drive from the main gate').slice(1), ...way('ramp to the chapel').reverse()]; }

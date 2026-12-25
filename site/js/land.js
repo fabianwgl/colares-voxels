@@ -2,7 +2,7 @@
 import { M } from './materials.js';
 import { fbm, n2, h2, n3, h3 } from './world.js';
 import { meshModel, unpack } from './mesh.js';
-import { HOMES } from './homes.js';
+import { HOMES, SIDE, garden } from './homes.js';
 import { sett } from './detail.js';
 
 // Trees and shrubs of the near country are separate models, placed here as [name, x, y, z, scale, quarter turns, radius, height].
@@ -43,7 +43,7 @@ function shore(world, x, z, d) {
 // The true slope of the ground inside, between the middles of four voxels.
 const level = ({ W, gf, gh }, x, z) => { const g = gf || gh, a = Math.floor(x - .5), b = Math.floor(z - .5), u = x - .5 - a, v = z - .5 - b, i = b * W + a; return mix(mix(g[i], g[i + 1], u), mix(g[i + W], g[i + W + 1], u), v); };
 // Ground height at any point outside the village; near the border it follows the village's own ground, and with `near` 2 that of another place without its steps, a little uneven, or each step would run on as a line drawn with a ruler.
-export function country(world, x, z, near) { const { W, D, gh, hills: own } = world; into = 999; stone = false; if (near && !own && x < 420 && (z < 0 || z > D)) return shore(world, x, z, z < 0 ? -z : z - D); const cx = Math.min(W - 3, Math.max(2, x)), cz = Math.min(D - 3, Math.max(2, z)), d = Math.hypot(x - cx, z - cz); if (own) return near ? mix(near === 2 ? level(world, cx, cz) + (n2(x * .05, z * .05) - .5) * 1.4 * ss(3, 26, d) : gh[(cz | 0) * W + (cx | 0)], own(x, z), ss(10, 260, d)) : own(x, z); /* Sintra has its own hills and no coast */ if (!(x > coastX(z) || (d < 60 && x > W / 2))) return 0; const far = scarp(hills(x, z), x, z, near ? 1 : 4); return near ? mix(gh[(cz | 0) * W + (cx | 0)], far, ss(10, 260, d)) : far; }
+export function country(world, x, z, near) { const { W, D, gh, hills: own } = world; into = 999; stone = false; if (near && !own && x < 420 && (z < 0 || z > D)) return shore(world, x, z, z < 0 ? -z : z - D); const cx = Math.min(W - 3, Math.max(2, x)), cz = Math.min(D - 3, Math.max(2, z)), d = Math.hypot(x - cx, z - cz); if (own) return near ? mix(near === 2 ? level(world, cx, cz) + (n2(x * .05, z * .05) - .5) * 1.4 * ss(3, 26, d) : gh[(cz | 0) * W + (cx | 0)], own(x, z), ss(10, own.join || 260, d)) : own(x, z); /* Sintra has its own hills and no coast */ if (!(x > coastX(z) || (d < 60 && x > W / 2))) return 0; const far = scarp(hills(x, z), x, z, near ? 1 : 4); return near ? mix(gh[(cz | 0) * W + (cx | 0)], far, ss(10, 260, d)) : far; }
 export const LAY = []; for (let y = 0, k = 0; y < 1400; k++) { const n = 2 + Math.floor(h2(k, 7) * 5), r = h2(k, 13), soft = r < .3; for (let j = 0; j < n; j++) LAY[y++] = { soft, m: soft ? M.ROCK4 : r < .5 ? M.ROCK3 : r < .8 ? M.ROCK2 : M.ROCK1 }; } const clampi = v => Math.max(0, Math.min(1399, Math.round(v)));
 // Where a street leads out of a place (`exits` in atlas.js), it runs on in the country in the direction of its last steps, with a soft bend, until it is out of sight. The answer is the ground of its last stretch inside the place, -1 for the verge without trees, `v` wide, and 0 anywhere else.
 const trail = ({ W, H, D, vox, gh, trails }) => trails?.length ? (x, z, v = 9) => { for (const { x: ex, z: ez, from: [fx, , fz], half, far = 340 } of trails) { const l = Math.hypot(ex - fx, ez - fz), a = (ex - fx) / l, b = (ez - fz) / l, t = (x - ex) * a + (z - ez) * b; if (t < 0 || t > far) continue; const s = (x - ex) * b - (z - ez) * a + (ex < W / 2 ? 46 : -46) * ss(30, 330, t); if (Math.abs(s) > half + v) continue; if (Math.abs(s) > half) return -1; const i = Math.min(D - 1, Math.max(0, Math.round(ez + b * 3 - a * s))) * W + Math.min(W - 1, Math.max(0, Math.round(ex + a * 3 + b * s))), m = vox[i * H + gh[i] - 1]; return m && m !== 255 ? m : M.PATH; } return 0; } : null;
@@ -74,12 +74,28 @@ const ring = (world, cell, x0, z0, nx, nz, holes, near, trees, seam) => {
     const q = ceil(R * .8 / cell); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) if (u * u + v * v <= q * q && X + u >= 0 && Z + v >= 0 && X + u < nx && Z + v < nz) shade[(Z + v) * nx + X + u] = 1;
   };
   const homes = (X, Z, t, r) => { if (cell < 2) return false; const x = x0 + X * cell, z = z0 + Z * cell; if (rail(x, z) < 26 || lead && lead(x, z, 22)) return false; const more = world.hills?.homes?.(x, z) || 0, town = n2(x * .0042 + 20, z * .0042) + (abs(z - 1060) < 330 && x < 900 ? .2 : 0) + more * .5; return r < (tiny ? .0032 : close ? .011 : .05) * (1 + more * 5) && town > (close ? .46 : .55) && t * cell < 250; };
+  const fields = []; // where the houses stand, for their gardens
   // Houses of the near rings are models too (homes.js). They stand apart from each other, on fairly level ground.
   if (close) for (let Z = 0; Z < nz; Z++) for (let X = 0; X < nx; X++) {
     const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5), x = x0 + X * cell, z = z0 + Z * cell; if (!t || r > .06 || t * cell <= 26 || past(x, z) < 40 || !homes(X, Z, t, r)) continue; const o = HOMES[r * 7e5 % HOMES.length | 0], q = ceil(8 / cell); let lo = 999, hi = 0; for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) { const g = at(X + u, Z + v); lo = min(lo, g); hi = max(hi, g); }
     if (!lo || (hi - lo) * cell > 8 || taken(X, Z, o.r)) continue; trees.push([o.name, x + cell / 2, (lo + hi) / 2 * cell, z + cell / 2, 1, r * 9e6 % 4 | 0, o.r, o.h]); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) if (X + u >= 0 && Z + v >= 0 && X + u < nx && Z + v < nz) built[(Z + v) * nx + X + u] = 1;
+    fields.push([x + cell / 2, z + cell / 2, r * 9e6 % 4 | 0, r * 3e8 % 3 | 0, X, Z]);
   }
-  if (close && !near4) for (let Z = 0; Z < nz; Z += cell < 2 ? 2 : 1) for (let X = 0; X < nx; X += cell < 2 ? 2 : 1) { const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5); const far = past(x0 + X * cell, z0 + Z * cell); if (t && t * cell > 26 && r > .9 && far >= 40) plant(X, Z, t, r); else if (tiny && t * cell > 26 && far > 7 && far < 40 && r > .988) plant(X, Z, t, .9861 + (r - .988) * .16); }
+  // Walls and hedges around their gardens, where the ground is level enough and nothing is in the way. Each side stands at the height of its own ground.
+  for (const [x, z, turn, kind, X, Z] of fields) {
+    const l = garden(x, z, turn, kind), q = ceil((SIDE / 2 + 3) / cell), own = ceil(8 / cell), ys = []; let ok = true;
+    for (let v = -q; v <= q && ok; v++) for (let u = -q; u <= q; u++) { const a = X + u, b = Z + v; if (!at(a, b) || abs(at(a, b) - at(X, Z)) * cell > 7 || (max(abs(u), abs(v)) > own && built[b * nx + a]) || rail(x + u * cell, z + v * cell) < 9 || past(x + u * cell, z + v * cell) < 22 || lead && lead(x + u * cell, z + v * cell, 3)) { ok = false; break; } }
+    if (!ok) continue; for (const [n, a, b, t] of l) { const along = t % 2, g = []; for (let k = -12; k <= 12; k += 4) g.push(at(floor((along ? a : a + k) / cell - x0 / cell), floor((along ? b + k : b) / cell - z0 / cell)) * cell); const y = g.reduce((p, w) => p + w) / g.length; if (max(...g) - min(...g) > 6) { ok = false; break; } ys.push(round(max(y, max(...g) - 2.5))); }
+    if (!ok) continue; l.forEach(([n, a, b, t], i) => trees.push([n, a, ys[i], b, 1, t, SIDE / 2 + 1, 6])); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) built[(Z + v) * nx + X + u] = 1;
+  }
+  // A place may have a wood of its own (`grove`): there no tree grows by chance.
+  const { grove, wooded, floor: litter } = world.hills || {}; if (grove && close && !near4) for (const [n, x, z, R, up, size, turn, solid] of grove(x0, z0, x0 + nx * cell, z0 + nz * cell)) {
+    const X = floor((x - x0) / cell), Z = floor((z - z0) / cell), t = at(X, Z); if (!t || past(x, z) < R + 4 || rail(x, z) < R + 5 || lead && lead(x, z, R + 1) || taken(X, Z, solid ? 2 : R * .25)) continue; let lo = t; if (solid) { const q = ceil(R * .6 / cell); for (const [u, v] of [[-q, 0], [q, 0], [0, -q], [0, q]]) lo = min(lo, at(X + u, Z + v) || t); }
+    trees.push([n, x, (n[0] === 'v' ? t : lo) * cell - .5, z, size, turn, R * size, up * size]); if (solid) { const q = ceil((n[0] === 'c' ? R * .4 : R) / cell); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) if (X + u >= 0 && Z + v >= 0 && X + u < nx && Z + v < nz) built[(Z + v) * nx + X + u] = 1; }
+  }
+  if (close && !near4) for (let Z = 0; Z < nz; Z += cell < 2 ? 2 : 1) for (let X = 0; X < nx; X += cell < 2 ? 2 : 1) { const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5); const far = past(x0 + X * cell, z0 + Z * cell); if (t && t * cell > 26 && r > .9 && far >= 40 && !(wooded && wooded(x0 + X * cell, z0 + Z * cell) > .5)) plant(X, Z, t, r); else if (tiny && t * cell > 26 && far > 7 && far < 40 && r > .988) plant(X, Z, t, .9861 + (r - .988) * .16); }
+  // Far away the same houses stand in their coarsest form, 1.2 m for each voxel: walls, a roof, windows and coloured corners can still be told apart.
+  if (!close) for (let Z = 0; Z < nz; Z++) for (let X = 0; X < nx; X++) { const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5), x = x0 + X * cell, z = z0 + Z * cell; if (!t || t * cell <= 26 || r >= .06 || past(x, z) < 40 || !homes(X, Z, t, r)) continue; const o = HOMES[r * 7e5 % HOMES.length | 0]; trees.push([o.name + '@16', x + cell / 2, t * cell, z + cell / 2, 1, r * 9e6 % 4 | 0, o.r, o.h]); }
   const rim = coast ? 4 : 1; for (let pz = 0; pz < nz; pz += P) for (let px = 0; px < nx; px += P) {
     const w = min(P, nx - px), d = min(P, nz - pz); let hi = 0, lo = 999; for (let k = -E; k < d + E; k++) for (let i = -E; i < w + E; i++) { const t = at(px + i, pz + k); if (i >= -rim && k >= -1 && i <= w - 1 + rim && k <= d) { if (t) hi = max(hi, t); if (t || !near4) lo = min(lo, t); } }
     if (!hi) continue; const y0 = max(0, lo - 4), H2 = min(250, hi - y0 + (close ? 26 : 8));
@@ -97,14 +113,15 @@ const ring = (world, cell, x0, z0, nx, nz, holes, near, trees, seam) => {
           if (drop > cell && n2(x * .05 + z * .03, z * .05) + n2(x * .3, z * .3) * .35 < .62) continue; // steep: bare rock, with green running down between the ledges
           if (wild || drop > cell) { set(i, t - 1, k, m); if (cell < 2 && (m === M.ICE1 || m === M.ICE2) && from > 1 && n2(x * .35 + 40, z * .35) > .52) set(i, t, k, h2(X, Z) > .8 ? M.ICE2 : h2(X, Z) > .3 ? M.ICE1 : M.BUSH2); if (shade[Z * nx + X]) set(i, t - 1, k, h2(X, Z) > .6 ? M.BUSH1 : M.ICE1); continue; }
         }
-        const dip = close ? n2(x * .02, z * .02) * 14 : n2(x * .004, z * .004) * 14; if (!coast) for (let y = y0; y < t; y++) { const L = LAY[clampi(y * cell + dip)]; if (close && !near4 && y >= low && y < t - 2 && y * cell > 18 && L.soft) continue; set(i, y, k, y > t - 1 - k1 ? M.GRASSDRY : L.m); }
+        const own = litter && litter(x, z, r, t - low); if (own) { for (let y = y0; y < t; y++) set(i, y, k, y === t - 1 ? own : litter(x + y * 3, z + y, h2(X + y * 5, Z), t - low) || own); continue; } const dip = close ? n2(x * .02, z * .02) * 14 : n2(x * .004, z * .004) * 14; if (!coast) for (let y = y0; y < t; y++) { const L = LAY[clampi(y * cell + dip)]; if (close && !near4 && y >= low && y < t - 2 && y * cell > 18 && L.soft) continue; set(i, y, k, y > t - 1 - k1 ? M.GRASSDRY : L.m); }
         const wood = n2(x * .012 + 9, z * .012) + (woods && woods(x, z)), e = (r - .5) * .07; set(i, t - 1, k, t * cell < 24 ? M.SAND : high ? (wood + e > .34 ? (r > .6 ? M.BUSH2 : M.BUSH1) : n2(x * .02, z * .02 + 5) + e > .6 ? M.ROCK4 : M.BUSH3) : wood + e > .62 ? M.BUSH2 : dry + e > .56 ? (r > .8 ? M.PATHHI : M.GRASSDRY) : dry + e > .44 ? (r > .75 ? M.TUFT : M.GRASS) : r > .7 ? M.BUSH3 : M.GRASS); if (close && shade[Z * nx + X] && t * cell >= 24) set(i, t - 1, k, r > .6 ? M.BUSH1 : M.ICE1); if (lead) { const m = lead(x + cell / 2, z + cell / 2, 0); if (m > 0) { set(i, t - 1, k, m); continue; } }
         if (cell === 2 && !high && t * cell > 40 && past(x, z) > 30 && rail(x, z) > 8) { const p = n2(x * .011 + 60, z * .011 + 30); if (p > .66 && !built[Z * nx + X] && dry < .6 && Z % 4 === 0 && r > .16) { set(i, t, k, r > .5 ? M.VINE : M.BUSH2); if (r > .4) set(i, t + 1, k, r > .7 ? M.LEAFHI : M.VINE); } } // vines in rows
       }
       if (!near4) for (let k = -E; k < d + E; k++) for (let i = -E; i < w + E; i++) { // whatever stands on the ground
         const X = px + i, Z = pz + k, t = at(X, Z); if (!t || t * cell <= 26) continue; const x = x0 + X * cell, z = z0 + Z * cell, r = h2(X * 3 + cell, Z * 5), high = t * cell > 330; if ((r < .9 && r > .06) || past(x, z) < 40) continue; const wood = n2(x * .012 + 9, z * .012) + (woods && woods(x, z));
         if (high) { if (!close && wood > .5 && r > .9) blob(set, get, i, t, k, 1.1, 1, OAK, X); continue; }
-        if (homes(X, Z, t, r)) { if (!close) { set(i, t, k, M.WHITE); set(i, t + 1, k, r * 7919 % 1 > .5 ? M.TILE1 : M.TILE2); set(i + 1, t, k, M.WHITE); set(i + 1, t + 1, k, M.TILE1); } continue; }
+        if (homes(X, Z, t, r)) continue;
+        if (!close && wooded && wooded(x, z) > .5) { if (r > .9 || r < .06) blob(set, get, i, t, k, 1.1, .9, r > .95 ? OAK : [M.LEAFLO, M.LEAFLO, M.BUSH1], X); continue; }
         if (!close) { if (r > .965 || (wood > .6 && r > .9)) blob(set, get, i, t, k, 1.2, 1.1, OAK, X); continue; }
       }
     });
@@ -115,13 +132,13 @@ const ring = (world, cell, x0, z0, nx, nz, holes, near, trees, seam) => {
 // How far a point lies outside the walkable place: the strip next to the border wall stays plain meadow.
 const border = ({ W, D }) => (x, z) => Math.max(-x, x - W, -z, z - D);
 export function* buildLand(world, mobile) {
-  const { W, D } = world, past = border(world), trees = [], V = [0, 0, W, D], near = [-192, -512, W + 576, D + 512], strips = world.hills ? verge(world) : [[60, -64, 260, 0], [132, D, 332, D + 64]]; let a = []; // where the cliffs of the village run on, the first 64 voxels are as fine as its own
+  const { W, D } = world, past = border(world), trees = [], V = [0, 0, W, D], near = world.hills?.reach?.(W, D) || [-192, -512, W + 576, D + 512], wide = [(near[2] - near[0]) / 4, (near[3] - near[1]) / 4], strips = world.hills ? verge(world) : [[60, -64, 260, 0], [132, D, 332, D + 64]]; let a = []; // where the cliffs of the village run on, the first 64 voxels are as fine as its own. `reach`: a place that looks far down into a valley may ask for more land in small cubes
   for (const [x0, z0, x1, z1, c = 1] of strips) { const o = world.hills ? c : 0; a.push(...ring(world, c, x0 - o, z0 - o, (x1 - x0 + 2 * o) / c, (z1 - z0 + 2 * o) / c, [V], true, trees, o > 0)); } // `o`: a seam below the ground of the neighbours, or thin dark lines show where two pieces meet
   yield .1;
-  if (mobile) { a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [V, ...strips], true, trees)); yield .6; a.push(...ring(world, 32, -1024, -2816, 176, 208, [near], false)); }
-  else { a.push(...ring(world, 2, -64, -256, (W + 320) / 2, (D + 512) / 2, [V, ...strips], true, trees)); yield .4; a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [[-64, -256, W + 256, D + 256], ...strips], true, trees)); yield .7; a.push(...ring(world, 16, -1024, -2816, 352, 416, [near], false)); }
+  if (mobile) { a.push(...ring(world, 4, near[0], near[1], ...wide, [V, ...strips], true, trees)); yield .6; a.push(...ring(world, 32, -1024, -2816, 176, 208, [near], false, trees)); }
+  else { a.push(...ring(world, 2, -64, -256, (W + 320) / 2, (D + 512) / 2, [V, ...strips], true, trees)); yield .4; a.push(...ring(world, 4, near[0], near[1], ...wide, [[-64, -256, W + 256, D + 256], ...strips], true, trees)); yield .7; a.push(...ring(world, 16, -1024, -2816, 352, 416, [near], false, trees)); }
   // finer models close to the village, plain ones where they are a few pixels tall
-  for (const t of trees) { const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 ? '@2' : p < 260 ? '@4' : '@8'; } a.trees = trees; a.W = W; a.D = D; return a;
+  for (const t of trees) { if (t[0].includes('@')) continue; const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 && !/^(wood|spire|gum|villa|crag)/.test(t[0]) ? '@2' : p < (world.hills?.sharp?.(t[1], t[3]) ?? 260) ? '@4' : '@8'; } a.trees = trees; a.W = W; a.D = D; return a;
 }
 // Highest point of the near country on a 4-voxel raster, trees and roofs included, so the camera can stay above it outside the place.
 const EDGE = 320, C = 4; // how far the raster reaches beyond the place, and its step

@@ -3,7 +3,7 @@
 import { M, SOLID } from './materials.js';
 import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve } from './world.js';
 import { Fine } from './fine.js';
-import { forest } from './forest.js';
+import { forest, pits } from './forest.js';
 
 export const W = 512, H = 352, D = 640; // twice as high as the other places, to show that each may have its own size
 const { floor, round, hypot, max, min, PI } = Math;
@@ -34,6 +34,8 @@ export function* generateHill({ share = 1 } = {}) {
   const taken = new Uint8Array(N); for (let k = 0; k < N / 1500; k++) { const x = 14 + R() * (W - 28) | 0, z = 14 + R() * (D - 28) | 0, r = 2 + R() ** 3 * 9; if (far[I(x, z)] < r + HALF + 1.5) continue; const cy = gh[I(x, z)] + r * .25, q = r + 2 | 0; for (let c = -q; c <= q; c++) for (let a = -q; a <= q; a++) { if (x + a < 1 || z + c < 1 || x + a >= W - 1 || z + c >= D - 1) continue; const j = I(x + a, z + c); if (hypot(a, c) < r + 1) taken[j] = 1; for (let v = -q; v <= q; v++) { const y = round(cy + v); if (y > 0 && y < H && hypot(a, v * 1.35, c) + (n3((x + a) * .22, y * .22, (z + c) * .22) - .5) * r * .7 < r && !vox[j * H + y]) vox[j * H + y] = v > r * .4 && h2(x + a, z + c) > .4 ? M.MOSS : M.BOULDER2; } } }
   yield [.32, 'Planting the hill'];
   const fine = new Fine(W, H, D, vox), stats = yield* forest({ W, H, D, vox, gh, far, taken, fine, h2, n2, share }, .32, .9);
+  // nobody gets stuck between a rock and a tree that leans over it
+  { const near = new Uint8Array(N); for (let z = 4; z < D - 4; z++) for (let x = 4; x < W - 4; x++) if (taken[I(x, z)]) for (let v = -3; v <= 3; v++) near.fill(1, I(x - 3, z + v), I(x + 4, z + v)); stats.laid = pits({ W, H, vox, gh, fine }, near, M.BOULDER2); }
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i]) continue; const o = i * H + gh[i]; if (vox[o] || fine.has(x, gh[i], z)) continue; const r = h3(x, 1, z); if (r < .05) vox[o] = r < .035 ? M.TUFT : M.BUSH2; }
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
   return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: new Float32Array(N).fill(-999), props: [], lamps: [], houses: [], spots: [], gh, gf, gm, fine, warp, places: [{ n: 'Serra', t: 'Trial', x: FOOT[0], z: FOOT[2], r: 26 }], lock, roads: [], name: 'hill', leafy: 1, stats };
