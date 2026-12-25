@@ -31,6 +31,10 @@ export function woodWay(c, T, S, side) {
 
   // --- rocks, from the size of a house to the size of a loaf ---
   for (const [x, z, r0, up = 0, tilt = 0, turn = 0, flat = .72] of STONES) stone(c, x, z, r0, { up, tilt, turn, flat });
+  // what broke off them, from a loaf to a barrel, on the wild ground around
+  for (const [x, z, r0] of STONES) if (r0 > 4.5) for (let k = 0; k < 7; k++) { const a = h2(x * 3 + k, z) * TAU, d = r0 * (1.05 + h2(z + k * 5, x) * .75), X = floor(x + cos(a) * d), Z = floor(z + sin(a) * d), q = .9 + h2(x + k, z * 7) ** 2 * 1.5; let ok = 1; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) if (lock[I(X + u, Z + v)]) ok = 0; if (ok) stone(c, X, Z, q); }
+  // brown leaves on the steps
+  late.push(() => { for (const q of WOOD) if (q.kind === 'stairs') for (const [x, z] of cells(c, q)) { const i = I(x, z), r = h2(x * 7, z * 3); if (lock[i] !== 3 || r > .22 || SOLID[c.get(x, gh[i], z)] || f.has(x, gh[i], z)) continue; for (let k = 0; k < 1 + r * 14; k++) { const X = x * 4 + floor(h2(x + k * 3, z) * 4), Z = z * 4 + floor(h2(z + k * 5, x) * 4); f.box(X, gh[i] * 4, Z, X + 1, gh[i] * 4 + 1, Z + 1, h2(X, Z) > .75 ? M.LEAFGO : E.LITTER); } } });
 
   seat(c);
 
@@ -112,7 +116,7 @@ export function* wood(c, a, b) {
   // the highest a tree may be so that it does not close a view
   const limit = (x, z) => { let y = 1e9; for (const [X, Z, Y, dir, half, reach] of LOOKOUTS) { const d = hypot(x - X, z - Z), e = atan2(x - X, z - Z) - dir; if (d < reach && abs(atan2(sin(e), cos(e))) < half) y = min(y, Y + 5 - d * .5); } return y; };
   // plane trees at São Pedro, with patches of pale bark
-  const plane = (sd, h) => copies(fine, (g, dot) => grower((X, Y, Z, m, k) => { const p = n2(X * .3 + Z * .3, Y * .11 + sd); dot(X, Y, Z, m === M.TRUNK ? p > .62 ? E.CASTHI : p > .4 ? E.CAST3 : E.CAST2 : m, k); }).crown([2, -1, 2], h * 4, 28, 611 + sd * 7, { lean: 14, fork: .42, limbs: 3, trunk: 2.7, pad: 1.8, fill: 1.1, rise: 1.1, under: .12, flat: .7, spot: 0, tones: TONES.fresh }), M.BUSH2).map(q => ({ q, probe: q.filter((e, i) => e[3] && i % 5 === 0), top: max(...q.map(e => e[1])) }));
+  const plane = (sd, h) => copies(fine, (g, dot) => grower((X, Y, Z, m, k) => { const p = n2(X * .3 + Z * .3, Y * .11 + sd); dot(X, Y, Z, m === M.TRUNK ? p > .7 ? E.CASTHI : p > .5 ? E.CAST3 : p > .36 ? E.CAST1 : E.CAST2 : m, k); }).crown([2, -1, 2], h * 4, 28, 611 + sd * 7, { lean: 14, fork: .42, limbs: 3, trunk: 2.7, pad: 1.8, fill: 1.1, rise: 1.1, under: .12, flat: .7, spot: 0, tones: TONES.fresh }), M.BUSH2).map(q => ({ q, probe: q.filter((e, i) => e[3] && i % 5 === 0), top: max(...q.map(e => e[1])) }));
   for (const [k, [x, z, h]] of PLANES.entries()) { const l = plane(k, h).map(s => [share(s, floor(x), gh[I(floor(x), floor(z))], floor(z)), s]).sort((p, q) => p[0] - q[0])[0]; stats.planes = [...stats.planes || [], +l[0].toFixed(3)]; put(l[1], floor(x), gh[I(floor(x), floor(z))], floor(z)); for (let v = -6; v <= 6; v++) for (let u = -6; u <= 6; u++) taken[I(floor(x) + u, floor(z) + v)] = 1; }
   const S = 10, nz = D / S | 0, nx = W / S | 0; for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) {
     const x = round(i * S + (j & 1) * S / 2 + h2(i, j) * 6), z = round(j * S + h2(j, i + 9) * 6); if (x < 9 || z < 9 || x > W - 10 || z > D - 10) continue; const at = I(x, z); if (taken[at] || far[at] < 1.6) continue; const y = gh[at], d = dist[at], top = limit(x, z), tall = d < 36 ? 1 : 0, low = h2(i * 5, j * 3) > .8;
