@@ -6,6 +6,7 @@ import { kit } from './sintrakit.js';
 import { balcony, seeded, wallFrame, doorAt } from './facade.js';
 import { before } from './evening.js';
 import { h2 } from './world.js';
+import { words, wide } from './font.js';
 import { MARKS, HOUSES, ROADS } from './sintraplan.js';
 import { palace, clockTower, postOffice, martinho, pillory, misericordia, mourisca, townHall, station, pipa } from './sintramarks.js';
 
@@ -71,7 +72,7 @@ export function* buildTown(c) {
     });
     if (++n % 10 === 0) yield [.5 + .18 * n / HOUSES.length, 'Building the old town'];
   }
-  pipa(c); gates(c, T); estates(c, T); street(c, T);
+  pipa(c); gates(c, T); estates(c, T); signs(c, T); street(c, T);
 }
 
 // ---------- Volta do Duche ----------
@@ -134,6 +135,19 @@ function estates(c, T) {
       const l = (n2(u * .035, side + 3) - .5) * 70 + h2(u, side) * 7; for (let v = 2; v > -l && t * 4 + v > foot * 4; v--) if (h2(u * 3 + v, side) > .3 + max(0, 4 - l - v) * .1) for (let q = 0; q < (h2(u, v + 50) > .55 ? 2 : 1); q++) if (clear(u, t * 4 + v, d + out * (q + 1))) dot(u, t * 4 + v, d + out * (q + 1), h2(u + v, v * 3) > .75 ? M.LEAFHI : h2(v, u) > .4 ? M.BUSH2 : M.BUSH1);
       if (l > 0) for (let q = 0; q < 4; q++) if (h2(u, q + side) > .35) dot(u, t * 4 + (h2(q, u) > .6 ? 1 : 0), d + -out * q, h2(u, q) > .5 ? M.BUSH2 : M.BUSH1);
       if (h2(u, side + 20) > .955) { const V = t * 4 - 8 - floor(h2(u, 21) * 20); if (V > foot * 4 + 3) for (let b = -2; b <= 2; b++) for (let e = -2; e <= 2; e++) if (abs(b) + abs(e) < 3 + h2(b + u, e) && h2(u + b, V + e) > .2 && top.has(u + b >> 2)) dot(u + b, V + e, d + out, h2(e, b + u) > .5 ? M.LEAFHI : M.BUSH2); } }
+  } });
+}
+// ---------- signs to the famous places ----------
+// A panel of tiles in the wall beside the end of a street, as old roads in Portugal have them: where the way goes, with an arrow. It is there only when that way is open.
+// name of the passage, the wall it hangs on (its axis and first row), the end where the text begins, in which direction it runs along the wall, foot, lines, arrow: 1 points on along the text, -1 back
+const SIGNS = [['pedroso', 'z', 634, 208, -1, 96, ['QUINTA DA', 'REGALEIRA'], 1], ['saldanha', 'x', 506, 210, 1, 132, ['CASTELO', 'DOS MOUROS'], -1]];
+function signs(c, T) {
+  const shut = new Set(c.ends.map(e => e[5])), f = c.fine;
+  T.late(() => { for (const [name, axis, row, from, way, foot, lines, arrow] of SIGNS) {
+    if (shut.has(name)) continue; const w = max(...lines.map(wide)) + 24, h = lines.length * 11 + 7, put = (u, v, m, out = 1) => { const a = from * 4 + way * u; for (let q = 1; q <= out; q++) if (axis === 'x') f.set(row * 4 - q, foot * 4 + v, a, m); else f.set(a, foot * 4 + v, row * 4 - q, m); };
+    for (let u = -1; u <= w; u++) for (let v = -1; v <= h; v++) { const e = min(u, v, w - 1 - u, h - 1 - v); put(u, v, e < 0 ? M.CAP : e === 0 ? M.AZB : e === 1 ? ((u + v) % 4 < 2 ? M.AZL : M.AZW) : e === 2 ? M.AZL : M.AZW, 2); if (e >= 0) for (let q = 3; q < 7; q++) { const X = axis === 'x' ? row * 4 - q : from * 4 + way * u, Z = axis === 'x' ? from * 4 + way * u : row * 4 - q, L = f.get(X, foot * 4 + v, Z); if (L === M.LEAFHI || L === M.BUSH1 || L === M.BUSH2) f.set(X, foot * 4 + v, Z, 0); } } // no ivy over the letters
+    lines.forEach((t, i) => words(t, (x, y) => put(x + (arrow > 0 ? 5 : 18), (lines.length - 1 - i) * 11 + 5 + y, M.AZB, 2)));
+    const o = arrow > 0 ? w - 14 : 5, mid = h >> 1; for (let k = 0; k < 9; k++) put(o + k, mid, M.AZB, 2); for (let k = 1; k < 4; k++) for (const s of [-1, 1]) put(arrow > 0 ? o + 8 - k : o + k, mid + s * k, M.AZB, 2);
   } });
 }
 // ---------- things that stand in the streets ----------
