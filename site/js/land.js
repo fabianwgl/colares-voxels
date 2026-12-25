@@ -89,6 +89,8 @@ const ring = (world, cell, x0, z0, nx, nz, holes, near, trees, seam) => {
     if (!ok) continue; l.forEach(([n, a, b, t], i) => trees.push([n, a, ys[i], b, 1, t, SIDE / 2 + 1, 6])); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) built[(Z + v) * nx + X + u] = 1;
   }
   if (close && !near4) for (let Z = 0; Z < nz; Z += cell < 2 ? 2 : 1) for (let X = 0; X < nx; X += cell < 2 ? 2 : 1) { const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5); const far = past(x0 + X * cell, z0 + Z * cell); if (t && t * cell > 26 && r > .9 && far >= 40) plant(X, Z, t, r); else if (tiny && t * cell > 26 && far > 7 && far < 40 && r > .988) plant(X, Z, t, .9861 + (r - .988) * .16); }
+  // Far away the same houses stand in their coarsest form, 1.2 m for each voxel: walls, a roof, windows and coloured corners can still be told apart.
+  if (!close) for (let Z = 0; Z < nz; Z++) for (let X = 0; X < nx; X++) { const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5), x = x0 + X * cell, z = z0 + Z * cell; if (!t || t * cell <= 26 || r >= .06 || past(x, z) < 40 || !homes(X, Z, t, r)) continue; const o = HOMES[r * 7e5 % HOMES.length | 0]; trees.push([o.name + '@16', x + cell / 2, t * cell, z + cell / 2, 1, r * 9e6 % 4 | 0, o.r, o.h]); }
   const rim = coast ? 4 : 1; for (let pz = 0; pz < nz; pz += P) for (let px = 0; px < nx; px += P) {
     const w = min(P, nx - px), d = min(P, nz - pz); let hi = 0, lo = 999; for (let k = -E; k < d + E; k++) for (let i = -E; i < w + E; i++) { const t = at(px + i, pz + k); if (i >= -rim && k >= -1 && i <= w - 1 + rim && k <= d) { if (t) hi = max(hi, t); if (t || !near4) lo = min(lo, t); } }
     if (!hi) continue; const y0 = max(0, lo - 4), H2 = min(250, hi - y0 + (close ? 26 : 8));
@@ -113,7 +115,7 @@ const ring = (world, cell, x0, z0, nx, nz, holes, near, trees, seam) => {
       if (!near4) for (let k = -E; k < d + E; k++) for (let i = -E; i < w + E; i++) { // whatever stands on the ground
         const X = px + i, Z = pz + k, t = at(X, Z); if (!t || t * cell <= 26) continue; const x = x0 + X * cell, z = z0 + Z * cell, r = h2(X * 3 + cell, Z * 5), high = t * cell > 330; if ((r < .9 && r > .06) || past(x, z) < 40) continue; const wood = n2(x * .012 + 9, z * .012) + (woods && woods(x, z));
         if (high) { if (!close && wood > .5 && r > .9) blob(set, get, i, t, k, 1.1, 1, OAK, X); continue; }
-        if (homes(X, Z, t, r)) { if (!close) { set(i, t, k, M.WHITE); set(i, t + 1, k, r * 7919 % 1 > .5 ? M.TILE1 : M.TILE2); set(i + 1, t, k, M.WHITE); set(i + 1, t + 1, k, M.TILE1); } continue; }
+        if (homes(X, Z, t, r)) continue;
         if (!close) { if (r > .965 || (wood > .6 && r > .9)) blob(set, get, i, t, k, 1.2, 1.1, OAK, X); continue; }
       }
     });
@@ -130,7 +132,7 @@ export function* buildLand(world, mobile) {
   if (mobile) { a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [V, ...strips], true, trees)); yield .6; a.push(...ring(world, 32, -1024, -2816, 176, 208, [near], false)); }
   else { a.push(...ring(world, 2, -64, -256, (W + 320) / 2, (D + 512) / 2, [V, ...strips], true, trees)); yield .4; a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [[-64, -256, W + 256, D + 256], ...strips], true, trees)); yield .7; a.push(...ring(world, 16, -1024, -2816, 352, 416, [near], false)); }
   // finer models close to the village, plain ones where they are a few pixels tall
-  for (const t of trees) { const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 ? '@2' : p < 260 ? '@4' : '@8'; } a.trees = trees; a.W = W; a.D = D; return a;
+  for (const t of trees) { if (t[0].includes('@')) continue; const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 ? '@2' : p < 260 ? '@4' : '@8'; } a.trees = trees; a.W = W; a.D = D; return a;
 }
 // Highest point of the near country on a 4-voxel raster, trees and roofs included, so the camera can stay above it outside the place.
 const EDGE = 320, C = 4; // how far the raster reaches beyond the place, and its step

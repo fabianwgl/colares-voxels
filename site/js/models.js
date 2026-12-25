@@ -38,6 +38,6 @@ export function buildModels(more) {
     for (let i = 0; i < 52; i++) { const t = .1 + .8 * R(), s = i < 12 ? 4 + R() * 3 : 2.3 + R() * 2.2, y = Math.max(0, env(t) - s) * (i < 12 ? R() * .8 : .35 + R() * .65), k = 1 - y / h, e = 1 - Math.pow(Math.abs(t * 2 - 1), 3); b.push([t * w, y, d / 2 + (R() - .5) * (d - 2 * s - 2) * (.3 + .65 * k) * e, s]); }
     for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let f = 0; for (const [a, e, c2, s] of b) { const q = ((x - a) ** 2 + (y - e) ** 2 + (z - c2) ** 2) / (s * s); if (q < 1.8) f += (1 - q / 1.8) ** 2; } if (f > .24) set(x, y, z, M.CLOUD); }
   }));
-  const wild = steps => { for (const n of steps) for (const t of [...wildTrees(n), ...wildHomes(n), ...wildGardens(n)]) add(t.name + '@' + n, t.size, t.o, t.s, t.fill); };
+  const wild = steps => { for (const n of steps) for (const t of [...wildTrees(n), ...wildHomes(n), ...wildGardens(n)]) add(t.name + '@' + n, t.size, t.o, t.s, t.fill); for (const t of wildHomes(16)) add(t.name + '@16', t.size, t.o, t.s, t.fill); };
   return { cat, raw, boat, wild, done() { let n = 0; for (const p of parts) n += p.length; const d = new Uint32Array(n); let o = 0; for (const p of parts) { d.set(p, o); o += p.length; } return d; } };
 }
