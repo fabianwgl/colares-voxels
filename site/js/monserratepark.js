@@ -5,7 +5,7 @@ import { TONES } from './grow.js';
 import { mason } from './castlewall.js';
 import { boulder } from './castlehill.js';
 import { slant } from './slant.js';
-import { copies } from './forest.js';
+import { copies, fresh } from './forest.js';
 import { kit } from './sintrakit.js';
 import { rim, ends } from './regaleiraway.js';
 import { palace } from './monserratepalace.js';
@@ -89,7 +89,8 @@ function plants(c, S, T) {
   for (let z = 352; z < 392; z++) for (let x = 84; x < 172; x++) taken[I(x, z)] = 1; for (let z = 268; z < 340; z++) for (let x = 178; x < 236; x++) taken[I(x, z)] = 1; for (let z = 68; z < 150; z++) for (let x = 28; x < 232; x++) taken[I(x, z)] = 1; for (let z = 268; z < 322; z++) for (let x = 246; x < 310; x++) taken[I(x, z)] = 1;
   late.push(() => {
     const dice = s => { let k = s; return () => { k = Math.imul(k ^ k >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; const t = Math.imul(k ^ k >>> 12, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) / 4294967296; }; };
-    const put = (q, X, Z, free = 7) => { const Y = gh[I(X, Z)]; for (const [x, y, z, n, m] of q) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 < 1 || z1 < 1 || y1 < 0 || x1 >= W - 1 || z1 >= D - 1 || y1 >= H - 1) continue; const i = z1 * W + x1, o = i * H + y1; if (lock[i] && lock[i] < 4 && y1 < gh[i] + free || SOLID[vox[o]] || !n && vox[o]) continue; const k = fine.at(x1, y1, z1, true); if (fine.blk[k]) continue; if (!n) continue; fine.blk[k] = n; if (m) vox[o] = m; } };
+    const none = fresh(fine); // the air beside a plant stays empty: detail.js would let loose leaves and flowers grow there
+    const put = (q, X, Z, free = 7) => { const Y = gh[I(X, Z)]; for (const [x, y, z, n, m] of q) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 < 1 || z1 < 1 || y1 < 0 || x1 >= W - 1 || z1 >= D - 1 || y1 >= H - 1) continue; const i = z1 * W + x1, o = i * H + y1; if (lock[i] && lock[i] < 4 && y1 < gh[i] + free || SOLID[vox[o]] || !n && vox[o]) continue; const k = fine.at(x1, y1, z1, true); if (fine.blk[k] && fine.blk[k] !== none) continue; fine.blk[k] = n || none; if (!n) continue; if (m) vox[o] = m; } };
     // Tree ferns: a dark trunk like fur, on top a wide umbrella of fronds, the youngest upright
     const tree = (sd, h) => copies(fine, (g, dot) => { const rr = dice(sd), T4 = h * 4; for (let v = -2; v < T4; v++) { const r = 2.2 - v / T4 * .7; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (hypot(a, b) < r + (rr() - .5)) dot(2 + a, v, 2 + b, rr() > .5 ? M.TRUNK : Q.ROOT2, true); }
       const N = 17; for (let k = 0; k < N; k++) { const a = k * 2.4 + rr() * .3, ca = cos(a), sa = sin(a), up = k < 13 ? .35 + rr() * .3 : 1.1, L = (k < 13 ? 22 : 15) * (.85 + rr() * .3), dry = k === 2; for (let s = 0; s <= L; s += .8) { const t = s / L, o = s * cos(up) * (1 - t * .08), y = T4 + s * sin(up) - t * t * L * (dry ? .9 : .52), w = sin(min(1, t * 1.02 + .1) * PI) ** .7 * 4.4; dot(2 + ca * o, y, 2 + sa * o, dry ? M.CANE : M.STEM); for (const e of [1, -1]) for (let q = 1; q <= w; q += .9) dot(2 + ca * o - sa * q * e, y - q * .2, 2 + sa * o + ca * q * e, dry ? M.TUFTDRY : t > .6 || rr() > .75 ? M.LEAFHI : rr() > .35 ? M.BUSH2 : M.BUSH1); } } }, M.BUSH2);

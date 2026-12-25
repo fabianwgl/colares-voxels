@@ -2,6 +2,7 @@
 import { M } from './materials.js';
 import { A } from './seteaiscolors.js';
 import { TONES } from './grow.js';
+import { fresh } from './forest.js';
 import { mason } from './castlewall.js';
 import { outline } from './outline.js';
 import { slant } from './slant.js';
@@ -110,8 +111,9 @@ function garden(c, S, T) {
 }
 // Cut hedges: the outermost small voxels are single leaves in four greens, with gaps along the edges, so that a hedge does not look like painted blocks.
 function leaves(c, cut, y) {
-  const { fine: f, h2, I } = c, G = [M.LEAFHI, M.BUSH3, M.BUSH1, M.BUSH2], high = (x, z) => cut.get(I(x, z))?.[2] || 0;
+  const { fine: f, h2, I } = c, G = [M.LEAFHI, M.BUSH3, M.BUSH1, M.BUSH2], none = fresh(f), high = (x, z) => cut.get(I(x, z))?.[2] || 0;
   for (const [x, z, h] of cut.values()) for (let v = 0; v < h; v++) { const open = [high(x - 1, z) <= v, high(x + 1, z) <= v, high(x, z - 1) <= v, high(x, z + 1) <= v, v === h - 1]; if (!open.some(Boolean)) continue;
+    for (const [n, [a, u, b]] of [[-1, 0, 0], [1, 0, 0], [0, 0, -1], [0, 0, 1], [0, 1, 0]].entries()) if (open[n] && !c.get(x + a, y + v + u, z + b)) { const k = f.at(x + a, y + v + u, z + b, true); f.blk[k] ||= none; } // the air beside it stays empty: detail.js would let loose leaves and flowers grow there
     for (let q = 0; q < 64; q++) { const a = q & 3, b = q >> 2 & 3, e = q >> 4, X = x * 4 + a, Y4 = (y + v) * 4 + e, Z = z * 4 + b, n = (open[0] && a === 0) + (open[1] && a === 3) + (open[2] && b === 0) + (open[3] && b === 3) + (open[4] && e === 3), r = h2(X * 3 + Y4 * 7, Z * 5 + Y4); f.set(X, Y4, Z, n && r < (n > 1 ? .55 : .16) ? 0 : G[(h2(X + Y4, Z * 3) * 1.7 + (e > 1 ? 0 : .9) + r * .8) | 0] || M.BUSH1); } }
 }
 // A cypress or a cut cone: thicker below the middle, closed at the top
