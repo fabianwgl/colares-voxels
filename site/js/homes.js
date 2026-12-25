@@ -44,7 +44,7 @@ function fence(kind, gate, step, set) {
   const run = (a, b) => {
     box(a, -DEEP, -2, b, kind === 1 ? 0 : 3, 2, M.STONE); box(a, kind === 1 ? 0 : 3, -2, b, tall, 2, wall); if (kind !== 1) box(a, tall, -3, b, tall + 2, 3, cap);
     if (kind === 1) for (let x = a; x < b; x += 6) for (let y = 0; y < tall + 4; y += 5) { const r = hash(x * 3 + 1, y); if (y >= tall ? r > .45 : r > .55) box(x, y, -2 - (r > .8 ? 1 : 0), x + 6, min(y + 5, tall + 3), 2 + (r > .7 ? 1 : 0), r > .85 ? M.BOULDER3 : r > .7 ? M.BOULDER1 : M.STONE); }
-    if (kind === 2) for (let x = a; x < b; x += step * 2) for (let y = tall + 2; y < 24; y += step * 2) { const r = hash(x + 7, y * 3), q = r > .75 ? 5 : 4; box(x, y, -q, x + step * 2, y + step * 2, q, r > .8 ? M.BUSH2 : r > .35 ? M.BUSH1 : M.LEAFLO); }
+    if (kind === 2) for (let x = a; x < b; x += step * 2) for (let y = tall + 2; y < 19; y += step * 2) { const r = hash(x + 7, y * 3), q = r > .75 ? 5 : 4; box(x, y, -q, x + step * 2, y + step * 2, q, r > .8 ? M.BUSH2 : r > .35 ? M.BUSH1 : M.LEAFLO); }
   };
   if (gate) { run(0, GATE[0]); run(GATE[1], LONG); for (const x of [GATE[0] - 5, GATE[1]]) { box(x, -DEEP, -3, x + 5, 0, 3, M.STONE); box(x, 0, -3, x + 5, 20, 3, kind === 1 ? M.STONE : M.WHITE); box(x - 1, 20, -4, x + 6, 22, 4, M.CAP); } box(GATE[0], -DEEP, -3, GATE[1], 1, 3, M.STEP); const m = [M.DBLUE, M.WOODD, M.DGREEN][kind]; for (let x = GATE[0]; x < GATE[1]; x += step * 2) box(x, 2, -1, x + step, 15, 1, m); for (const y of [4, 12]) box(GATE[0], y, -1, GATE[1], y + 2, 1, m); } else run(0, LONG);
   for (const x of [-3, LONG - 2]) { box(x, -DEEP, -3, x + 5, 0, 3, M.STONE); box(x, 0, -3, x + 5, tall + 5, 3, kind === 1 ? M.STONE : M.WHITE); box(x - 1, tall + 5, -4, x + 6, tall + 7, 4, cap); }
