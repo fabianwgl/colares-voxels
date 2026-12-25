@@ -61,11 +61,11 @@ const bald = (x, z) => middle(x, z) < 190 ? near(x, z) : 999, inRing = (x, z) =>
 const CLIFFS = [[34, -560, 26, 14], [-2, -619, 24, 10], [-31, -606, 26, 8], [-23, -562, 24, 9], [59, -681, 20, 6], [130, -488, 24, 13], [100, -508, 20, 11], [165, -490, 18, 9], [66, -530, 22, 12], [205, -500, 20, 8], [205, -456, 34, 10], [272, -511, 22, 4], [173, -398, 14, 2], [-59, -590, 18, 6], [230, -340, 20, 2], [20, -470, 26, 3]];
 // Where the real houses on the slope stand, [name, x, z, quarter turns]: Palácio da Gandarinha, Casa dos Penedos' neighbours, Villa Nordica, Villa de São Miguel, the houses at Santa Maria, and those above the Volta.
 const VILLAS = [['villa0', 599, 158, 3], ['villa1', 640, 92, 3], ['villa2', 679, 131, 3], ['villa1', 704, 217, 3], ['villa2', 594, 92, 3], ['villa0', 716, 60, 3], ['villa1', 560, -62, 3], ['villa2', 622, -66, 3], ['villa0', 568, 662, 3], ['villa2', 556, 742, 3]];
-// All trees and rocks of a rectangle: [kind, x, z, radius of the crown in voxels, how high for the camera, size]. One tree for each square of 11 voxels, moved a little, so the crowns touch.
+// All trees and rocks of a rectangle: [kind, x, z, radius of the crown in voxels, how high for the camera, size]. One tree for each square of 9.4 voxels, moved a little, so the crowns touch.
 export function* grove(x0, z0, x1, z1) {
   for (const [n, x, z, t] of VILLAS) if (x >= x0 && z >= z0 && x < x1 && z < z1) yield [n, x, z, 13, 26, 1, t, true];
   for (let q = 0; q < CLIFFS.length; q++) { const [e, n, r, k] = CLIFFS[q]; const [a, b] = at(e, n, e > 30 && e < 190 && n < -480 && n > -700 ? BIG : SCALE); for (let i = 0; i < k; i++) { const d = r * Math.sqrt((i + .4) / k), t = i * 2.4 + q, x = a + cos(t) * d, z = b + sin(t) * d; if (x >= x0 && z >= z0 && x < x1 && z < z1 && !(bald(x, z) < 9)) { const g = .7 + h2(i * 3, q) ** 2 * 1.3; yield ['crag' + (i + q) % 3, x, z, 4 * g, 8, g, i % 4, true]; }; } }
-  const S = 11; for (let k = floor(z0 / S); k <= z1 / S; k++) for (let i = floor(x0 / S); i <= x1 / S; i++) {
+  const S = 9.4; for (let k = floor(z0 / S); k <= z1 / S; k++) for (let i = floor(x0 / S); i <= x1 / S; i++) {
     const r = h2(i * 5 + 11, k * 3), x = (i + .15 + .7 * h2(i, k * 7 + 1)) * S, z = (k + .15 + .7 * h2(i * 9 + 4, k)) * S; if (x < x0 || z < z0 || x >= x1 || z >= z1) continue; if (h2(k, i + 77) > wooded(x, z)) continue;
     const b = bald(x, z), type = n2(x * .013 + 31, z * .013), t = (r * 977 | 0) % 4; if (b < 11 || inRing(x, z) && r > .3) continue;
     if (b < 30 || r < .1) { yield ['bush' + (r * 700 | 0) % 3, x, z, 4.5, 6, 1 + r, t]; continue; } // low growth below the walls, so that they stay free
@@ -74,4 +74,4 @@ export function* grove(x0, z0, x1, z1) {
   }
 }
 // What lies on the ground between the trees: moss, ferns and old leaves, and granite where it is too steep for them (`steep`: how many of its own steps the ground falls).
-export const floorOf = (x, z, r, steep) => { if (wooded(x, z) < .5) return 0; const b = bald(x, z), g = n2(x * .06 + 8, z * .06); if (b < 60 ? steep > 3.2 || g > .6 : steep > 5 && g > .5) return r > .6 ? M.BOULDER3 : r > .25 ? M.BOULDER1 : M.BOULDER2; return r > .75 ? M.BUSH2 : r > .35 ? M.BUSH1 : M.LEAFLO; };
+export const floorOf = (x, z, r, steep) => { if (wooded(x, z) < .5) return 0; const b = bald(x, z), g = n2(x * .06 + 8, z * .06); if (b < 60 ? steep > 3.2 || g > .6 : steep > 5 && g > .5) return r > .6 ? M.BOULDER3 : r > .25 ? M.BOULDER1 : M.BOULDER2; return r > .86 ? M.BUSH2 : r > .55 ? M.BUSH1 : r > .3 ? M.LEAFLO : M.EARTH; };

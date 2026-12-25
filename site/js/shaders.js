@@ -74,7 +74,7 @@ export const LIT = FRAME + /* wgsl */`
 const GMAX = 4.0;
 const AXES = array<vec3f, 6>(vec3f(1, 0, 0), vec3f(-1, 0, 0), vec3f(0, 1, 0), vec3f(0, -1, 0), vec3f(0, 0, 1), vec3f(0, 0, -1));
 ` + NOISE + SKY + /* wgsl */`
-fn giDir(p: vec3f, k: u32) -> vec4f { let G = f.vol.xyz; let o = length(max(max(-p, p - G * 4.0), vec3f(0.0))); if (o > 60.0) { return vec4f(0.0); } let fade = 1.0 - smoothstep(0.0, 60.0, o); /* beyond the traced place its light dies away slowly, or the rock changes colour in one line, most of all at night */ let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0) * fade * fade * fade; }
+fn giDir(p: vec3f, k: u32) -> vec4f { let G = f.vol.xyz; let v = min(p, G * 4.0 - p); let fade = smoothstep(-16.0, 10.0, min(v.x, v.z)) * smoothstep(-60.0, 0.0, min(v.y, 0.0)); if (fade <= 0.0) { return vec4f(0.0); } /* towards the edge of the traced place its light dies away, from a little inside on: a hard end shows as a line in the rock, and a long way out as a pale strip at night */ let u = clamp(p * 0.25, vec3f(0.5), G - 0.5); return textureSampleLevel(giT, lin, vec3f(u.x / G.x, u.y / G.y, (u.z + G.z * f32(k)) / (G.z * 6.0)), 0.0) * fade; }
 fn hemi(n: vec3f) -> vec3f { return mix(f.gnd.rgb * 1.2, mix(f.hor.rgb, f.zen.rgb, 0.55), n.y * 0.5 + 0.5); }
 fn unpackGi(s: vec4f, n: vec3f) -> vec3f  { let c = s.rgb / max(s.a, 0.02); return mix(hemi(n) * 0.75, c * c * GMAX, clamp(s.a * 5.0, 0.0, 1.0) * f.res.z) + hemi(n) * f.sea[0].w; }
 fn ambient(p: vec3f, n: vec3f) -> vec3f { // smooth normals blend three directions
@@ -438,7 +438,7 @@ export const SKYP = FRAME + NOISE + SKY + /* wgsl */`
 struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
 @vertex fn vs(@builtin(vertex_index) vi: u32) -> VO { let p = vec2f(f32((vi << 1u) & 2u), f32(vi & 2u)) * 2.0 - 1.0; var r: VO; r.pos = vec4f(p, 0.0, 1.0); r.uv = p; return r; }
 @fragment fn fs(i: VO) -> @location(0) vec4f {
-  let a = f.ivp * vec4f(i.uv, 0.5, 1.0); let d = normalize(a.xyz / a.w - f.cam.xyz); var c = sky(d); let m = dot(d, f.sun.xyz); var lit = step(0.99962, m);
+  let a = f.ivp * vec4f(i.uv, 0.5, 1.0); let d = normalize(a.xyz / a.w - f.cam.xyz); var c = mix(sky(vec3f(d.x, max(d.y, 0.0), d.z)), f.gnd.rgb, 0.22 * smoothstep(0.0, -0.05, d.y)); /* seen from a hill the land ends below the horizon: haze over the plain and the sea, not a dark floor */ let m = dot(d, f.sun.xyz); var lit = step(0.99962, m);
   c += f.glow.rgb * smoothstep(0.99962, 0.99984, m) * mix(26.0, 5.0, f.sun.w); // sun or moon disc
   if (f.glow.w > 0.01 && d.y > 0.0) { let g = d.xz / (d.y + 0.35) * 105.0; let q = vec2i(floor(g)); let r = h1(vec3i(q, 3)); let u = abs(fract(g) - 0.5); let star = step(0.988, r) * step(max(u.x, u.y), 0.16); lit = max(lit, star); c += vec3f(0.8, 0.88, 1.0) * star * f.glow.w * (0.5 + 0.5 * sin(f.cam.w * 1.7 + r * 900.0)) * smoothstep(0.0, 0.25, d.y); }
   return vec4f(c * mix(1.22, 1.0, f.sun.w), lit); // out of focus, every star would be a big grey disc: what shines in the sky counts as near and stays sharp;

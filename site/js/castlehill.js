@@ -119,5 +119,6 @@ hills.grove = function* (x0, z0, x1, z1) {
 };
 hills.floor = (x, z, r, steep) => hills.wooded(x, z) < .5 ? 0 : steep > 3.2 && n2(x * .06 + 8, z * .06) > .5 ? (r > .6 ? M.BOULDER3 : r > .25 ? M.BOULDER1 : M.BOULDER2) : r > .8 ? M.BUSH2 : r > .55 ? M.BUSH1 : r > .3 ? M.LEAFLO : M.EARTH;
 // More houses in the far land: the old town at the foot of the hill, villages in the plain behind it, the new town in the valley to the east, and none in the woods of the ridge.
-hills.reach = (W, D) => [-576, -512, W + 576, D + 512]; // from the first bend one looks west over the town and the plain, so the small cubes go farther there (land.js)
+hills.reach = (W, D) => [-576, -512, W + 256, D + 256]; // from the first bend one looks west over the town and the plain, so the small cubes go farther there (land.js)
+hills.sharp = (x, z) => hills.wooded(x, z) > .5 ? 96 : 260; // how far from the box a tree is still drawn in small cubes: behind the castle the wood is so dense that its trees become coarser sooner
 hills.homes = (x, z) => woods(x, z) > .5 && x > -120 ? -2 : .42 * sstep(420, 160, hypot(x + 190, z - 60)) + .4 * sstep(420, 150, hypot(x + 60, z + 520)) + .3 * sstep(-140, -200, x) * sstep(-1500, -900, x);

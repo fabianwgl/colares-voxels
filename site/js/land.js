@@ -138,7 +138,7 @@ export function* buildLand(world, mobile) {
   if (mobile) { a.push(...ring(world, 4, near[0], near[1], ...wide, [V, ...strips], true, trees)); yield .6; a.push(...ring(world, 32, -1024, -2816, 176, 208, [near], false, trees)); }
   else { a.push(...ring(world, 2, -64, -256, (W + 320) / 2, (D + 512) / 2, [V, ...strips], true, trees)); yield .4; a.push(...ring(world, 4, near[0], near[1], ...wide, [[-64, -256, W + 256, D + 256], ...strips], true, trees)); yield .7; a.push(...ring(world, 16, -1024, -2816, 352, 416, [near], false, trees)); }
   // finer models close to the village, plain ones where they are a few pixels tall
-  for (const t of trees) { if (t[0].includes('@')) continue; const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 && !/^(wood|spire|gum|villa|crag)/.test(t[0]) ? '@2' : p < 260 ? '@4' : '@8'; } a.trees = trees; a.W = W; a.D = D; return a;
+  for (const t of trees) { if (t[0].includes('@')) continue; const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 && !/^(wood|spire|gum|villa|crag)/.test(t[0]) ? '@2' : p < (world.hills?.sharp?.(t[1], t[3]) ?? 260) ? '@4' : '@8'; } a.trees = trees; a.W = W; a.D = D; return a;
 }
 // Highest point of the near country on a 4-voxel raster, trees and roofs included, so the camera can stay above it outside the place.
 const EDGE = 320, C = 4; // how far the raster reaches beyond the place, and its step
