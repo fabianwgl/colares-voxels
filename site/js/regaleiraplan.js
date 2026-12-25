@@ -89,10 +89,8 @@ export const GATES = { main: [105, 346.8, 3.04, 6.2, 11], stables: [138.6, 573.5
 export const WELL = { x: 392, z: 513, y1: 147, y0: 102, r0: 6.5, r1: 7.5, r2: 11.5, a: 245 / 180 * Math.PI, turns: 3 };
 // Tunnel from the floor of the well to the lake with the waterfall: [x, z], all at the level of the floor.
 export const TUNNEL = [[392, 507], [391.5, 499], [391, 490], [400, 480], [399, 464], [383, 447], [363, 433], [361, 422], [362, 415], [357, 411], [351, 412.5]];
-// Buildings of the next cards as simple blocks: outline [x, z], from y to y. Palace and chapel in two thirds of their real size.
+// Buildings of the next cards as simple blocks: outline [x, z], from y to y. The palace and the chapel are drawn in regaleirahouse.js.
 export const BLOCKS = [
-  { n: 'palace', p: [[31, 378], [63, 354], [101, 404], [69, 428]], y: [45, 82], m: 'CREAM' }, { n: 'palace, spire over the road', at: [35, 377, 3.4], y: [82, 106], tip: 113, m: 'CREAM' }, { n: 'palace, tower with eight sides', at: [84, 409, 8.4], y: [82, 93], tip: 0, m: 'STONEF' }, { n: 'palace, round stair turret', at: [77, 401, 2.6], y: [82, 100], tip: 104, m: 'CREAM' },
-  { n: 'chapel', p: [[142, 416], [162, 398], [171, 408], [151, 426]], y: [70, 85], m: 'CREAM' }, { n: 'chapel, bell tower', at: [161, 407, 2.8], y: [85, 93], tip: 98, m: 'CREAM' },
   { n: 'greenhouse', p: [[218, 408], [212, 401], [178, 428], [177, 435], [180, 440]], y: [77, 87], m: 'STONEF' }, { n: 'round tower', at: [235, 373, 5.4], y: [80, 97], tip: 0, m: 'STONE' }, { n: 'round tower, upper part', at: [235, 373, 3.6], y: [97, 108], tip: 0, m: 'STONE' },
   { n: 'Casa da Renascença', p: [[94, 468], [110, 461], [116, 473], [99, 481]], y: [57, 82], m: 'STONE' }, { n: 'long house', p: [[108, 493], [117, 487], [139, 518], [131, 524]], y: [64, 76], m: 'STONEF' },
   { n: 'old stables', p: [[168, 568], [195, 542], [188, 537], [188, 531], [193, 525], [217, 546], [199, 567], [178, 582]], y: [76, 94], m: 'STONE' }, { n: 'old stables, tower', at: [184, 566, 4.6], y: [94, 114], tip: 0, m: 'STONE' }, { n: 'workshop', p: [[238, 561], [238, 553], [260, 551], [275, 557], [276, 581], [248, 583]], y: [101, 114], m: 'STONEF' },

@@ -3,6 +3,7 @@ import { M, SOLID } from './materials.js';
 import { mason } from './castlewall.js';
 import { garden } from './regaleirawall.js';
 import { green } from './regaleiragreen.js';
+import { palace, chapel } from './regaleirahouse.js';
 import { WALL, GATES, WELL, BLOCKS } from './regaleiraplan.js';
 
 const { floor, round, hypot, abs, max, min, ceil, sin, cos, atan2, PI } = Math, TAU = 2 * PI;
@@ -30,7 +31,9 @@ export function* buildGarden(c) {
   // --- the buildings of the next cards as simple blocks ---
   const block = (x, z, y0, y1, m) => { const i = I(x, z); for (let y = min(y0, gh[i]); y < y1; y++) set(x, y, z, M[m]); gh[i] = gf[i] = max(gh[i], y1); gm[i] = M[m]; lock[i] = 7; };
   for (const b of BLOCKS) { if (b.p) { c.over(b.p, (i, x, z) => block(x, z, b.y[0], b.y[1], b.m)); continue; } const [x, z, r] = b.at; for (let v = -ceil(r); v <= r; v++) for (let u = -ceil(r); u <= r; u++) { const d = hypot(u, v); if (d <= r) block(floor(x + u), floor(z + v), b.y[0], b.tip ? round(b.y[1] + (b.tip - b.y[1]) * (1 - d / r)) : b.y[1], b.m); } }
-  c.roofs = new Set(); for (const b of BLOCKS) if (b.p) c.over(b.p, i => c.roofs.add(i));
+  c.roofs = new Set();
+  for (const f of [palace, chapel]) { yield [.39, 'Carving stones']; const P = f(c); P.stamp((i, x, z, top, low) => { if (low > gh[i] + 6) return; gh[i] = gf[i] = max(gh[i], top); gm[i] = M.STEP; lock[i] = 7; c.roofs.add(i); }); }
+  for (const b of BLOCKS) if (b.p) c.over(b.p, i => c.roofs.add(i));
   solid([[62.5, 353], [66.5, 353], [66.5, 358], [64, 359]], 7, .9); rim(c); ends(c);
   // a tree beside a closing wall would be a ladder
   for (let i = 0; i < taken.length; i++) if (lock[i] === 7) { const x = i % c.W, z = i / c.W | 0; let edge = 0; for (const [a, b] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (inb(x + a, z + b) && !inside[I(x + a, z + b)]) edge = 1; if (edge) for (let v = -9; v <= 9; v++) for (let u = -9; u <= 9; u++) if (inb(x + u, z + v) && hypot(u, v) < 9.5) taken[I(x + u, z + v)] = 1; }
