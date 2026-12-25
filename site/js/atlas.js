@@ -25,7 +25,7 @@ export const PLACES = {
   estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, open: true, clock: true, dye: estDye, models: estefaniaModels },
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
   castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, open: true, dye: castleDye, fill: 5 },
-  regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, dye: regDye, fill: 5 },
+  regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, open: true, dye: regDye, fill: 5 },
 };
 export const START = 'estefania'; // where the chapter begins, at the `at` of that place
 
