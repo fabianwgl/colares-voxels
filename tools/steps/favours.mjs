@@ -1,5 +1,5 @@
 // The note of open favours in Sintra: every state of each favour in the notebook, two and three at once, old saves, a reload in between, and that a note goes when its favour is done. Each picture is looked at on a computer and on narrow phones.
-export const query = '?sintra';
+export const query = '?dev&sintra';
 export const minutes = 8;
 export default async ({ js, cmd, zz, shot, say, size, site }) => {
   const bad = [], ok = (n, v, x = '') => { say(v ? 'ok ' : 'NO ', n, v ? '' : x); if (!v) bad.push(n); }, till = async (e, n = 200) => { for (let i = 0; i < n; i++) { if (await js(`return !!(${e})`).catch(() => 0)) return true; await zz(150); } return false; };
@@ -11,7 +11,7 @@ export default async ({ js, cmd, zz, shot, say, size, site }) => {
   const talk = async (n, ...a) => { const r = await js(`return await put('${n}')`); ok('talks to ' + n, r === true, r); for (const t of a) { ok(`answer "${t}"`, await js(`return say1('${t}')`)); await zz(150); } };
   const book = async n => { await js('colares.story.book()'); await zz(250); await shot(n); const o = await js("const b = document.getElementById('sheetBody'), w = b.getBoundingClientRect(); return [b.scrollWidth - b.clientWidth, ...[...b.querySelectorAll('.dues li, .dues b, .dues rt, .dues svg')].map(e => e.getBoundingClientRect()).filter(r => r.left < w.left || r.right > w.right + 1).map(r => 'out ' + r.left + ' ' + r.right)]"); ok(`${n}: nothing sticks out`, o[0] <= 0 && o.length === 1, o.join()); await js("document.getElementById('shut').click()"); };
   const BOX = 'Dona Aurora|Leve esta caixa ao Sr. Abel, da estação. Ainda está quente!||', COLD = 'Dona Aurora|Leve esta caixa ao Sr. Abel, da estação.||', VIEW = 'Helena|Falta aqui uma chaminé. Ajuda-me?||', DRY = 'Gonçalo|Tenho tanta sede! E a minha garrafa está vazia.||', FULL = 'Gonçalo|Tenho tanta sede!|full|', GIVE = 'Sr. Domingos|Leve água consigo. Lá em baixo há sempre alguém com calor.||';
-  await start(); await talk('Sr. Fausto', 'Goodbye'); await notes('nothing is open', []); const goal0 = await js("return document.getElementById('goal').textContent"); await book('0none');
+  await start(); await talk('Dona Otília', 'Goodbye'); await notes('nothing is open', []); const goal0 = await js("return document.getElementById('goal').textContent"); await book('0none');
   await talk('Dona Aurora', 'Can I help'); await notes('a question is not a promise yet', []); await js("say1('castelo')"); await notes('nor is a wrong answer', []);
   await js("say1('estação')"); await zz(200); await js("say1('Goodbye')"); await zz(700); await shot('1accepted'); ok('a line says where to look', /notebook/.test(await js("const p = document.getElementById('place'); return p.classList.contains('on') ? p.textContent : ''")));
   await notes('the box', [BOX]); await book('1box'); ok('the goal stays on the way to the train', await js("return document.getElementById('goal').textContent") === goal0);

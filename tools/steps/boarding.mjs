@@ -1,5 +1,5 @@
 // The last seconds of the chapter in Sintra: getting on the train through each of the four doors, by day and in the evening. Pictures of every moment. With --size 390x844 --touch it is a phone.
-export const query = '?sintra', minutes = 9;
+export const query = '?dev&sintra', minutes = 9;
 export default async ({ js, shot, say }) => {
   await js("document.getElementById('go').click(); colares.g.cam.fly = null; window.requestAnimationFrame = () => 0; window.run = async n => { for (let i = 0; i < n; i++) { colares.step(1 / 60); if (i % 4 === 0) await colares.gpu.dev.queue.onSubmittedWorkDone(); } }; for (const k of ['comboio', 'estação']) { colares.story.heard.add(k); colares.story.known.add(k); } colares.story.heard.add('pôr do sol'); colares.town.told = true; colares.story.purse.train = 3; await run(200)");
   say('goal:', await js("return document.getElementById('goal').textContent"));

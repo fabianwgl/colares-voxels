@@ -1,5 +1,5 @@
 // Sintra has no sea: no surf and no gulls, but swifts, small birds, the hum of the waiting train, and music that gets quieter towards the evening. Starts with a real click.
-export const query = '?sintra';
+export const query = '?dev&sintra';
 export default async ({ js, cmd, zz, say }) => {
   const bad = [], ok = (n, v, x) => { say(v ? 'ok ' : 'NO ', n, x); if (!v) bad.push(n); }; await zz(1500); for (const type of ['mousePressed', 'mouseReleased']) { const p = await js("const r = document.getElementById('go').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]"); await cmd('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', clickCount: 1 }); }
   await zz(1500); await js("const s = colares.snd; window.C = {}; for (const k of ['gull', 'swift', 'finch', 'pluck']) { const o = s[k].bind(s); C[k] = 0; s[k] = (...a) => { C[k]++; return o(...a); }; } colares.g.cam.fly = null"); const v = () => js("const s = colares.snd; return { rum: +s.rum.gain.value.toFixed(3), hiss: +s.hiss.gain.value.toFixed(3), mus: +s.mus.gain.value.toFixed(3), ...C }");
