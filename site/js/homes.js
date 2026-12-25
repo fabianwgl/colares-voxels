@@ -34,3 +34,21 @@ function build(o, step, set) {
 }
 export const HOMES = KINDS.map((o, i) => ({ name: 'home' + i, r: hypot(o.w + (o.side || 0), o.d) / 8 + 1, h: (o.h + o.d * .3 + 20) / 4 }));
 export function wildHomes(step) { return KINDS.map((o, i) => { const W = o.w + (o.side || 0); return { name: 'home' + i, size: [ceil((W + 2 * EDGE) / step) + 1, ceil((o.h + DEEP + 48) / step), ceil((o.d + 2 * EDGE) / step) + 1], o: [(W / 2 + EDGE) / step, DEEP / step, (o.d / 2 + EDGE) / step], s: step / 4, fill: set => build(o, step, set) }; }); }
+
+// ---------- gardens ----------
+// What stands around a garden, as in the photos of the real village: a white wall with a pale cap, a wall of rough stones, or a cut hedge on a low wall. One model is one side, 26 voxels long with a pillar at each end, and goes deep into the ground, because each side stands at the height of its own ground. The second model of a kind has a gate.
+export const SIDE = 26; const LONG = SIDE * 4, GEDGE = 6, GATE = [44, 60], KIND = ['white', 'stone', 'hedge'];
+function fence(kind, gate, step, set) {
+  const box = (x0, y0, z0, x1, y1, z1, m) => { const a = floor((x0 + GEDGE) / step), b = floor((y0 + DEEP) / step), c = floor((z0 + GEDGE) / step), A = max(a + 1, round((x1 + GEDGE) / step)), B = max(b + 1, round((y1 + DEEP) / step)), C = max(c + 1, round((z1 + GEDGE) / step)); for (let z = c; z < C; z++) for (let x = a; x < A; x++) for (let y = b; y < B; y++) set(x, y, z, m); };
+  const wall = [M.WHITE, M.STONE2, M.WHITE][kind], tall = [16, 14, 8][kind], cap = [M.CAP, M.BOULDER3, M.CAP][kind];
+  const run = (a, b) => {
+    box(a, -DEEP, -2, b, kind === 1 ? 0 : 3, 2, M.STONE); box(a, kind === 1 ? 0 : 3, -2, b, tall, 2, wall); if (kind !== 1) box(a, tall, -3, b, tall + 2, 3, cap);
+    if (kind === 1) for (let x = a; x < b; x += 6) for (let y = 0; y < tall + 4; y += 5) { const r = hash(x * 3 + 1, y); if (y >= tall ? r > .45 : r > .55) box(x, y, -2 - (r > .8 ? 1 : 0), x + 6, min(y + 5, tall + 3), 2 + (r > .7 ? 1 : 0), r > .85 ? M.BOULDER3 : r > .7 ? M.BOULDER1 : M.STONE); }
+    if (kind === 2) for (let x = a; x < b; x += step * 2) for (let y = tall + 2; y < 24; y += step * 2) { const r = hash(x + 7, y * 3), q = r > .75 ? 5 : 4; box(x, y, -q, x + step * 2, y + step * 2, q, r > .8 ? M.BUSH2 : r > .35 ? M.BUSH1 : M.LEAFLO); }
+  };
+  if (gate) { run(0, GATE[0]); run(GATE[1], LONG); for (const x of [GATE[0] - 5, GATE[1]]) { box(x, -DEEP, -3, x + 5, 0, 3, M.STONE); box(x, 0, -3, x + 5, 20, 3, kind === 1 ? M.STONE : M.WHITE); box(x - 1, 20, -4, x + 6, 22, 4, M.CAP); } box(GATE[0], -DEEP, -3, GATE[1], 1, 3, M.STEP); const m = [M.DBLUE, M.WOODD, M.DGREEN][kind]; for (let x = GATE[0]; x < GATE[1]; x += step * 2) box(x, 2, -1, x + step, 15, 1, m); for (const y of [4, 12]) box(GATE[0], y, -1, GATE[1], y + 2, 1, m); } else run(0, LONG);
+  for (const x of [-3, LONG - 2]) { box(x, -DEEP, -3, x + 5, 0, 3, M.STONE); box(x, 0, -3, x + 5, tall + 5, 3, kind === 1 ? M.STONE : M.WHITE); box(x - 1, tall + 5, -4, x + 6, tall + 7, 4, cap); }
+}
+export const wildGardens = step => KIND.flatMap((n, k) => [0, 1].map(g => ({ name: n + (g ? 'Gate' : 'Wall'), size: [ceil((LONG + 2 * GEDGE) / step) + 1, ceil((DEEP + 30) / step), ceil(2 * GEDGE / step) + 1], o: [(LONG / 2 + GEDGE) / step, DEEP / step, GEDGE / step], s: step / 4, fill: set => fence(k, g, step, set) })));
+// The four sides around a house that is turned `turn` quarters: kind, middle, turn. The gate is on the side of its door.
+export function garden(x, z, turn, kind) { const n = KIND[kind % 3], a = turn * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), H = SIDE / 2, at = (u, v) => [round((x + u * c + v * s) * 4) / 4, round((z - u * s + v * c) * 4) / 4]; return [[0, H + 2, 0, 'Gate'], [0, 2 - H, 0, 'Wall'], [H, 2, 1, 'Wall'], [-H, 2, 1, 'Wall']].map(([u, v, t, g]) => [n + g, ...at(u, v), (turn + t) % 4]); }
