@@ -60,3 +60,13 @@ export function wildTrees(step) {
   for (const [k, R, T] of [[0, 3.4, TONES.olive], [1, 3, TONES.green], [2, 4.6, TONES.heath]]) make('bush' + k, R, R * 1.5, (g, c) => g.shrub(c, R * 1.1, c, R * 4, R * 3.1, R * 4, 71 + k * 13, T, { spot: k ? 0 : .04, spotM: M.TILE3 }));
   return out;
 }
+
+// The wood on the hill of Sintra (serra.js): broad oaks and chestnuts in three greens, tall dark cedars and cypresses, and eucalyptus trees with bare trunks.
+export function woodTrees(step) {
+  const out = [], q = 4 / step, make = (name, R, H, draw) => { const w = 2 * ceil(R * q * 1.16) + 4, h = ceil(H * q) + 4, c = w * step / 2; out.push({ name, size: [w, h, w], o: [w / 2, 3, w / 2], s: 1 / q, fill: set => draw(grower((X, Y, Z, m) => set(Math.floor(X / step), Math.floor(Y / step) + 3, Math.floor(Z / step), m)), c) }); };
+  const dark = [M.LEAFLO, M.LEAFLO, M.BUSH1, M.NORFOLK], broad = { lean: 6, fork: .6, limbs: 3, trunk: 3, pad: 2.3, fill: 1.7, rise: .8, under: .4, flat: .72, spot: 0 };
+  for (const [k, H, R, tones] of [[0, 6, 8.5, TONES.green], [1, 5, 7.6, [M.BUSH1, M.BUSH3, M.BUSH2, M.LEAFGO]], [2, 7, 8, [M.LEAFLO, M.BUSH1, M.UMBRELLA, M.BUSH2]]]) make('wood' + k, R, H + R * 1.7, (g, c) => g.crown([c, 0, c], H * 4, R * 4, 6101 + k * 53, { ...broad, tones }));
+  for (const [k, H, R] of [[0, 29, 4.6], [1, 24, 6.4]]) make('spire' + k, R, H + 1, (g, c) => { g.limb([c, -2, c], [c, H * 3.6, c], 3, 1); const n = 11; for (let i = 0; i < n; i++) { const t = i / (n - 1), r = R * 4 * (1 - t) ** (k ? .8 : .55) * .8 + 4; for (let a = 0; a < (r > 10 ? 4 : 1); a++) { const w = a * 1.57 + i * .8, d = r > 10 ? r * .42 : 0; g.pad(c + cos(w) * d, 12 + t * (H * 4 - 18), c + sin(w) * d, r > 10 ? r * .66 : r, k ? 5 : 9, dark, { thick: .5 }); } } });
+  make('gum0', 6, 29, (g, c) => g.crown([c, 0, c], 80, 24, 7717, { ...broad, bark: M.PLANE3, trunk: 1.8, fork: .7, pad: 1.7, rise: 1.3, under: .9, tones: [M.BUSH1, M.BUSH3, M.BUSH3, M.LEAFHI] }));
+  return out;
+}

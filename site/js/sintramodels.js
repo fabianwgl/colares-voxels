@@ -3,6 +3,7 @@ import { M } from './materials.js';
 import { h2, n2 } from './world.js';
 import { words, wide } from './font.js';
 import { K } from './sintracolors.js';
+import { castleModel } from './serra.js';
 
 const AWN = [[M.CLOTHW, M.CLOTHR], [M.DGREEN, M.DGREEN], [M.CLOTHW, M.SHUTG], [M.DRED, M.DRED], [M.CLOTHW, M.CLOTHW]], SCARF = [M.CLOTHR, M.CLOTHY, M.CLOTHB, M.TEAL, M.ROSE, M.CLOTHW, M.OCHRE];
 
@@ -37,12 +38,5 @@ export function townModels(add) {
   for (const [n, m] of [['bottle', M.WTIDE], ['bottle0', M.GLASS]]) add(n, [8, 20, 8], [4, 0, 4], .085, (set, get, box) => { for (let y = 0; y < 19; y++) { const r = y < 13 ? 3.4 : y < 16 ? 2.4 : 1.6; for (let z = 0; z < 8; z++) for (let x = 0; x < 8; x++) if (hypot(x - 3.5, z - 3.5) <= r) set(x, y, z, y > 16 ? M.CLOTHB : y > 11 && n === 'bottle' ? M.GLASS : m); } });
   add('hand1', [3, 9, 1], [1.5, 1, .5], .18, (set, get, box) => box(0, 0, 0, 3, 9, 1, M.EYE)); add('hand2', [2, 14, 1], [1, 2, .5], .18, (set, get, box) => box(0, 0, 0, 2, 14, 1, M.EYE));
   add('swift', [15, 2, 9], [7.5, 0, 4], .16, set => { for (let x = 0; x < 15; x++) { const d = abs(x - 7), z = 6 - round(d * d * .1); for (let q = 0; q < (d < 2 ? 3 : d < 6 ? 2 : 1); q++) if (z - q >= 0) set(x, 0, z - q, M.EYE); } for (let z = 0; z < 9; z++) set(7, 1, z, M.EYE); });
-  // Castelo dos Mouros: two arms of battlements over the bare rocks of the ridge, with square towers. One model voxel is two world voxels.
-  add('castle', [120, 74, 46], [60, 26, 23], 2, (set, get, box) => {
-    const ridge = x => 26 + 13 * Math.exp(-(((x - 34) / 20) ** 2)) + 17 * Math.exp(-(((x - 84) / 19) ** 2)) - 5 * Math.exp(-(((x - 60) / 9) ** 2)) - abs(x - 60) * .12, line = x => 23 + 7 * sin(x * .07 + .6);
-    for (let z = 0; z < 46; z++) for (let x = 0; x < 120; x++) { const e = min(x, 119 - x, z * 2, (45 - z) * 2), t = ridge(x) - ((z - line(x)) / 6) ** 2 * 1.8 + n2(x * .22, z * .22) * 7 - 3.5 - max(0, 9 - e) * 2.4; for (let y = 0; y < t; y++) { const top = y > t - 2, r = h2(x * 7 + y, z * 5); set(x, y, z, n2(x * .16 + 7, z * .16 + y * .05) > .56 ? (r > .7 ? M.BOULDER3 : M.BOULDER1) : top ? (r > .5 ? M.BUSH2 : M.BUSH1) : M.LEAFLO); } }
-    let last = 0; for (let x = 8; x < 112; x++) { const z = round(line(x)), t = round(ridge(x)) + 4, m = (x >> 1) & 1; for (let k = 0; k < 2; k++) { for (let y = t - 12; y < t; y++) set(x, y, z + k, h2(x + k, y) > .75 ? M.STONE2 : M.PLANE2); if (m) set(x, t, z + k, M.PLANE1); } last = t; }
-    for (const [x, w, h] of [[14, 4, 6], [34, 5, 9], [48, 4, 5], [70, 4, 6], [84, 6, 12], [102, 4, 6]]) { const z = round(line(x)) - (w >> 1), t = round(ridge(x)) + h; box(x - (w >> 1), t - 20, z, x - (w >> 1) + w, t, z + w, M.PLANE2); for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) if ((a === 0 || b === 0 || a === w - 1 || b === w - 1) && (a + b) % 2 === 0) set(x - (w >> 1) + a, t, z + b, M.PLANE1); }
-    box(84, 40, round(line(84)), 85, 73, round(line(84)) + 1, M.IRON); box(85, 67, round(line(84)), 91, 71, round(line(84)) + 1, M.CLOTHR);
-  });
+  castleModel(add); // the Moorish castle on its ridge
 }

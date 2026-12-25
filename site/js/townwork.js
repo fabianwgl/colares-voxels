@@ -16,7 +16,7 @@ const paint = place => PLACES[place].dye || dye; // the colours of a place
 export function* town(small, place = 'sintra', how) {
   paint(place)(); const { make, hills, woods } = PLACES[place], world = yield* part(make({ open: [], ...how }), 0, .45); world.hills = hills; world.woods = woods; world.trails = [...exits(place, how?.open || []), ...(world.trails || [])]; const mesh = yield* part(meshWorld(world), .45, .52, 'Cutting the voxels'), light = bricks(world, mesh); yield [.55, 'Tracing the light'];
   const { bx, by, bz, top, brk, rec, mic } = yield* part(refine(world, world.fine), .55, .8, 'Cutting the fine detail'); world.fine = null; const models = buildModels(PLACES[place].models || townModels); yield [.86, 'Drawing the hills behind'];
-  const land = yield* part(buildLand(world, small), .86, .97, 'Drawing the hills behind'); models.wild(small ? [4, 8] : [2, 4, 8]); const stat = placeProps(world, models, land), modelQuads = models.done(); stampProps(world); world.over = canopy(land).map; world.hills = world.woods = null; yield [.99, 'Drawing the hills behind'];
+  const land = yield* part(buildLand(world, small), .86, .97, 'Drawing the hills behind'); models.wild(small ? [4, 8] : [2, 4, 8], hills?.grove); const stat = placeProps(world, models, land), modelQuads = models.done(); stampProps(world); world.over = canopy(land).map; world.hills = world.woods = null; yield [.99, 'Drawing the hills behind'];
   return { world, mesh, light, fine: { bx, by, bz, top, brk, rec, mic: mic.slice() }, modelQuads, cat: models.cat, stat: { data: stat.data.slice(0, stat.count * 16), groups: stat.groups, moves: stat.moves } };
 }
 // Everything a message can hand over without a copy.

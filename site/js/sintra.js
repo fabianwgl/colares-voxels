@@ -9,6 +9,7 @@ import { furnish } from './pieces.js';
 import { buildTown, widen, ENDS } from './sintratown.js';
 import { install } from './volta.js';
 import { plantTown } from './sintragreen.js';
+import { serra, wooded, grove, floorOf, CASTLE } from './serra.js';
 
 const { floor, round, hypot, abs, max, min, ceil } = Math;
 // Names shown when you walk in. They never say what the name means.
@@ -67,7 +68,7 @@ export function* generateSintra(ground, open = []) {
   // --- 3. everything that was built or grows ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [], ends = ENDS.filter(e => !open.includes(e[5]));
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
-  props.push({ t: 'model', n: 'castle', x: 706, y: 300, z: 528, r: -1.45, out: 1 }); // the ridge of the castle, outside the grid
+  props.push({ t: 'model', ...CASTLE, out: 1 }); // the ridge of the castle, outside the grid
   widen(c); near(); parapets(c); ground?.(c); yield [.4, 'Building the old town']; yield* buildTown(c); near(); yield [.7, 'Planting the hill']; yield* plantTown(c); late.push(() => furnish(c));
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
@@ -80,7 +81,8 @@ export function mainWay(step = .25) { const p = []; for (const r of ROADS) if (r
 
 // The land around the grid: the valley opens to the plain in the north-west, the Serra rises behind the old town, with the ridge of the castle in front.
 export function hills(x, z) {
-  const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, up = sstep(-160, 520, x), g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2));
-  return max(20, 44 + roll * (.4 + .9 * sstep(200, 1400, hypot(x - 256, z - 320))) + up * 92 + 128 * g(730, 540, 170, 330) + 300 * g(1230, 980, 420, 520) + 210 * sstep(560, 1500, x) * g(1500, 700, 1400, 1700) - 26 * g(-140, 250, 260, 120) + 34 * g(120, -260, 330, 240));
+  const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), t = sstep(400, 580, x);
+  const plain = t < 1 ? 44 + roll * (.4 + .9 * sstep(200, 1400, hypot(x - 256, z - 320))) + 92 * sstep(-160, 520, x) - 26 * g(-140, 250, 260, 120) + 34 * g(120, -260, 330, 240) : 0; return max(20, t ? mix(plain, serra(x, z), t) : plain);
 }
+hills.join = 90; hills.grove = grove; hills.wooded = wooded; hills.floor = floorOf; // land.js
 export const woods = (x, z) => (.34 * sstep(380, 560, x) + .2 * sstep(620, 760, z)) * (.55 + n2(x * .006, z * .006));
