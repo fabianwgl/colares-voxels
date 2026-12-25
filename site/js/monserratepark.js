@@ -84,7 +84,7 @@ function plants(c, S, T) {
   // the lawn is one green, and nothing grows on it
   for (let i = 0; i < W * D; i++) if (gm[i] === M.LAWN && lock[i] === 2) taken[i] = 1; // detail.js draws its even slope
   const clear = (x, z, r) => { for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (inb(floor(x) + u, floor(z) + v) && hypot(u, v) <= r) taken[I(floor(x) + u, floor(z) + v)] = 1; };
-  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) if (n2(x * .045 + 17, z * .045) > .47 || h2(x / 9 | 0, z / 9 | 0) < .16) taken[I(x, z)] = 1; // glades: a park of single old trees, and a crown less is a picture sooner
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) if (n2(x * .045 + 17, z * .045) > (x > 330 ? .4 : .46) || h2(x / 9 | 0, z / 9 | 0) < (x > 330 ? .3 : .16)) taken[I(x, z)] = 1; // glades: a park of single old trees, and a crown less is a picture sooner
   // the Mexican garden, the ponds and the terrace stay open to the sky; no tree before the palace as one sees it from the pond
   for (let z = 352; z < 392; z++) for (let x = 84; x < 172; x++) taken[I(x, z)] = 1; for (let z = 268; z < 340; z++) for (let x = 178; x < 236; x++) taken[I(x, z)] = 1; for (let z = 68; z < 150; z++) for (let x = 28; x < 232; x++) taken[I(x, z)] = 1; for (let z = 268; z < 322; z++) for (let x = 246; x < 310; x++) taken[I(x, z)] = 1;
   late.push(() => {
@@ -103,8 +103,8 @@ function plants(c, S, T) {
     const free = (x, z, r) => { x = floor(x); z = floor(z); for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (!inb(x + u, z + v) || lock[I(x + u, z + v)]) return null; return [x, z]; };
     // the valley of ferns: tree ferns on both sides of the steps, small ferns below them
     const TREES = [tree(31, 9), tree(32, 12), tree(33, 15), tree(34, 7)], LOW = [fern(41), fern(42), fern(43)], way = c.lines.filter(l => /Fetos|lake/.test(l.n)).flatMap(l => l.q), near = (x, z) => { let d = 99; for (let k = 0; k < way.length; k += 4) d = min(d, hypot(way[k][0] - x, way[k][1] - z)); return d; };
-    for (let z = 236; z < 330; z += 7) for (let x = 288; x < 400; x += 7) { const X = x + h2(x, z) * 6, Z = z + h2(z, x) * 6, d = near(X, Z); if (d > 27 || h2(x * 3, z) < .22) continue; const p = free(X, Z, 1); if (!p || p[0] < 306 && p[1] < 304) continue; put(some(TREES, x, z), ...p, 9); clear(...p, 6); }
-    for (let z = 232; z < 334; z += 3) for (let x = 284; x < 440; x += 3) { const X = x + h2(x, z * 3) * 3, Z = z + h2(z, x * 3) * 3; if (near(X, Z) > 22 || h2(x, z + 5) < .45) continue; const p = free(X, Z, 0); if (p) put(some(LOW, x, z), ...p, 2); }
+    for (let z = 236; z < 330; z += 7) for (let x = 288; x < 400; x += 7) { const X = x + h2(x, z) * 6, Z = z + h2(z, x) * 6, d = near(X, Z); if (d > 24 || h2(x * 3, z) < .42) continue; const p = free(X, Z, 1); if (!p || p[0] < 306 && p[1] < 304) continue; put(some(TREES, x, z), ...p, 9); clear(...p, 6); }
+    for (let z = 232; z < 334; z += 3) for (let x = 284; x < 440; x += 3) { const X = x + h2(x, z * 3) * 3, Z = z + h2(z, x * 3) * 3; if (near(X, Z) > 19 || h2(x, z + 5) < .58) continue; const p = free(X, Z, 0); if (p) put(some(LOW, x, z), ...p, 2); }
     // the Mexican garden: a dry slope between two paths
     const DRY = [agave(51, 11), agave(52, 14), agave(53, 13, 9), pear(54), pear(55), pole(56), pole(57), yucca(58, 4), yucca(59, 6)]; for (let z = 340; z < 402; z += 6) for (let x = 78; x < 184; x += 6) { const X = x + h2(x, z) * 5, Z = z + h2(z, x) * 5, p = free(X, Z, 1); if (!p || h2(x * 7, z) < .28 || z < 352 && x > 150) continue; put(some(DRY, x, z), ...p, 6); clear(...p, 5); }
     for (let z = 350; z < 392; z++) for (let x = 80; x < 176; x++) { const i = I(x, z); if (lock[i] || c.bank[i]) continue; const r = n2(x * .1, z * .1); gm[i] = r > .6 ? M.EARTH : r > .45 ? M.GRASS : M.SAND; set(x, gh[i] - 1, z, gm[i]); }
