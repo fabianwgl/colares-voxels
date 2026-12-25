@@ -33,6 +33,8 @@ for (let e = 0; e < 64; e++) for (let i = 0; i < 64; i++) { const a = i & 3, b =
 const TI = new Uint8Array(512), TW = new Float32Array(512);
 for (let i = 0; i < 64; i++) { const p = [i & 3, i >> 2 & 3, i >> 4].map(v => (v + .5) / 4 - .5); for (let k = 0; k < 8; k++) { let w = 1; const n = p.map((v, q) => { const far = k >> q & 1; w *= far ? Math.abs(v) : 1 - Math.abs(v); return far ? Math.sign(v) : 0; }); TI[i * 8 + k] = (n[0] + 1) + (n[1] + 1) * 3 + (n[2] + 1) * 9; TW[i * 8 + k] = w; } }
 
+// Setts and slabs for the streets that run on outside a place (land.js), with the same stones as inside: the material of a small voxel, 0 for a joint. Only after `detail`, which draws the tables.
+export const sett = (m, X, Z) => { const slab = m === M.PAVE, t = COB && (slab ? FLAG : COB)[(Z & 127) * 128 + (X & 127)], q = slab ? t * 5 & 15 : t * 7 & 15; return !COB ? m : !t ? 0 : slab ? (q < 8 ? M.PAVE : q < 11 ? M.COBBLEB : q < 14 ? M.STONEF : M.CAP) : m === M.COBBLED ? (q < 9 ? M.COBBLED : M.COBBLEG) : q < 7 ? M.COBBLE : q < 11 ? M.COBBLEW : q < 14 ? M.COBBLEG : M.COBBLEB; };
 export function* detail(world, fine, pack) {
   tables(); const { W, H, D, SEA, vox, gh, gf, lock, warp, seaOk, rail } = world, N = W * D, DX = H, DZ = W * H, s = new Uint8Array(64), O = new Float32Array(27), S = new Uint8Array(64 * 6);
   const nz = (X, Y, Z) => NZ[X & 63 | (Y & 63) << 6 | (Z & 63) << 12], hs = (X, Y, Z) => HS[X & 63 | (Y & 63) << 6 | (Z & 63) << 12];
