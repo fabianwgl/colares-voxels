@@ -219,7 +219,7 @@ fn shadeWorld(i: VO, px: f32) -> vec4f {
   s.alb = albedo(m, c, d, keep); s.alb *= 1.0 - edgeLine(p, ax, px) * 0.085;
   let B = mats[m * 2u + 1u]; let pat = u32(B.x + 0.5); var emi = vec3f(0.0);
   if (pat == 8u && B.z > 0.5) { let wnd = h1(vec3i(c.x / 9, c.y / 9, c.z / 9)); emi = vec3f(1.0, 0.62, 0.26) * windowOn(wnd, p) * (0.7 + 1.5 * wnd) * select(0.0, 1.0, wnd > 0.18); }
-  if (pat == 12u) { emi = vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0 * lampOn(p.z); }
+  if (pat == 12u) { emi = vec3f(1.0, 0.74, 0.42) * max(f.gnd.w * lampOn(p.z), B.w * 0.45) * 9.0; } // B.w: below the ground, where lamps burn all day
   if (c.y < 37 && m == ${'${TILEP}'}u) { let q = p.xz * 0.55 + vec2f(f.cam.w * 0.7, f.cam.w * 0.4); s.alb *= 0.85 + 0.9 * pow(1.0 - abs(vn2(floor(p.xz) * 0.55 + f.cam.w * 0.6) * 2.0 - 1.0), 4.0) + q.x * 0.0; }
   s.amb = unpackGi(giDir(i.wp + n * 2.0, d), n); s.dyn = dynShadow(i.wp, n);
   let L = distance(i.wp, f.cam.xyz); return vec4f(haze(lit(s) + emi, i.wp), 1.0 / L);
@@ -320,8 +320,8 @@ fn solid(v: vec3i) -> bool { let b = v >> vec3u(2u); let k = u32((b.z * f.grid.x
     let h = trace(o, d, 150.0); var L = vec3f(0.0); if (h.w < 0.0) { L = sky(d) * 0.8; } else { L = min(hitLight(o + d * h.w + h.xyz * 0.02, h.xyz), vec3f(5.0)); }
     for (var k = 0u; k < 6u; k++) { sum[k] += L * max(dot(d, AXES[k]), 0.0) * 4.0 / f32(gp.rays); }
   }
-  if (f.gnd.w > 0.02) { for (var i = 0u; i < gp.lamps; i++) { let v = lampL[i].xyz - o; let r2 = dot(v, v); if (r2 > 2600.0) { continue; } let r = sqrt(r2); let d = v / max(r, 0.5); let h = trace(o, d, r); if (h.w >= 0.0 && h.w < r - 1.9) { continue; }
-    let e = vec3f(1.0, 0.63, 0.3) * f.gnd.w * lampOn(lampL[i].z) * lampL[i].w * 34.0 / (r2 + 26.0) * pow(1.0 - r2 / 2600.0, 2.0); for (var k = 0u; k < 6u; k++) { sum[k] += e * (max(dot(d, AXES[k]), 0.0) * 0.85 + 0.12); } } }
+  for (var i = 0u; i < gp.lamps; i++) { let w = lampL[i].w; let pw = select(f.gnd.w * lampOn(lampL[i].z) * w, -w, w < 0.0); if (pw < 0.02) { continue; } /* below 0: it burns all day */ let v = lampL[i].xyz - o; let r2 = dot(v, v); if (r2 > 2600.0) { continue; } let r = sqrt(r2); let d = v / max(r, 0.5); let h = trace(o, d, r); if (h.w >= 0.0 && h.w < r - 1.9) { continue; }
+    let e = vec3f(1.0, 0.63, 0.3) * pw * 34.0 / (r2 + 26.0) * pow(1.0 - r2 / 2600.0, 2.0); for (var k = 0u; k < 6u; k++) { sum[k] += e * (max(dot(d, AXES[k]), 0.0) * 0.85 + 0.12); } }
   for (var k = 0u; k < 6u; k++) { let old = acc[ci * 6u + k]; acc[ci * 6u + k] = vec4f(mix(old.rgb, sum[k], select(gp.blend, 1.0, old.a <= 0.0)), mix(old.a, 1.0, select(gp.blend, 1.0, old.a <= 0.0))); }
 }
 `;

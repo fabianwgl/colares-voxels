@@ -7,7 +7,7 @@ import { slant } from './slant.js';
 
 const { floor, round, abs, max, min, hypot, cos, sin, sqrt, atan2, PI } = Math, TAU = 2 * PI, turn = a => (a % TAU + TAU) % TAU;
 // The brown granite of the garden: stones of many sizes with dark joints and moss. u: along the wall, h: height.
-const rubble = ({ h2, n2 }) => (u, h) => {
+export const rubble = ({ h2, n2 }) => (u, h) => {
   // the nearest of nine points decides which stone it is, and how near the second one is, where the joint runs
   const U = u / 9 + 90, V = h / 7 + 90, p = floor(U), q = floor(V); let d1 = 9, d2 = 9, id = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const x = p + i + .15 + h2(p + i, (q + j) * 3) * .7, y = q + j + .15 + h2((p + i) * 5, q + j) * .7, d = max(abs(U - x), abs(V - y)) * .5 + hypot(U - x, V - y) * .5; if (d < d1) { d2 = d1; d1 = d; id = h2((p + i) * 7, (q + j) * 11); } else if (d < d2) d2 = d; }
   if (n2(u * .05 + 3, h * .06) > .72 && h2(u, h) > .3) return h2(h, u) > .6 ? E.MOSSHI : M.MOSS; if (d2 - d1 < .09) return R.GRANJ; return id > .8 ? R.GRAN3 : id > .5 ? R.GRAN1 : id > .2 ? R.GRAN2 : R.GRAN4; };

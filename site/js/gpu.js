@@ -42,7 +42,7 @@ export async function createGpu(canvas, data, opts) {
   const buf = (d, usage) => { const b = dev.createBuffer({ size: Math.max(16, (typeof d === 'number' ? d : d.byteLength) + 3 & ~3), usage: usage | U.COPY_DST }); if (typeof d !== 'number') dev.queue.writeBuffer(b, 0, d); return b; };
 
   // resources
-  const frameD = new Float32Array(16 * 4 + 9 * 4 + 32 + 16 * 2 + 4 * 4 + 16 * 2 + 4 * 3), frameI = new Int32Array(frameD.buffer), frameB = buf(frameD.byteLength, U.UNIFORM), md = new Float32Array(512 * 4); const paints = () => MATS.forEach((m, i) => { md.set([...m.rgb, m.jit, m.pat, m.gloss, m.glow, /Z$/.test(m.name) ? 1 : 0], i * 8); }); paints();
+  const frameD = new Float32Array(16 * 4 + 9 * 4 + 32 + 16 * 2 + 4 * 4 + 16 * 2 + 4 * 3), frameI = new Int32Array(frameD.buffer), frameB = buf(frameD.byteLength, U.UNIFORM), md = new Float32Array(512 * 4); const paints = () => MATS.forEach((m, i) => { md.set([...m.rgb, m.jit, m.pat, m.gloss, m.glow, /Z$/.test(m.name) || m.day ? 1 : 0], i * 8); }); paints();
   const matB = buf(md, U.UNIFORM);
   const smT = dev.createTexture({ size: [opts.shadow, opts.shadow], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING }), dmT = dev.createTexture({ size: [1024, 1024], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING });
   const lmS = mobile ? 2048 : 4096, lmT = dev.createTexture({ size: [lmS, lmS], format: DEP, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING }); // sun map that travels with the tram
