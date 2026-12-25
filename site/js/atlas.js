@@ -42,7 +42,7 @@ export const PLACES = {
   regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, open: true, dye: regDye, fill: 5 },
   pena: { n: 'Palácio da Pena', t: 'Serra de Sintra, Portugal', size: size(pena), make: ({ open }) => generatePena(open), hills: penaHills, woods: penaWoods, at: pena.ARRIVAL, card: pena.CARD, open: true, dye: penaDye, fill: 5, sea: true },
   seteais: { n: 'Seteais', t: 'Sintra, Portugal', size: size(set), make: ({ open }) => generateSeteais(open), hills: setHills, woods: setWoods, at: set.ARRIVAL, card: set.CARD, open: true, dye: setDye, fill: 2, sea: .7, models: add => { townModels(add); penaFar(add); } },
-  monserrate: { n: 'Parque de Monserrate', t: 'Sintra, Portugal', size: size(mon), make: ({ open }) => generateMonserrate(open), hills: monHills, woods: monWoods, at: mon.ARRIVAL, card: mon.CARD, dye: monDye, fill: 5, sea: .7 },
+  monserrate: { n: 'Parque de Monserrate', t: 'Sintra, Portugal', size: size(mon), open: true, make: ({ open }) => generateMonserrate(open), hills: monHills, woods: monWoods, at: mon.ARRIVAL, card: mon.CARD, dye: monDye, fill: 5, sea: .7 },
 };
 export const START = 'estefania'; // where the chapter begins, at the `at` of that place
 

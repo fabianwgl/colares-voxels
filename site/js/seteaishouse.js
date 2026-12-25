@@ -96,7 +96,7 @@ function lookout(c, T) {
 function garden(c, S, T) {
   const { I, set, gh, gf, gm, lock, h2, taken } = c, y = 90;
   low(c, 38, 84, 40, 268, y, 4, M.STONE2); low(c, 40, 84, 90, 86, y, 4, M.STONE2); low(c, 40, 266, 118, 268, y, 4, M.STONE2);
-  const cut = new Map(), hedge = (x, z, h) => { const i = I(x, z); if (lock[i] !== 1) return; for (let v = y; v < y + h; v++) set(x, v, z, v === y + h - 1 && h2(x, z) > .4 ? M.LAWN : M.ICE1); gh[i] = gf[i] = y + h; gm[i] = M.ICE1; lock[i] = 7; cut.set(i, [x, z, h]); };
+  const cut = new Map(), hedge = (x, z, h) => { const i = I(x, z); if (lock[i] !== 1) return; for (let v = y; v < y + h; v++) set(x, v, z, v === y + h - 1 && h2(x, z) > .4 ? M.BUSH3 : M.BUSH1); gh[i] = gf[i] = y + h; gm[i] = M.BUSH1; lock[i] = 7; cut.set(i, [x, z, h]); };
   // below the west wing: four beds, each with its own lines and rings, and walks between them
   for (let z = 190; z < 264; z++) for (let x = 44; x < 113; x++) {
     const u = x + .5 - 78, v = z + .5 - 228, a = abs(u), b = abs(v); if (a < 3.6 || b < 3.6 || a > 30 || b > 32) { if (hypot(u, v) > 8) continue; } if (hypot(u, v) < 9) continue;
@@ -110,9 +110,9 @@ function garden(c, S, T) {
 }
 // Cut hedges: the outermost small voxels are single leaves in four greens, with gaps along the edges, so that a hedge does not look like painted blocks.
 function leaves(c, cut, y) {
-  const { fine: f, h2, I } = c, G = [M.LAWN, M.ICE1, M.BUSH1, M.BUSH2], high = (x, z) => cut.get(I(x, z))?.[2] || 0;
+  const { fine: f, h2, I } = c, G = [M.LEAFHI, M.BUSH3, M.BUSH1, M.BUSH2], high = (x, z) => cut.get(I(x, z))?.[2] || 0;
   for (const [x, z, h] of cut.values()) for (let v = 0; v < h; v++) { const open = [high(x - 1, z) <= v, high(x + 1, z) <= v, high(x, z - 1) <= v, high(x, z + 1) <= v, v === h - 1]; if (!open.some(Boolean)) continue;
-    for (let q = 0; q < 64; q++) { const a = q & 3, b = q >> 2 & 3, e = q >> 4, X = x * 4 + a, Y4 = (y + v) * 4 + e, Z = z * 4 + b, n = (open[0] && a === 0) + (open[1] && a === 3) + (open[2] && b === 0) + (open[3] && b === 3) + (open[4] && e === 3), r = h2(X * 3 + Y4 * 7, Z * 5 + Y4); f.set(X, Y4, Z, n && r < (n > 1 ? .55 : .16) ? 0 : G[(h2(X + Y4, Z * 3) * 1.7 + (e > 1 ? 0 : .9) + r * .8) | 0] || M.ICE1); } }
+    for (let q = 0; q < 64; q++) { const a = q & 3, b = q >> 2 & 3, e = q >> 4, X = x * 4 + a, Y4 = (y + v) * 4 + e, Z = z * 4 + b, n = (open[0] && a === 0) + (open[1] && a === 3) + (open[2] && b === 0) + (open[3] && b === 3) + (open[4] && e === 3), r = h2(X * 3 + Y4 * 7, Z * 5 + Y4); f.set(X, Y4, Z, n && r < (n > 1 ? .55 : .16) ? 0 : G[(h2(X + Y4, Z * 3) * 1.7 + (e > 1 ? 0 : .9) + r * .8) | 0] || M.BUSH1); } }
 }
 // A cypress or a cut cone: thicker below the middle, closed at the top
 function cone(c, T, x, z, y, h, r) { c.late.push(() => T.turned(x, z, y, y + h, t => r * max(.12, sin(PI * min(1, .14 + t * .86)) ** .62), (v, a) => c.h2(v >> 1, floor(a * 5)) > .5 ? A.CYP1 : A.CYP2)); const { I, lock, gh, gf } = c; for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) if (hypot(a + .5, b + .5) < r - .3) { const i = I(floor(x) + a, floor(z) + b); lock[i] = 7; gh[i] = gf[i] = y + h; } }
@@ -127,7 +127,7 @@ function fence(c, S) {
   S.wall(side(left, 9.4, 4, 316), { out: left, h: 7.5, w: 2, style: 'green', seed: 4 }); for (const [a, b] of [[4, 61], [259, 316]]) S.wall(side(-left, 9.4, a, b), { out: -left, h: 6.5, w: 2, style: 'low', seed: 5 });
   S.wall([[180, 60, y], [357, 60, y]], { out: 1, h: 5, w: 2, style: 'low', seed: 6 }); S.wall([[180, 258, y], [357, 258, y]], { out: 1, h: 5, w: 2, style: 'low', seed: 7 });
   // cut hedges in blocks between the lawn and the planes
-  const cut = new Map(); for (const z of [93, 225]) for (let k = 0; k < 7; k++) { const x0 = 226 + k * 16, h = 3 + (k % 2); for (let x = x0; x < x0 + 11; x++) for (let q = z; q < z + 4; q++) { const i = I(x, q); if (lock[i] === 7) continue; for (let v = y; v < y + h; v++) set(x, v, q, M.ICE1); gh[i] = gf[i] = y + h; gm[i] = M.ICE1; lock[i] = 7; cut.set(i, [x, q, h]); } }
+  const cut = new Map(); for (const z of [93, 225]) for (let k = 0; k < 7; k++) { const x0 = 226 + k * 16, h = 3 + (k % 2); for (let x = x0; x < x0 + 11; x++) for (let q = z; q < z + 4; q++) { const i = I(x, q); if (lock[i] === 7) continue; for (let v = y; v < y + h; v++) set(x, v, q, M.BUSH1); gh[i] = gf[i] = y + h; gm[i] = M.BUSH1; lock[i] = 7; cut.set(i, [x, q, h]); } }
   late.push(() => leaves(c, cut, y));
   // low hedges along the houses and around the lawn
   for (const [a, b] of [[69, 127], [193, 251]]) S.wall([[181, a, y], [181, (a + b) / 2 - 4, y]], { out: 1, h: 2, w: 1.6, style: 'leaves', seed: a }), S.wall([[181, (a + b) / 2 + 4, y], [181, b, y]], { out: 1, h: 2, w: 1.6, style: 'leaves', seed: b });
@@ -139,6 +139,7 @@ function green(c, S, T) {
   for (const z of [142, 178]) cone(c, T, 186, z, 100, 21, 3.6); // the two cypresses beside the arch
   late.push(() => { for (const [row, z] of [[0, 82], [1, 238]]) for (let k = 0; k < 6; k++) { const x = 206 + k * 25, r = h2(k, row); if (abs(x - 350) < 10) continue; S.g.crown([x * 4 + 2, 100 * 4 - 1, z * 4 + 2], (13 + r * 3) * 4, (9.5 + r * 2) * 4, 311 + k * 17 + row * 91, { lean: 5, fork: .7, limbs: 4, trunk: 3.6, pad: 2, fill: 1.5, rise: .85, under: .3, flat: .72, spot: .04, spotM: M.LEAFGO, tones: k % 3 ? TONES.fresh : TONES.olive }); S.done(M.BUSH2); } });
   // the axis through the arch stays open up to the Pena palace, and nothing stands before the sea
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) if (c.n2(x * .05 + 31, z * .05) > .56) taken[I(x, z)] = 1; // glades: a crown less is a picture sooner
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) if (x > 380 && abs(z - 160) < 16 + (x - 380) * .12 || x < 94 && z > 60 && z < 280 || hypot(x - 94, z - 160) < 60) taken[I(x, z)] = 1;
   for (let i = 0; i < taken.length; i++) if (lock[i] === 7) for (let b = -7; b <= 7; b += 2) for (let a = -7; a <= 7; a += 2) { const x = i % W + a, z = (i / W | 0) + b; if (inb(x, z)) taken[I(x, z)] = 1; }
 }

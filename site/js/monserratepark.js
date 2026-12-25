@@ -84,6 +84,7 @@ function plants(c, S, T) {
   // the lawn is one green, and nothing grows on it
   for (let i = 0; i < W * D; i++) if (gm[i] === M.LAWN && lock[i] === 2) taken[i] = 1; // detail.js draws its even slope
   const clear = (x, z, r) => { for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (inb(floor(x) + u, floor(z) + v) && hypot(u, v) <= r) taken[I(floor(x) + u, floor(z) + v)] = 1; };
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) if (n2(x * .045 + 17, z * .045) > .47 || h2(x / 9 | 0, z / 9 | 0) < .16) taken[I(x, z)] = 1; // glades: a park of single old trees, and a crown less is a picture sooner
   // the Mexican garden, the ponds and the terrace stay open to the sky; no tree before the palace as one sees it from the pond
   for (let z = 352; z < 392; z++) for (let x = 84; x < 172; x++) taken[I(x, z)] = 1; for (let z = 268; z < 340; z++) for (let x = 178; x < 236; x++) taken[I(x, z)] = 1; for (let z = 68; z < 150; z++) for (let x = 28; x < 232; x++) taken[I(x, z)] = 1; for (let z = 268; z < 322; z++) for (let x = 246; x < 310; x++) taken[I(x, z)] = 1;
   late.push(() => {
