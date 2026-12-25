@@ -15,7 +15,7 @@ export const cloth = ({ GRID, W, D }) => { const GW = W / G + 1, GD = D / G + 1;
 }; };
 
 // plan: W, H, D, GRID, PADS, ROADS, ENDS, and if there are any TUNNEL [x, z] with its floor and CAVES. says: what the screen shows meanwhile, five texts. inside: the polygon that counts as garden.
-// paint(r, d, s, k): the paving of a road at the distance d from its middle, s to the right, k along it. build(c): a generator, everything that was built. guard(c): the last thing before the trees.
+// A way with `over` also leads across flat places, as a stair between two of them does. paint(r, d, s, k): the paving of a road at the distance d from its middle, s to the right, k along it. build(c): a generator, everything that was built. guard(c): the last thing before the trees.
 export function* raise({ plan, name, seed, places, inside, tunnel, says, build, guard, paint }, open = []) {
   const { W, H, D, PADS, ROADS, ENDS } = plan, N = W * D, ground = cloth(plan);
   const vox = new Uint8Array(W * H * D), R = rng(seed);
@@ -35,7 +35,7 @@ export function* raise({ plan, name, seed, places, inside, tunnel, says, build, 
   const rank = { bridge: 0, stairs: 1, path: 2, drive: 3, road: 4 };
   for (const r of [...lines].sort((a, b) => rank[a.kind] - rank[b.kind])) {
     const best = new Map(), e1 = r.kind === 'road' ? 2.6 : 1.3; for (const [k, q] of r.q.entries()) for (let z = floor(q[1] - r.r - e1); z <= q[1] + r.r + e1; z++) for (let x = floor(q[0] - r.r - e1); x <= q[0] + r.r + e1; x++) { if (!inb(x, z)) continue; const d = hypot(x + .5 - q[0], z + .5 - q[1]); if (d > r.r + e1) continue; const i = I(x, z), b = best.get(i); if (!b || d < b[0]) best.set(i, [d, q[2], (x + .5 - q[0]) * q[3] + (z + .5 - q[1]) * q[4], k]); }
-    for (const [i, [d, y, s, k]] of best) { const e = r.r - d; if (lock[i] && (e < 0 || lock[i] === 1 && r.kind !== 'path')) continue; wet[i] = 0; gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; if (e < 0) { gm[i] = h2(i % W * 3, i / W | 0) > .45 ? M.GRASS : M[r.top] === M.STEP || r.kind === 'road' ? M.STONE2 : M[r.top]; continue; } if (r.kind === 'road') { gm[i] = paint(r, d, s, k); continue; } gm[i] = r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : e < 1 && r.kind === 'drive' ? M.COBBLED : M[r.top]; }
+    for (const [i, [d, y, s, k]] of best) { const e = r.r - d; if (lock[i] && (e < 0 || lock[i] === 1 && r.kind !== 'path' && !r.over)) continue; wet[i] = 0; gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; if (e < 0) { gm[i] = h2(i % W * 3, i / W | 0) > .45 ? M.GRASS : M[r.top] === M.STEP || r.kind === 'road' ? M.STONE2 : M[r.top]; continue; } if (r.kind === 'road') { gm[i] = paint(r, d, s, k); continue; } gm[i] = r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : e < 1 && r.kind === 'drive' ? M.COBBLED : M[r.top]; }
   }
   // how far every place is from the next way, square or house
   const far = new Float32Array(N), near = () => { for (let i = 0; i < N; i++) far[i] = lock[i] ? 0 : 99; for (let i = 0; i < N; i++) { const x = i % W; if (x) far[i] = min(far[i], far[i - 1] + 1); if (i >= W) far[i] = min(far[i], far[i - W] + 1, x ? far[i - W - 1] + 1.4 : 99, x < W - 1 ? far[i - W + 1] + 1.4 : 99); } for (let i = N - 1; i >= 0; i--) { const x = i % W; if (x < W - 1) far[i] = min(far[i], far[i + 1] + 1); if (i < N - W) far[i] = min(far[i], far[i + W] + 1, x < W - 1 ? far[i + W + 1] + 1.4 : 99, x ? far[i + W - 1] + 1.4 : 99); } }; near();
@@ -76,5 +76,5 @@ export function* raise({ plan, name, seed, places, inside, tunnel, says, build, 
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i] || bank[i]) continue; const o = i * H + gh[i]; if (vox[o] || fine.has(x, gh[i], z)) continue; const r = h3(x, 1, z); if (r < .05) vox[o] = r < .025 ? M.TUFT : M.BUSH2; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places, lock, roads: ROADS.filter(r => r.kind !== 'bridge'), ends, name, leafy: 1, caves: plan.CAVES, stats };
+  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places, lock, roads: ROADS.filter(r => r.kind !== 'bridge'), ends, name, leafy: 1, caves: plan.CAVES, flags: c.flags || [], stats };
 }

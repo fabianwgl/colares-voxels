@@ -439,6 +439,9 @@ struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
 @vertex fn vs(@builtin(vertex_index) vi: u32) -> VO { let p = vec2f(f32((vi << 1u) & 2u), f32(vi & 2u)) * 2.0 - 1.0; var r: VO; r.pos = vec4f(p, 0.0, 1.0); r.uv = p; return r; }
 @fragment fn fs(i: VO) -> @location(0) vec4f {
   let a = f.ivp * vec4f(i.uv, 0.5, 1.0); let d = normalize(a.xyz / a.w - f.cam.xyz); var c = mix(sky(vec3f(d.x, max(d.y, 0.0), d.z)), f.gnd.rgb, 0.22 * smoothstep(0.0, -0.05, d.y)); /* seen from a hill the land ends below the horizon: haze over the plain and the sea, not a dark floor */ let m = dot(d, f.sun.xyz); var lit = step(0.99962, m);
+  if (f.sea[7].w > 0.0 && d.y < 0.0) { // the open sea seen from the hills of Sintra: from the south-west to the north, up to a sharp line below the sky, with the coast as its lower edge
+    let a = atan2(-d.x, d.z); let edge = -0.034 - 0.012 * (vn2(vec2f(a * 9.0, 3.0)) - 0.5) - 0.004 * (vn2(vec2f(a * 60.0, 7.0)) - 0.5); let on = smoothstep(-0.75, -0.55, a) * smoothstep(1.35, 1.15, a) * smoothstep(edge - 0.001, edge, d.y) * smoothstep(-0.0022, -0.0034, d.y);
+    let w = max(dot(normalize(d.xz), normalize(f.sun.xz + vec2f(1e-4))), 0.0); c = mix(c, mix(f.zen.rgb * 0.42, f.hor.rgb * 0.8, 0.3 + 0.3 * smoothstep(-0.03, 0.0, d.y)) + f.glow.rgb * f.zen.w * (pow(w, 24.0) * 0.5 + pow(w, 160.0)), on * 0.86); }
   c += f.glow.rgb * smoothstep(0.99962, 0.99984, m) * mix(26.0, 5.0, f.sun.w); // sun or moon disc
   if (f.glow.w > 0.01 && d.y > 0.0) { let g = d.xz / (d.y + 0.35) * 105.0; let q = vec2i(floor(g)); let r = h1(vec3i(q, 3)); let u = abs(fract(g) - 0.5); let star = step(0.988, r) * step(max(u.x, u.y), 0.16); lit = max(lit, star); c += vec3f(0.8, 0.88, 1.0) * star * f.glow.w * (0.5 + 0.5 * sin(f.cam.w * 1.7 + r * 900.0)) * smoothstep(0.0, 0.25, d.y); }
   return vec4f(c * mix(1.22, 1.0, f.sun.w), lit); // out of focus, every star would be a big grey disc: what shines in the sky counts as near and stays sharp;
