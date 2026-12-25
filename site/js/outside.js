@@ -1,11 +1,10 @@
 // Who and what is there in a place around the old town (atlas.js), and what the chapter does there. The same story goes on: words, favours, what is carried and the light come along. Only the train, the easel and the fountain stay behind.
 // A place that needs more than this gets classes of its own, in a file of its own, and a row in CAST.
-import { TownActors } from './townfolk.js';
+import { TownActors, Rest, AWAY } from './townfolk.js';
 import { Cats } from './cats.js';
 import { Town, TownStory } from './town.js';
 import { exits, passable } from './atlas.js';
 
-const AWAY = { gone: true, here: false, rider: false, x: -9999, y: 0, z: -9999, yaw: 0, s: 0, v: 0, off: 0, dir: 1, door: () => null, call() {}, update() {}, draw() {}, reset() {}, leave() {}, lift() {} }; // no tram and no train, but whoever asks for one gets an answer
 export class OutActors extends TownActors {
   settle() {
     const world = this.w, R = this.R; this.walk = []; this.folk = this.locals(world.roads); this.smoke = world.props.filter(p => p.t === 'smoke' && p.on).slice(0, this.small ? 8 : 16).map(p => ({ ...p, r: R() })); this.tram = this.train = { ...AWAY }; this.sign = null;
@@ -22,5 +21,10 @@ export class OutStory extends TownStory {
   // The golden mark shows the street that leads back to the town and its station.
   marker() { const e = super.marker() && exits(this.trip.place, passable(true)).find(e => e.to === 'sintra'); return e ? [e.x, e.from[1] + 5, e.z] : null; }
 }
-const CAST = { sintra: { Folk: TownActors, Chapter: Town, Words: TownStory } }, OTHER = { Folk: OutActors, Chapter: Outside, Words: OutStory };
+// Estefânia, where the chapter begins: the tram stands at its last stop.
+class StopActors extends OutActors {
+  settle() { super.settle(); this.newTram(); this.block(this.tram); }
+  newTram() { this.tram = new Rest(); }
+}
+const OTHER = { Folk: OutActors, Chapter: Outside, Words: OutStory }, CAST = { sintra: { Folk: TownActors, Chapter: Town, Words: TownStory }, estefania: { ...OTHER, Folk: StopActors } };
 export const cast = n => CAST[n] || OTHER;

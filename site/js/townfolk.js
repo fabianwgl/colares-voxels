@@ -1,4 +1,4 @@
-// Who and what moves in Sintra: people, cats, pigeons and swifts, the tram that rests at the last stop, and the train to Lisbon.
+// Who and what moves in Sintra: people, cats, pigeons and swifts, the train to Lisbon, and in Estefânia the tram that rests at the last stop.
 import { Actors, person } from './actors.js';
 import { Cats } from './cats.js';
 import { mk, mul } from './models.js';
@@ -6,8 +6,9 @@ import { ROWS } from './tram.js';
 import { BLOCK } from './player.js';
 import { SOLID } from './materials.js';
 import { TOWNFOLK, FOLK, RIDERS, STREET } from './words.js';
-import { ROADS, TERMINUS } from './sintraplan.js';
-import { tramLine } from './sintra.js';
+import { ROADS } from './sintraplan.js';
+import { TERMINUS } from './estefaniaplan.js';
+import { mainWay } from './sintra.js';
 import { CAR, DOORS } from './sintramodels.js';
 import { Empties, SPOTS } from './volta.js';
 
@@ -15,12 +16,14 @@ const { sin, cos, PI, min, max, abs, hypot, floor, atan2 } = Math, clamp = (v, a
 export const FIRST = FOLK.length + RIDERS.length + STREET.length; // the number of the first person of Sintra, see PEOPLE
 
 // The tram has done its work for today. It answers everything the game asks a tram.
-class Rest {
-  constructor() { [this.x, this.y, this.z] = TERMINUS; this.y += .3; this.yaw = 0; this.dir = 1; this.s = this.v = 0; this.gone = false; this.here = false; this.rider = false; }
+export class Rest {
+  constructor() { [this.x, this.y, this.z, this.yaw] = TERMINUS; this.y += .3; this.dir = 1; this.s = this.v = 0; this.gone = false; this.here = false; this.rider = false; }
   root() { return mk(this.x, this.y, this.z, this.yaw); }
   door() { return null; } call() {} update() {}
   draw(b) { const r = this.root(); b.put('tram', r); b.put('tram', mul(r, mk(0, 0, 0, PI))); for (const u of ROWS) for (const z of [u, -u - 1.25]) { b.put('seatL', mul(r, mk(-3, 2.75, z))); b.put('seatR', mul(r, mk(1.125, 2.75, z))); } for (const e of [0, PI]) { const o = mul(r, mk(0, 0, 0, e)); b.put('tramSeats', mul(o, mk(1.98, 9.34, 8.48, PI)), null, 0, false); b.put('tramNo', mul(o, mk(-1.98, 9.34, 8.48, PI)), null, 0, false); } for (const s of [-1, 1]) b.put('tramName', mul(r, mk(s * 3.375, 36.5 * .125, 0, s * PI / 2))); }
 }
+// No tram and no train, but whoever asks for one gets an answer.
+export const AWAY = { gone: true, here: false, rider: false, x: -9999, y: 0, z: -9999, yaw: 0, s: 0, v: 0, off: 0, dir: 1, door: () => null, call() {}, update() {}, draw() {}, reset() {}, leave() {}, lift() {} };
 // Two carriages at platform one. They leave towards low z, into the tunnel.
 export const TRACK = { x: 194.6, y: 66.25, z: [38, 38 + CAR + .6] };
 export class Train {
@@ -47,26 +50,26 @@ export class TownActors extends Actors {
     const world = this.w, R = this.R, { W, H, D, top } = world; this.walk = []; this.next = 0; this.folk = this.locals(ROADS);
     const ch = world.props.filter(p => p.t === 'smoke'); this.smoke = ch.filter(p => p.on).slice(0, this.small ? 8 : 16).map(p => ({ ...p, r: R() }));
     for (const [x, y, z, r] of [[60, 150, 340, 40], [150, 128, 480, 34], [230, 140, 430, 46], [110, 100, 160, 40]]) this.gulls.push({ x, y, z, r, a: R() * 6, s: (15 + R() * 6) / r * (R() < .5 ? 1 : -1), f: R() * 9 });
-    this.cats = new Cats(world, R, (x, z, y) => this.floor(x, z, y), this.small ? 5 : 9); this.tram = new Rest(); this.train = new Train(world); this.sign = null; this.empties = new Empties(world, SPOTS.sintra.empties); this.block(this.tram);
+    this.cats = new Cats(world, R, (x, z, y) => this.floor(x, z, y), this.small ? 5 : 9); this.tram = { ...AWAY }; this.train = new Train(world); this.sign = null; this.empties = new Empties(world, SPOTS.sintra.empties);
     for (let k = 0; k < 9000 && this.fly.length < (this.small ? 6 : 14); k++) { const x = 60 + R() * 440 | 0, z = 20 + R() * 610 | 0, i = z * W + x, y = top[i], m = world.vox[i * H + y]; if (m && !SOLID[m]) this.fly.push({ x, y: y + 1.5, z, r: R() * 9, c: [[1, .95, .8], [1, .62, .25], [.62, .8, 1]][this.fly.length % 3] }); }
     for (let k = 0; k < 4000 && this.glow.length < (this.small ? 12 : 30); k++) { const x = 90 + R() * 240 | 0, z = 226 + R() * 90 | 0, i = z * W + x; if (world.lock[i]) continue; this.glow.push({ x, y: world.gh[i] + 2 + R() * 4, z, r: R() * 9 }); } this.sky();
   }
-  newTram() { this.tram = new Rest(); }
+  newTram() {}
   // Somebody goes away through a passage. The world may be used once more, so the train takes its invisible voxels along.
   leave() { this.train.lift(); }
-  block(t) { const { W, H, vox } = this.w; for (let z = floor(t.z - 12); z < t.z + 12; z++) for (let x = floor(t.x - 3.6); x < t.x + 3.6; x++) for (let y = floor(t.y); y < t.y + 11; y++) { const i = (z * W + x) * H + y; if (!SOLID[vox[i]]) vox[i] = BLOCK; } }
-  // Fausto shows with his arm what his words mean: along the rails, up to the sun, and down with it.
-  point(f, dt, sun) { f.point -= dt; const t = 6.4 - f.point, k = min(1, t * 2.5, max(0, f.point) * 2), rails = t < 2.6; if (f.point <= 0) { f.arm = null; return; } const to = rails ? PI : atan2(sun[0], sun[2]), d = atan2(sin(to - f.yaw), cos(to - f.yaw)); f.yaw += d * min(1, dt * 7); f.hy = 0; f.arm = [-(rails ? 1.5 : t < 4.4 ? 2.35 : 2.35 - (t - 4.4) * .9) * k, 0]; }
-  // The later it gets, the more people walk along the rails to the station. They only pass by.
+  block(t) { const { W, H, vox } = this.w, s = sin(t.yaw), c = cos(t.yaw); for (let z = floor(t.z - 13); z < t.z + 13; z++) for (let x = floor(t.x - 13); x < t.x + 13; x++) if (abs((x + .5 - t.x) * s + (z + .5 - t.z) * c) < 13.3 && abs((x + .5 - t.x) * c - (z + .5 - t.z) * s) < 3.7) for (let y = floor(t.y); y < t.y + 11; y++) { const i = (z * W + x) * H + y; if (!SOLID[vox[i]]) vox[i] = BLOCK; } }
+  // Fausto shows with his arm what his words mean: up the street to the station, up to the sun, and down with it.
+  point(f, dt, sun, pl) { f.point -= dt; const t = 6.4 - f.point, k = min(1, t * 2.5, max(0, f.point) * 2), road = t < 2.6; if (f.point <= 0) { f.arm = null; return; } let to = road ? .3 : atan2(sun[0], sun[2]); if (pl) { const me = atan2(pl.p[0] - f.x, pl.p[2] - f.z), off = atan2(sin(to - me), cos(to - me)); if (abs(off) < .6) to = me + (off < 0 ? -.6 : .6); } /* past the face of whoever listens */ const d = atan2(sin(to - f.yaw), cos(to - f.yaw)); f.yaw += d * min(1, dt * 7); f.hy = 0; f.arm = [-(road ? 1.5 : t < 4.4 ? 2.35 : 2.35 - (t - 4.4) * .9) * k, 0]; }
+  // The later it gets, the more people walk to the station. They only pass by.
   crowd(dt, g) {
-    const n = [0, 1, 2, 4, 6][g.stage | 0] || 0, { pl } = g; this.way ??= tramLine(1).filter(p => p[1] > 60 && p[1] < 500).map(p => [...p]); const W = this.way;
+    const n = [0, 1, 2, 4, 6][g.stage | 0] || 0, { pl } = g; this.way ??= mainWay(1).filter(p => p[1] > 60 && p[1] < 500).map(p => [...p]); const W = this.way;
     if (this.walk.length < n && (this.wait = (this.wait || 0) - dt) < 0) { this.wait = 5 + this.R() * 8; const k = floor(this.R() * (W.length - 80)); if (hypot(W[k][0] - pl.p[0], W[k][1] - pl.p[2]) > 90) this.walk.push({ id: ['rui', 'andre', 'olivia', 'vasco', 'marta', 'paulo', 'fernanda', 'armando'][this.next = (this.next + 1 | 0) % 8], k, v: 8.5 + this.R() * 2.5 + ((g.stage | 0) > 3 && this.next % 4 === 0 ? 8 : 0), ph: 0, side: 2.4 + this.R() * 1.6, yaw: 0, in: 0 }); }
     for (const f of this.walk) { const end = f.k >= W.length - 3, p = W[min(floor(f.k), W.length - 2)], q = W[min(floor(f.k) + 1, W.length - 1)], l = hypot(q[0] - p[0], q[1] - p[1]) || 1, u = f.k % 1; let x = p[0] + (q[0] - p[0]) * u - (q[1] - p[1]) / l * -f.side, z = p[1] + (q[1] - p[1]) * u + (q[0] - p[0]) / l * -f.side; if (end) { x += f.in; z = 60 + f.side - 2.4; }
       const me = hypot(x - pl.p[0], z - pl.p[2]), stop = me < 5.5 && me < (f.me ?? 99) + .01; f.me = me; f.go = clamp((f.go ?? 0) + (stop ? -4 : 2) * dt, 0, 1); const v = f.v * f.go; if (f.x !== undefined && v > .1) { const to = atan2(x - f.x, z - f.z), d = atan2(sin(to - f.yaw), cos(to - f.yaw)); f.yaw += d * min(1, dt * 6); } f.x = x; f.z = z; f.y = this.floor(x, z, Math.round(f.y ?? p[2])) ?? f.y ?? p[2]; f.ph += v * dt * .86; f.amp = min(.8, v / 14); if (end) f.in += v * dt; else f.k += v * dt / l; }
     this.walk = this.walk.filter(f => f.in < 30);
   }
   late(n) { if (n === (this.isLate || 0)) return; this.isLate = n; for (const f of this.folk) { const say = n > 1 && f.last || n && f.late || f.day; if (say === f.say) continue; f.say = say; f.line = f.near ? 0 : -1; /* whoever is speaking or stands close by goes on with a new sentence */ } }
-  update(dt, g) { const k = super.update(dt, g); this.train.update(dt); if (!g.still) this.crowd(dt, g); for (const f of this.folk) if (f.point > 0) this.point(f, dt, g.sun || [-.35, .71, .61]); return k; }
+  update(dt, g) { const k = super.update(dt, g); this.train.update(dt); if (!g.still) this.crowd(dt, g); for (const f of this.folk) if (f.point > 0) this.point(f, dt, g.sun || [-.35, .71, .61], g.pl); return k; }
   draw(b, g) { this.extra = x => { this.train.draw(x, g.stage > 2); if (g.boarder) person(x, 'hero', g.boarder); this.sights(x, g);
     for (const f of this.walk) if (hypot(f.x - g.pl.p[0], f.z - g.pl.p[2]) < 230) person(x, f.id, { x: f.x, y: f.y, z: f.z, yaw: f.yaw, ph: f.ph, amp: f.amp, hy: 0, br: 0 }); for (const p of g.things || []) x.put(p.n, mk(p.x, p.y + (p.hop ? sin(this.t * 2) * .3 : 0), p.z, p.turn ? this.t * 1.4 : p.r || 0, p.s || 1), p.tint || null, p.em || 0, false); }; return super.draw(b, g); }
   // What moves only here: the hands of the tower clock, and swifts around the chimneys of the palace.

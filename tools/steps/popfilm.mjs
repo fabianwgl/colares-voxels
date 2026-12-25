@@ -1,0 +1,13 @@
+// Rows of pictures from the moving tram, to see with the eye what popin measures: how the land changes from coarse to fine. SPOT=coast,wood picks places, EVERY=8 frames between two pictures, N=8 pictures of each place.
+export const minutes = 6;
+export { inject } from './popin.mjs';
+export default async ({ js, zz, say, shot }) => {
+  const till = async (e, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await js(`return !!(${e})`)) return; await zz(60); } throw new Error('never came: ' + e); }, only = process.env.SPOT?.split(','), every = +process.env.EVERY || 8, N = +process.env.N || 8;
+  await js("document.getElementById('go').click()"); await zz(400); await js("document.getElementById('skip').click()"); await zz(300);
+  await js("colares.S.day = 1; colares.S.k = 1; colares.move(468, 86, 358, 3); colares.story.step = 6; const T = colares.g.actors.tram; T.call(); T.s = T.k.stop + 60; T.v = 20; T.st = 'in'"); await till('colares.g.actors.tram.here'); await js("const T = colares.g.actors.tram, d = T.door(); colares.move(d[0], 86, 358, 3)"); await zz(500);
+  await js("document.getElementById('act').click(); colares.story.view[0]()"); await till("colares.ride.phase === 'in'"); say(await js("colares.ride.riders.shown = true; return colares.land.small ? 'phone version' : 'computer version'")); await till('colares.land.state === 2 && !colares.land.wait.length', 150000);
+  await js("Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); const s = document.createElement('style'); s.textContent = 'body > *:not(canvas) { visibility: hidden !important; } body > * * { visibility: hidden !important; } canvas { visibility: visible !important; }'; document.head.append(s)");
+  for (const [name, k, o, look] of [['coast', 1, -290, 0], ['wood', 5, 250, 0], ['pines', 1, 330, 0], ['street-side', 3, 60, 1.35], ['coast-side', 1, -290, -1.35]]) { if (only && !only.includes(name)) continue;
+    await js(`const { S, ride, g } = colares, T = g.actors.tram, c = S.car; S.day = 1; S.k = 1; ride.slow = 1; c.seat = null; c.up = 0; c.x = 0; c.z = 11.6; c.look = ${look}; c.tilt = -.02; c.aim = null; for (const p of ride.street.l) p.gone = 1; T.s = T.k.stops[${k}].s + ${o}; T.done = false; T.v = 20; T.t = 0; T.pose(); for (let i = 0; i < 40; i++) { colares.step(1 / 60); if (i % 6 === 0) await new Promise(f => setTimeout(f, 12)); }`);
+    for (let i = 0; i < N; i++) { await js(`for (let i = 0; i < ${every}; i++) { colares.step(1 / 60); await new Promise(f => setTimeout(f, 4)); }`); await shot(`${name}-${i}`); } say(name, 'to', Math.round(await js('return colares.g.actors.tram.s'))); }
+};

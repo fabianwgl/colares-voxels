@@ -13,7 +13,7 @@ import { plantTown } from './sintragreen.js';
 const { floor, round, hypot, abs, max, min, ceil } = Math;
 // Names shown when you walk in. They never say what the name means.
 export const PLACES = [
-  { n: 'Vila Velha', t: 'Where the rails end, below the clock tower', x: 168, z: 498, r: 26 },
+  { n: 'Vila Velha', t: 'Around the clock tower', x: 168, z: 498, r: 26 },
   { n: 'Palácio Nacional', t: 'Two chimneys, 33 metres each', x: 116, z: 352, r: 40 },
   { n: 'Rua das Padarias', t: 'Scarves, sugar and very little sky', x: 222, z: 452, r: 24 },
   { n: 'Miradouro da Ferraria', t: 'Above the roofs of the old town', x: 276, z: 402, r: 16 },
@@ -22,7 +22,7 @@ export const PLACES = [
   { n: 'Rio do Porto', t: 'The bottom of the valley', x: 152, z: 272, r: 26 },
   { n: 'Câmara Municipal', t: 'The tower with the painted spire', x: 104, z: 164, r: 34 },
   { n: 'Estação', t: 'Red and white stripes, since 1887', x: 152, z: 60, r: 48 },
-  { n: 'São Martinho', t: 'The church below the last stop', x: 120, z: 560, r: 26 },
+  { n: 'São Martinho', t: 'The church below the square', x: 120, z: 560, r: 26 },
   { n: 'Fonte da Pipa', t: 'Four pictures in blue and white, and a basin', x: 258, z: 556, r: 18 },
 ];
 
@@ -41,13 +41,11 @@ export function* generateSintra(ground, open = []) {
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const a = x / G, c = z / G, i = min(gw - 2, a | 0), j = min(gd - 2, c | 0), k = j * gw + i; gh[I(x, z)] = mix(mix(base[k], base[k + 1], a - i), mix(base[k + gw], base[k + gw + 1], a - i), c - j); warp[I(x, z)] = (n2(x * .02, z * .02) - .5) * 14; }
   const want = Float32Array.from(gh);
   for (const p of PADS) { const xs = p.p.map(q => q[0]), zs = p.p.map(q => q[1]); for (let z = max(0, min(...zs)); z <= max(...zs) && z < D; z++) for (let x = max(0, min(...xs)); x <= max(...xs) && x < W; x++) if (inPoly(p.p, x + .5, z + .5)) { const i = I(x, z); gh[i] = gf[i] = p.y; gm[i] = M[p.top]; gs[i] = M[p.side]; lock[i] = 1; } }
-  const rank = { stairs: 0, path: 1, lane: 2, road: 3 }, rail = new Uint16Array(N); // which small voxels of a column carry a tram rail
+  const rank = { stairs: 0, path: 1, lane: 2, road: 3 };
   for (const r of [...ROADS].sort((a, b) => rank[a.kind] - rank[b.kind])) {
     const best = new Map(), pts = curve(r.p, .5); for (const q of pts) for (let z = floor(q[1] - r.r); z <= q[1] + r.r; z++) for (let x = floor(q[0] - r.r); x <= q[0] + r.r; x++) { if (!inb(x, z)) continue; const d = hypot(x + .5 - q[0], z + .5 - q[1]); if (d > r.r) continue; const i = I(x, z), b = best.get(i); if (!b || d < b[0]) best.set(i, [d, q[2]]); }
     for (const [i, [d, y]] of best) { gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; const e = r.r - d; gm[i] = r.kind === 'road' ? (e < 1.2 ? M.PAVE : M.COBBLED) : r.kind === 'lane' ? (e < 1 ? M.COBBLED : M.COBBLE) : r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : M.PATH; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; }
   }
-  { // the rails lie flush in the setts, as far apart as the wheels of the tram
-    const line = tramLine(); for (let k = 0; k + 1 < line.length; k++) { const [x, z] = line[k], [u, v] = line[k + 1], l = hypot(u - x, v - z) || 1; for (const s of [-1.62, 1.62]) { const X = floor((x - (v - z) / l * s) * 4), Z = floor((z + (u - x) / l * s) * 4); if (X >= 0 && Z >= 0 && X < W * 4 && Z < D * 4) rail[(Z >> 2) * W + (X >> 2)] |= 1 << (X & 3) + ((Z & 3) << 2); } } }
   for (let n = 0; n < 110; n++) for (let q = 0; q < 2; q++) for (let z = 0; z < D; z++) for (let x = (z + q) & 1; x < W; x += 2) { const i = I(x, z); if (lock[i]) continue; const a = (gh[x ? i - 1 : i] + gh[x < W - 1 ? i + 1 : i] + gh[z ? i - W : i] + gh[z < D - 1 ? i + W : i] + want[i] * .012) / 4.012; gh[i] += (a - gh[i]) * 1.6; }
   yield [.2, 'Raising the hills'];
   // how far every place is from the next street, square or house
@@ -74,11 +72,11 @@ export function* generateSintra(ground, open = []) {
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return install({ W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, rail, roads: ROADS, ends, name: 'sintra', leafy: 1 }, 'sintra');
+  return install({ W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, roads: ROADS, ends, name: 'sintra', leafy: 1 }, 'sintra');
 }
 
-// The middle of the track from the last stop to the station, evenly spaced, as [x, z, y].
-export function tramLine(step = .25) { const p = []; for (const r of ROADS) if (r.tram) for (const q of r.p) { const l = p[p.length - 1]; if (!l || l[0] !== q[0] || l[1] !== q[1]) p.push(q); } return curve(p, step); }
+// The middle of the way from the square to the station, evenly spaced, as [x, z, y].
+export function mainWay(step = .25) { const p = []; for (const r of ROADS) if (r.main) for (const q of r.p) { const l = p[p.length - 1]; if (!l || l[0] !== q[0] || l[1] !== q[1]) p.push(q); } return curve(p, step); }
 
 // The land around the grid: the valley opens to the plain in the north-west, the Serra rises behind the old town, with the ridge of the castle in front.
 export function hills(x, z) {

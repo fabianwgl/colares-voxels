@@ -155,8 +155,13 @@ export default function play(h) {
   };
 
   // ---------- 3. Sintra ----------
+  // From the last stop of the tram in Estefânia down the avenue to the railway station, where the old town begins.
+  const stop9 = async () => {
+    const T = C.town, done = mem.done, away = () => C.world.name !== 'estefania' || C.S.wait || T.end; for (const f of [...C.g.actors.folk].sort((a, b) => (b.name === 'Sr. Fausto') - (a.name === 'Sr. Fausto'))) { if (away() || done.has(f.i)) continue; done.add(f.i); await visit(f); } if (away()) return;
+    say('Walking to the railway station'); for (const [x, z] of [[361, 160], [390, 250], [392, 400], [392, 540]]) { if (away()) return; const y = C.world.top[z * C.world.W + x]; if (C.g.pl.p[2] < z - 20) await walk([x, y, z], 6, 6, `the avenue at ${z}`, null, 3); } if (!away()) await walk([389.5, 67, 636], 2, 4, 'the street to the station', away, 3); await wall(1500);
+  };
   const sintra = async () => {
-    if (C.world.name !== 'sintra') { say('Auto does not know this place yet'); await wall(1000); return; } const T = C.town, done = mem.done, who = n => C.g.actors.folk.find(f => f.name === n), last = ['Rita', 'Sr. Abel', 'Dona Júlia'], ends = () => T.end || C.S.mode !== 'play' || sheetOn(), pages = [read.map, read.book];
+    if (C.world.name === 'estefania') { await stop9(); return; } if (C.world.name !== 'sintra') { say('Auto does not know this place yet'); await wall(1000); return; } const T = C.town, done = mem.done, who = n => C.g.actors.folk.find(f => f.name === n), last = ['Rita', 'Sr. Abel', 'Dona Júlia'], ends = () => T.end || C.S.mode !== 'play' || sheetOn(), pages = [read.map, read.book];
     const picture = async () => { say('Finding the missing piece of the painting'); if (!T.look) { if (!await walk([267, 107, 402], 2.5, 3, 'easel', () => act() === 'Look through the frame')) { done.add('view'); return; } still(); await key('KeyF'); await sleep(1.2); } const t0 = now(); while (T.q.view === 1 && T.look && now() - t0 < 45) { await frame(); C.input.look[1] += (-.6155 - C.g.cam.pitch) * .05; if (!$('frame')?.classList.contains('on')) C.input.look[0] += .011 * speed; } if (T.q.view === 1) { trouble('the painting: the towers were not found in the frame'); if (T.look) await key('KeyF'); done.add('view'); } await sleep(2.5); };
     const water = async () => { say('Filling the bottle at the fountain'); if (T.fill < 0) { if (!await walk([364, 86, 235], 4, 3, 'fountain', () => /bottle/.test(act()))) { done.add('water'); return; } still(); await key('KeyF'); } const t0 = now(); while (T.fill >= 0 && T.fill < .93 && now() - t0 < 9) await wall(30); if (T.fill >= 0) await key('KeyF'); if (T.q.water !== 2) { trouble('the bottle was not full'); done.add('water'); } };
     while (!ends()) {

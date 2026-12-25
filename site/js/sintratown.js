@@ -3,7 +3,7 @@ import { M, SOLID } from './materials.js';
 import { K } from './sintracolors.js';
 import { house } from './village.js';
 import { kit } from './sintrakit.js';
-import { balcony, seeded, wallFrame } from './facade.js';
+import { balcony, seeded, wallFrame, doorAt } from './facade.js';
 import { MARKS, HOUSES, ROADS } from './sintraplan.js';
 import { palace, clockTower, postOffice, martinho, pillory, misericordia, mourisca, townHall, station, pipa } from './sintramarks.js';
 
@@ -59,6 +59,7 @@ export function* buildTown(c) {
     Object.assign(o, own); house(c, o);
     late.push(() => {
       const F = f => T.wall(f, h.x, h.y, h.z, h.x + h.w, h.z + h.d), top = (o.fl * 9 + 1) * 4, face = F(h.front);
+      if (h.n === 'pastry shop') doorAt(F('w'), { wall: M[o.wall] || M.WHITE, R: seeded(3), frame: M.STONEF }, { u: 10, m: M.DBLUE, h: 8 }); // the blue door beside which Benedita waits
       if (o.shop) shopfront(c, T, h, lane); if (o.rows) rows(c, T, { ...h }, o.rows); else if (town && n % 3 === 0) rows(c, T, h, [1]);
       if (o.verge) for (const f of o.roof === 'gx' ? 'ew' : 'sn') verge(F(f), top, o.slope || .5, M[o.verge]);
       if (o.wall === 'WHITE' || o.wall === 'CREAM') for (const f of 'snew') T.streaks(F(f), o.wall === 'WHITE' ? K.RAIN : M.PLAST, F(f).L >> 3, 40, top - 6, h.x * 7 + h.z);
@@ -139,5 +140,5 @@ function street(c, T) {
   for (const [x, z] of [[108, 433], [115, 433], [122, 433], [112, 426], [120, 426], [78, 434], [86, 434], [94, 434]]) put('table', x, z, { r: x & 1 }); for (const [x, z] of [[112, 429], [82, 431]]) put('parasol', x, z, { c: 'CLOTHW' });
   for (const [x, z, r] of [[152, 505, PI / 2], [120, 540, PI / 2], [120, 556, PI / 2], [266, 398, PI], [276, 397, PI], [128, 300, 0], [100, 150, PI / 2], [100, 178, PI / 2], [122, 30, PI / 2], [122, 88, PI / 2], [360, 246, 0]]) put('bench', x, z, { r });
   for (const [x, z] of [[168, 408], [92, 300], [92, 420], [130, 330], [130, 390], [122, 508], [122, 586], [196, 436], [230, 470], [250, 478], [272, 438], [308, 414], [262, 520], [262, 574], [92, 138], [120, 190], [121, 20], [121, 48], [121, 74], [121, 102], [172, 355]]) { const y = c.topOf(x, z); if (y < c.gh[c.I(x, z)] + 2) T.lamp(x, y, z, 16); }
-  for (const [x, z] of [[104, 134], [118, 134], [88, 146], [88, 184], [160, 432], [178, 432]]) put('pot', x, z, { k: x & 1 });
+  for (const [x, z] of [[104, 134], [118, 134], [88, 146], [88, 184], [178, 432]]) put('pot', x, z, { k: x & 1 });
 }

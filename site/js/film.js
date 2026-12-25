@@ -7,7 +7,7 @@ const PHOTO = { armR: [-1.62, -.42], armL: [-1.62, .42], hp: -.04, phone: 1 }, W
 const SHOTS = [
   { sec: 3.9, eye: [[128, 66, 566], [160, 60, 510]], to: [[262, 62, 350], [268, 59, 352]], fy: .82, board: 1, text: 'You left Lisbon for one day, to find the real Portugal.' },
   { sec: 5, turn: 2.1, eye: [[233.2, 98.8, 611], [234.4, 98.6, 613.6]], to: [[236.2, 98, 622.5], [236.4, 98.2, 622.5]], fy: .72, at: [236.5, 93, 622.5, 3.35], cast: PHOTO, cast2: WORRY, text: 'You took 412 photos of it.', text2: 'Then your phone died.' },
-  { sec: 4.3, eye: [[256.5, 52.5, 391], [257.5, 52, 389]], to: [[262.4, 50.4, 375], [262.4, 50.4, 375]], fy: .72, tall: { eye: [[255.6, 53, 394.5], [256.3, 52.6, 393]], to: [[263.6, 50.4, 375.5], [263.6, 50.4, 375.5]] }, at: [265, 46, 377, -2.1], cast: { sad: 1, armL: [-2.7, .05], hr: -.08 }, folk: 5, text: 'It had your map, your ticket and all of your Portuguese.' },
+  { sec: 4.3, eye: [[256.5, 52.5, 391], [257.5, 52, 389]], to: [[262.4, 50.4, 375], [262.4, 50.4, 375]], fy: .72, tall: { eye: [[255.6, 53, 394.5], [256.3, 52.6, 393]], to: [[263.6, 50.4, 375.5], [263.6, 50.4, 375.5]] }, at: [265, 46, 377, -1.35], cast: { sad: 1, armL: [-2.7, .05], hr: -.08, hy: -.4 }, folk: 5, text: 'It had your map, your ticket and all of your Portuguese.' },
 ];
 export class Film {
   constructor({ move, veil, caption, board, sound, actors, done, calm }) { Object.assign(this, { move, veil, caption, board, sound, actors, done, calm }); this.i = -1; this.cut = false; this.next(); }

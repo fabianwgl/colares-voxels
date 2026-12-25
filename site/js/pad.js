@@ -53,6 +53,7 @@ export class Pad {
     const snd = window.colares?.snd; if (this.on && snd && !snd.ctx && mode !== 'title') snd.start(); // a part that was opened again starts without a button
     const silent = this.on && snd?.on && snd.ctx && snd.ctx.state !== 'running' && !document.hidden; if (silent && any) snd.ctx.resume?.().catch?.(() => {}); if (!silent) this.quiet = 0; else if (!this.quiet || this.scene !== mode) { this.quiet = now; this.scene = mode; }
     const age = this.quiet ? now - this.quiet : 0, late = age > 1200 && age < 13200; if (late && this.mute.hidden) this.mute.textContent = document.body.classList.contains('touch') ? 'Tap the screen once for sound' : 'Click or press a key once for sound'; this.mute.hidden = !late; // shown long enough to be read, then out of the way of what people say
+    const page = !$('sheet').hidden; this.news.style.visibility = page ? 'hidden' : ''; if (page && !this.news.hidden) this.until = now + 4000; // a page is open: the message waits until it is closed
     if (!this.news.hidden && now > this.until) this.news.hidden = true;
     if (this.news.hidden && this.mute.hidden && this.card.hidden) return; // below whatever stands at the top of the screen
     let y = 0; if (document.body.classList.contains('play')) for (const id of ['goal', 'count', 'bHelp', 'place', 'found']) { const e = $(id); if (e && !e.hidden && (id !== 'place' && id !== 'found' || e.classList.contains('on'))) y = Math.max(y, e.getBoundingClientRect().bottom); }
@@ -94,7 +95,7 @@ export class Pad {
   // Sheets: the D-pad goes to the nearest button in that direction, both sticks scroll.
   sheet(g, dt, hit) {
     if (hit(B) || hit(MENU)) { $('shut').click(); return; } if (hit(LB)) { this.do.key('KeyB'); return; } if (hit(VIEW)) { this.do.key('KeyM'); return; } const v = [g.axes[1] || 0, g.axes[3] || 0].sort((a, b) => Math.abs(b) - Math.abs(a))[0]; if (Math.abs(v) > .2) $('sheetBody').scrollTop += v * 900 * dt;
-    const l = [...$('sheet').querySelectorAll('button')].filter(b => b.offsetWidth), now = l.includes(document.activeElement) ? document.activeElement : null; if (hit(A)) { (now || $('shut')).click(); return; }
+    const l = [...$('sheet').querySelectorAll('button:not(:disabled)')].filter(b => b.offsetWidth), now = l.includes(document.activeElement) ? document.activeElement : null; if (hit(A)) { (now || $('shut')).click(); return; }
     const to = hit(UP) ? [0, -1] : hit(DOWN) ? [0, 1] : hit(LEFT) ? [-1, 0] : hit(RIGHT) ? [1, 0] : null; if (!to) return; const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }; if (!now) { $('shut').focus(); return; }
     const c = mid(now); let best = null, bd = 1e9; for (const e of l) { if (e === now) continue; const m = mid(e), dx = m[0] - c[0], dy = m[1] - c[1], f = dx * to[0] + dy * to[1], s = Math.abs(dx * to[1]) + Math.abs(dy * to[0]); if (f > 2 && f + s * 2 < bd) { bd = f + s * 2; best = e; } } best?.focus();
   }

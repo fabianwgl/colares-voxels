@@ -1,5 +1,5 @@
 // The last page after Sintra in all its cases: the train caught or missed, with and without words, with nothing and with three keepsakes, on a computer and on phones. The ring closes only for somebody who caught the train.
-export const query = '?sintra';
+export const query = '?dev&sintra';
 export default async ({ js, cmd, zz, shot, say, size }) => {
   const bad = [], ok = (n, v, x = '') => { say(v ? 'ok ' : 'NO ', n, v ? '' : x); if (!v) bad.push(n); };
   await js("document.getElementById('go').click(); colares.g.cam.fly = null"); await zz(1200); await js('colares.g.cam.fly = null; colares.town.update = () => {}; colares.move(181, 69, 55, 1.57)');

@@ -23,7 +23,7 @@ export class Cats {
   idle(c) { const R = this.R, r = R(); this.set(c, r < .34 ? 'walk' : r < .6 ? 'sit' : r < .78 ? 'wash' : r < .92 ? 'loaf' : 'stare', 4 + R() * 9); if (c.st === 'walk') { const far = hypot(c.x - c.hx, c.z - c.hz) > 34; c.a = far ? atan2(c.hx - c.x, c.hz - c.z) : R() * 6.28; } }
   // Cats go round legs and each other, never through them.
   round(c, x, z, y, r) { const dx = c.x - x, dz = c.z - z, d = hypot(dx, dz); if (d >= r || abs(c.y - y) > 5) return; const a = d > .01 ? atan2(dx, dz) : c.r; for (const o of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.3, -2.3, PI]) { const nx = x + sin(a + o) * r, nz = z + cos(a + o) * r, f = this.ok(nx, nz, c.y); if (f !== null) { c.x = nx; c.z = nz; c.y = f; return; } } }
-  update(dt, pl, ev, tram, folk = []) {
+  update(dt, pl, ev, tram, folk = [], talk = null) {
     const R = this.R; this.t += dt; let guest = null;
     for (const c of this.l) if (c.guest) guest = c;
     if (!guest && (this.wait -= dt) < 0) { this.wait = 14 + R() * 22; let b = null, bd = 95; for (const c of this.l) { const q = hypot(c.x - pl.p[0], c.z - pl.p[2]) + abs(c.y - pl.p[1]) * 3; if (q < bd && c.st !== 'flee') { bd = q; b = c; } } if (b && !pl.water) { b.guest = 2 + (R() * 3 | 0); this.set(b, 'come', 26); } }
@@ -44,7 +44,8 @@ export class Cats {
         case 'stare': c.yaw = turn(c.yaw, c.guest ? me : c.yaw, 5, dt); if (c.t < 0) { if (c.guest) this.odd(c); else this.idle(c); } break;
         default: if (level && q < 20) c.yaw = turn(c.yaw, me, 2, dt); if (c.t < 0) this.idle(c);
       }
-      for (const f of folk) this.round(c, f.x, f.z, f.y, 2); for (const o of this.l) if (o !== c) this.round(c, o.x, o.z, o.y, 1.7); this.round(c, pl.p[0], pl.p[2], pl.p[1], 2);
+      for (const f of folk) this.round(c, f.x + (f.path ? 0 : .5), f.z + (f.path ? 0 : .5), f.y, f === talk ? 3.6 : 2); // whoever speaks has some room, so that no cat sits in the picture
+      for (const o of this.l) if (o !== c) this.round(c, o.x, o.z, o.y, 1.7); this.round(c, pl.p[0], pl.p[2], pl.p[1], 2);
       c.ph += c.sp * dt * 1.5; c.vy -= 52 * dt; c.up += c.vy * dt; if (c.up <= 0) { c.up = 0; c.vy = max(0, c.vy); } const s = c.vis ?? c.y; c.vis = abs(s - c.y) > 5 ? c.y : damp(s, c.y, 13, dt); if (c.y - was > 1.2) c.vy = max(c.vy, 5); // a small jump on to a wall
       c.lift = damp(c.lift || 0, slope(this.w, c.x, round(c.y), c.z), 9, dt); c.roll = damp(c.roll, c.st === 'flop' ? 1.45 : 0, 8, dt); c.tail = damp(c.tail, c.guest ? .1 : c.sp > 15 ? -1.35 : -.75, 5, dt);
     }

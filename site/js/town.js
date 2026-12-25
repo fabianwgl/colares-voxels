@@ -23,7 +23,11 @@ export const hour = u => { const k = min(1, u) * 4, i = min(3, floor(k)); return
 
 // The ticket of the train: who sells it, who asks for it at the doors, and the machine that pays for it. The arms of people point there. A favour has its own name in the purse, such as `sintra:box`.
 const SELLER = 'Sr. Abel', DOOR = 'Dona Júlia', V = SPOTS.sintra.machine, GIVES = Object.keys(QUESTS), gifts = k => `sintra:${k}`;
-for (const [l, p] of [[LINES.far, [V.x, V.y + 4, V.z]], [TOWNFOLK.find(f => f.name === 'Benedita').say[1], [V.x, V.y + 4, V.z]], [LINES.none, [138, 71, 69]]]) WAYS.set(l, [p]);
+const says = (n, k) => TOWNFOLK.find(f => f.name === n).say[k], UP = [361, 61, 165], AVENUE = [392, 74, 420];
+for (const [l, ...p] of [[LINES.far, [V.x, V.y + 4, V.z]], [says('Benedita', 1), [V.x, V.y + 4, V.z]], [LINES.none, [138, 71, 69]],
+  // The way to the train, from the last stop of the tram to the platform. Two places in one sentence come one after the other.
+  [says('Sr. Fausto', 1), UP, AVENUE], [says('Dona Emília', 0), [346, 56, 83], UP], [says('Dona Emília', 1), UP], [says('Dona Otília', 0), [95, 98, 350]], [says('Dona Palmira', 2), [157, 95, 404], [236, 92, 350]],
+  [says('Sr. Domingos', 1), [374, 88, 186]], [says('Gonçalo', 1), [190, 69, 220]], [says('Rita', 2), [142, 71, 60]], [says('Miguel', 1), [269, 118, 555]], [QUESTS.water.again, [373, 90, 236]], [QUESTS.view.again, [50, 135, 322]]]) WAYS.set(l, p);
 
 // Favours that are still open, for the notebook: who asked, and what of their own words is still true. The last sentence goes when the pastry is cold or the bottle is full, and the picture shows the full bottle: a line in English would give the sentence away.
 const cut = l => l.replace(/([.!?]) [^.!?]+[.!?]$/, '$1'), { box: BOX, view: VIEW, water: WATER } = QUESTS;
@@ -37,7 +41,7 @@ const BOTTLE = 'M6 1h4v2h-1v2h1v1h1v9h-6v-9h1v-1h1v-2h-1z', ICON = {
 };
 
 export class Town {
-  constructor(o) { this.place = 'sintra'; Object.assign(this, o); this.clock = PLACES[this.place].clock; const { came, ...s } = this.save || {}; this.save = s; this.came = came; this.warned = !!came?.warned; this.u = came ? clamp(came.u, 0, 1 + (RULES.grace - 2) / RULES.light) : clamp(+s.u || 0, 0, 1); this.riders = { l: [], shown: true }; this.street = { l: [] }; this.told = !!s.told; this.q = { ...(s.q || {}) }; this.heat = clamp(+s.heat || 0, 0, WARM); this.kept = (s.kept || []).filter(k => QUESTS[k]); this.end = ''; this.t = 0; this.slow = 1; this.phase = ''; this.done = !!s.done; this.look = 0; this.fk = 0; this.fill = -1; this.stage = this.part; this.day(); } // g, S, cam, snd, veil, calm, move, mode, keep, save, home, spot, place: its name in atlas.js, visit
+  constructor(o) { this.place = 'sintra'; Object.assign(this, o); this.clock = PLACES[this.place].clock; const { came, ...s } = this.save || {}; this.save = s; this.came = came; this.warned = !!came?.warned; this.u = came ? clamp(came.u, 0, 1 + (RULES.grace - 2) / RULES.light) : clamp(+s.u || 0, 0, 1); this.riders = { l: [], shown: true }; this.street = { l: [] }; this.told = !!s.told || this.place !== START; /* nobody in the old town tells about the last train, that is done at the stop */ this.q = { ...(s.q || {}) }; this.heat = clamp(+s.heat || 0, 0, WARM); this.kept = (s.kept || []).filter(k => QUESTS[k]); this.end = ''; this.t = 0; this.slow = 1; this.phase = ''; this.done = !!s.done; this.look = 0; this.fk = 0; this.fill = -1; this.stage = this.part; this.day(); } // g, S, cam, snd, veil, calm, move, mode, keep, save, home, spot, place: its name in atlas.js, visit
   get part() { return min(4, floor(this.u * 4 + 1e-6)); }
   get card() { return PLACES[this.place].card; }
   // What is saved, and what goes along through a passage. What another place or a newer version has put there stays in it.
@@ -140,7 +144,7 @@ export class TownStory extends Story {
   settles(f) { const P = this.purse, q = this.trip.q, n = TOWNFOLK[f.i - FIRST]?.name; return !!this.trip.told && (n === SELLER ? q.box === 1 || !this.paid && (P.train < 2 || P.cents >= TRAIN) : n === QUESTS.box.who ? !q.box : n === QUESTS.view.who ? !q.view : n === QUESTS.water.who && (!q.water || q.water === 2)); }
   talk(f) { this.over = this.call = null; this.S.halt?.(); this.who = f; this.quiet = 0; this.S.busy = true; if (this.owing && f.name === SELLER) { this.bill = true; f.saying = LINES.waits; this.sayKey = ''; this.speech(f); this.goal(); } if (f.i === FIRST && !this.trip.told) { f.saying = f.say[0]; f.point = 6.4; this.trip.told = true; this.sayKey = ''; this.speech(f); this.goal(); this.keep(); } this.menu(); }
   says(f, line, then) { f.saying = line; f.met = true; this.sayKey = ''; this.speech(f); if (then !== false) this.menu(); }
-  gain(k) { const T = this.trip; T.q[k] = 9; if (!T.kept.includes(k)) T.kept.push(k); toast(QUESTS[k].keep, 'It goes into your notebook', 4200); if (this.snd.ctx && this.snd.on) this.snd.chime(5); this.keep(); }
+  gain(k) { const T = this.trip; T.q[k] = 9; if (!T.kept.includes(k)) T.kept.push(k); toast(QUESTS[k].keep, 'Yours to keep. Your notebook lists it.', 4200); if (this.snd.ctx && this.snd.on) this.snd.chime(5); this.keep(); }
   // The two empties that come with a favour, once.
   earn(k) { const ok = OPEN && !!this.purse?.gift(gifts(k), QUESTS[k].gives); if (ok) this.clink(); return ok; }
   // Sr. Abel names the price, and takes the money or shows the way to the machine.
@@ -169,7 +173,7 @@ export class TownStory extends Story {
     if (p.name === QUESTS.water.who && q.water !== 9) { if (q.water === 2) o.push({ t: 'Here, this is for you', hot: true, f: () => end('water', QUESTS.water.done) }); else o.push(q.water && q.by === p.name ? { t: 'Where can I fill it?', f: () => say(QUESTS.water.again) } : { t: 'Are you all right?', f: () => this.take('water', QUESTS.water.ask, p.name) }); } // also for whoever has the bottle from the man at the fountain
     if (p.name === QUESTS.water.from && !q.water) o.push({ t: 'The people down there look hot', f: () => this.take('water', QUESTS.water.give, p.name) });
     if (p.name === SELLER && !this.paid) { if (!this.owing) o.unshift({ t: 'I would like to go to Lisbon', hot: P.train === 1 && !need, f: () => { this.quiz = f; this.says(f, LINES.where); } }); }
-    else if (['Sr. Fausto', 'Dona Emília', 'Dona Palmira', SELLER].includes(p.name)) o.push({ t: 'How do I get to Lisbon?', f: () => say({ 'Sr. Fausto': p.say[1 + ((this.way = (this.way | 0) + 1) + 1 & 1)], 'Dona Emília': p.say[(this.n = (this.n | 0) + 1) & 1], 'Dona Palmira': p.say[2], 'Sr. Abel': (T.u > LAST ? p.last : p.say)[0] }[p.name]) });
+    else if (['Sr. Fausto', 'Dona Emília', 'Dona Palmira', 'Sr. Domingos', 'Gonçalo', 'Rita', SELLER].includes(p.name)) o.push({ t: 'How do I get to Lisbon?', f: () => say({ 'Sr. Fausto': p.say[1 + ((this.way = (this.way | 0) + 1) + 1 & 1)], 'Dona Emília': p.say[(this.n = (this.n | 0) + 1) & 1], 'Dona Palmira': p.say[2], 'Sr. Domingos': p.say[1], 'Gonçalo': p.say[1], 'Rita': p.say[2], 'Sr. Abel': (T.u > LAST ? p.last : p.say)[0] }[p.name]) });
     bye();
   }
   close() { this.asked = false; super.close(); if (this.fresh && !this.trip.end) toast(this.fresh, 'You can read it again in your notebook', 4200); this.fresh = ''; }

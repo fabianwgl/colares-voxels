@@ -5,7 +5,7 @@ import { wayside } from './wayside.js';
 import { minis } from './minis.js';
 import { places, BIN, STRIDE } from './places.js';
 import { Cut, pieces } from './towncut.js';
-import { W, H, D } from './sintraplan.js';
+import { W, H, D } from './estefaniaplan.js';
 
 export const BACK = 200; // so far behind the tram everything is built first as well
 import { meshModel } from './mesh.js';

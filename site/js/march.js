@@ -141,7 +141,7 @@ struct Out { @location(0) a: vec4f, @location(1) t: vec4f, @location(2) l: vec4f
   var p = f.cam.xyz + dir * h.t; let n = select(h.n, vec3f(0.0, 1.0, 0.0), road); let ni = vec3i(n); let ax = select(select(2u, 1u, ni.y != 0), 0u, ni.x != 0); let d = ax * 2u + select(1u, 0u, n.x + n.y + n.z > 0.0);
   let fp = p * 4.0; let uvf = select(select(fp.xy, fp.xz, ax == 1u), fp.zy, ax == 0u); let uvb = select(select(p.xy, p.xz, ax == 1u), p.zy, ax == 0u);
   var ao = 1.0; if (h.t < 0.3 / mu.lod.x) { ao = mix(0.42, 1.0, faceDark(h.c, ni, fract(uvf), true)); } let v = h.c >> vec3u(2u); ao *= mix(0.5, 1.0, faceDark(v, ni, fract(uvb), false));
-  let px = h.t * mu.lod.x; let far = 0.55 / mu.lod.x - h.t; var light = unpackGi(giDir(p + n * 2.0, d), n); if (mu.lod.w > 0.0) { ao = mix(1.0, ao, 0.55); } else { ao = mix(1.0, ao, 0.72); } if (road) { p.y += 0.27; ao = mix(1.0, ao, 0.35); }
+  let px = h.t * mu.lod.x; let far = max(0.55 / mu.lod.x - h.t, 2.0) /* small voxels count close to where the ray starts, however far away that is: a cube that is half full would shade its own surface, and the beach had dark stripes */; var light = unpackGi(giDir(p + n * 2.0, d), n); if (mu.lod.w > 0.0) { ao = mix(1.0, ao, 0.55); } else { ao = mix(1.0, ao, 0.72); } if (road) { p.y += 0.27; ao = mix(1.0, ao, 0.35); }
   let leaf = pat == 9u; let nl = dot(n, f.sun.xyz); var sh = 0.0; // sunlight reaching the point, or minus the distance to what blocks it
   if (nl > 0.0 || leaf) { let j = hash2(i.pos.xy, mu.lod.y % 256.0) - 0.5; let sd = normalize(f.sun.xyz + vec3f(j.x, j.y * 0.5, -j.x * 0.6 + j.y) * mu.op.y); let s0 = p + n * 0.012 + sd * 0.004; let q = march(s0, sd, 0.0, mu.op.z, false, 0.0, far); if (q.t >= 0.0) { sh = -max(q.t, 0.001); } else { sh = dynShadow(p, n) * cloudShade(p); if (mu.op.z < 900.0) { sh *= sunShadow(s0 + sd * mu.op.z, sd); } } }
   r.a = vec4f(sqrt(clamp(tint(h.m, h.c, d, 1.0 - smoothstep(0.12, 0.42, px), 1.0 - smoothstep(0.4, 1.6, px)), vec3f(0.0), vec3f(1.0))), ao); r.t = vec4f(h.t, f32(h.m + d * 256u) + h.o * 0.25, 0.0, 0.0); r.l = vec4f(light, sh); return r;
@@ -153,7 +153,7 @@ export const BOUNCE = RAYS + /* wgsl */`
 @group(2) @binding(0) var hitT: texture_2d<f32>;
 @fragment fn fs(i: VO) -> @location(0) vec4f {
   let ip = spot(vec2i(i.pos.xy)); let g = textureLoad(hitT, ip, 0).xy; if (g.x <= 0.0) { return vec4f(0.0); }
-  var axes = AXES; let n = axes[u32(g.y + 0.5) >> 8u]; let p = f.cam.xyz + rayDir(vec2f(ip) + 0.5) * g.x; return vec4f(gather(p, n, i.pos.xy, 0.55 / mu.lod.x - g.x), 1.0);
+  var axes = AXES; let n = axes[u32(g.y + 0.5) >> 8u]; let p = f.cam.xyz + rayDir(vec2f(ip) + 0.5) * g.x; return vec4f(gather(p, n, i.pos.xy, max(0.55 / mu.lod.x - g.x, 2.0)), 1.0);
 }
 `;
 

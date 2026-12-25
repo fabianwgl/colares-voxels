@@ -1,5 +1,5 @@
 // Pictures of Sintra from a free camera: VIEWS=stop,palace picks some, U=0 to 1 is the time from the arrival to the last train.
-export const query = '?sintra';
+export const query = '?dev&sintra';
 export const minutes = 8;
 const V = { stop: [[196, 112, 540], [160, 98, 480], .8], square: [[158, 100, 392], [160, 112, 470], .95], palace: [[142, 104, 392], [70, 116, 346], .95], palacefar: [[222, 76, 224], [50, 118, 322], .55], roofs: [[300, 190, 560], [120, 90, 380], .7], padarias: [[184, 98, 439], [230, 101, 447], .8],
   lane: [[238, 116, 482], [226, 104, 446], .85], ferraria: [[272, 114, 402], [60, 128, 330], .6], volta: [[290, 96, 292], [340, 88, 244], .85], volta2: [[250, 78, 212], [150, 70, 214], .8], mourisca: [[352, 94, 236], [374, 96, 236], .8], hall: [[124, 74, 188], [60, 88, 160], .95], station: [[118, 78, 78], [146, 82, 56], .95], hallin: [[146, 74, 60], [170, 74, 60], 1], platform: [[182, 76, 98], [194, 72, 30], .8],

@@ -1,0 +1,4 @@
+// Without a browser: prints how high the ground is, and the first letter of what it is made of, for a small rectangle of a place. node tools/heights.mjs [sintra] x0 x1 z0 z1
+import { w } from './place.mjs'; const { W, H, vox, top, lock } = w; const { M } = await import((process.env.SITE ? process.env.SITE : '../site') + '/js/materials.js'); const N = Object.fromEntries(Object.entries(M).map(([k, v]) => [v, k]));
+const [x0, x1, z0, z1] = process.argv.slice(-4).map(Number); console.log('     ' + Array.from({ length: x1 - x0 }, (_, i) => String((x0 + i) % 100).padStart(4)).join(''));
+for (let z = z0; z < z1; z++) console.log(String(z).padStart(4), Array.from({ length: x1 - x0 }, (_, i) => { const x = x0 + i, y = top[z * W + x]; return String(y).padStart(3) + (N[vox[(z * W + x) * H + y - 1]] || N[vox[(z * W + x) * H + y]] || '?')[0]; }).join(''));

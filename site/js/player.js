@@ -20,7 +20,7 @@ export function slope(w, x, y, z) {
   return Math.max(-.7, Math.min(.7, (q(X, Z) * (1 - u) + q(X + 1, Z) * u) * (1 - v) + (q(X, Z + 1) * (1 - u) + q(X + 1, Z + 1) * u) * v - y));
 }
 export class Player {
-  constructor(world, x, y, z) { this.w = world; this.p = [x, y, z]; this.v = [0, 0, 0]; this.r = .82; this.h = 5.5; this.ground = false; this.coy = 0; this.yaw = 0; this.vy = y; this.water = 0; this.speed = 0; this.stride = 0; this.safe = [x, y, z]; this.safeT = 0; this.jumpT = 0; this.acc = 0; this.air = 0; this.landed = 0; this.wet = -1; this.lean = 0; }
+  constructor(world, x, y, z) { this.w = world; this.p = [x, y, z]; this.v = [0, 0, 0]; this.r = .82; this.h = 5.5; this.ground = false; this.coy = 0; this.yaw = 0; this.vy = y; this.water = 0; this.speed = 0; this.stride = 0; this.safe = [x, y, z]; this.safeT = 0; this.jumpT = 0; this.acc = 0; this.air = 0; this.landed = 0; this.wet = -1; this.lean = 0; this.drift = [0, 0]; }
   cell(x, y, z) { const { W, H, D, vox } = this.w; if (y < 0) return M.ROCK1; if (x < 5 || z < 5 || x >= W - 5 || z >= D - 5) return BLOCK; return y >= H ? 0 : vox[((z | 0) * W + (x | 0)) * H + (y | 0)]; }
   hit(x, y, z) { const r = this.r, x1 = Math.floor(x + r), z1 = Math.floor(z + r), y1 = Math.floor(y + this.h); for (let k = Math.floor(z - r); k <= z1; k++) for (let i = Math.floor(x - r); i <= x1; i++) for (let j = Math.floor(y); j <= y1; j++) if (SOLID[this.cell(i, j, k)]) return true; return false; }
   // Height of the water surface here, or -1
@@ -60,6 +60,8 @@ export class Player {
     if (inp.jump) this.jumpT = .13; else this.jumpT -= dt; this.coy = this.ground ? .1 : this.coy - dt; const was = this.ground;
     if (this.jumpT > 0 && (this.coy > 0 || (this.water && depth < 4.4))) { v[1] = this.water ? 19 : JUMP; this.ground = false; this.coy = 0; this.jumpT = 0; this.jumped = true; }
     if (this.water) { v[1] += ((depth - 3.5) * 26 - v[1] * 5) * dt; } else v[1] = Math.max(-72, v[1] - G * dt * (v[1] < 0 ? 1.15 : 1));
+    // far out in the sea a current carries the swimmer back: it grows over the last 22 steps before the edge and in the end is as strong as the swimmer
+    if (this.water && this.w.seaOk[(p[2] | 0) * this.w.W + (p[0] | 0)]) { const f = q => { const t = Math.max(0, Math.min(1, (30 - q) / 22)); return t * t * (3 - 2 * t) * 10.5; }; this.drift[0] += (f(p[0]) - this.drift[0]) * (1 - Math.exp(-2 * dt)); this.drift[1] += (f(p[2]) - f(this.w.D - p[2]) - this.drift[1]) * (1 - Math.exp(-2 * dt)); for (const a of [0, 2]) { const o = p[a]; p[a] += this.drift[a >> 1] * dt; if (this.hit(p[0], p[1], p[2])) p[a] = o; } /* it never lifts anybody onto a rock */ } else this.drift[0] = this.drift[1] = 0;
     this.leaned = false; if (v[0]) this.move(0, v[0] * dt); if (v[2]) this.move(2, v[2] * dt); if (this.w.boats && p[1] < this.w.SEA + 8) this.hulls(); this.lean = this.leaned ? this.lean + 1 : 0;
     const oy = p[1]; p[1] += v[1] * dt; this.ground = false;
     if (this.hit(p[0], p[1], p[2])) { if (v[1] <= 0) { p[1] = Math.floor(p[1]) + 1; if (this.hit(p[0], p[1], p[2])) p[1] = oy; if (!was && v[1] < -14) this.landed = Math.min(1, -v[1] / 50); this.ground = true; this.jumped = false; } else p[1] = oy; v[1] = 0; }
