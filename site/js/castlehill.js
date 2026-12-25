@@ -1,4 +1,4 @@
-// World generator of the hill with the Moorish castle: the way from the old town of Sintra past the church of Santa Maria into the forest, and the rough shape of everything above it, up to the castle.
+// World generator of the hill with the Moorish castle: the way from the old town of Sintra past the church of Santa Maria into the forest, and up to the castle.
 // Same kind of world as the village and the town: pure code, no DOM. The numbers are in castleplan.js, what was built beside the way is in castleway.js.
 import { M, SOLID } from './materials.js';
 import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
@@ -108,6 +108,16 @@ export function hills(x, z) {
   return max(18, 24 + roll * (.25 + .9 * sstep(300, 1500, out)) + 150 * g(560, 560, 420, 520) + 250 * g(960, 670, 260, 300) + 120 * g(1100, 200, 420, 420) + 120 * g(500, 1100, 420, 520));
 }
 export const woods = (x, z) => max(.1 + .6 * sstep(-120, 260, x) * sstep(-300, 100, z) * (.6 + .4 * n2(x * .006, z * .006)), .62 * sstep(-170, -70, x) * sstep(110, 210, z)); // the forest goes on below the first bend, down to the town
+// Right behind the castle, to the south and the east, the wood stands as close as inside the box, crown beside crown, with old leaves and ferns below. In front of the first bend it stays as it is, because one looks out over the town there.
+hills.wooded = (x, z) => max(sstep(430, 520, z), sstep(330, 470, x) * sstep(-60, 80, z)) * sstep(1500, 1000, hypot(x - 256, z - 320)) * .96;
+hills.grove = function* (x0, z0, x1, z1) {
+  const S = 11; for (let k = Math.floor(z0 / S); k <= z1 / S; k++) for (let i = Math.floor(x0 / S); i <= x1 / S; i++) {
+    const r = h2(i * 5 + 11, k * 3), x = (i + .15 + .7 * h2(i, k * 7 + 1)) * S, z = (k + .15 + .7 * h2(i * 9 + 4, k)) * S; if (x < x0 || z < z0 || x >= x1 || z >= z1 || h2(k, i + 77) > hills.wooded(x, z)) continue;
+    const out = max(-x, x - W, -z, z - D), t = (r * 977 | 0) % 4; if (out < 13) { if (r < .7) yield ['bush' + (r * 700 | 0) % 3, x, z, 4.5, 6, 1 + r * .5, t]; continue; }
+    const kind = r > .95 ? 'gum0' : r > .86 ? 'pine' + (r * 700 | 0) % 3 : r > .81 ? 'spire0' : 'wood' + (r * 50 | 0) % 3; yield [kind, x, z, { w: 8.5, s: 5, g: 6, p: 11 }[kind[0]] * .9, { w: 17, s: 30, g: 28, p: 21 }[kind[0]], .78 + h2(i, k + 5) * .45, t];
+  }
+};
+hills.floor = (x, z, r, steep) => hills.wooded(x, z) < .5 ? 0 : steep > 3.2 && n2(x * .06 + 8, z * .06) > .5 ? (r > .6 ? M.BOULDER3 : r > .25 ? M.BOULDER1 : M.BOULDER2) : r > .8 ? M.BUSH2 : r > .55 ? M.BUSH1 : r > .3 ? M.LEAFLO : M.EARTH;
 // More houses in the far land: the old town at the foot of the hill, villages in the plain behind it, the new town in the valley to the east, and none in the woods of the ridge.
 hills.reach = (W, D) => [-576, -512, W + 576, D + 512]; // from the first bend one looks west over the town and the plain, so the small cubes go farther there (land.js)
 hills.homes = (x, z) => woods(x, z) > .5 && x > -120 ? -2 : .42 * sstep(420, 160, hypot(x + 190, z - 60)) + .4 * sstep(420, 150, hypot(x + 60, z + 520)) + .3 * sstep(-140, -200, x) * sstep(-1500, -900, x);

@@ -99,7 +99,8 @@ export function fort(c) {
     for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) taken[I(x + a, z + b)] = 1;
   }
   // Nobody jumps over the teeth or from tower to tower: posts that nobody sees stand on every wall that somebody could land on with a run-up, as beside the way in the forest (`guard` in castleway.js).
-  const steps = [...floors].map(([k, y]) => [k % 4096, k / 4096 | 0, y]); for (const [x, z] of cells) { const i = I(x, z); if (lock[i] !== 7) continue; for (const [a, b, y] of steps) if (y + 5 > gh[i] && abs(a - x) < 15 && abs(b - z) < 15) { props.push({ t: 'lamp', x, y: gh[i], z }); break; } }
+  // Where the floor nearby is higher, two or three stand on top of each other, so that nobody lands on the posts either.
+  for (const [x, z] of cells) { const i = I(x, z); if (lock[i] !== 7) continue; let hi = -99; for (let b = -14; b <= 14; b++) for (let a = -14; a <= 14; a++) { const y = floors.get((z + b) * 4096 + x + a); if (y > hi) hi = y; } for (let y = gh[i], n = 0; n < 3 && y < hi + 5; y += 9, n++) props.push({ t: 'lamp', x, y, z }); }
   fort.stats = { cells: cells.length, cut: cutCells, holes: holes.length - 1 };
 
   // ---------- the rocks it stands on, the well, benches, flags ----------
