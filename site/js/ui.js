@@ -2,6 +2,7 @@
 import { MATS } from './materials.js';
 import { NAME, sign, symbol } from './logo.js';
 import { euros } from './purse.js';
+import { around } from './around.js';
 
 export const $ = id => document.getElementById(id);
 $('sign').innerHTML = sign();
@@ -45,7 +46,7 @@ export function drawMap(world) { // view from straight above, light from the nor
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const i = z * W + x, k = i * 4, m = vox[i * H + hs[i]]; let r, gg, b; if (seaOk[i] && hs[i] < SEA) { const t = Math.min(1, Math.max(0, coastDist[i]) / 130), n = Math.sin(x * .2 + Math.sin(z * .06) * 3) * Math.sin(z * .11) > .93 ? 16 : 0; r = 74 - 46 * t + n; gg = 164 - 62 * t + n; b = 186 - 30 * t + n; } else { [r, gg, b] = RGB[m] || [200, 190, 160]; const s = 1 + Math.max(-.42, Math.min(.3, (hs[i] - hs[Math.max(0, i - W - 1)]) * .07)); r *= s; gg *= s; b *= s; } d[k] = r; d[k + 1] = gg; d[k + 2] = b; d[k + 3] = 255; }
   g.putImageData(im, 0, 0); maps.set(world, c); return c;
 }
-// `town` is for the places on foot in Sintra: { n: the name of the place, out: the streets that lead on into the next place }.
+// `town` is for the places on foot in Sintra: { n: the name of the place, out: the streets that lead on into the next place, here: its short name, open: the places one can go to, for the second map }.
 export function mapSheet(world, me, yaw, tiles, go, town, note) {
   const volta = world.props.find(p => p.n === 'volta'); sheet('Map', b => {
     const p = document.createElement('p'); p.textContent = go ? 'Pick a place to go there. There is a lost tile inside each dashed circle.' + (note ? ' ' + note : '') : (world.name === 'sintra' ? 'The old town of Sintra, and the way through it.' : `${town.n}, and the way through it.`) + (note && volta ? ' ' + note : ''); const m = document.createElement('div'); m.className = 'map'; const names = document.createElement('div'); names.className = 'places'; const s = drawMap(world), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); m.append(c);
@@ -53,7 +54,7 @@ export function mapSheet(world, me, yaw, tiles, go, town, note) {
     for (const t of tiles) { const e = document.createElement('i'); e.className = t.got ? 'got' : 'area'; const keep = (v, n) => Math.min(Math.max(v, 35), n - 35); /* a whole circle, never cut by the edge */ if (t.got) at(e, t.x, t.z); else at(e, keep(t.x + Math.sin(t.i * 5.1) * 18, world.W), keep(t.z + Math.cos(t.i * 3.7) * 18, world.D)); }
     for (const [i, q] of [...world.places, ...(town ? town.out : [])].entries()) { const e = document.createElement('button'), l = document.createElement('span'), r = document.createElement('button'); r.append(Object.assign(document.createElement('b'), { textContent: i + 1 }), q.n); r.onclick = () => go?.(q); names.append(r); l.dataset.n = i + 1; l.textContent = q.n; e.append(l); e.title = q.t; e.onclick = () => go?.(q); if (!go) { e.disabled = r.disabled = true; e.className = r.className = 'plain'; } /* only a name, nothing happens there */ at(e, Math.min(Math.max(q.x, 60), world.W - 74), Math.min(Math.max(q.z, 14), world.D - 26)); }
     if (volta) at(Object.assign(document.createElement('i'), { className: 'volta', innerHTML: '<svg viewBox="0 0 24 24"><path d="M10 3h4v4.500l2 3V20a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9.500l2-3zM8 13h8M8 17h8"/></svg>' }), volta.x, volta.z);
-    const e = at(document.createElement('i'), me[0], me[2]); e.className = 'me'; e.style.transform = `translate(-50%, -50%) rotate(${yaw}rad)`; b.append(p, m, names); // low screens show numbers on the map and the names next to it
+    const e = at(document.createElement('i'), me[0], me[2]); e.className = 'me'; e.style.transform = `translate(-50%, -50%) rotate(${yaw}rad)`; b.append(p, m, names); if (town?.open) b.append(Object.assign(document.createElement('h3'), { className: 'near', textContent: 'Around Sintra' }), around(town.open, town.here, me, yaw)); // low screens show numbers on the map and the names next to it
     const M = m.getBoundingClientRect(), me0 = e.getBoundingClientRect(), set = [], done = [{ x0: me0.left, x1: me0.right, y: me0.top, h: me0.height }]; if (volta) { const v = m.querySelector('.volta').getBoundingClientRect(); done.push({ x0: v.left, x1: v.right, y: v.top, h: v.height }); } for (const q of m.querySelectorAll('button')) { let r = q.firstElementChild.getBoundingClientRect(); const dx = Math.max(0, M.left - r.left) - Math.max(0, r.right - M.right); if (dx) { q.style.marginLeft = `${dx}px`; r = q.firstElementChild.getBoundingClientRect(); } set.push({ q, x0: r.left, x1: r.right, y: r.top, h: r.height + 4 }); } // labels that would cover each other step down
     for (const l of set.sort((u, v) => u.y - v.y)) { const y0 = l.y; for (let k = 0; k < 8; k++) { const c = done.find(o => l.x0 < o.x1 + 2 && l.x1 > o.x0 - 2 && l.y < o.y + o.h && l.y + l.h > o.y); if (!c) break; l.y = c.y + c.h; } done.push(l); if (l.y !== y0) l.q.style.marginTop = `${l.y - y0}px`; }
   });
