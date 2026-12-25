@@ -2,9 +2,10 @@
 // The trees are planted for the camera: it looks down from behind the walker, so no crown may hang into the strip between the path and the lens. `sight` works out that strip, `wood` plants around it. tools/hidden.mjs measures the result.
 import { M, SOLID } from './materials.js';
 import { E } from './castlecolors.js';
-import { TONES } from './grow.js';
 import { KINDS, shapes, copies, fresh } from './forest.js';
 import { ROADS, PADS, STONES, LOOKOUTS } from './castleplan.js';
+import { pedro, PLANES } from './castlepedro.js';
+import { grower, TONES } from './grow.js';
 
 const { abs, max, min, hypot, floor, ceil, round, sin, cos, sqrt, atan2, PI } = Math, TAU = PI * 2, WOOD = ROADS.filter(r => r.wood), CLIMB = ROADS.find(r => r.n === 'Caminho de Santa Maria');
 const STEPS = 'steps to the first bend', QUIET = 'quiet stretch', BACK = 'steps behind the second gate', PIN = 'hairpin at the outer wall', FORK = 'way up to São Pedro', CUT = 'steps in the rock', GAP = 'between the rocks', LAST = 'last steps', ROUND = 'around São Pedro';
@@ -24,7 +25,9 @@ export function woodWay(c, T, S, side) {
   const teeth = (t0, h) => t => h + (((t + t0) % 7.4) < 4 ? 2.3 : 0);
   S.wall([[252.6, 241.6, 181.5], ...side(PIN, 1, r[PIN], 3, 66)], { h: teeth(1, 3), style: 'wild', seed: 61, w: 2.7, rough: .5, soft: 1 }); S.wall([[202, 270.6, 189], [197, 276, 191], [193, 284, 193], [191, 293, 195]], { h: t => 6 - t * .16 + sin(t) * .5, style: 'wild', seed: 62, w: 2.6, rough: 1.2, soft: 2 });
   S.wall([[263, 220.4, 172], [272, 217, 172], [286, 216, 173], [300, 215, 176]], { out: -1, h: teeth(3, 9), style: 'wild', seed: 63, w: 2.7, rough: .5, soft: 1 });
-  gate(c, S);
+  gate(c, S); pedro(c, T, S);
+  // where a wall stands on the edge of a square, the ground there belongs to the wall
+  for (const p of PADS) if (p.wood) for (let z = min(...p.p.map(q => q[1])); z <= max(...p.p.map(q => q[1])); z++) for (let x = min(...p.p.map(q => q[0])); x <= max(...p.p.map(q => q[0])); x++) { const i = I(x, z); if (lock[i] !== 1) continue; let y = gh[i]; while (SOLID[c.get(x, y, z)]) y++; if (y > gh[i] + 1) { gh[i] = gf[i] = y; lock[i] = 7; } }
 
   // --- rocks, from the size of a house to the size of a loaf ---
   for (const [x, z, r0, up = 0, tilt = 0, turn = 0, flat = .72] of STONES) stone(c, x, z, r0, { up, tilt, turn, flat });
@@ -32,7 +35,7 @@ export function woodWay(c, T, S, side) {
   // --- the first bend: a long bench of stone, and a rock that somebody made a seat of ---
   late.push(() => {
     const slab = (x0, z0, x1, z1, y, m) => { const Y = y * 4; f.box(x0, Y + 4, z0, x1, Y + 6, z1, m); for (let k = 0; k < 40; k++) { const X = x0 + floor(h2(k, x0) * (x1 - x0)), Z = z0 + floor(h2(k, z0) * (z1 - z0)); f.box(X, Y + 5, Z, X + 1, Y + 6, Z + 1, k % 3 ? E.LICHO : M.MOSS); } };
-    slab(58, 1024, 66, 1072, 153, E.CAST3); for (const z of [1027, 1045, 1063]) f.box(59, 612, z, 65, 616, z + 6, E.CAST4); for (let z = 256; z < 268; z++) for (const x of [14, 15]) set(x, 153, z, M.STONE2); for (let z = 256; z < 268; z++) for (const x of [14, 15]) lock[I(x, z)] = 1;
+    slab(58, 1032, 66, 1072, 153, E.CAST3); for (const z of [1035, 1049, 1063]) f.box(59, 612, z, 65, 616, z + 6, E.CAST4); for (let z = 258; z < 268; z++) for (const x of [14, 15]) set(x, 153, z, M.STONE2);
   });
 }
 // All cells of a way: [x, z]
@@ -58,7 +61,7 @@ export function stone(c, x0, z0, r, { up = 0, tilt = 0, turn = 0, flat = .72 } =
   const cuts = [0, 1, 2].map(k => { const w = h(5 + k) * TAU, u = .05 + h(9 + k) * .6; return [cos(w) * sqrt(1 - u * u), u, sin(w) * sqrt(1 - u * u), .78 + h(13 + k) * .2]; }); let low = 1e9; for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) if (hypot(u, v) < r * .7 && inb(x0 + u, z0 + v)) low = min(low, gh[I(x0 + u, z0 + v)]); const y0 = (low + gh[I(floor(x0), floor(z0))]) / 2 + b * .42 + up;
   for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) { const X = floor(x0 + u), Z = floor(z0 + v); if (X < 2 || Z < 2 || X >= W - 2 || Z >= D - 2) continue; const i = I(X, Z), way = lock[i] > 0; if (hypot(u, v) < r + 1) taken[i] = 1;
     for (let w = -q; w <= q; w++) { const Y = round(y0 + w); if (Y < 1 || Y >= H || get(X, Y, Z) || way && Y < gh[i] + 9) continue; const px = u * C + v * Z1, lz = v * C - u * Z1, lx = px * ct + w * st, ly = w * ct - px * st, e = (abs(lx) / a) ** 2.3 + (abs(ly) / b) ** 2.3 + (abs(lz) / d) ** 2.3 + (n3(X * .22, Y * .22, Z * .22) - .5) * .45; if (e > 1 || cuts.some(([p, s, k, l]) => lx / a * p + ly / b * s + lz / d * k > l)) continue;
-      const k = ly / b, g = n3(X * .17 + 5, Y * .17, Z * .17); set(X, Y, Z, k > .45 ? g > .56 ? M.MOSS : M.BOULDER3 : k < .1 && g > .5 ? M.MOSS : h2(X + Y * 3, Z) > .5 ? M.BOULDER3 : M.BOULDER1); } }
+      const k = ly / b, g = n3(X * .17 + 5, Y * .17, Z * .17); set(X, Y, Z, k > .5 ? g > .58 ? E.WETMOSS : M.BOULDER3 : k < .15 && g > .52 ? g > .6 && h2(X, Y + Z) > .5 ? E.MOSSHI : E.WETMOSS : g < .36 ? M.BOULDER1 : M.BOULDER3); } }
 }
 
 // ---------- the strip that has to stay free for the camera ----------
@@ -88,10 +91,13 @@ export function* wood(c, a, b) {
   for (const [k, s] of [...KINDS, ...HIGH].entries()) { const l = shapes(fine, s, 4001 + k * 77); kinds.push(l.map(q => ({ q, probe: q.filter((e, i) => e[3] && i % 5 === 0), top: max(...q.map(e => e[1])) }))); if (k % 3 === 0) yield [a + (b - a) * .4 * k / 19, 'Planting the hill']; }
   // how far every place is from the path in the forest, and from the edge of anything one walks on
   const walk = new Uint8Array(W * D), dist = new Float32Array(W * D).fill(99); for (let i = 0; i < W * D; i++) if (lock[i] > 0 && lock[i] < 4) walk[i] = 1; for (const r of [CLIMB, ...WOOD]) for (const [x, z] of cells(c, r)) dist[I(x, z)] = 0; for (const p of PADS) if (p.wood) for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) if (c.inPoly(p.p, x + .5, z + .5)) dist[I(x, z)] = 0; chamfer(dist, W, D);
-  const put = ({ q }, X, Y, Z, all) => { for (const [x, y, z, n, m] of q) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 < 1 || z1 < 1 || y1 < 0 || x1 >= W - 1 || z1 >= D - 1 || y1 >= H - 1) continue; const i = z1 * W + x1, o = i * H + y1; if (!all && n && !view.free(x1, y1, z1)) { stats.cut++; continue; } if (walk[i] && (all ? y1 > gh[i] + 1 : y1 < gh[i] + 12) || SOLID[vox[o]] || !n && vox[o]) continue; const k = fine.at(x1, y1, z1, true); if (fine.blk[k] && fine.blk[k] !== none) continue; fine.blk[k] = n || none; if (n) { stats.cells++; if (m) vox[o] = m; } } };
+  const put = ({ q }, X, Y, Z, all, wood) => { for (const [x, y, z, n, m] of q) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 < 1 || z1 < 1 || y1 < 0 || x1 >= W - 1 || z1 >= D - 1 || y1 >= H - 1) continue; const i = z1 * W + x1, o = i * H + y1; if (!all && n && !(wood && m === M.TRUNK) && !view.free(x1, y1, z1)) { stats.cut++; continue; } if (walk[i] && (all ? y1 > gh[i] + 1 : y1 < gh[i] + 12) || SOLID[vox[o]] || !n && vox[o]) continue; const k = fine.at(x1, y1, z1, true); if (fine.blk[k] && fine.blk[k] !== none) continue; fine.blk[k] = n || none; if (n) { stats.cells++; if (m) vox[o] = m; } } };
   const share = (s, X, Y, Z) => { let n = 0; for (const [x, y, z] of s.probe) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 > 0 && z1 > 0 && x1 < W && z1 < D && y1 < H && !view.free(x1, y1, z1)) n++; } return n / s.probe.length; };
   // the highest a tree may be so that it does not close a view
   const limit = (x, z) => { let y = 1e9; for (const [X, Z, Y, dir, half, reach] of LOOKOUTS) { const d = hypot(x - X, z - Z), e = atan2(x - X, z - Z) - dir; if (d < reach && abs(atan2(sin(e), cos(e))) < half) y = min(y, Y + 5 - d * .5); } return y; };
+  // plane trees at São Pedro, with patches of pale bark
+  const plane = (sd, h) => copies(fine, (g, dot) => grower((X, Y, Z, m, k) => { const p = n2(X * .3 + Z * .3, Y * .11 + sd); dot(X, Y, Z, m === M.TRUNK ? p > .62 ? E.CASTHI : p > .4 ? E.CAST3 : E.CAST2 : m, k); }).crown([2, -1, 2], h * 4, 28, 611 + sd * 7, { lean: 14, fork: .42, limbs: 3, trunk: 2.7, pad: 1.8, fill: 1.1, rise: 1.1, under: .12, flat: .7, spot: 0, tones: TONES.fresh }), M.BUSH2).map(q => ({ q, probe: q.filter((e, i) => e[3] && i % 5 === 0), top: max(...q.map(e => e[1])) }));
+  for (const [k, [x, z, h]] of PLANES.entries()) { const l = plane(k, h).map(s => [share(s, floor(x), gh[I(floor(x), floor(z))], floor(z)), s]).sort((p, q) => p[0] - q[0])[0]; stats.planes = [...stats.planes || [], +l[0].toFixed(3)]; put(l[1], floor(x), gh[I(floor(x), floor(z))], floor(z), 0, 1); for (let v = -6; v <= 6; v++) for (let u = -6; u <= 6; u++) taken[I(floor(x) + u, floor(z) + v)] = 1; }
   const S = 10, nz = D / S | 0, nx = W / S | 0; for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) {
     const x = round(i * S + (j & 1) * S / 2 + h2(i, j) * 6), z = round(j * S + h2(j, i + 9) * 6); if (x < 9 || z < 9 || x > W - 10 || z > D - 10) continue; const at = I(x, z); if (taken[at] || far[at] < 1.6) continue; const y = gh[at], d = dist[at], top = limit(x, z), tall = d < 36 ? 1 : 0, low = h2(i * 5, j * 3) > .8;
     if (!tall) { const k = low ? 9 + (h2(i, j * 7) * 3 | 0) : far[at] < 4.4 ? 8 : (n2(x * .02, z * .02) * 9 + h2(i * 3, j) * 8 | 0) % 8, s = kinds[k][h2(i * 7, j) * 4 | 0]; if ((!low || far[at] > 3.4) && y + s.top <= top && share(s, x, y, z) < .035) { put(s, x, y, z); stats.trees++; } const u = x + 5, w = z + 4, q = I(u, w); if (u < W - 9 && w < D - 9 && h2(i, j * 11) > .55 && far[q] > 3.4 && !taken[q]) put(kinds[9 + (h2(j, i) * 3 | 0)][i + j & 3], u, gh[q], w); continue; }
@@ -109,7 +115,8 @@ export function* wood(c, a, b) {
 function chamfer(f, W, D) { const N = W * D; for (let i = 0; i < N; i++) { const x = i % W; if (x) f[i] = min(f[i], f[i - 1] + 1); if (i >= W) f[i] = min(f[i], f[i - W] + 1, x ? f[i - W - 1] + 1.4 : 99, x < W - 1 ? f[i - W + 1] + 1.4 : 99); } for (let i = N - 1; i >= 0; i--) { const x = i % W; if (x < W - 1) f[i] = min(f[i], f[i + 1] + 1); if (i < N - W) f[i] = min(f[i], f[i + W] + 1, x < W - 1 ? f[i + W + 1] + 1.4 : 99, x ? f[i + W - 1] + 1.4 : 99); } }
 
 // Nobody leaves the path in the forest: beyond the ferns the ground is wild, and somebody could get stuck between rocks and trees. Posts that nobody sees stand in the first row of plants, as they do on the low walls (see `guard` in castleway.js).
-export function hem({ W, D, I, lock, gh, props, curve, inb }) {
-  const own = new Uint8Array(W * D); for (const r of WOOD) for (const [x, z] of cells({ curve, inb }, { ...r, r: r.r + 1.3 })) own[I(x, z)] = 1;
-  for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i]) continue; let y = -1; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const j = I(x + a, z + b); if (lock[j] > 0 && lock[j] < 4) y = max(y, gh[j]); } if (y > 0) props.push({ t: 'lamp', x, y: max(gh[i], y - 1), z }); } void own;
+export function hem({ W, D, I, lock, gh, props, inb }) {
+  const way = i => lock[i] > 0 && lock[i] < 4;
+  for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i]) continue; let y = -1; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const j = I(x + a, z + b); if (way(j)) y = max(y, gh[j]); } if (y < 0) continue; y = max(gh[i], y - 1); props.push({ t: 'lamp', x, y, z });
+    let top = 0; for (let b = -9; b <= 9; b++) for (let a = -9; a <= 9; a++) if (inb(x + a, z + b) && way(I(x + a, z + b))) top = max(top, gh[I(x + a, z + b)]); if (top + 6 > y + 9) props.push({ t: 'lamp', x, y: y + 9, z }); } // a second one where somebody could jump down from a higher bend
 }

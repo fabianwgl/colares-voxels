@@ -9,6 +9,8 @@ export function mason(c) {
   // --- surfaces: u along the wall and v up, both in small voxels; the answer is a material, or 0 for a joint that lies deeper ---
   const stones = (T, joint) => (u, v, s = 0) => { const r = floor((v + n2(u * .05, s) * 5) / 5), k = h2(r, s) * 9, w = 7 + floor(h2(r * 3, s + 1) * 5), q = floor((u + k) / w), a = (u + k) - q * w, b = (v + n2(u * .05, s) * 5) - r * 5; if (a < 1 || b < 1) return joint; const t = T[floor(h2(q * 7 + r * 13, r + s) * T.length)]; return h2(u + s * 3, v) > .95 ? E.CASTHI : t; };
   const RUBBLE = stones([E.CAST1, E.CAST2, E.CAST3, E.CAST4, E.CAST2], 0), GRANITE = stones([M.STONE2, E.CAST4, E.GRAN3, E.CAST2], 0), moss = (u, v, s, top) => n2(u * .07 + s, v * .09) * 1.1 - max(0, top - v) * .022;
+  // Stones as they were found, no two alike: every place belongs to the nearest of many scattered points, and where two are equally near runs a joint.
+  const FIELD = (u, v, s = 0) => { const a = u / 7, b = v / 5.4, p = floor(a), q = floor(b); let d1 = 9, d2 = 9, k = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const x = p + i, y = q + j, d = hypot((x + .15 + h2(x * 3 + s, y * 7) * .7 - a) * 1.25, y + .15 + h2(y * 5 + s, x * 11) * .7 - b); if (d < d1) { d2 = d1; d1 = d; k = h2(x * 13 + s, y * 17); } else if (d < d2) d2 = d; } return d2 - d1 < .13 ? 0 : h2(u * 3 + s, v) > .94 ? E.CASTHI : [E.CAST1, E.CAST3, E.CAST2, E.CAST4, E.CAST1, M.STONE2][floor(k * 6)]; };
   // Patches with a torn edge, between 0 and 1: most of it is even, a third of the wall lies above .6.
   const patch = (u, v, s, f = .045) => n2(u * f + s * 7, v * f) * .62 + n2(u * f * 3.7, v * f * 3.7 + s) * .28 + h2(u + s, v) * .1, runs = (u, v, top, s, long) => n2(u * .19, s) * .7 + n2(u * .47, s + 3) * .3 - (top - v) * long + (h2(u, v + s) - .5) * .16;
   const STYLE = {
@@ -18,6 +20,8 @@ export function mason(c) {
     blank: (u, v, top, s) => { if (runs(u, v, top, s, .0062) > .48) return h2(u, v) > .3 ? E.BLANKDK : E.BLANKLO; if (v > 20 && patch(u + 60, v, s, .06) > .7) return E.LICHO; const l = patch(u, v, s, .035); return l > .66 ? E.LIME1 : l > .5 ? E.BLANK : E.BLANKLO; },
     // stones without plaster, moss towards the top: the first gate and the walls in the forest
     wild: (u, v, top, s) => moss(u, v, s, top) + h2(u, v) * .1 > .62 ? (h2(u, v) > .3 ? M.MOSS : E.MOSSHI) : RUBBLE(u, v, s),
+    // the same with stones of every shape: the ruined church
+    field: (u, v, top, s) => moss(u, v, s, top) + h2(u, v) * .1 > .72 ? (h2(u, v) > .3 ? M.MOSS : E.MOSSHI) : FIELD(u, v, s),
     // the wall before the gate: nearly all moss
     green: (u, v, top, s) => { const m = n2(u * .14, v * .025 + s) * .7 + n2(u * .4, v * .1) * .3 + (h2(u, v) - .5) * .2; const r = h2(u * 3, v * 7 + s); return m > .5 ? (r > .4 ? E.MOSSHI : M.MOSS) : m > .33 ? (r > .8 ? E.MOSSHI : r < .08 ? M.ICE1 : M.MOSS) : m > .24 ? E.BLANKLO : M.BOULDER1; },
     // a bank of earth with roots, stones and leaves
@@ -64,5 +68,5 @@ export function mason(c) {
   const hedge = (p, { out = 1, off = 1, every = 2.4, size = 1.9, lift = .3, tones = TONES.green, spot = 0, spotM = 0, skip = 0, seed = 1 }) => { const l = trace(p, out, every); for (let k = 0; k < l.length; k++) { if (h2(k, seed) < skip) continue; const [x, z, , nx, nz] = l[k], X = x + nx * off + (h2(k, seed + 1) - .5), Z = z + nz * off + (h2(k, seed + 2) - .5); if (!inb(floor(X), floor(Z))) continue; shrub(X, gh[I(floor(X), floor(Z))] + lift, Z, size * (.75 + h2(k, seed + 3) * .5), tones, spot ? { spot, spotM } : {}); } };
   // Ivy that hangs down a wall from its top. Leaves lie on the face of the wall, thick at the top and thin below.
   const ivy = (p, { out = 1, off = 0, h = 3, side = -1, seed = 1, much = .5, tones = TONES.green }) => { const l = trace(p, out, .25); for (let k = 0; k < l.length; k++) { const [x, z, , nx, nz] = l[k], d = n2(k * .035 + seed, 3) - (1 - much); if (d <= 0) continue; const X0 = x + nx * off, Z0 = z + nz * off, ci = I(min(W - 1, floor(X0 + nx * -side * .9)), floor(Z0 + nz * -side * .9)), top = gh[ci] * 4, len = min(1, d * 3) * h * 4 * (.5 + h2(k, seed) * .7); for (let v = 1; v > -len; v--) if (h2(k * 3 + v, seed + 5) > .25 - v / len * -.45) { const thick = 1 + (h2(k, v + 9) > .6 ? 1 : 0); for (let q = 0; q < thick; q++) { const X = floor((X0 + nx * side * (.12 + q * .25)) * 4), Z = floor((Z0 + nz * side * (.12 + q * .25)) * 4), Y = top + v; if (Y < 0 || lock[I(X >> 2, Z >> 2)] !== 7 && Y < gh[I(X >> 2, Z >> 2)] * 4) continue; if (!fine.get(X, Y, Z)) fine.set(X, Y, Z, tones[min(3, floor(h2(X + Y, Z) * 3.4))]); } } } };
-  return { stones, RUBBLE, GRANITE, STYLE, trace, wall, carve, shrub, hedge, ivy, g, done };
+  return { stones, RUBBLE, GRANITE, FIELD, STYLE, trace, wall, carve, shrub, hedge, ivy, g, done };
 }

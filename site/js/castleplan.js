@@ -27,12 +27,12 @@ export const GRID = [
   [92, 112, 135, 159, 181, 205, 223, 248, 266, 267, 270, 267, 262, 257, 250, 249, 255],
   [83, 103, 124, 147, 171, 193, 212, 232, 247, 249, 249, 245, 239, 234, 231, 233, 238]
 ];
-// Flat places: polygon, level, paving, wall below it.
+// Flat places: polygon (its lowest x and z have to be whole numbers), level, paving, wall below it.
 export const PADS = [
   { n: 'Igreja de Santa Maria', p: [[48, 6], [88, 6], [88, 60], [62, 60], [58, 60.6], [58, 57], [48, 57]], y: 59, top: 'COBBLE', side: 'STONE2' },
   { n: 'yard of the church', p: [[88, 14], [114, 14], [114, 58], [100, 60], [98, 62.5], [88, 60.5]], y: 61, top: 'PATH', side: 'STONE2' },
   { n: 'earth beside the steps', p: [[73, 125], [83, 123], [82, 135], [80, 141], [74, 139]], y: 88, top: 'PATH', side: 'STONE2' },
-  { n: 'first bend', p: [[13, 254], [21, 252], [31, 258], [41, 264], [44, 275], [34, 279], [20, 277], [12, 268]], y: 153, top: 'PAVE', side: 'STONE2', wood: 1 }, // room for the bench, the rock seat and the view (6)
+  { n: 'first bend', p: [[14, 257], [21, 253], [31, 258], [41, 264], [44, 275], [34, 279], [20, 277], [12, 268]], y: 153, top: 'PAVE', side: 'STONE2', wood: 1 }, // room for the bench, the rock seat and the view (6)
   { n: 'second view', p: [[197, 225], [201, 218], [212, 215.5], [223, 218], [228, 225], [226, 229], [199, 231]], y: 172, top: 'PATH', side: 'STONE2', wood: 1 }, // a clearing over the valley (8)
   { n: 'yard of São Pedro', p: [[266, 368], [292, 366], [304, 362], [307, 372], [303, 384], [288, 388], [268, 384]], y: 219, top: 'COBBLE', side: 'STONE2', wood: 1 }, // in front of the door (12)
   { n: 'Praça de Armas', p: [[190, 478], [214, 468], [242, 474], [246, 492], [228, 522], [212, 524], [198, 504]], y: 249, top: 'PATH', side: 'STONE2' },
@@ -54,7 +54,7 @@ export const ROADS = [
   { n: 'between the rocks', kind: 'path', wood: 1, r: 3, top: 'PAVE', side: 'STONE2', p: [[271, 316, 212.4], [279, 320, 213.6], [284, 327, 215]] },
   { n: 'last steps', kind: 'stairs', wood: 1, r: 2.9, top: 'STONE', side: 'STONE2', p: [[284, 327, 215], [288, 336, 219]] }, // the other 7
   { n: 'around São Pedro', kind: 'path', wood: 1, r: 3.2, top: 'PAVE', side: 'STONE2', p: [[288, 336, 219], [297, 344, 219], [301, 354, 219], [300, 366, 219], [292, 376, 219]] }, // church (12)
-  { n: 'way to the castle gate', kind: 'path', rough: 1, r: 3.4, top: 'PATH', side: 'STONE2', p: [[292, 376, 219], [276, 376, 220], [264, 368, 224], [254, 357, 228], [244, 354, 230], [237, 364, 232], [232, 382, 234], [231, 400, 235]] },
+  { n: 'way to the castle gate', kind: 'path', rough: 1, r: 3.4, top: 'PATH', side: 'STONE2', p: [[278, 377, 219], [271, 373, 221], [264, 367, 224], [254, 357, 228], [244, 354, 230], [237, 364, 232], [232, 382, 234], [231, 400, 235]] },
   { n: 'way to the square', kind: 'path', rough: 1, r: 3.4, top: 'PATH', side: 'STONE2', p: [[231, 400, 235], [229, 414, 237], [225, 436, 242], [222, 460, 247], [220, 480, 249]] }, // gate (A), square (C)
   { n: 'way to Pena', kind: 'path', rough: 1, r: 3.4, top: 'PATH', side: 'STONE2', p: [[318, 297, 204.5], [336, 302, 202], [360, 312, 198], [380, 322, 194], [402, 335, 190], [418, 343, 188], [434, 357, 190], [446, 376, 197], [456, 396, 205], [468, 418, 213], [480, 434, 219], [492, 448, 224], [502, 458, 226], [520, 474, 227]] }, // guard's house (13), tower with a passage (14)
 ];
