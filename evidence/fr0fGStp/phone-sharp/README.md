@@ -16,3 +16,27 @@
 
 ### 04-computer-zoomed-out-same-order
 ![04-computer-zoomed-out-same-order](04-computer-zoomed-out-same-order.jpg)
+
+### 05-phone-estefania-zoom-92-and-240-every-ray-left-lowest-step-right
+![05-phone-estefania-zoom-92-and-240-every-ray-left-lowest-step-right](05-phone-estefania-zoom-92-and-240-every-ray-left-lowest-step-right.jpg)
+
+### 06-phone-night-every-ray-left-lowest-step-right
+![06-phone-night-every-ray-left-lowest-step-right](06-phone-night-every-ray-left-lowest-step-right.jpg)
+
+### 07-phone-sunset-every-ray-left-lowest-step-right
+![07-phone-sunset-every-ray-left-lowest-step-right](07-phone-sunset-every-ray-left-lowest-step-right.jpg)
+
+### 08-phone-lowest-step-standing-then-turning-before-and-after
+![08-phone-lowest-step-standing-then-turning-before-and-after](08-phone-lowest-step-standing-then-turning-before-and-after.jpg)
+
+### 09-phone-lowest-step-while-turning-zoom-58-160-240-azenhas-then-sintra
+![09-phone-lowest-step-while-turning-zoom-58-160-240-azenhas-then-sintra](09-phone-lowest-step-while-turning-zoom-58-160-240-azenhas-then-sintra.jpg)
+
+### 10-blur-check-south-a-trunk-in-front
+![10-blur-check-south-a-trunk-in-front](10-blur-check-south-a-trunk-in-front.jpg)
+
+### 11-turning-at-the-lowest-step-village-square-start-screen
+![11-turning-at-the-lowest-step-village-square-start-screen](11-turning-at-the-lowest-step-village-square-start-screen.jpg)
+
+### 12-start-screen-half-main-fault-repaired
+![12-start-screen-half-main-fault-repaired](12-start-screen-half-main-fault-repaired.jpg)
