@@ -85,7 +85,9 @@ export function ends(c) {
 
 // A run-up downhill leads over a wall of six voxels. Where the highest ground beside a closing wall is less than 14 voxels below its top, posts that nobody sees stand on it
 // (stampProps in player.js gives a lamp nine voxels to bump into). Where the garden rises steeply behind the wall, they stand higher. They come after everything else was drawn, so no lamp appears.
-export function guard({ I, inb, lock, gh, props, garden, W, D, lines, posts, roofs, level }) {
+const LEAPS = { regaleira: [[250, 212, 260, 215]] }; // low walls [x0, z0, x1, z1] from which a run-up led over the next one, found with tools/jumps.mjs: nobody gets on these
+export function guard({ I, inb, lock, gh, props, garden, W, D, lines, posts, roofs, level, name }) {
+  for (const [x0, z0, x1, z1] of LEAPS[name] || []) for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (lock[I(x, z)] === 7) props.push({ t: 'lamp', x, y: gh[I(x, z)], z });
   // the same on the edges of flat roofs, where the hill behind a house is nearly as high as its roof
   for (const i of roofs) { const x = i % W, z = i / W | 0; if ([1, -1, W, -W].every(d => roofs.has(i + d))) continue; let foot = 0; for (let b = -16; b <= 16; b++) for (let a = -16; a <= 16; a++) { const j = I(x + a, z + b); if (hypot(a, b) < 17 && inb(x + a, z + b) && lock[j] !== 7) foot = max(foot, gh[j]); } for (let y = gh[i]; y < foot + 14; y += 9) props.push({ t: 'lamp', x, y, z }); }
   for (const [x, y, z] of posts) props.push({ t: 'lamp', x, y, z });
