@@ -89,14 +89,6 @@ export const GATES = { main: [105, 346.8, 3.04, 6.2, 11], stables: [138.6, 573.5
 export const WELL = { x: 392, z: 513, y1: 147, y0: 102, r0: 6.5, r1: 7.5, r2: 11.5, a: 245 / 180 * Math.PI, turns: 3 };
 // Tunnel from the floor of the well to the lake with the waterfall: [x, z], all at the level of the floor.
 export const TUNNEL = [[392, 507], [391.5, 499], [391, 490], [400, 480], [399, 464], [383, 447], [363, 433], [361, 422], [362, 415], [357, 411], [351, 412.5]];
-// Buildings of the next cards as simple blocks: outline [x, z], from y to y. The palace and the chapel are drawn in regaleirahouse.js.
-export const BLOCKS = [
-  { n: 'greenhouse', p: [[218, 408], [212, 401], [178, 428], [177, 435], [180, 440]], y: [77, 87], m: 'STONEF' }, { n: 'round tower', at: [235, 373, 5.4], y: [80, 97], tip: 0, m: 'STONE' }, { n: 'round tower, upper part', at: [235, 373, 3.6], y: [97, 108], tip: 0, m: 'STONE' },
-  { n: 'Casa da Renascença', p: [[94, 468], [110, 461], [116, 473], [99, 481]], y: [57, 82], m: 'STONE' }, { n: 'long house', p: [[108, 493], [117, 487], [139, 518], [131, 524]], y: [64, 76], m: 'STONEF' },
-  { n: 'old stables', p: [[168, 568], [195, 542], [188, 537], [188, 531], [193, 525], [217, 546], [199, 567], [178, 582]], y: [76, 94], m: 'STONE' }, { n: 'old stables, tower', at: [184, 566, 4.6], y: [94, 114], tip: 0, m: 'STONE' }, { n: 'workshop', p: [[238, 561], [238, 553], [260, 551], [275, 557], [276, 581], [248, 583]], y: [101, 114], m: 'STONEF' },
-  { n: 'stepped tower', at: [328, 440, 4], y: [125, 134], tip: 0, m: 'STONE' }, { n: 'stepped tower, upper part', at: [328, 440, 2.2], y: [134, 146], tip: 0, m: 'STONE' },
-  { n: 'wall of the guardians', p: [[329, 497], [339, 508], [348, 505], [354, 494], [358, 498], [351, 510], [338, 513], [326, 500]], y: [133, 147], m: 'STONE' },
-];
 // Where the road ends: [kind, middle x z, direction, half the width, name of the passage].
 export const ENDS = [['iron', 297, 7, .15, 9, 'pedroso'], ['iron', 119.6, 633, .12, 9, 'seteais']];
 // Where one comes in from the old town, and the postcard view.

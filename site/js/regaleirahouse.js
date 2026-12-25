@@ -9,7 +9,7 @@ const { floor, round, abs, max, min, hypot, cos, sin, sqrt, PI } = Math;
 export const PALACE = { at: [101, 404], along: [-38, -50], side: -1, y: 53, lo: [-16, -36, -44], hi: [268, 264, 184] }, CHAPEL = { at: [142, 416], along: [20, -18], side: 1, y: 70, lo: [-16, -12, -16], hi: [140, 124, 72] };
 
 // What both houses have in common: stones, windows in carved frames, railings, points and stone animals.
-function mason(c, S) {
+export function mason(c, S) {
   const { hole } = kit(c), { box, face, turned, set, get } = S, { h2, n2 } = c;
   // squared stones with a joint, for walls in every direction; and the same stone cut smooth, with the grey of a hundred winters under every ledge
   const ashlar = (a, h, b) => { const r = floor((h + 600) / 7), u = a + b + 900 + (r & 1 ? 8 : 0) + floor(h2(r, 3) * 5), q = floor(u / 16); if ((h + 600) % 7 === 0 || u % 16 === 0) return R.JOINT; const t = h2(q * 5, r * 3); return n2((a + b) * .05, h * .02) > .72 && h2(a + b, h) > .4 ? R.OLD1 : t > .8 ? R.STONE3 : t > .42 ? R.STONE1 : R.STONE2; };

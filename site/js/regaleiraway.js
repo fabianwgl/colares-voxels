@@ -4,7 +4,8 @@ import { mason } from './castlewall.js';
 import { garden } from './regaleirawall.js';
 import { green } from './regaleiragreen.js';
 import { palace, chapel } from './regaleirahouse.js';
-import { WALL, GATES, WELL, BLOCKS } from './regaleiraplan.js';
+import { pieces } from './regaleiragarden.js';
+import { WALL, GATES, WELL } from './regaleiraplan.js';
 
 const { floor, round, hypot, abs, max, min, ceil, sin, cos, atan2, PI } = Math, TAU = 2 * PI;
 export function* buildGarden(c) {
@@ -28,12 +29,10 @@ export function* buildGarden(c) {
     for (const [i, [y, d, X, Z]] of deck) { const t = round(y); if (gh[i] >= t - 1) continue; const free = lock[i] === 2 || lock[i] === 1; for (let v = free ? t - 3 : gh[i]; v < t; v++) set(X, v, Z, v === t - 1 ? M.PAVE : stone(X, v, Z)); for (let v = t; v < t + 8; v++) set(X, v, Z, 0); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = I(X + a, Z + b); if (!deck.has(j) && gh[j] < t - 3) for (let v = t - 3; v < t + 3; v++) set(X + a, v, Z + b, stone(X + a, v, Z + b)); if (!deck.has(j) && gh[j] < t - 3) for (const y of [t + 3, t + 10]) c.posts.push([X + a, y, Z + b]); } if (!free) { gh[i] = gf[i] = t; gm[i] = M.PAVE; lock[i] = 2; } } }
   well(c); tunnel(c); yield [.38, 'Digging the well'];
 
-  // --- the buildings of the next cards as simple blocks ---
-  const block = (x, z, y0, y1, m) => { const i = I(x, z); for (let y = min(y0, gh[i]); y < y1; y++) set(x, y, z, M[m]); gh[i] = gf[i] = max(gh[i], y1); gm[i] = M[m]; lock[i] = 7; };
-  for (const b of BLOCKS) { if (b.p) { c.over(b.p, (i, x, z) => block(x, z, b.y[0], b.y[1], b.m)); continue; } const [x, z, r] = b.at; for (let v = -ceil(r); v <= r; v++) for (let u = -ceil(r); u <= r; u++) { const d = hypot(u, v); if (d <= r) block(floor(x + u), floor(z + v), b.y[0], b.tip ? round(b.y[1] + (b.tip - b.y[1]) * (1 - d / r)) : b.y[1], b.m); } }
+  // --- the buildings ---
   c.roofs = new Set();
   for (const [f, y] of [[palace, 53], [chapel, 70]]) { yield [.39, 'Carving stones']; const P = f(c); P.stamp((i, x, z, top, low) => { if (low > gh[i] + 6) return; const low1 = top < y + 7; gh[i] = gf[i] = max(gh[i], top); gm[i] = M.STEP; lock[i] = low1 ? 2 : 7; if (!low1) c.roofs.add(i); }); } // what is low is a terrace or a step, and one may walk there
-  for (const b of BLOCKS) if (b.p) c.over(b.p, i => c.roofs.add(i));
+  yield* pieces(c);
   // where the narrow way meets the round terrace: an opening in its low wall, and the wall goes on outside
   c.box(56, 53, 352, 64, 57, 353, 0); for (let x = 56; x < 67; x++) { const z = x < 62 ? 350 : 349; c.box(x, 50, z, x + 1, 56, z + 1, M.STONE2); c.set(x, 56, z, M.CAP); if (x < 63) c.box(x, 50, z + 1, x + 1, 53, 352, M.STEP); } c.box(66, 50, 350, 68, 56, 351, M.STONE2); c.box(69, 40, 352, 74, 56, 356, M.STONE2); c.box(69, 56, 352, 74, 57, 356, M.CAP); // and a buttress fills a hole nobody would get out of
   rim(c); ends(c);
