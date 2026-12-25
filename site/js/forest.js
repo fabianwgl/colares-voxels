@@ -32,3 +32,11 @@ export function* forest({ W, H, D, vox, gh, far, taken, fine, h2, n2, share = 1 
   } if (j % 8 === 7) yield [a + (b - a) * (.3 + .7 * j / nz), 'Planting the hill']; }
   return { trees, cells, shapes: own };
 }
+// After planting: gaps between rocks and leaning trees out of which nobody could climb again get stones at the bottom, one layer at a time, until a jump leads out. `near` marks the ground to look at. It only looks as far as `most` places.
+export function pits({ W, H, vox, gh, fine }, near, stone, most = 60) {
+  const S = (x, y, z) => y < 0 || y < H && SOLID[vox[(z * W + x) * H + y]] === 1, row = (x, z, y) => S(x - 1, y, z - 1) || S(x, y, z - 1) || S(x - 1, y, z) || S(x, y, z), free = (x, z, y) => { for (let v = y; v < y + 6; v++) if (row(x, z, v)) return false; return true; }; let laid = 0;
+  const shut = (x, z, y) => { const l = [[x, z, y]], seen = new Set([z * W + x + y * 1e7]); for (let i = 0; i < l.length; i++) { const [x, z, y] = l[i]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Z = z + b; for (let u = 0; u <= 4; u++) { if (u > 1 && row(x, z, y + 5 + u)) break; if (!free(X, Z, y + u)) continue; let v = y + u; if (!u) while (v > 0 && !row(X, Z, v - 1)) v--; else if (!row(X, Z, v - 1)) break; const k = Z * W + X + v * 1e7; if (!seen.has(k)) { seen.add(k); l.push([X, Z, v]); } break; } if (l.length > most) return null; } } return l; };
+  for (let i = 0; i < near.length; i++) { const x = i % W, z = i / W | 0; if (!near[i] || x < 8 || z < 8 || x > W - 9 || z * W > near.length - 9 * W) continue;
+    for (let n = 0; n < 5; n++) { let y = Math.max(gh[i], gh[i - 1], gh[i - W], gh[i - W - 1]); const top = y + 9; while (y < top && row(x, z, y)) y++; if (!free(x, z, y)) break; const l = shut(x, z, y); if (!l) break; const low = Math.min(...l.map(q => q[2])); for (const [a, b, c] of l) if (c === low) for (const [p, q] of [[a, b], [a - 1, b], [a, b - 1], [a - 1, b - 1]]) if (!S(p, c, q)) { const k = fine.at(p, c, q); if (k >= 0) fine.blk[k] = 0; vox[(q * W + p) * H + c] = stone; laid++; } } }
+  return laid;
+}
