@@ -25,7 +25,7 @@ export const generatePena = open => raise({ plan, name: 'pena', seed: 18421854, 
 // The land around the box: the ridge with the castle to the north (low x), beyond it the plain to the sea, the high park with its rocks to the south, the forest falling to the east (low z) and to the west.
 export function hills(x, z) {
   const roll = (fbm(x * .0023 + 51, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 256, z - 320);
-  return max(14, 18 + roll * (.25 + .8 * sstep(300, 1500, out)) + 120 * g(330, 420, 300, 330) + 150 * g(900, 420, 420, 420) + 60 * g(-420, 300, 260, 300));
+  return max(14, 18 + roll * (.25 + .8 * sstep(300, 1500, out)) + 120 * g(330, 420, 300, 330) + 150 * g(900, 420, 420, 420) + 88 * g(-314, 337, 150, 170));
 }
 hills.homes = (x, z) => (hypot(max(0, -x, x - W), max(0, -z, z - D)) < 420 ? -1 : 0);
 export const woods = (x, z) => .3 + .5 * sstep(1300, 300, hypot(x - 256, z - 320)) * (.7 + .3 * n2(x * .006, z * .006));
