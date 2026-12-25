@@ -59,7 +59,7 @@ export class TownActors extends Actors {
   leave() { this.train.lift(); }
   block(t) { const { W, H, vox } = this.w, s = sin(t.yaw), c = cos(t.yaw); for (let z = floor(t.z - 13); z < t.z + 13; z++) for (let x = floor(t.x - 13); x < t.x + 13; x++) if (abs((x + .5 - t.x) * s + (z + .5 - t.z) * c) < 13.3 && abs((x + .5 - t.x) * c - (z + .5 - t.z) * s) < 3.7) for (let y = floor(t.y); y < t.y + 11; y++) { const i = (z * W + x) * H + y; if (!SOLID[vox[i]]) vox[i] = BLOCK; } }
   // Fausto shows with his arm what his words mean: up the street to the station, up to the sun, and down with it.
-  point(f, dt, sun) { f.point -= dt; const t = 6.4 - f.point, k = min(1, t * 2.5, max(0, f.point) * 2), road = t < 2.6; if (f.point <= 0) { f.arm = null; return; } const to = road ? .3 : atan2(sun[0], sun[2]), d = atan2(sin(to - f.yaw), cos(to - f.yaw)); f.yaw += d * min(1, dt * 7); f.hy = 0; f.arm = [-(road ? 1.5 : t < 4.4 ? 2.35 : 2.35 - (t - 4.4) * .9) * k, 0]; }
+  point(f, dt, sun, pl) { f.point -= dt; const t = 6.4 - f.point, k = min(1, t * 2.5, max(0, f.point) * 2), road = t < 2.6; if (f.point <= 0) { f.arm = null; return; } let to = road ? .3 : atan2(sun[0], sun[2]); if (pl) { const me = atan2(pl.p[0] - f.x, pl.p[2] - f.z), off = atan2(sin(to - me), cos(to - me)); if (abs(off) < .6) to = me + (off < 0 ? -.6 : .6); } /* past the face of whoever listens */ const d = atan2(sin(to - f.yaw), cos(to - f.yaw)); f.yaw += d * min(1, dt * 7); f.hy = 0; f.arm = [-(road ? 1.5 : t < 4.4 ? 2.35 : 2.35 - (t - 4.4) * .9) * k, 0]; }
   // The later it gets, the more people walk to the station. They only pass by.
   crowd(dt, g) {
     const n = [0, 1, 2, 4, 6][g.stage | 0] || 0, { pl } = g; this.way ??= mainWay(1).filter(p => p[1] > 60 && p[1] < 500).map(p => [...p]); const W = this.way;
@@ -69,7 +69,7 @@ export class TownActors extends Actors {
     this.walk = this.walk.filter(f => f.in < 30);
   }
   late(n) { if (n === (this.isLate || 0)) return; this.isLate = n; for (const f of this.folk) { const say = n > 1 && f.last || n && f.late || f.day; if (say === f.say) continue; f.say = say; f.line = f.near ? 0 : -1; /* whoever is speaking or stands close by goes on with a new sentence */ } }
-  update(dt, g) { const k = super.update(dt, g); this.train.update(dt); if (!g.still) this.crowd(dt, g); for (const f of this.folk) if (f.point > 0) this.point(f, dt, g.sun || [-.35, .71, .61]); return k; }
+  update(dt, g) { const k = super.update(dt, g); this.train.update(dt); if (!g.still) this.crowd(dt, g); for (const f of this.folk) if (f.point > 0) this.point(f, dt, g.sun || [-.35, .71, .61], g.pl); return k; }
   draw(b, g) { this.extra = x => { this.train.draw(x, g.stage > 2); if (g.boarder) person(x, 'hero', g.boarder); this.sights(x, g);
     for (const f of this.walk) if (hypot(f.x - g.pl.p[0], f.z - g.pl.p[2]) < 230) person(x, f.id, { x: f.x, y: f.y, z: f.z, yaw: f.yaw, ph: f.ph, amp: f.amp, hy: 0, br: 0 }); for (const p of g.things || []) x.put(p.n, mk(p.x, p.y + (p.hop ? sin(this.t * 2) * .3 : 0), p.z, p.turn ? this.t * 1.4 : p.r || 0, p.s || 1), p.tint || null, p.em || 0, false); }; return super.draw(b, g); }
   // What moves only here: the hands of the tower clock, and swifts around the chimneys of the palace.

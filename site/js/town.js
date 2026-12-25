@@ -23,7 +23,11 @@ export const hour = u => { const k = min(1, u) * 4, i = min(3, floor(k)); return
 
 // The ticket of the train: who sells it, who asks for it at the doors, and the machine that pays for it. The arms of people point there. A favour has its own name in the purse, such as `sintra:box`.
 const SELLER = 'Sr. Abel', DOOR = 'Dona Júlia', V = SPOTS.sintra.machine, GIVES = Object.keys(QUESTS), gifts = k => `sintra:${k}`;
-for (const [l, p] of [[LINES.far, [V.x, V.y + 4, V.z]], [TOWNFOLK.find(f => f.name === 'Benedita').say[1], [V.x, V.y + 4, V.z]], [LINES.none, [138, 71, 69]]]) WAYS.set(l, [p]);
+const says = (n, k) => TOWNFOLK.find(f => f.name === n).say[k], UP = [361, 61, 165], AVENUE = [392, 74, 420];
+for (const [l, ...p] of [[LINES.far, [V.x, V.y + 4, V.z]], [says('Benedita', 1), [V.x, V.y + 4, V.z]], [LINES.none, [138, 71, 69]],
+  // The way to the train, from the last stop of the tram to the platform. Two places in one sentence come one after the other.
+  [says('Sr. Fausto', 1), UP, AVENUE], [says('Dona Emília', 0), [346, 56, 83], UP], [says('Dona Emília', 1), UP], [says('Dona Otília', 0), [95, 98, 350]], [says('Dona Palmira', 2), [157, 95, 404], [236, 92, 350]],
+  [says('Sr. Domingos', 1), [374, 88, 186]], [says('Gonçalo', 1), [190, 69, 220]], [says('Rita', 2), [142, 71, 60]], [says('Miguel', 1), [269, 118, 555]], [QUESTS.water.again, [373, 90, 236]], [QUESTS.view.again, [50, 135, 322]]]) WAYS.set(l, p);
 
 // Favours that are still open, for the notebook: who asked, and what of their own words is still true. The last sentence goes when the pastry is cold or the bottle is full, and the picture shows the full bottle: a line in English would give the sentence away.
 const cut = l => l.replace(/([.!?]) [^.!?]+[.!?]$/, '$1'), { box: BOX, view: VIEW, water: WATER } = QUESTS;

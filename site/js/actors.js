@@ -11,7 +11,7 @@ import { Empties } from './volta.js';
 const { sin, cos, PI, min, max, abs, floor, hypot, atan2 } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, wrap = a => atan2(sin(a), cos(a));
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turn = (a, b, k, dt) => a + wrap(b - a) * (1 - Math.exp(-k * dt)), ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
-const limb = v => [atan2(-v[2], -v[1]), Math.asin(clamp(v[0], -1, 1))]; // the two angles of an arm that points along v, seen from the body
+export const limb = v => [atan2(-v[2], -v[1]), Math.asin(clamp(v[0], -1, 1))]; // the two angles of an arm that points along v, seen from the body
 // Draws one jointed person. Angles in radians, forward is +z.
 export function person(b, id, q) {
   const amp = q.amp || 0, sw = sin(q.ph || 0) * amp, bob = abs(cos(q.ph || 0)) * amp * .26 + (q.br || 0), cr = q.crouch || 0, hip = 1.76 - cr;

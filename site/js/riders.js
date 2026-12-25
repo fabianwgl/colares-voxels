@@ -1,7 +1,7 @@
 // The people on the tram: they sit, look out, chat, get up at their stop and get off, while others get on. Sr. Vítor checks the ticket and calls out the stops.
 // Everything inside is measured in the car, like the walker in cabin.js: x across (left is +), z along (forward is +).
 import { mk, mul } from './models.js';
-import { person } from './actors.js';
+import { person, limb } from './actors.js';
 import { Tram, ROWS } from './tram.js';
 import { FLOOR, sees } from './cabin.js';
 import { FOLK, RIDERS, LINES } from './words.js';
@@ -9,6 +9,9 @@ import { FOLK, RIDERS, LINES } from './words.js';
 const { hypot, sin, cos, min, max, abs, sign, atan2, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => atan2(sin(a), cos(a)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ss = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
 export const BENCH = [...ROWS.map(z => -z - 1.25).reverse(), ...ROWS]; // where the benches begin, from the back
 const SIZE = { tiago: .54, lurdes: .64, cobrador: .78 }, big = r => SIZE[r.id] || .68, SEAT = .82, DOOR = 9.7, WALK = 5.4;
+// Whoever speaks of something outside shows it with an arm: the line, and where the thing is, as [stop, how far after it, how far to the left of the rails]. Without a stop it lies beside the tram all along, a little ahead.
+const said = (id, start) => { const r = RIDERS.find(q => q.id === id); return [...r.say, ...(r.night || [])].map(q => typeof q === 'string' ? q : q[2]).find(l => l.startsWith(start)); };
+const SHOWS = new Map([[said('marta', 'Olhe o {mar}'), [null, 30, -160]], [said('marta', 'Ouve o {mar}'), [null, 30, -160]], [said('tiago', 'Olha, da {janela}'), [1, 0, -120]], [said('armando', 'Ali é a Adega'), [4, -212, 34]], [said('armando', 'O {rio} corre'), [6, 0, -30]]]);
 export class Riders {
   constructor(track) { this.k = track; this.team = RIDERS; this.l = RIDERS.map((r, k) => ({ ...r, home: r.seat, i: FOLK.length + k, lines: r.say, say: [''], line: 0, hy: 0, ph: 0, amp: 0, wave: 0, sit: 1, yaw: 0, x: 0, z: 0, y: FLOOR })); this.boss = this.l.find(r => r.job); this.at = {}; this.talk = null; this.t = 0; }
   // The car as it stands at a stop: whoever waits there is placed from it.
@@ -56,7 +59,7 @@ export class Riders {
     // who is close, and in view
     const L = car.look, near = r => { const dx = r.x - car.x, dz = r.z - car.z, d = hypot(dx, dz); return r === keep ? d - 3 : (r.st === 'seat' || r.st === 'job') && d < (r.job ? 4 : 3.4) && (dx * sin(L) + dz * cos(L)) / (d || 1) > .45 ? d : 99; }; let best = null, bd = 98; for (const r of this.l) { const d = near(r); if (d < bd) { bd = d; best = r; } }
     for (const r of this.l) { const dx = car.x - r.x, dz = car.z - r.z, d = hypot(dx, dz), me = r === best, lx = r === keep ? car.lean : 0, lz = r === keep ? car.leanZ : 0; if (me) { if (!r.near) { r.near = 1; r.wave = r.st === 'job' ? 1.2 : 1.5; r.turn = 0; ev.push(['hello', FOLK[r.i % 5].id]); this.pick(r, way, day); } else if ((r.turn += dt) > 8 && keep !== r && !r.saying) { r.turn = 0; this.pick(r, way, day); } } else if (d > 5) { if (r.near && !r.job) r.saying = null; r.near = 0; }
-      const see = clamp(wrap(atan2(dx + lx, dz + lz) - r.yaw), -1.25, 1.25); r.hy = damp(r.hy, me || d < 2.4 && !r.way ? see : r.way ? 0 : r.seat ? r.seat[1] * (.45 + .5 * sin(this.t * .23 + r.i * 2)) : sin(this.t * .4) * .5, 4, dt); }
+      const see = clamp(wrap(atan2(dx + lx, dz + lz) - r.yaw), -1.25, 1.25); r.hy = damp(r.hy, me || d < 2.4 && !r.way ? see : r.way ? 0 : r.seat ? r.seat[1] * (.45 + .5 * sin(this.t * .23 + r.i * 2)) : sin(this.t * .4) * .5, 4, dt); this.shows(r, dt, tram); }
     this.shout = max(0, this.shout - dt); if (this.shout <= 0 && B.saying && B.saying !== LINES.check && keep !== B) B.saying = null; if (!this.shown && this.shout <= 0 && B.asked && best === B) B.saying = LINES.check; this.talk = best && !(this.shout > 0 && best !== B && !keep) ? best : this.shout > 0 ? B : null; this.close = best;
   }
   pick(r, way, day) { const pool = (day === 3 && r.night || r.lines).filter(q => typeof q === 'string' || way >= q[0] && way < q[1]).map(q => typeof q === 'string' ? q : q[2]); r.say = [pool[r.turns = ((r.turns ?? -1) + 1) % pool.length]]; }
@@ -68,6 +71,15 @@ export class Riders {
   }
   // The middle of the face is this far below the point over the hat.
   chin(r) { return 1.9 * big(r) + .15; }
+  // The arm of somebody who shows something outside. It rises after the hello and sinks when the line changes, and it stays inside the car: close to the wall it points past the window frame, and the head turns the rest of the way.
+  shows(r, dt, tram) {
+    const l = r.near && r.wave <= .3 && r.sit > .95 && !r.way && SHOWS.get(r.saying || r.say[0]), k = 1 - Math.exp(-7 * dt), p = r.arm ||= { v: [0, -1, .1], s: 1, on: 0, hy: 0 }; p.on = l ? 1 : max(0, p.on - dt * 1.5); let to = [0, -1, .1], hy = 0;
+    if (l) {
+      const n = this.k.n - 2, i = clamp(Math.round((l[0] === null ? tram.s : this.stops[l[0]].s) + l[1]), 0, n), [a, b] = this.k.p[i], [c, d] = this.k.p[i + 1], q = hypot(c - a, d - b) || 1, x = a + (d - b) / q * l[2] - tram.x, z = b - (c - a) / q * l[2] - tram.z, w = tram.yaw, X = x * cos(w) - z * sin(w) - r.x, Z = x * sin(w) + z * cos(w) - r.z, me = wrap(atan2(X, Z) - r.yaw); p.s = me > 0 ? 1 : -1;
+      const side = p.s * cos(r.yaw) > 0 ? 1 : -1, room = (3.15 - side * r.x) / (2.6 * big(r) / .68) - .5, far = Math.asin(clamp(room, .3, 1)), e = .12; const m = p.s * min(abs(me), side === sign(sin(me + r.yaw)) ? far : 1.35); to = [sin(m) * cos(e), sin(e), cos(m) * cos(e)]; hy = clamp(me, -1, 1);
+    }
+    const v = p.v.map((o, j) => o + (to[j] - o) * k), h = hypot(...v) || 1; p.v = v.map(o => o / h); p.hy = damp(p.hy, hy, 5, dt); p.t = l ? (p.t || 0) + dt : 0;
+  }
   // Head of somebody in the world, for the speech bubble.
   head(r, root) { const y = r.y + 6.5 * big(r) - (1.76 * big(r) - 1.34) * r.sit + .15; return [0, 4, 8].map(k => root[k] * r.x + root[k + 1] * y + root[k + 2] * r.z + root[k + 3]); }
   draw(b, tram, car) {
@@ -75,7 +87,7 @@ export class Riders {
     for (const r of this.l) {
       const inside = r.st === 'seat' || r.st === 'job' || r.way; if (r.st === 'gone' || !inside && abs(this.stops[r.j].s - tram.s) > 330) continue; const s = big(r), k = ss(r.sit), nap = r.id === 'nunes' && !r.near ? k : 0, up = .02 * k;
       const q = { thin: r !== this.kept, root: mul(inside ? root : this.root(r.j), mk(r.x, r.y - (1.76 * s - 1.34) * k + up, r.z, r.yaw, s)), ph: r.ph, amp: r.amp * (1 - k), hy: r.hy * (1 - nap), hp: nap * (.42 + sin(t * 1.1) * .05), br: sin(t * 1.7 + r.i) * .03, lean: r.sit > .02 && r.sit < .98 ? sin(k * PI) * .5 : 0 };
-      if (k > .05) { q.legL = q.legR = -1.42 * k; q.armL = [-.62 * k, .12]; q.armR = [-.62 * k, -.12]; } if (r.wave > 0 && !r.way) q.armR = [0, 2.3 + sin(t * 12) * .35]; else if (r.job && r.amp < .1) q.armL = [-1.1, .5]; person(b, r.id, q);
+      if (k > .05) { q.legL = q.legR = -1.42 * k; q.armL = [-.62 * k, .12]; q.armR = [-.62 * k, -.12]; } if (r.wave > 0 && !r.way) q.armR = [0, 2.3 + sin(t * 12) * .35]; else if (r.job && r.amp < .1) q.armL = [-1.1, .5]; if (r.arm?.on > 0) { q[r.arm.s > 0 ? 'armR' : 'armL'] = limb(r.arm.v); if (r.arm.t > 0 && r.arm.t < 1.6) q.hy = r.arm.hy; } person(b, r.id, q);
     }
   }
 }
