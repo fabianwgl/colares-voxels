@@ -32,9 +32,11 @@ export function* buildGarden(c) {
   const block = (x, z, y0, y1, m) => { const i = I(x, z); for (let y = min(y0, gh[i]); y < y1; y++) set(x, y, z, M[m]); gh[i] = gf[i] = max(gh[i], y1); gm[i] = M[m]; lock[i] = 7; };
   for (const b of BLOCKS) { if (b.p) { c.over(b.p, (i, x, z) => block(x, z, b.y[0], b.y[1], b.m)); continue; } const [x, z, r] = b.at; for (let v = -ceil(r); v <= r; v++) for (let u = -ceil(r); u <= r; u++) { const d = hypot(u, v); if (d <= r) block(floor(x + u), floor(z + v), b.y[0], b.tip ? round(b.y[1] + (b.tip - b.y[1]) * (1 - d / r)) : b.y[1], b.m); } }
   c.roofs = new Set();
-  for (const f of [palace, chapel]) { yield [.39, 'Carving stones']; const P = f(c); P.stamp((i, x, z, top, low) => { if (low > gh[i] + 6) return; gh[i] = gf[i] = max(gh[i], top); gm[i] = M.STEP; lock[i] = 7; c.roofs.add(i); }); }
+  for (const [f, y] of [[palace, 53], [chapel, 70]]) { yield [.39, 'Carving stones']; const P = f(c); P.stamp((i, x, z, top, low) => { if (low > gh[i] + 6) return; const low1 = top < y + 7; gh[i] = gf[i] = max(gh[i], top); gm[i] = M.STEP; lock[i] = low1 ? 2 : 7; if (!low1) c.roofs.add(i); }); } // what is low is a terrace or a step, and one may walk there
   for (const b of BLOCKS) if (b.p) c.over(b.p, i => c.roofs.add(i));
-  solid([[62.5, 353], [66.5, 353], [66.5, 358], [64, 359]], 7, .9); rim(c); ends(c);
+  // where the narrow way meets the round terrace: an opening in its low wall, and the wall goes on outside
+  c.box(56, 53, 352, 64, 57, 353, 0); for (let x = 56; x < 67; x++) { const z = x < 62 ? 350 : 349; c.box(x, 50, z, x + 1, 56, z + 1, M.STONE2); c.set(x, 56, z, M.CAP); if (x < 63) c.box(x, 50, z + 1, x + 1, 53, 352, M.STEP); } c.box(66, 50, 350, 68, 56, 351, M.STONE2); c.box(69, 40, 352, 74, 56, 356, M.STONE2); c.box(69, 56, 352, 74, 57, 356, M.CAP); // and a buttress fills a hole nobody would get out of
+  rim(c); ends(c);
   // a tree beside a closing wall would be a ladder
   for (let i = 0; i < taken.length; i++) if (lock[i] === 7) { const x = i % c.W, z = i / c.W | 0; let edge = 0; for (const [a, b] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (inb(x + a, z + b) && !inside[I(x + a, z + b)]) edge = 1; if (edge) for (let v = -9; v <= 9; v++) for (let u = -9; u <= 9; u++) if (inb(x + u, z + v) && hypot(u, v) < 9.5) taken[I(x + u, z + v)] = 1; }
   for (const i of c.roofs) for (let v = -5; v <= 5; v++) for (let u = -5; u <= 5; u++) taken[i + u + v * c.W] = 1;

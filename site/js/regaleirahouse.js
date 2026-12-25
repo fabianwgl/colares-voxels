@@ -50,7 +50,7 @@ export function palace(c) {
   block(-6, foot, 104, 80, 66, 142, smooth); block(20, foot, 142, 80, 55, 164, ashlar); // the lower part beside it, and the entrance
   for (const [a0, b0, a1, b1, h] of [[0, 0, 252, 160, 112]]) { ledge(76, 0, 252, 160, h); ledge(0, 0, 78, 104, h); } ledge(0, 0, 78, 104, 60); ledge(-6, 104, 78, 142, 62); ledge(20, 142, 78, 164, 51, 2); ledge(76, 0, 252, 160, 60, 2);
   // corners that stand out, each with a point
-  for (const [a, b] of [[-4, -4], [-4, 98], [70, -4]]) pier(a, b, a + 10, b + 10, foot, 70); for (const [a, b] of [[-10, 101], [-10, 135]]) pier(a, b, a + 9, b + 9, foot, 74, 26); for (const [a, b] of [[246, -4], [246, 154], [150, 154]]) pier(a, b, a + 10, b + 10, foot, 80);
+  for (const [a, b] of [[-4, -4], [-4, 98], [70, -4]]) pier(a, b, a + 10, b + 10, foot, 70); for (const [a, b] of [[-10, 101], [-10, 135]]) pier(a, b, a + 9, b + 9, foot, 74, 26); for (const [a, b] of [[246, 154], [150, 154]]) pier(a, b, a + 10, b + 10, foot, 80); pier(246, -4, 256, 6, 40, 80); for (let k = 0; k < 6; k++) box(251 - k, 34 + k, 1 - k, 252 + k, 35 + k, 2 + k, carved); // this one hangs above the narrow way
 
   // --- roofs: pale terraces with railings, and no two points at the same height ---
   const tips = (big, small) => (a, b, h, i, n) => i % 2 ? ball(a, b, h) : point(a, b, h, i === 0 || i === n ? big : small);
@@ -92,8 +92,10 @@ export function palace(c) {
   const O = face('e', 0, 0, 0, 252, 160), ob = b => b; for (const b of [14, 40, 116]) { window(O, ob(b), 76, 13, 17); window(O, ob(b), 20, 13, 17, { fill: b === 40 ? 'glass' : 'shut' }); } window(O, 66, 8, 34, 20, { fill: 'glass', lights: 2 }); window(O, 68, 80, 30, 9, { lights: 3, fill: 'dark' }); O.box(62, 72, -10, 106, 75, 0, R.CLEAN2);
   // the arcade: seven bays on stone posts, a passage behind them, the terrace on top
   const a0 = 14, a1 = 196, out = -24; box(a0, foot, out, a1, foot + 4, 0, R.CLEAN2); box(a0, foot + 4, out, a1, 4, 0, 0); box(a0, 4, out, a1, 8, 0, (a, h, b) => h > 6 ? (a % 12 === 0 || b % 12 === 0 ? R.STONE2 : R.CLEAN2) : a % 10 < 3 ? R.SHUT : R.SHUT2);
-  for (let k = 0; k <= 7; k++) { const a = round(a0 + 3 + k * (a1 - a0 - 6) / 7); turned(a, out + 4, foot + 4, 4, (q, y) => y < 4 || q > .86 ? 3.6 : 2.4, R.CLEAN2); if (k < 7) for (let u = 0; u < 26; u++) { const e = abs(u - 12.5) / 13, y = 4 - round(e * e * 11); box(a + u, y, out + 2, a + u + 1, 4, out + 6, carved); } } box(a0 - 6, foot, out, a0, 8, 0, smooth); box(a1, foot, out, a1 + 6, 8, 0, smooth); box(-14, foot, out, a0 - 6, 8, 0, smooth); box(-16, foot, out, -8, 4, 0, smooth);
-  rail(a0 - 20, out + 1, a1 + 5, out + 1, 8, { tall: 13, every: 26, post: (a, b, h) => ball(a, b, h) }); rail(a1 + 4, out + 1, a1 + 4, 0, 8, { tall: 13, every: 24 }); ledge(a0 - 6, out, a1 + 6, 0, 4, 2);
+  for (let k = 0; k <= 7; k++) { const a = round(a0 + 3 + k * (a1 - a0 - 6) / 7); turned(a, out + 4, foot + 4, 4, (q, y) => y < 4 || q > .86 ? 3.6 : 2.4, R.CLEAN2); if (k < 7) for (let u = 0; u < 26; u++) { const e = abs(u - 12.5) / 13, y = 4 - round(e * e * 11); box(a + u, y, out + 2, a + u + 1, 4, out + 6, carved); } } box(a0 - 6, foot, out, a0, 8, 0, smooth); box(a1, foot, out, a1 + 6, 8, 0, smooth); box(-8, foot, out, a0 - 6, 8, 0, smooth); box(-16, foot, out - 3, -8, 4, 0, R.CLEAN2);
+  rail(-6, out + 1, a1 + 5, out + 1, 8, { tall: 13, every: 26, post: (a, b, h) => ball(a, b, h) }); 
+  // a narrow way along the wall leads on to the round terrace above the road
+  box(a1 + 6, foot, -21, 254, 8, 0, (a, h, b) => h > 6 ? (a % 12 === 0 || b % 12 === 0 ? R.STONE2 : R.CLEAN2) : ashlar(a, h, b)); box(254, foot, -21, 262, 4, 10, (a, h, b) => h > 2 ? R.CLEAN2 : ashlar(a, h, b)); rail(a1 + 5, -20, 256, -20, 8, { tall: 13, every: 26, post: (a, b, h) => ball(a, b, h) }); ledge(a0 - 6, out, a1 + 6, 0, 4, 2);
   // a frieze below the top ledge, and small spikes along it
   for (const [F, L] of [[G, 252], [N, 176], [O, 160]]) for (let u = 4; u < L - 4; u++) { const w = u % 9; F.box(u, 104, -1, u + 1, 104 + [2, 4, 5, 6, 7, 6, 5, 4, 2][w], 0, w === 4 ? R.OLD1 : R.CLEAN2); }
   return S;
