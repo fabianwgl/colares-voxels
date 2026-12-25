@@ -47,7 +47,7 @@ function well(c) {
     for (let y = w.y0; y < w.y1 + 14; y++) set(x, y, z, 0); set(x, w.y0 - 1, z, M.STEP); lock[i] = 4; gh[i] = w.y0; gm[i] = M.STEP;
     if (d <= w.r0) { gh[i] = gf[i] = w.y0; continue; }
     if (d > w.r2) { const way = t < .42 || t > TAU - .12; for (let y = w.y0; y < w.y1 + (way ? 0 : 3); y++) set(x, y, z, stone(x, y, z)); gh[i] = gf[i] = w.y1 + (way ? 0 : 3); gm[i] = M.STONE2; continue; }
-    const pillar = d < w.r1 && abs((t + .2) % (TAU / 8) - .2) < .13;
+    const pillar = d < w.r1 && abs((t + .2) % (TAU / 8) - .2) < .075;
     for (let k = 0; k < w.turns; k++) { const y = walk(a, k), e = d < w.r1; for (let q = max(w.y0, y - 2); q < y; q++) set(x, q, z, q === y - 1 ? M.STEP : M.STONE2); if (e && y > w.y0 + 1) for (let q = y; q < y + (k || t > .3 ? 3 : 3); q++) set(x, q, z, M.STONE); if (pillar) for (let q = y; q < y + drop && q < w.y1 + 3; q++) set(x, q, z, M.STONE); }
     if (d >= w.r1 && t > TAU - .1) for (let y = w.y0 + 14; y < w.y1 + 3; y++) if ((y - w.y0) % drop >= drop - 4 || y >= w.y1) set(x, y, z, M.STONE); // the end of the first turn passes below the way in
     gh[i] = gf[i] = walk(a, 0);
@@ -55,11 +55,11 @@ function well(c) {
   // rocks around the mouth
   for (let k = 0; k < 11; k++) { const a = w.a + .72 + k / 10 * (TAU - 1.3), h = 6 + c.h2(k, 5) * 6, x0 = w.x + cos(a) * 15.2, z0 = w.z + sin(a) * 15.2; for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) { const x = round(x0 + u), z = round(z0 + v), i = I(x, z), d = (hypot(u, v) / 3.4) ** 3; if (hypot(x - w.x, z - w.z) < w.r2 + 1.2 || d > 1) continue; const t = round(h * (1 - d * .45) + c.h2(x, z) * 1.4); for (let y = w.y1; y < w.y1 + t; y++) set(x, y, z, c.n3(x * .3, y * .3, z * .3) > .55 ? M.MOSS : c.h2(x + y * 3, z) > .5 ? M.BOULDER1 : M.BOULDER2); gh[i] = gf[i] = max(gh[i], w.y1 + t); gm[i] = M.MOSS; lock[i] = 7; } }
 }
-// The tunnel from the floor of the well: five wide, nine high, rough walls.
+// The tunnel from the floor of the well: eight wide, ten high, so that the camera has room in the bends, rough walls.
 function tunnel(c) {
   const { set, get, axis, I, lock, gh, h2, n3, W } = c, y0 = WELL.y0, seen = new Set();
-  for (const [x, z] of axis) for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) { const X = floor(x) + u, Z = floor(z) + v, d = hypot(X + .5 - x, Z + .5 - z), i = I(X, Z); if (hypot(X - WELL.x, Z - WELL.z) < WELL.r0) continue; if (d < 2.9) { seen.add(i); const top = y0 + 9 - (d > 2 ? 2 : 0); if (gh[i] <= y0 + 1 && lock[i] !== 4) continue; for (let y = y0; y < top; y++) set(X, y, Z, 0); set(X, y0 - 1, Z, M.EARTH); } }
-  for (const i of seen) { const X = i % W, Z = i / W | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!seen.has(i + a + b * W)) for (let y = y0; y < y0 + 10; y++) if (SOLID[get(X + a, y, Z + b)] && hypot(X + a - WELL.x, Z + b - WELL.z) > WELL.r2) set(X + a, y, Z + b, n3(X * .4, y * .4, Z * .4) > .5 ? M.BOULDER1 : M.BOULDER2); }
+  for (const [x, z] of axis) for (let v = -5; v <= 5; v++) for (let u = -5; u <= 5; u++) { const X = floor(x) + u, Z = floor(z) + v, d = hypot(X + .5 - x, Z + .5 - z), i = I(X, Z); if (hypot(X - WELL.x, Z - WELL.z) < WELL.r0) continue; if (d < 3.9) { seen.add(i); const top = y0 + 10 - (d > 3.1 ? 3 : d > 2.2 ? 1 : 0); if (gh[i] <= y0 + 1 && lock[i] !== 4) continue; for (let y = y0; y < top; y++) set(X, y, Z, 0); set(X, y0 - 1, Z, M.EARTH); } }
+  for (const i of seen) { const X = i % W, Z = i / W | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!seen.has(i + a + b * W)) for (let y = y0; y < y0 + 11; y++) if (SOLID[get(X + a, y, Z + b)] && hypot(X + a - WELL.x, Z + b - WELL.z) > WELL.r2) set(X + a, y, Z + b, n3(X * .4, y * .4, Z * .4) > .5 ? M.BOULDER1 : M.BOULDER2); }
 }
 // The edge of the box, where no wall of the plan stands. Nobody gets there.
 function rim({ I, get, set, gh, lock, n2, h2, W, D }) { const put = (x, z, k) => { const i = I(x, z), y = round(gh[i]); if (lock[i]) return; const h = 5 + (n2(k * .13, 2.2) > .5 ? 1 : 0); for (let v = y; v < y + h; v++) if (!SOLID[get(x, v, z)]) set(x, v, z, v === y + h - 1 ? M.MOSS : h2(x + v, z) > .5 ? M.STONE : M.STONE2); }; for (let x = 4; x < W - 4; x++) for (const z of [4, 5, D - 6, D - 5]) put(x, z, x); for (let z = 4; z < D - 4; z++) for (const x of [4, 5, W - 6, W - 5]) put(x, z, z); }
