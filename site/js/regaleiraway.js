@@ -2,6 +2,7 @@
 import { M, SOLID } from './materials.js';
 import { mason } from './castlewall.js';
 import { garden } from './regaleirawall.js';
+import { green } from './regaleiragreen.js';
 import { WALL, GATES, WELL, BLOCKS } from './regaleiraplan.js';
 
 const { floor, round, hypot, abs, max, min, ceil, sin, cos, atan2, PI } = Math, TAU = 2 * PI;
@@ -19,7 +20,7 @@ export function* buildGarden(c) {
   const at = (d, a, b) => road.filter(q => q[1] >= a && q[1] <= b).map(([x, z, y, nx, nz]) => [x + nx * d, z + nz * d, y]), gate = ([x, z, r, half]) => (X, Z) => { const u = X + .5 - x, v = Z + .5 - z; return abs(u * cos(r) + v * sin(r)) < half && abs(v * cos(r) - u * sin(r)) < 6; }, main = gate(GATES.main), pal = gate(GATES.palace), st = gate(GATES.stables), door = (X, Z) => main(X, Z) || pal(X, Z) || st(X, Z);
   const right = at(9.4, 4, 636).filter((q, i) => i % 2 === 0), { q: bridge, r: br } = lines.find(l => l.kind === 'bridge'), deck = new Map(), level = c.level = new Map();
   for (const [x, z, y] of bridge) for (let v = -br; v <= br; v += .5) for (let u = -br; u <= br; u += .5) { const d = hypot(u, v); if (d <= br) { const X = floor(x + u), Z = floor(z + v), i = I(X, Z), e = deck.get(i); if (!e || d < e[1]) { deck.set(i, [y, d, X, Z]); level.set(i, round(y)); } } }
-  garden(c, S, { road, GATES, deck: level }); c.build(right, { h: 3.6, out: 1, w: 1.8, seed: 5, moss: .36 }); yield [.35, 'Building the garden'];
+  const line = garden(c, S, { road, GATES, deck: level }); green(c, S, line, right); c.build(right, { h: 3.6, out: 1, w: 1.8, seed: 5, moss: .36 }); yield [.35, 'Building the garden'];
   solid(WALL, 9, 1.1, door); yield [.36, 'Building the garden'];
   // the path over the gate, on an arch where the drive runs below
   {
@@ -77,11 +78,11 @@ function ends(c) {
 }
 
 // A run-up downhill leads over a wall of six voxels. Where the highest ground beside a closing wall is less than 14 voxels below its top, posts that nobody sees stand on it
-// (stampProps in player.js gives a lamp nine voxels to bump into). They come after everything else was drawn, so no lamp appears.
+// (stampProps in player.js gives a lamp nine voxels to bump into). Where the garden rises steeply behind the wall, they stand higher. They come after everything else was drawn, so no lamp appears.
 export function guard({ I, inb, lock, gh, props, garden, W, D, lines, posts, roofs, level }) {
   // the same on the edges of flat roofs, where the hill behind a house is nearly as high as its roof
   for (const i of roofs) { const x = i % W, z = i / W | 0; if ([1, -1, W, -W].every(d => roofs.has(i + d))) continue; let foot = 0; for (let b = -16; b <= 16; b++) for (let a = -16; a <= 16; a++) { const j = I(x + a, z + b); if (hypot(a, b) < 17 && inb(x + a, z + b) && lock[j] !== 7) foot = max(foot, gh[j]); } for (let y = gh[i]; y < foot + 14; y += 9) props.push({ t: 'lamp', x, y, z }); }
   for (const [x, y, z] of posts) props.push({ t: 'lamp', x, y, z });
   const road = new Uint8Array(W * D); for (const [x, z] of lines[0].q) for (let v = -13; v <= 13; v++) for (let u = -13; u <= 13; u++) { const X = floor(x + u), Z = floor(z + v); if (hypot(u, v) < 13 && X >= 0 && Z >= 0 && X < W && Z < D) road[I(X, Z)] = 1; }
-  for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i] !== 7) continue; let foot = 0, edge = road[i], out = 0; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const j = I(x + a, z + b); if (lock[j] !== 7) foot = max(foot, gh[j], level.get(j) || 0); if (!garden[j]) out = 1; } if ((edge || out) && foot && gh[i] < foot + 14) props.push({ t: 'lamp', x, y: gh[i], z }); }
+  for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i] !== 7) continue; let foot = 0, edge = road[i], out = 0; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const j = I(x + a, z + b); if (lock[j] !== 7) foot = max(foot, gh[j], level.get(j) || 0); if (!garden[j]) out = 1; } if (!(edge || out) || !foot) continue; let hill = 0; for (let b = -14; b <= 14; b += 2) for (let a = -14; a <= 14; a += 2) { const X = x + a, Z = z + b; if (hypot(a, b) < 15 && inb(X, Z) && lock[I(X, Z)] !== 7) hill = max(hill, gh[I(X, Z)]); } for (let y = gh[i], up = 0; y < foot + 14 || y < hill + 5; y += 9) if (++up < 4) props.push({ t: 'lamp', x, y, z }); }
 }
