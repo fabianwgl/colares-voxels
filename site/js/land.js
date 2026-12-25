@@ -2,7 +2,7 @@
 import { M } from './materials.js';
 import { fbm, n2, h2, n3, h3 } from './world.js';
 import { meshModel, unpack } from './mesh.js';
-import { HOMES } from './homes.js';
+import { HOMES, SIDE, garden } from './homes.js';
 import { sett } from './detail.js';
 
 // Trees and shrubs of the near country are separate models, placed here as [name, x, y, z, scale, quarter turns, radius, height].
@@ -74,10 +74,19 @@ const ring = (world, cell, x0, z0, nx, nz, holes, near, trees, seam) => {
     const q = ceil(R * .8 / cell); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) if (u * u + v * v <= q * q && X + u >= 0 && Z + v >= 0 && X + u < nx && Z + v < nz) shade[(Z + v) * nx + X + u] = 1;
   };
   const homes = (X, Z, t, r) => { if (cell < 2) return false; const x = x0 + X * cell, z = z0 + Z * cell; if (rail(x, z) < 26 || lead && lead(x, z, 22)) return false; const more = world.hills?.homes?.(x, z) || 0, town = n2(x * .0042 + 20, z * .0042) + (abs(z - 1060) < 330 && x < 900 ? .2 : 0) + more * .5; return r < (tiny ? .0032 : close ? .011 : .05) * (1 + more * 5) && town > (close ? .46 : .55) && t * cell < 250; };
+  const fields = []; // where the houses stand, for their gardens
   // Houses of the near rings are models too (homes.js). They stand apart from each other, on fairly level ground.
   if (close) for (let Z = 0; Z < nz; Z++) for (let X = 0; X < nx; X++) {
     const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5), x = x0 + X * cell, z = z0 + Z * cell; if (!t || r > .06 || t * cell <= 26 || past(x, z) < 40 || !homes(X, Z, t, r)) continue; const o = HOMES[r * 7e5 % HOMES.length | 0], q = ceil(8 / cell); let lo = 999, hi = 0; for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) { const g = at(X + u, Z + v); lo = min(lo, g); hi = max(hi, g); }
     if (!lo || (hi - lo) * cell > 8 || taken(X, Z, o.r)) continue; trees.push([o.name, x + cell / 2, (lo + hi) / 2 * cell, z + cell / 2, 1, r * 9e6 % 4 | 0, o.r, o.h]); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) if (X + u >= 0 && Z + v >= 0 && X + u < nx && Z + v < nz) built[(Z + v) * nx + X + u] = 1;
+    fields.push([x + cell / 2, z + cell / 2, r * 9e6 % 4 | 0, r * 3e8 % 3 | 0, X, Z]);
+  }
+  // Walls and hedges around their gardens, where the ground is level enough and nothing is in the way. Each side stands at the height of its own ground.
+  for (const [x, z, turn, kind, X, Z] of fields) {
+    const l = garden(x, z, turn, kind), q = ceil((SIDE / 2 + 3) / cell), own = ceil(8 / cell), ys = []; let ok = true;
+    for (let v = -q; v <= q && ok; v++) for (let u = -q; u <= q; u++) { const a = X + u, b = Z + v; if (!at(a, b) || abs(at(a, b) - at(X, Z)) * cell > 7 || (max(abs(u), abs(v)) > own && built[b * nx + a]) || rail(x + u * cell, z + v * cell) < 9 || past(x + u * cell, z + v * cell) < 22 || lead && lead(x + u * cell, z + v * cell, 3)) { ok = false; break; } }
+    if (!ok) continue; for (const [n, a, b, t] of l) { const along = t % 2, g = []; for (let k = -12; k <= 12; k += 4) g.push(at(floor((along ? a : a + k) / cell - x0 / cell), floor((along ? b + k : b) / cell - z0 / cell)) * cell); const y = g.reduce((p, w) => p + w) / g.length; if (max(...g) - min(...g) > 6) { ok = false; break; } ys.push(round(max(y, max(...g) - 2.5))); }
+    if (!ok) continue; l.forEach(([n, a, b, t], i) => trees.push([n, a, ys[i], b, 1, t, SIDE / 2 + 1, 6])); for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) built[(Z + v) * nx + X + u] = 1;
   }
   if (close && !near4) for (let Z = 0; Z < nz; Z += cell < 2 ? 2 : 1) for (let X = 0; X < nx; X += cell < 2 ? 2 : 1) { const t = T[Z * nx + X], r = h2(X * 3 + cell, Z * 5); const far = past(x0 + X * cell, z0 + Z * cell); if (t && t * cell > 26 && r > .9 && far >= 40) plant(X, Z, t, r); else if (tiny && t * cell > 26 && far > 7 && far < 40 && r > .988) plant(X, Z, t, .9861 + (r - .988) * .16); }
   const rim = coast ? 4 : 1; for (let pz = 0; pz < nz; pz += P) for (let px = 0; px < nx; px += P) {
