@@ -22,7 +22,7 @@ export const FOLK = [
   { name: 'Sr. Joaquim', id: 'man', x: 190, z: 401, yaw: -.7, teaches: ['máquina', 'gato'], say: ['O {mar} hoje está calmo.', 'Vi um {azulejo} na borda da piscina.', '{Por favor|por favor}, não corra ao pé da piscina!'] },
   { name: 'Dona Amélia', id: 'lady', road: 'terrace lane', y: 79, teaches: ['escola', 'elétrico'], say: ['{Cuidado|cuidado} com os {degraus}!', 'O vento levou doze {azulejos|azulejo}.', 'Cada {garrafa} vazia vale cinquenta cêntimos.'] },
   { name: 'Inês', id: 'girl', x: 374, z: 165, yaw: .5, teaches: ['boa tarde', 'escola'], say: ['Do coreto vê-se o {mar}.', 'Há um {azulejo} em frente à capela.'] },
-  { name: 'Duarte', id: 'surfer', x: 233, z: 484, yaw: -1.4, teaches: ['elétrico', 'mar'], say: ['Amanhã o {mar} vai ter boas {ondas|onda}!', 'Mais a sul, na {areia}, brilha um {azulejo}.'] },
+  { name: 'Duarte', id: 'surfer', x: 228, z: 473, yaw: -1.4, teaches: ['elétrico', 'mar'], say: ['Amanhã o {mar} vai ter boas {ondas|onda}!', 'Mais a sul, na {areia}, brilha um {azulejo}.'] },
   { name: 'Sr. Manuel', id: 'man', x: 440, z: 120, y: 117, yaw: -2.2, teaches: ['sol', 'garrafa'], say: ['Estas {vinhas|vinha} crescem na {areia}.', 'Do trilho vê-se o {mar} todo.', '{Obrigado|obrigado} pela visita! Já provou o {vinho}?'] },
   { name: 'Dona Rosa', id: 'lady', x: 260, z: 374, yaw: .2, teaches: ['azulejo', 'por favor'], say: ['{Boa tarde|boa tarde}! Esta é a azenha.', 'Há um {azulejo} junto às mós.', 'A {máquina} das {garrafas|garrafa} é na rua principal.'] },
   { name: 'Leonor', id: 'girl', road: 'valley road', y: 77, teaches: ['bilhete', 'obrigado'], say: ['Corre comigo até ao {mar}!', 'Ao pé da {escola} há um {azulejo}.', 'A {máquina} come {garrafas|garrafa} e dá moedas!'] },

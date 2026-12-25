@@ -97,7 +97,7 @@ export class Actors {
     } this.talk = best; this.meet = best?.zoom ? best : null; // the camera only comes close until this person's word is learned, and as long as there is something to settle with them
 
     // --- animals ---
-    this.tram.update(dt, still ? null : pl, this.ev); this.cats.update(dt, pl, this.ev, this.tram, this.folk); if (!still) this.apart(pl); else this.free = null;
+    this.tram.update(dt, still ? null : pl, this.ev); this.cats.update(dt, pl, this.ev, this.tram, this.folk, this.talk); if (!still) this.apart(pl); else this.free = null;
     for (const p of this.perch) { const q = hypot(pl.p[0] - p.x, pl.p[2] - p.z, (pl.p[1] - p.y) * .6); if (!p.up && q < 11) { p.up = 1; p.k = 0; p.a = atan2(p.x - pl.p[0], p.z - pl.p[2]); this.ev.push(['gull', p]); } if (p.up) { p.k += dt / 13; if (p.k >= 1) { if (q > 24) { p.up = 0; } else p.k = 1; } } }
 
     // --- spray where swell meets rock ---
@@ -113,7 +113,9 @@ export class Actors {
   // Which arm, how far the body turns away from the listener (at angle `to`), and how high the arm goes, so that it meets no wall and not the listener either, and can be seen: the arm nearer to the camera comes first. s is 1 for the arm on the side of growing angles.
   reach(f, X, Z, to, q, pl) {
     const g = f.hint; let best = 1e9; for (const s of [1, -1]) { let r = s * wrap(atan2(q[0] - X, q[2] - Z) - to); if (r < -.6) r += 2 * PI; for (const out of [clamp(r * .5, .12, 1.35), .12, .7, 1.35]) { const turn = wrap(s * (r - out)), yaw = to + turn, sx = X + s * 1.3 * cos(yaw), sz = Z - s * 1.3 * sin(yaw), a = atan2(q[0] - sx, q[2] - sz), el = clamp(atan2(q[1] - f.y - 3.4, hypot(q[0] - sx, q[2] - sz)), -.35, .2);
-      for (const up of [0, .35, .7]) { let hit = 0; const e = min(el + up, 1); for (let d = .9; d < 2.5; d += .3) { const x = sx + sin(a) * cos(e) * d, y = f.y + 3.4 + sin(e) * d, z = sz + cos(a) * cos(e) * d; for (const h of [-.3, .3]) if (this.solid(x, y + h, z) || this.solid(x + cos(a) * h, y, z - sin(a) * h)) hit = max(hit, 6); const m = hypot(x - pl.p[0], z - pl.p[2]); if (m < 2.4 && y > pl.p[1] && y < pl.p[1] + 7.5) hit = max(hit, m < 1.9 ? 8 : 1.5); } const c = abs(turn) + up * 2 + hit - (g.s === s ? .5 : 0) - s * (cos(yaw) * g.see[0] - sin(yaw) * g.see[1]) * .5; if (c < best) { best = c; g.next = [s, turn, up]; } } } }
+      for (const up of [0, .35, .7]) { let hit = 0; const e = min(el + up, 1); for (let d = .9; d < 2.5; d += .3) { const x = sx + sin(a) * cos(e) * d, y = f.y + 3.4 + sin(e) * d, z = sz + cos(a) * cos(e) * d; for (const h of [-.3, .3]) if (this.solid(x, y + h, z) || this.solid(x + cos(a) * h, y, z - sin(a) * h)) hit = max(hit, 6); const m = hypot(x - pl.p[0], z - pl.p[2]); if (m < 2.4 && y > pl.p[1] && y < pl.p[1] + 7.5) hit = max(hit, m < 1.9 ? 8 : 1.5); }
+        let hid = 0; for (const d of [1.5, 2.5]) { const x = sx + sin(a) * cos(e) * d - X, z = sz + cos(a) * cos(e) * d - Z, low = 1 - clamp((sin(e) * d - .8) / 1.2, 0, 1), behind = (u, v, r) => u * g.see[0] + v * g.see[1] < 0 ? clamp(1 - abs(u * g.see[1] - v * g.see[0]) / r, 0, 1) : 0; hid += max(behind(x, z, 2) * low, behind(x + X - pl.p[0], z + Z - pl.p[2], 1.6)); } // forearm and hand behind their own body or behind the listener, seen from the camera
+        const c = abs(turn) * .8 + up * 1.6 + hit + hid * 1.6 - (g.s === s ? .5 : 0) - s * (cos(yaw) * g.see[0] - sin(yaw) * g.see[1]) * .5; if (c < best) { best = c; g.next = [s, turn, up]; } } } }
     [g.s, g.turn, g.up] = g.next;
   }
   // Moves the arms of somebody who shows the way. Gives back where the body and the head turn to, or nothing when both are free again.
