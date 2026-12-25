@@ -99,3 +99,4 @@ export const PEDROSO = { gate: ENDS[0].slice(1, 5), at: ARRIVAL };
 // Where the camera has to stay close, because there is a roof or a wall all around: the shaft of the well [x, z, radius], and the line of the tunnel with half its width. y0 to y1: from which height to which.
 // `open`: the shaft has a way in at its side, over so many voxels the view changes there. `to`: which way the picture turns near the bottom, so that it looks into the tunnel.
 export const CAVES = [{ well: [WELL.x + .5, WELL.z + .5, WELL.r2 + 5.5], open: 5.5, y0: WELL.y0 + 9, y1: WELL.y1 + 1 }, { line: [...TUNNEL.slice(1), [343, 408], [339, 403]], r: 5, y0: WELL.y0 - 2, y1: WELL.y0 + 5 }, { well: [WELL.x + .5, WELL.z + .5, WELL.r2 + .5], to: 0, y0: WELL.y0 - 2, y1: WELL.y0 + 9 }];
+export const SETEAIS = { gate: ENDS[1].slice(1, 5), at: [121, 76, 613, Math.PI] };

@@ -19,6 +19,8 @@ export const WORDS = {
   'portão': ['o portão', 'gate'], torre: ['a torre', 'tower'], 'poço': ['o poço', 'well', 'A deep hole with water at the bottom. This one is dry, and has stairs.'], escuro: ['escuro', 'dark'], lago: ['o lago', 'lake'], 'saída': ['a saída', 'way out'],
   // on the hill: in the forest, at the castle and at the palace of Pena
   floresta: ['a floresta', 'forest'], nevoeiro: ['o nevoeiro', 'fog'], muralha: ['a muralha', 'castle wall'], vento: ['o vento', 'wind'], bandeira: ['a bandeira', 'flag'], pedra: ['a pedra', 'stone'], curva: ['a curva', 'bend'], autocarro: ['o autocarro', 'bus'], rei: ['o rei', 'king'], rainha: ['a rainha', 'queen'], 'terraço': ['o terraço', 'terrace'], 'canhão': ['o canhão', 'cannon'],
+  // at Seteais and in the park of Monserrate
+  relva: ['a relva', 'lawn, grass'], planta: ['a planta', 'plant'], 'árvore': ['a árvore', 'tree'], raiz: ['a raiz', 'root', 'One is “a raiz”, many are “as raízes”.'], 'ruína': ['a ruína', 'ruin'], 'cúpula': ['a cúpula', 'dome'],
 };
 
 // {Boa tarde|boa tarde} turns into "Bom dia" or "Boa noite" when it is time, see `now`; those two are not taught. A line may be a pair: by day, and at night.
@@ -105,6 +107,10 @@ export const TOWNFOLK = [
   { name: 'Sr. Valdemar', id: 'paulo', in: 'pena', x: 25.5, z: 209.5, y: 32, yaw: 0.6, teaches: ['autocarro', 'curva'], say: ['Foi um {rei} que mandou plantar esta {floresta}.', 'Para o {palácio}, é sempre a subir. Passe o {portão}!', 'Com {nevoeiro}, até o {elétrico} me ganhava.'] },
   { name: 'Dona Constança', id: 'olivia', in: 'pena', x: 307.5, z: 476.5, y: 162, yaw: -2.4, teaches: ['rei', 'rainha'], say: ['Vim de {autocarro}. A pé, são muitas {curvas|curva}.', 'Já viu o {canhão}? Está no {terraço} lá de cima.', 'Repare no monstro por cima do {arco}. Que susto!'] },
   { name: 'Francisca', id: 'matilde', in: 'pena', x: 274.5, z: 517.5, y: 162, yaw: -2.3, teaches: ['terraço', 'canhão'], say: ['Olha, vê-se o {mar}! Ali, ao fundo!', 'Se eu fosse {rainha}, queria a parte {amarela|amarelo}.', 'O {palácio} tem tantas cores! De que cor gostas mais?'] },
+  { name: 'Sr. Teodoro', id: 'ze', in: 'seteais', x: 194.5, z: 186.5, y: 100, yaw: 1.2, teaches: ['relva', 'jardim'], say: ['Passe pelo {arco} e olhe para trás: vê-se o {palácio} da Pena!', 'Com {nevoeiro}, a {floresta} desaparece toda.', 'Ao sair do {portão}, o parque de Monserrate fica {à direita|direita}.'] },
+  { name: 'Sr. Eugénio', id: 'armando', in: 'monserrate', x: 214.5, z: 340.5, y: 32, yaw: -2.8, teaches: ['planta', 'árvore'], say: ['Trato deste {jardim} há trinta anos.', 'Os fetos querem {sombra} e {água}. Os catos, só {sol}!', 'Lá em cima há uma {ruína}, toda agarrada pelas {raízes|raiz}.'] },
+  { name: 'Tomás', id: 'tiago', in: 'monserrate', x: 287.5, z: 300.5, y: 45, yaw: -0.4, teaches: ['raiz', 'ruína'], say: ['Esta {árvore} está a comer a parede!', 'Lá dentro é um bocado {escuro}. Vens comigo?', 'Já contaste as {cúpulas|cúpula} do {palácio}? Parecem chapéus!'] },
+  { name: 'Dona Leonor', id: 'alice', in: 'monserrate', x: 128.5, z: 172.5, y: 54, yaw: 0.3, teaches: ['cúpula', 'sombra'], say: ['Sento-me na {relva} e fico a olhar para o {lago}.', 'Há aqui {plantas|planta} de todo o mundo.', 'A {porta} do {palácio} é do outro lado, ao pé da {fonte}.'] },
 ];
 export const PEOPLE = [...FOLK, ...RIDERS, ...STREET, ...TOWNFOLK]; // everybody has one number, in the village, on the tram, along the line and in Sintra
 

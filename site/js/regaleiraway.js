@@ -68,10 +68,10 @@ function tunnel(c) {
   for (const i of seen) { const X = i % W, Z = i / W | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!seen.has(i + a + b * W)) for (let y = y0; y < y0 + 11; y++) if (SOLID[get(X + a, y, Z + b)] && hypot(X + a - WELL.x, Z + b - WELL.z) > WELL.r2) set(X + a, y, Z + b, n3(X * .4, y * .4, Z * .4) > .5 ? M.BOULDER1 : M.BOULDER2); }
 }
 // The edge of the box, where no wall of the plan stands. Nobody gets there.
-function rim({ I, get, set, gh, lock, n2, h2, W, D }) { const put = (x, z, k) => { const i = I(x, z), y = round(gh[i]); if (lock[i]) return; const h = 5 + (n2(k * .13, 2.2) > .5 ? 1 : 0); for (let v = y; v < y + h; v++) if (!SOLID[get(x, v, z)]) set(x, v, z, v === y + h - 1 ? M.MOSS : h2(x + v, z) > .5 ? M.STONE : M.STONE2); }; for (let x = 4; x < W - 4; x++) for (const z of [4, 5, D - 6, D - 5]) put(x, z, x); for (let z = 4; z < D - 4; z++) for (const x of [4, 5, W - 6, W - 5]) put(x, z, z); }
+export function rim({ I, get, set, gh, lock, n2, h2, W, D }) { const put = (x, z, k) => { const i = I(x, z), y = round(gh[i]); if (lock[i]) return; const h = 5 + (n2(k * .13, 2.2) > .5 ? 1 : 0); for (let v = y; v < y + h; v++) if (!SOLID[get(x, v, z)]) set(x, v, z, v === y + h - 1 ? M.MOSS : h2(x + v, z) > .5 ? M.STONE : M.STONE2); }; for (let x = 4; x < W - 4; x++) for (const z of [4, 5, D - 6, D - 5]) put(x, z, x); for (let z = 4; z < D - 4; z++) for (const x of [4, 5, W - 6, W - 5]) put(x, z, z); }
 
 // Where the road ends: a gate of iron. The big voxels stop the player, the small ones are what one sees.
-function ends(c) {
+export function ends(c) {
   const { I, inb, gh, lock, set, fine: f, late } = c;
   for (const [, x, z, r, half] of c.ends) {
     const ux = cos(r), uz = sin(r), cells = new Map(); let y = 0; for (let s = -half; s <= half; s += .4) { const X = floor(x + ux * s), Z = floor(z + uz * s); if (!inb(X, Z) || lock[I(X, Z)] === 7) continue; cells.set(I(X, Z), [X, Z, round(gh[I(X, Z)])]); y = max(y, round(gh[I(X, Z)])); }
