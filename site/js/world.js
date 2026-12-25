@@ -77,7 +77,7 @@ export const PLACES = [
   { n: 'Ponta', t: 'From here on, only the Atlantic', x: 172, z: 316, r: 26 },
   { n: 'Capela', t: 'Small, whitewashed and quiet', x: 384, z: 156, r: 36 },
   { n: 'Escola', t: 'The house with the round porch', x: 458, z: 374, r: 30 },
-  { n: 'Vinhas de Colares', t: 'Cane fences keep the salt wind out', x: 470, z: 118, r: 44 },
+  { n: 'Vinhas de Colares', t: 'Cane fences keep the salt air out', x: 470, z: 118, r: 44 },
   { n: 'Trilho da Arriba', t: 'North of the last houses, close to the edge', x: 154, z: 190, r: 36 },
 ];
 // The twelve loose tiles to find, as [x, z, floor height if under a roof]; each one sits near something worth the walk.
