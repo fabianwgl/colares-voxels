@@ -71,5 +71,5 @@ export function* grove(x0, z0, x1, z1) {
     yield [kind, x, z, { w: 8.5, s: 5, g: 6, p: 11 }[kind[0]] * .9, { w: 17, s: 30, g: 28, p: 21 }[kind[0]], .78 + h2(i, k + 5) * .45, t];
   }
 }
-// What lies on the ground between the trees: moss, ferns and old leaves, and granite where it is too steep for them.
-export const floorOf = (x, z, r, drop) => { if (wooded(x, z) < .5) return 0; const b = bald(x, z), g = n2(x * .06 + 8, z * .06); if (b < 60 ? drop > 7 || g > .6 : drop > 11 && g > .5) return r > .6 ? M.BOULDER3 : r > .25 ? M.BOULDER1 : M.BOULDER2; return r > .75 ? M.BUSH2 : r > .35 ? M.BUSH1 : M.LEAFLO; };
+// What lies on the ground between the trees: moss, ferns and old leaves, and granite where it is too steep for them (`steep`: how many of its own steps the ground falls).
+export const floorOf = (x, z, r, steep) => { if (wooded(x, z) < .5) return 0; const b = bald(x, z), g = n2(x * .06 + 8, z * .06); if (b < 60 ? steep > 3.2 || g > .6 : steep > 5 && g > .5) return r > .6 ? M.BOULDER3 : r > .25 ? M.BOULDER1 : M.BOULDER2; return r > .75 ? M.BUSH2 : r > .35 ? M.BUSH1 : M.LEAFLO; };
