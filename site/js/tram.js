@@ -110,7 +110,7 @@ export class Tram {
   pose() { const a = this.k.pos(this.s - 5), b = this.k.pos(this.s + 5), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; this.x = (a[0] + b[0]) / 2; this.y = (a[1] + b[1]) / 2 + .06; this.z = (a[2] + b[2]) / 2; this.yaw = atan2(dx, dz); this.pitch = -atan2(dy, hypot(dx, dz)); }
   get here() { return this.st === 'stop'; }
   get gone() { return this.st === 'away'; }
-  door() { const a = this.yaw, q = 5.6, l = 9.7 * this.dir; return [this.x + sin(a) * l - cos(a) * q, this.y, this.z + cos(a) * l + sin(a) * q]; } // on the side of the school
+  door() { const a = this.yaw, q = 5.6, l = 9.7 * (this.here ? 1 : this.dir); return [this.x + sin(a) * l - cos(a) * q, this.y, this.z + cos(a) * l + sin(a) * q]; } // on the side of the school, and at a stop at once at the end that will be the front, where the driver is on the way to
   update(dt, pl, ev) {
     const k = this.k; if (this.st === 'away') { this.v = 0; if ((this.t -= dt) < 0) { this.st = 'in'; this.dir = -1; this.s = k.far; this.v = 20; } return; }
     if (this.rider) { this.drive(dt, ev); return; }
