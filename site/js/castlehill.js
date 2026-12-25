@@ -116,7 +116,7 @@ export const groveOn = (hills, W, D) => function* (x0, z0, x1, z1) {
 };
 export function hills(x, z) {
   const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 256, z - 320);
-  return max(26, 27 + roll * (.25 + .9 * sstep(300, 1500, out)) + 150 * g(560, 560, 420, 520) + 222 * g(975, 675, 260, 300) + 120 * g(1100, 200, 420, 420) + 120 * g(500, 1100, 420, 520));
+  return max(29, 29 + roll * (.25 + .9 * sstep(300, 1500, out)) + 150 * g(560, 560, 420, 520) + 222 * g(975, 675, 260, 300) + 120 * g(1100, 200, 420, 420) + 120 * g(500, 1100, 420, 520));
 }
 const TOWN = [-300, 350], bare = (x, z) => sstep(84, 108, hypot(x - PENA.x, z - PENA.z)) * sstep(44, 60, hypot(x - TOWN[0], z - TOWN[1])); // no trees where the two palaces stand
 export const woods = (x, z) => bare(x, z) * max(.1 + .6 * sstep(-120, 260, x) * sstep(-300, 100, z) * (.6 + .4 * n2(x * .006, z * .006)), .62 * sstep(-170, -70, x) * sstep(110, 210, z)); // the forest goes on below the first bend, down to the town

@@ -17,6 +17,8 @@ export const WORDS = {
   azul: ['azul', 'blue'], amarelo: ['amarelo', 'yellow', 'A thing that is “o” is “amarelo”, a thing that is “a” is “amarela”.'], esquerda: ['à esquerda', 'to the left'], direita: ['à direita', 'to the right'], garrafa: ['a garrafa', 'bottle'], sede: ['a sede', 'thirst', 'People say “tenho sede”: I have thirst.'], miradouro: ['o miradouro', 'viewpoint'], 'chaminé': ['a chaminé', 'chimney'], cais: ['o cais', 'platform'], bilheteira: ['a bilheteira', 'ticket office'], lugar: ['o lugar', 'seat, place'],
   // at Quinta da Regaleira
   'portão': ['o portão', 'gate'], torre: ['a torre', 'tower'], 'poço': ['o poço', 'well', 'A deep hole with water at the bottom. This one is dry, and has stairs.'], escuro: ['escuro', 'dark'], lago: ['o lago', 'lake'], 'saída': ['a saída', 'way out'],
+  // on the hill: in the forest, at the castle and at the palace of Pena
+  floresta: ['a floresta', 'forest'], nevoeiro: ['o nevoeiro', 'fog'], muralha: ['a muralha', 'castle wall'], vento: ['o vento', 'wind'], bandeira: ['a bandeira', 'flag'], pedra: ['a pedra', 'stone'], curva: ['a curva', 'bend'], autocarro: ['o autocarro', 'bus'], rei: ['o rei', 'king'], rainha: ['a rainha', 'queen'], 'terraço': ['o terraço', 'terrace'], 'canhão': ['o canhão', 'cannon'],
 };
 
 // {Boa tarde|boa tarde} turns into "Bom dia" or "Boa noite" when it is time, see `now`; those two are not taught. A line may be a pair: by day, and at night.
@@ -97,6 +99,12 @@ export const TOWNFOLK = [
   { name: 'Sr. Elias', id: 'horacio', in: 'regaleira', x: 95, z: 344, y: 34, yaw: 2.5, teaches: ['portão', 'torre'], say: ['O {poço} fica lá em cima, no meio das árvores.', 'Siga o caminho até ao {lago}, e depois é sempre a subir.', 'Do terraço do {palácio} vê-se o {castelo}, lá no alto.'] },
   { name: 'Clara', id: 'bia', in: 'regaleira', x: 377, z: 499, y: 147, yaw: 2.2, teaches: ['poço', 'escuro'], say: ['Lá em baixo há uma {saída} para o {lago}. Já fui lá!', 'O meu pai ficou no {portão}. Tem medo!', 'Conta os {degraus} todos, até lá abaixo!'] },
   { name: 'Nuno', id: 'vasco', in: 'regaleira', x: 333, z: 398, y: 102, yaw: -2.4, teaches: ['lago', 'saída'], say: ['Andei às voltas no {escuro} e vim dar aqui!', 'O {poço} é uma {torre} ao contrário: desce em vez de subir.', '{Cuidado|cuidado} com as pedras, se passar para o outro lado.'] },
+  { name: 'Dona Guilhermina', id: 'fernanda', in: 'castle', x: 175.5, z: 240.5, y: 169, yaw: -1.7, teaches: ['floresta', 'nevoeiro'], say: ['Cuidado com as {pedras|pedra}: de manhã, escorregam.', 'Lá em cima há sempre {vento}. Aqui, nem uma folha mexe.', 'Vá {devagar}! Ainda faltam muitas {curvas|curva}.'] },
+  { name: 'Sr. Américo', id: 'baltasar', in: 'castle', x: 235.5, z: 412.5, y: 239, yaw: -2.2, teaches: ['muralha', 'vento'], say: ['Suba até à {bandeira}, na {torre} mais alta. Vê-se tudo!', 'Com {nevoeiro}, daqui não se vê nada.', '{Cuidado|cuidado} com os {degraus}: são muito altos.'] },
+  { name: 'Martim', id: 'tome', in: 'castle', x: 345.5, z: 537.5, y: 308, yaw: -0.8, teaches: ['bandeira', 'pedra'], say: ['Olha, ali vive o {rei}! Quer dizer, vivia.', 'Subi a {muralha} toda sem parar!', 'O {vento} quase me levou o boné!'] },
+  { name: 'Sr. Valdemar', id: 'paulo', in: 'pena', x: 25.5, z: 209.5, y: 32, yaw: 0.6, teaches: ['autocarro', 'curva'], say: ['Foi um {rei} que mandou plantar esta {floresta}.', 'Para o {palácio}, é sempre a subir. Passe o {portão}!', 'Com {nevoeiro}, vou mais {devagar} do que o {elétrico}.'] },
+  { name: 'Dona Constança', id: 'olivia', in: 'pena', x: 307.5, z: 476.5, y: 162, yaw: -2.4, teaches: ['rei', 'rainha'], say: ['Vim de {autocarro}. A pé, são muitas {curvas|curva}.', 'Já viu o {canhão}? Está no {terraço} lá de cima.', 'Repare na {janela} por cima do {arco}. Que figura!'] },
+  { name: 'Francisca', id: 'matilde', in: 'pena', x: 274.5, z: 517.5, y: 162, yaw: -2.3, teaches: ['terraço', 'canhão'], say: ['Olha, vê-se o {mar}! Ali, ao fundo!', 'Se eu fosse {rainha}, queria a parte {amarela|amarelo}.', 'O {palácio} tem tantas cores! De que cor gostas mais?'] },
 ];
 export const PEOPLE = [...FOLK, ...RIDERS, ...STREET, ...TOWNFOLK]; // everybody has one number, in the village, on the tram, along the line and in Sintra
 

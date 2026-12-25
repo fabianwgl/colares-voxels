@@ -27,6 +27,7 @@ export function* buildHill(c) {
   rim(c); ends(c);
   // no trees right before the walls of the palace, and only few on the side where the drive comes, so that one sees it
   for (let z = 370; z < 560; z++) for (let x = 140; x < 470; x++) if (h2(x >> 3, z >> 3) > .45) taken[I(x, z)] = 1; for (let i = 0; i < taken.length; i++) if (lock[i] === 7 || lock[i] === 1) { const x = i % W, z = i / W | 0; if (x > 145 && z > 365) for (let v = -7; v <= 7; v += 2) for (let u = -7; u <= 7; u += 2) if (inb(x + u, z + v)) taken[I(x + u, z + v)] = 1; }
+  for (let z = 0; z < c.D; z++) for (let x = 0; x < W; x++) if (n2(x * .05 + 31, z * .05) > .62) taken[I(x, z)] = 1; // glades: the wood is a park, and a crown less is a picture sooner
   for (const [k, [x, z]] of drive.q.entries()) if (k % 3 === 0) for (let b = -13; b <= 13; b++) for (let a = -13; a <= 13; a++) if (inb(x + a | 0, z + b | 0) && hypot(a, b) < (h2(k >> 5, 3) > .35 ? 13 : 8)) taken[I(x + a | 0, z + b | 0)] = 1; // the crowns leave the sky over the drive open
   for (let z = 250; z < 400; z++) for (let x = 228 - (z - 250) * .3 | 0; x < 316 + (z - 250) * .5; x++) taken[I(x, z)] = 1; // the postcard view from the drive up to the palace
   for (let z = 198; z < 400; z++) for (let m = 405 - (z - 200) * .27, r = 11 + (z - 200) * .17, x = m - r | 0; x < m + r; x++) taken[I(x, z)] = 1; // and the first sight of it, from the bend
