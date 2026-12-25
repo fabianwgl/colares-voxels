@@ -10,6 +10,7 @@ const HERE = {
   estefania: {},
   castle: { wind: [130, 320, 1], flags: 'castle' },
   pena: { wind: [70, 185, .8], flags: 'pena' },
+  seteais: { wind: [96, 150, .3], water: [[66, 93, 134, 26, .28, 2200]] },
   regaleira: { wind: [60, 170, .35], water: [[353, 102, 416, 62, 1, 900], [317.6, 89, 333.6, 30, .4, 1900], [343, 135, 498, 30, .4, 2000], [254, 44, 242, 24, .2, 1500]] },
 };
 // How deep below the ground: in a well it grows on the way down, in a tunnel only where rock is overhead.

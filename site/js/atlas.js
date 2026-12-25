@@ -38,7 +38,7 @@ export const PLACES = {
   castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, open: true, dye: castleDye, fill: 5, sea: true, models: add => { townModels(add); penaFar(add); oldPalace(add, M.WHITE, M.CLOTHW); } },
   regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, open: true, dye: regDye, fill: 5 },
   pena: { n: 'Palácio da Pena', t: 'Serra de Sintra, Portugal', size: size(pena), make: ({ open }) => generatePena(open), hills: penaHills, woods: penaWoods, at: pena.ARRIVAL, card: pena.CARD, open: true, dye: penaDye, fill: 5, sea: true },
-  seteais: { n: 'Seteais', t: 'Sintra, Portugal', size: size(set), make: ({ open }) => generateSeteais(open), hills: setHills, woods: setWoods, at: set.ARRIVAL, card: set.CARD, dye: setDye, fill: 2, sea: .7, models: add => { townModels(add); penaFar(add); } },
+  seteais: { n: 'Seteais', t: 'Sintra, Portugal', size: size(set), make: ({ open }) => generateSeteais(open), hills: setHills, woods: setWoods, at: set.ARRIVAL, card: set.CARD, open: true, dye: setDye, fill: 2, sea: .7, models: add => { townModels(add); penaFar(add); } },
 };
 export const START = 'estefania'; // where the chapter begins, at the `at` of that place
 

@@ -4,14 +4,15 @@ import { hills, mainWay } from './sintra.js';
 import { wooded } from './serra.js';
 import { h2, n2 } from './world.js';
 
-const X0 = -260, Z0 = -690, STEP = 8, W = 170, D = 212, { floor, round, hypot, max, min } = Math;
+const X0 = -260, Z0 = -690, STEP = 8, W = 170, D = 226, { floor, round, hypot, max, min } = Math;
 // Every place that can be open: where it lies, its little picture, and how a spot in its own box is found on this map. Without `from` the player stands at the picture.
-const SPOTS = { estefania: { at: [93, -547], pic: 'tram', from: (x, z) => [x - 258, z - 635] }, sintra: { at: [70, 335], pic: 'palace', from: (x, z) => [x, z] }, castle: { at: [706, 505], pic: 'castle' }, regaleira: { at: [70, 850], pic: 'garden' }, pena: { at: [862, 360], pic: 'pena' } };
+const SPOTS = { estefania: { at: [93, -547], pic: 'tram', from: (x, z) => [x - 258, z - 635] }, sintra: { at: [70, 335], pic: 'palace', from: (x, z) => [x, z] }, castle: { at: [706, 505], pic: 'castle' }, regaleira: { at: [70, 850], pic: 'garden' }, pena: { at: [862, 360], pic: 'pena' }, seteais: { at: [150, 1010], pic: 'arch' } };
 const STATION = { n: 'Estação', at: [150, 40], pic: 'train' };
-const WAYS = { sintra: () => [[[93, -547], [122, -400], [128, -230], [131, -90], [128, 30]], mainWay(12).map(([x, z]) => [x, z])], castle: () => [[[488, 212], [600, 196], [705, 172], [742, 230], [700, 330], [752, 420], [728, 480]]], regaleira: () => [[[94, 616], [112, 700], [96, 800], [92, 840]]], pena: () => [[[728, 480], [784, 462], [778, 400], [826, 416], [830, 366], [858, 362]]] };
+const WAYS = { sintra: () => [[[93, -547], [122, -400], [128, -230], [131, -90], [128, 30]], mainWay(12).map(([x, z]) => [x, z])], castle: () => [[[488, 212], [600, 196], [705, 172], [742, 230], [700, 330], [752, 420], [728, 480]]], regaleira: () => [[[94, 616], [112, 700], [96, 800], [92, 840]]], pena: () => [[[728, 480], [784, 462], [778, 400], [826, 416], [830, 366], [858, 362]]], seteais: () => [[[92, 840], [70, 900], [96, 960], [140, 1000]]] };
 const INK = { '.': null, k: [44, 40, 44], w: [250, 246, 236], r: [196, 58, 44], b: [48, 88, 150], g: [150, 140, 124], s: [196, 186, 168], y: [226, 178, 70], d: [96, 84, 70] };
 const PICS = {
   tram: ['...k....', '..kkkk..', '.wwwwww.', '.wbwbbw.', '.wbwbbw.', '.rrrrrr.', '.rrrrrr.', '.k.kk.k.'], train: ['.wwwwww.', 'wbbwbbww', 'wbbwbbwr', 'wwwwwwrr', 'rrrrrrrr', '.k.kk.k.'],
+  arch: ['...ss...', '...rr...', '..ssss..', 'rrssssrr', 'wwskksww', 'wkskkskw', 'wwskksww', 'gg....gg'],
   pena: ['...r....', '..rwr...', '..rrr.b.', '..rkryyy', 'rrrrryky', 'rkrkryyy', '.gsggsg.'], palace: ['.w...w..', '.w...w..', 'www.www.', 'www.www.', 'wwwwwwww', 'wkwwkwkw', 'wwwwwwww', 'wkwkkwkw'], castle: ['...k....', '...rr...', '.g.k.g..', '.gggggsg', '.gsgsggg', '.ggkgsgg', '.gskggsg'], garden: ['...g....', '..ggg...', '..gkg.g.', '..gsgggg', '.gggkgkg', '.gkgsggg', '.gsgkggs'],
 };
 let ground; const land = () => {
