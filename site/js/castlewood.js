@@ -35,7 +35,7 @@ export function woodWay(c, T, S, side) {
   seat(c);
 
   // --- two thin green lamps, as they stand along this path: at the second gate and at the church ---
-  for (const [x, z] of [[246, 234], [304, 372]]) { const y = gh[I(x, z)], X = x * 4 + 1, Z = z * 4 + 1, Y = y * 4; c.lamps.push([x + .5, y + 10.6, z + .5]); c.props.push({ t: 'lamp', x, y, z }); late.push(() => { f.box(X - 1, Y - 2, Z - 1, X + 3, Y + 5, Z + 3, M.SHUTG); f.box(X, Y + 5, Z, X + 2, Y + 38, Z + 2, M.SHUTG); f.box(X - 1, Y + 38, Z - 1, X + 3, Y + 39, Z + 3, M.SHUTG); f.box(X - 1, Y + 39, Z - 1, X + 3, Y + 44, Z + 3, M.LAMP); for (const a of [-1, 2]) for (const b of [-1, 2]) f.box(X + a, Y + 39, Z + b, X + a + 1, Y + 44, Z + b + 1, M.SHUTG); f.box(X - 2, Y + 44, Z - 2, X + 4, Y + 45, Z + 4, M.SHUTG); f.box(X - 1, Y + 45, Z - 1, X + 3, Y + 46, Z + 3, M.SHUTG); f.box(X, Y + 46, Z, X + 2, Y + 48, Z + 2, M.SHUTG); }); }
+  for (const [x, z] of [[246, 234], [304, 372]]) { const y = gh[I(x, z)], X = x * 4 + 1, Z = z * 4 + 1, Y = y * 4; c.lamps.push([x + .5, y + 10.6, z + .5]); c.props.push({ t: 'lamp', x, y, z }); late.push(() => { f.box(X - 1, Y - 2, Z - 1, X + 3, Y + 5, Z + 3, M.SHUTG); f.box(X, Y + 5, Z, X + 1, Y + 38, Z + 1, M.SHUTG); f.box(X - 1, Y + 38, Z - 1, X + 3, Y + 39, Z + 3, M.SHUTG); f.box(X - 1, Y + 39, Z - 1, X + 3, Y + 44, Z + 3, M.LAMP); for (const a of [-1, 2]) for (const b of [-1, 2]) f.box(X + a, Y + 39, Z + b, X + a + 1, Y + 44, Z + b + 1, M.SHUTG); f.box(X - 2, Y + 44, Z - 2, X + 4, Y + 45, Z + 4, M.SHUTG); f.box(X - 1, Y + 45, Z - 1, X + 3, Y + 46, Z + 3, M.SHUTG); f.box(X, Y + 46, Z, X + 2, Y + 48, Z + 2, M.SHUTG); }); }
 
   // --- the first bend: a long bench of stone, and a rock that somebody made a seat of ---
   late.push(() => {
@@ -123,7 +123,7 @@ export function* wood(c, a, b) {
   } if (j % 8 === 7) yield [a + (b - a) * (.4 + .4 * j / nz), 'Planting the hill']; }
   // beside the path: ferns, dark bushes, ivy. They stand close to it, so that one sees where it ends.
   const H4 = herbs(fine), used = new Uint8Array(W * D), room = (x, z, r) => { for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (used[I(x + u, z + v)]) return false; return true; };
-  for (let z = 8; z < D - 8; z++) for (let x = 8; x < W - 8; x++) { const i = I(x, z), d = dist[i]; if (d > 15 || d === 0 || lock[i] || SOLID[vox[i * H + gh[i]]] || c.wild && !c.wild(x, z)) continue; const p = h2(x * 5 + 3, z * 3), t = n2(x * .06 + 3, z * .06), q = h2(z, x * 3 + 1); if (p > (d < 2 ? .6 : d < 5 ? .3 : .12) || !room(x, z, d < 2 ? 1 : 2)) continue; used[i] = 1;
+  for (let z = 8; z < D - 8; z++) for (let x = 8; x < W - 8; x++) { const i = I(x, z), d = dist[i]; if (d > 34 || d === 0 || lock[i] || SOLID[vox[i * H + gh[i]]] || c.wild && !c.wild(x, z)) continue; const p = h2(x * 5 + 3, z * 3), t = n2(x * .06 + 3, z * .06), q = h2(z, x * 3 + 1); if (p > (d < 2 ? .6 : d < 5 ? .3 : d < 15 ? .12 : .035) || !room(x, z, d < 2 ? 1 : 2)) continue; used[i] = 1;
     const set = t > .62 && d > 2 ? H4.glossy : t < .34 ? H4.ivy : q > .86 && d > 2.5 ? H4.young : q > .72 && d > 2 ? H4.glossy : H4.fern; const s = set[q * 97 % 1 * set.length | 0][h2(x, z * 7) * 4 | 0]; put({ q: s }, x, gh[i], z, d < 3); }
   yield [b, 'Planting the hill']; return stats;
 }

@@ -109,6 +109,6 @@ export function hills(x, z) {
   const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 256, z - 320);
   return max(18, 24 + roll * (.25 + .9 * sstep(300, 1500, out)) + 150 * g(560, 560, 420, 520) + 250 * g(960, 670, 260, 300) + 120 * g(1100, 200, 420, 420) + 120 * g(500, 1100, 420, 520));
 }
-export const woods = (x, z) => .1 + .6 * sstep(-120, 260, x) * sstep(-300, 100, z) * (.6 + .4 * n2(x * .006, z * .006));
+export const woods = (x, z) => max(.1 + .6 * sstep(-120, 260, x) * sstep(-300, 100, z) * (.6 + .4 * n2(x * .006, z * .006)), .62 * sstep(-170, -70, x) * sstep(110, 210, z)); // the forest goes on below the first bend, down to the town
 // More houses in the far land: the old town at the foot of the hill, villages in the plain behind it, the new town in the valley to the east, and none in the woods of the ridge.
-hills.homes = (x, z) => woods(x, z) > .5 && x > 60 ? -2 : .42 * sstep(420, 160, hypot(x + 190, z - 60)) + .4 * sstep(420, 150, hypot(x + 60, z + 520)) + (x < -140 ? .1 : 0);
+hills.homes = (x, z) => woods(x, z) > .5 && x > -120 ? -2 : .42 * sstep(420, 160, hypot(x + 190, z - 60)) + .4 * sstep(420, 150, hypot(x + 60, z + 520)) + (x < -140 ? .1 : 0);
