@@ -91,4 +91,5 @@ export function hills(x, z) {
   const roll = (fbm(x * .0023 + 31, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 256, z - 320);
   return max(16, 18 + roll * (.25 + .9 * sstep(300, 1500, out)) + 170 * g(620, 420, 330, 620) + 230 * g(1000, -260, 420, 420) + 90 * g(700, 1300, 520, 520));
 }
+hills.homes = (x, z) => (hypot(max(0, -x, x - W), max(0, -z, z - D)) < 300 ? -1 : 0); // no villas in the wood right beside the garden (land.js)
 export const woods = (x, z) => .15 + .6 * sstep(-120, 260, x) * (.6 + .4 * n2(x * .006, z * .006));
