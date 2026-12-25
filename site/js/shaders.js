@@ -271,8 +271,8 @@ fn turf(base: vec3f, pat: u32, p: vec3f, d: u32, px: f32) -> vec3f {
 }
 fn shadeModel(i: VO, w: vec3f) -> vec4f {
   if (i.t.w > 0.0005 && i.t.w < 0.002) { let q = vec2u(i.pos.xy) & vec2u(3u); let y = q.x ^ q.y; if (smoothstep(1.5, 2.9, distance(i.wp, f.cam.xyz)) <= f32((y & 1u) * 8u + (q.x & 1u) * 4u + ((y >> 1u) & 1u) * 2u + ((q.x >> 1u) & 1u)) / 16.0 - 0.001) { discard; } } // passengers right in front of the eyes thin out
-  // along the line the coarse and the fine version of a thing change places voxel by voxel, never all at once: both use the raster of the fine one, and each voxel of it belongs to one of them
-  if (i.t.w > 0.005 && i.t.w < 0.03) { let rough = i.t.w > 0.015; let k = (i.t.w - select(0.01, 0.02, rough)) * 250.0; let c = vec3i(floor((i.lp - AXES[facing(i.q)] * select(0.5, 0.25, rough) - 1.0) * select(1.0, 2.0, rough) + 0.01)); if ((h1(c + 5) < k) == rough) { discard; } }
+  // along the line the coarse and the fine version of a thing change places bit by bit, never all at once: both use the same raster, eight times as fine as the voxels of the fine one. First the fine one grows, hidden behind the coarse one, then the coarse one goes, so one never sees the sky through a crown
+  if (i.t.w > 0.005 && i.t.w < 0.03) { let rough = i.t.w > 0.015; let k = (i.t.w - select(0.01, 0.02, rough)) * 400.0 - select(0.0, 0.6, rough); let c = vec3i(floor((i.lp - AXES[facing(i.q)] * select(0.5, 0.25, rough) - 1.0) * select(8.0, 16.0, rough) + 0.01)); if ((h1(c + 5) < k) == rough) { discard; } }
   let px = max(w.x, max(w.y, w.z)); let d = facing(i.q); let m = (i.q.y >> 12u) & 255u; let p = insideFace(i.q, i.lp); let L = distance(i.wp, f.cam.xyz);
   if (i.t.w > 1.5) { // clouds: soft light through big white voxels
     let v = normalize(i.wp - f.cam.xyz); let s = max(dot(i.n, f.sun.xyz), 0.0); let back = pow(max(dot(v, f.sun.xyz), 0.0), 5.0); let rise = smoothstep(0.0, 15.0, i.lp.y); let ao = faceAo(i.q, i.lp);
