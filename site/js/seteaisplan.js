@@ -4,7 +4,7 @@
 
 export const W = 448, H = 200, D = 320;
 // Height of the free ground every 32 voxels, first line z 0, first number x 0: from the valley over the ledge with the palace to the wood behind the road.
-const ACROSS = [56, 67, 78, 88, 97, 99, 99, 99, 99, 99, 99, 99, 107, 120, 134], ALONG = [-5, -3, -1, 0, 0, 0, 0, 0, 1, 3, 5];
+const ACROSS = [56, 67, 78, 88, 97, 99, 99, 99, 99, 99, 99, 99, 104, 110, 116], ALONG = [-5, -3, -1, 0, 0, 0, 0, 0, 1, 3, 5];
 export const GRID = ALONG.map(k => ACROSS.map((y, i) => y + k * (i < 5 ? 1.2 : i > 11 ? 1 : .4)));
 // Flat places: polygon [x, z], level, paving, wall below it.
 export const PADS = [
@@ -19,8 +19,9 @@ export const ROADS = [
   { n: 'Rua Barbosa du Bocage', kind: 'road', r: 8, top: 'ASPHALT', side: 'STONE2', p: [[374, -8, 97], [375, 30, 98], [373, 70, 99.4], [372, 100, 100], [371, 160, 100], [372, 226, 100], [374, 262, 100.4], [380, 296, 101.4], [386, 330, 102.6]] },
   { n: 'gate from Regaleira', kind: 'drive', over: 1, r: 6, top: 'PATH', side: 'STONE2', p: [[372, 88, 100], [360, 88, 100], [350, 88, 100]] },
   { n: 'gate to Monserrate', kind: 'drive', over: 1, r: 6, top: 'PATH', side: 'STONE2', p: [[372, 238, 100], [360, 238, 100], [350, 238, 100]] },
-  { n: 'lane', kind: 'path', r: 7.9, top: 'COBBLED', side: 'STONE2', p: [[184, 160, 100], [172, 160, 100], [160, 160, 101], [140, 160, 104], [124, 160, 106], [114, 160, 106]] },
-  { n: 'steps to the hedges', kind: 'stairs', over: 1, r: 2.9, top: 'STEP', side: 'STONE2', p: [[108, 176, 106], [108, 181, 106], [106, 194, 98.6], [100, 205, 92], [96, 211, 90], [92, 214, 90]] },
+  { n: 'under the arch', kind: 'path', r: 3.4, top: 'COBBLED', side: 'STONE2', p: [[192, 160, 100], [180, 160, 100], [168, 160, 100]] },
+  { n: 'lane', kind: 'path', r: 7.9, top: 'COBBLED', side: 'STONE2', p: [[166, 160, 100.4], [160, 160, 101], [140, 160, 104], [124, 160, 106], [114, 160, 106]] },
+  { n: 'steps to the hedges', kind: 'stairs', over: 1, r: 2.9, top: 'STEP', side: 'STONE2', p: [[108, 175, 106], [108, 181, 106], [106.5, 185, 105.6], [103, 186.4, 104], [90, 186.4, 91], [86, 186.4, 90], [80, 186.4, 90]] },
 ];
 // Where the road ends: [kind, middle x z, direction across, half the width, name of the passage].
 export const ENDS = [['iron', 374.4, 7, .03, 9, 'seteais'], ['iron', 382.6, 313, -.17, 9, 'monserrate']];

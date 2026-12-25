@@ -61,7 +61,7 @@ function vase(c, x, y, z, s = 1) {
 function arch(c) {
   const { h2, n2, gh, gf, gm, lock } = c, P = slant(c, { at: [ARCH.x - ARCH.deep, ARCH.z - 14], along: [0, 1], side: -1, y: Y, lo: [-8, -8, -8], hi: [120, 180, 36] }), { box } = P;
   const cut = (a, h) => { const r = floor((h + 900) / 11), o = r & 1 ? 9 : 0; return (h + 900) % 11 === 0 || (a + 900 + o) % 19 === 0; }, run = (a, h) => n2(a * .16, 3) * .75 + n2(a * .45, 9) * .3 - ((160 - h) % 48) * .006;
-  const skin = (a, h, b) => { if (b < 8 && run(a, h) > .52) return h2(a, h) > .3 ? A.STREAK : A.ARCH2; if (cut(a, h)) return A.ARCH2; const t = h2(floor((a + (floor(h / 11) & 1 ? 9 : 0)) / 19), floor(h / 11)); return t > .7 ? A.ARCH3 : t < .2 ? A.ARCH2 : A.ARCH1; }, edge = (a, h, b) => b < 6 && run(a, h) > .5 ? A.STREAK : h2(a >> 2, h) > .7 ? A.ARCH2 : A.ARCH3;
+  const skin = (a, h, b) => { if (b < 8 && run(a, h) > .6) return h2(a, h) > .1 ? A.STREAK : A.ARCH2; if (cut(a, h)) return A.ARCH2; const t = h2(floor((a + (floor(h / 11) & 1 ? 9 : 0)) / 19), floor(h / 11)); return t > .7 ? A.ARCH3 : t < .2 ? A.ARCH2 : A.ARCH1; }, edge = (a, h, b) => b < 6 && run(a, h) > .62 ? A.STREAK : h2(a >> 2, h) > .7 ? A.ARCH2 : A.ARCH3;
   box(0, -8, 0, 112, 88, 24, skin);
   box(-3, 0, -2, 115, 6, 27, edge); box(-2, 82, -2, 114, 86, 26, edge); box(-5, 86, -4, 117, 90, 29, edge); box(-7, 90, -5, 119, 92, 31, edge); // foot and main ledge
   // pilasters and between them a tall niche on each side
@@ -85,7 +85,7 @@ function arch(c) {
 // ---------- the lookout: a low wall around it, two columns, and between them only sky ----------
 function low(c, x0, z0, x1, z1, y, h, m = M.WHITE, cap = M.CAP) { const { I, set, gh, gf, gm, lock } = c; for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { const i = I(x, z); for (let v = min(round(gh[i]), y); v < y + h; v++) set(x, v, z, v === y + h - 1 ? cap : v < y ? M.STONE2 : m); gh[i] = gf[i] = y + h; gm[i] = cap; lock[i] = 7; } }
 function lookout(c, T) {
-  low(c, 94, 140, 96, 180, 106, 4); low(c, 96, 140, 122, 142, 106, 4); low(c, 96, 178, 104, 180, 106, 4); low(c, 112, 178, 122, 180, 106, 4); // the opening leads to the stairs
+  low(c, 94, 140, 96, 180, 106, 4); low(c, 96, 140, 122, 142, 106, 4); low(c, 96, 178, 105, 180, 106, 4); low(c, 111, 178, 122, 180, 106, 4); low(c, 118, 67, 120, 129, 100, 4); // the opening leads to the stairs
   c.late.push(() => { for (const z of [155, 165]) { c.box(94, 106, z - 1, 96, 111, z + 1, M.CAP); T.column(95, z, 111, 121, .8, A.ARCH1); T.urn(95, z, 121, A.ARCH2, 1.1); } });
   for (const [x, z] of [[136, 153], [136, 167], [164, 153], [164, 167]]) c.lamps.push([x, 100 + (x < 150 ? 11 : 8), z]);
   c.late.push(() => { const { fine: f } = c; for (const [x, z, k] of [[136, 152, 1], [136, 168, -1], [164, 152, 1], [164, 168, -1]]) { const X = x * 4, Z = z * 4 + (k > 0 ? 0 : -1), y = (100 + (x < 150 ? 10 : 7)) * 4; for (let q = 0; q < 6; q++) f.set(X, y + 9 - (q > 4 ? 1 : 0), Z + q * k, A.DOORS); const L = Z + 5 * k; f.box(X - 2, y, L - 2, X + 2, y + 6, L + 2, M.GLASSLIT); for (const [a, b] of [[-3, -3], [2, -3], [-3, 2], [2, 2]]) f.box(X + a, y - 1, L + b, X + a + 1, y + 7, L + b + 1, A.DOORS); f.box(X - 3, y - 1, L - 3, X + 3, y, L + 3, A.DOORS); f.box(X - 3, y + 6, L - 3, X + 3, y + 8, L + 3, A.DOORS); } }); // four lamps at the walls of the lane

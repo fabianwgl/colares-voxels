@@ -7,7 +7,7 @@ import { raise } from './slope.js';
 import { buildSeteais } from './seteaishouse.js';
 import { guard } from './regaleiraway.js';
 
-const { W, D } = plan, { hypot, max, exp } = Math;
+const { W, D } = plan, { hypot, max, exp, abs } = Math;
 // Names shown when you walk in. They never say what the name means.
 export const PLACES = [
   { n: 'Rua Barbosa du Bocage', t: 'The road to Monserrate', x: 374, z: 34, r: 24 },
@@ -21,12 +21,13 @@ const paint = (r, d, s, k) => d < 6.2 ? M.ASPHALT : d < 7.1 ? M.CURB : M.COBBLED
 export const generateSeteais = open => raise({ plan, name: 'seteais', seed: 17831802, places: PLACES, inside: all, says: ['Raising the hill', 'Stacking the granite', 'Building the palace', 'Carving stones', 'Planting the garden'], build: buildSeteais, guard, paint }, open);
 
 // The Pena palace on its hill, exactly in the axis of the arch: the real way there is 1270 m, here it is shorter, and the palace smaller by as much.
-export const PENA = { n: 'penaFar', x: 1080, y: 262, z: 160, s: .5, r: -.7 };
+export const PENA = { n: 'penaFar', x: 1080, y: 151, z: 160, s: .5, r: -.7 };
 // The land around the box: the plain to the sea in the north-west (low x), the ridge with the Pena palace to the south-east, the wood on its slope.
 export function hills(x, z) {
   const roll = (fbm(x * .0023 + 71, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 224, z - 160);
-  return max(29, 31 + roll * (.15 + .7 * sstep(300, 1500, out)) + 86 * g(330, 160, 260, 460) + 205 * g(1080, 160, 300, 260) + 110 * g(860, 520, 420, 420) + 100 * g(900, -420, 420, 420));
+  return max(29, 31 + roll * (.15 + .7 * sstep(300, 1500, out)) + 72 * g(380, 160, 300, 460) + 104 * g(1080, 160, 230, 200) + 130 * g(960, 640, 380, 330) + 120 * g(980, -380, 380, 330));
 }
 hills.reach = (W, D) => [-192, -320, W + 832, D + 320];
 hills.homes = (x, z) => hypot(max(0, -x, x - W), max(0, -z, z - D)) < 260 ? -1 : x > W ? -1 : 0;
-export const woods = (x, z) => sstep(70, 45, hypot(x - PENA.x, z - PENA.z)) * -2 + .12 + .75 * sstep(60, 420, x) * (.6 + .4 * n2(x * .006, z * .006));
+// No trees where Pena stands, and none that would hide it from somebody behind the arch.
+export const woods = (x, z) => max(sstep(70, 45, hypot(x - PENA.x, z - PENA.z)), x > W ? sstep(18 + (x - W) * .05, 8 + (x - W) * .05, abs(z - 160)) : 0) * -2 + .12 + .75 * sstep(60, 420, x) * (.6 + .4 * n2(x * .006, z * .006));
