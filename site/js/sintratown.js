@@ -4,15 +4,17 @@ import { K } from './sintracolors.js';
 import { house } from './village.js';
 import { kit } from './sintrakit.js';
 import { balcony, seeded, wallFrame, doorAt } from './facade.js';
+import { before } from './evening.js';
+import { h2 } from './world.js';
 import { MARKS, HOUSES, ROADS } from './sintraplan.js';
 import { palace, clockTower, postOffice, martinho, pillory, misericordia, mourisca, townHall, station, pipa } from './sintramarks.js';
 
 const { abs, max, min, hypot, floor, round, sin, cos, atan2, PI } = Math, at = Object.fromEntries([...MARKS, ...HOUSES].map(h => [h.n, h]));
-const AWN = [[M.CLOTHW, M.CLOTHR], [M.DGREEN, M.DGREEN], [M.CLOTHW, M.SHUTG], [M.DRED, M.DRED], [M.CLOTHW, M.CLOTHW]], SCARF = [M.CLOTHR, M.CLOTHY, M.CLOTHB, M.TEAL, M.ROSE, M.CLOTHW, M.OCHRE];
+const SCARF = [M.CLOTHR, M.CLOTHY, M.CLOTHB, M.TEAL, M.ROSE, M.CLOTHW, M.OCHRE];
 
 // ---------- what a street front carries ----------
 function awning(F, a, b, v, deep, [m, n]) { for (let k = 0; k < deep; k++) for (let u = a; u < b; u++) F.box(u, v - (k >> 1), -1 - k, u + 1, v - (k >> 1) + 1, -k, (u - a >> 2) & 1 ? m : n); for (let u = a; u < b; u++) F.box(u, v - (deep >> 1) - ((u - a & 3) < 3 ? 3 : 2), -deep, u + 1, v - (deep >> 1) + 1, 1 - deep, (u - a >> 2) & 1 ? m : n); }
-// Ground floor in granite with doors and shop windows; every second one has an awning, and in the lanes goods stand outside.
+// Ground floor in granite with doors and shop windows; every second one has an awning, and in the lanes goods stand outside. Both are models (sintramodels.js), because they go in when the shop closes.
 function shopfront(c, T, h, lane) {
   const F = T.wall(h.front, h.x, h.y, h.z, h.x + h.w, h.z + h.d), R = seeded(h.x * 91 + h.z * 7), L = F.L, one = lane ? 26 : 24, n = max(1, floor((L - 6) / (one + 8))), gap = (L - n * one) / (n + 1), door = R() * n | 0;
   if (!lane) { F.box(0, 0, -1, L, 37, 1, R() < .5 ? K.GRAN1 : K.STSTONE); for (let v = 6; v < 37; v += 7) F.box(0, v, -1, L, v + 1, 0, K.GRAN2); } else F.box(0, 0, -1, L, 6 + R() * 6, 0, K.GRAN2); F.box(-1, 37, -2, L + 1, 39, 1, K.GRAN1);
@@ -20,8 +22,8 @@ function shopfront(c, T, h, lane) {
     const u = round(gap + k * (one + gap)), leaf = [M.DGREEN, M.DRED, M.DWOOD, M.WOODD, M.DBLUE][R() * 4.3 | 0], small = k === door;
     if (small) { T.hole(F, u + 5, 0, 14, 30, { kind: R() < .4 ? 'round' : 'flat', fw: 3, deep: 3, fill: leaf, bar: M.WOODD, bars: 10, sill: 0 }); F.box(u + 17, 14, 1, u + 18, 16, 2, M.BRASS); }
     else { T.hole(F, u, 3, one, 26, { kind: 'flat', fw: 3, deep: 5, fill: M.GLASSLIT, bar: leaf, bars: 20, sill: 0 }); for (let a = u + 2; a < u + one - 3; a += 5) F.box(a, 3, 2, a + 3, 5 + R() * 6, 4, SCARF[R() * 7 | 0]); }
-    if (R() < (lane ? .7 : .5)) awning(F, u - 4, u + one + 4, 36, lane ? 12 : 14, AWN[R() * 5 | 0]);
-    if (lane && !small && R() < .8) { const a = u + one + 2; if (a + 10 < L) { F.box(a, 0, -7, a + 1, 24, -6, M.IRON); F.box(a + 9, 0, -7, a + 10, 24, -6, M.IRON); F.box(a, 23, -7, a + 10, 24, -6, M.IRON); for (let q = 1; q < 9; q += 2) F.box(a + q, 23 - 8 - R() * 9, -7, a + q + 2, 23, -6, SCARF[R() * 7 | 0]); } }
+    if (R() < (lane ? .7 : .5)) c.props.push({ ...before(h, u - 4, 37), n: `awning${R() * 5 | 0}${lane ? 'b' : 'a'}`, eve: h2(h.x + k, h.z), roll: 1 });
+    if (lane && !small && R() < .8) { const a = u + one + 2; if (a + 10 < L) { let n = 0; for (let q = 1; q < 9; q += 2) n += R() * 9 + (R() * 7 | 0); c.props.push({ ...before(h, a, 0), n: `rack${n % 3 | 0}`, eve: h2(h.x + k, h.z) }); } }
   }
   if (lane) { const u = L - 5; F.box(u, 46, -16, u + 1, 47, 0, M.IRON); F.box(u, 34, -15, u + 1, 45, -4, M.WOODD); F.box(u, 36, -13, u + 1, 43, -6, M.CLOTHY); }
   // lantern on an arm
