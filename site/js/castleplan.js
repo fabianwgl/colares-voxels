@@ -35,7 +35,9 @@ export const PADS = [
   { n: 'first bend', p: [[14, 257], [21, 253], [31, 258], [41, 264], [44, 275], [34, 279], [20, 277], [12, 268]], y: 153, top: 'PAVE', side: 'STONE2', wood: 1 }, // room for the bench, the rock seat and the view (6)
   { n: 'second view', p: [[197, 225], [201, 218], [212, 215.5], [223, 218], [228, 225], [226, 229], [199, 231]], y: 172, top: 'PATH', side: 'STONE2', wood: 1 }, // a clearing over the valley (8)
   { n: 'yard of São Pedro', p: [[266, 368], [292, 366], [304, 362], [307, 372], [303, 384], [288, 388], [268, 384]], y: 219, top: 'COBBLE', side: 'STONE2', wood: 1 }, // in front of the door (12)
-  { n: 'Praça de Armas', p: [[190, 478], [214, 468], [242, 474], [246, 492], [228, 522], [212, 524], [198, 504]], y: 249, top: 'PATH', side: 'STONE2' },
+  { n: 'Alcáçova', p: [[172, 393], [188, 394], [192, 404], [188, 420], [178, 423], [172, 419]], y: 270, top: 'PATH', side: 'STONE2' }, // the ruined rooms (H)
+  { n: 'terrace with the well', p: [[233, 412], [256, 411], [258, 433], [236, 436], [230, 424]], y: 239, top: 'PATH', side: 'STONE2' }, // (B)
+  { n: 'Praça de Armas', p: [[197, 476], [214, 468], [242, 474], [246, 492], [232, 514], [225, 521], [222, 541], [204, 527], [191, 504], [188, 495], [197, 491]], y: 249, top: 'PATH', side: 'STONE2' },
 ];
 // Streets and ways in the order of the walk: centre line [x, z, y], half width r. A letter or number in the name of a point is its place in the guide.
 // `wood`: the path in the forest, slabs of granite between banks, low walls and rocks, see castlewood.js. `rough`: laid out only so that the heights are right and one can walk up; what comes next gives it its walls and gates.
@@ -54,8 +56,11 @@ export const ROADS = [
   { n: 'between the rocks', kind: 'path', wood: 1, r: 3, top: 'PAVE', side: 'STONE2', p: [[271, 316, 212.4], [279, 320, 213.6], [284, 327, 215]] },
   { n: 'last steps', kind: 'stairs', wood: 1, r: 2.9, top: 'STONE', side: 'STONE2', p: [[284, 327, 215], [288, 336, 219]] }, // the other 7
   { n: 'around São Pedro', kind: 'path', wood: 1, r: 3.2, top: 'PAVE', side: 'STONE2', p: [[288, 336, 219], [297, 344, 219], [301, 354, 219], [300, 366, 219], [292, 376, 219]] }, // church (12)
-  { n: 'way to the castle gate', kind: 'path', rough: 1, r: 3.4, top: 'PATH', side: 'STONE2', p: [[278, 377, 219], [271, 373, 221], [264, 367, 224], [254, 357, 228], [244, 354, 230], [237, 364, 232], [232, 382, 234], [231, 400, 235]] },
-  { n: 'way to the square', kind: 'path', rough: 1, r: 3.4, top: 'PATH', side: 'STONE2', p: [[231, 400, 235], [229, 414, 237], [225, 436, 242], [222, 460, 247], [220, 480, 249]] }, // gate (A), square (C)
+  { n: 'way to the castle gate', kind: 'path', wood: 1, r: 3.4, top: 'PAVE', side: 'STONE2', p: [[278, 377, 219], [271, 373, 221], [264, 367, 224], [254, 357, 228], [244, 354, 230], [237, 364, 232], [232, 382, 234.4], [231, 393, 235], [231, 408, 235]] }, // gate (A)
+  { n: 'way to the square', kind: 'path', wood: 1, r: 3.4, top: 'PATH', side: 'STONE2', p: [[231, 408, 235], [229, 420, 238], [226, 440, 242.5], [223, 460, 247], [221, 482, 249]] }, // well (B), square (C)
+  { n: 'steps to the north wall', kind: 'stairs', wood: 1, r: 2.9, top: 'STONE', side: 'STONE2', p: [[200, 484, 249], [196, 484.6, 249], [178.6, 487, 257.6], [176, 487.4, 258]] }, // steps in the rock (E)
+  { n: 'steps at the small gate', kind: 'stairs', wood: 1, r: 2.9, top: 'STONE', side: 'STONE2', p: [[226, 516, 249], [230, 526, 249], [236, 544, 257.6], [236, 547, 258]] }, // Porta da Traição (J)
+  { n: 'winding path below the royal tower', kind: 'path', wood: 1, r: 3, top: 'PATH', side: 'STONE2', p: [[333, 547, 304], [327, 538, 302.4], [329, 526, 300], [323, 516, 297], [314, 522, 294], [313, 534, 291], [304, 543, 288.5], [293, 530, 284.5], [298, 504, 278], [305, 487, 273.5], [297, 480, 271], [284, 492, 267], [274, 494, 264], [270, 482, 261], [258, 482, 256], [246, 494, 250.5], [238, 497, 249]] }, // through trees and rocks (N)
   { n: 'way to Pena', kind: 'path', rough: 1, r: 3.4, top: 'PATH', side: 'STONE2', p: [[318, 297, 204.5], [336, 302, 202], [360, 312, 198], [380, 322, 194], [402, 335, 190], [418, 343, 188], [434, 357, 190], [446, 376, 197], [456, 396, 205], [468, 418, 213], [480, 434, 219], [492, 448, 224], [502, 458, 226], [520, 474, 227]] }, // guard's house (13), tower with a passage (14)
 ];
 // Strips of ground that keep their height beside a way: half their width, and their line. The foot of the outer wall stands on the first one, so that it rises straight from the lower way to the upper one.
@@ -79,12 +84,22 @@ export const STONES = [
   [261, 349, 6], [258, 360, 7, 0, .15], [313, 372, 5], [308, 390, 6], [283, 394, 4.6],
 ];
 // Places from which one looks out over the land: x, z, height, direction, half the angle, how far trees stay below the view. The first bend over the plain in the north, the second view over the valley in the east.
-export const LOOKOUTS = [[17, 262, 153, -Math.PI / 2, 1.2, 70], [212, 222, 172, Math.PI, .6, 224]];
-// The wall of the castle that is still seen today, from the south-east around the north to the royal tower: [x, z, height of the walk on it]. The towers: [x, z, half their size, height above the walk].
-export const RING = [[305, 409, 238], [297, 415, 238], [267, 402, 238], [231, 398, 244], [224, 394, 246], [225, 380, 250], [213, 391, 254], [196, 387, 260], [189, 375, 268], [166, 376, 274], [166, 396, 274], [158, 413, 274], [165, 425, 274], [159, 440, 271], [160, 454, 268], [167, 472, 264], [174, 482, 262], [195, 501, 258], [208, 524, 256], [232, 547, 258], [235, 566, 260], [226, 572, 262], [238, 588, 264], [235, 598, 268], [252, 612, 272], [273, 608, 277], [290, 599, 283], [308, 582, 291], [329, 559, 301], [343, 561, 306], [350, 544, 313]];
-export const TOWERS = [[167, 385, 8, 6], [167, 426, 8, 16], [166, 470, 5, 8], [209, 525, 7, 6], [229, 574, 7, 6], [252, 607, 7, 8], [351, 540, 11, 15]];
-// Where streets end: [kind, middle x z, direction, half the width, name of the passage]. The street to the south is being paved. In the forest fences of chestnut stakes close the two ways that are not built yet: the one on to the castle, behind São Pedro, and the one to Pena, at the fork.
-export const ENDS = [['iron', 7, 101.5, Math.PI / 2, 6, 'saldanha'], ['works', 154, 79.5, Math.PI / 2, 6], ['stakes', 266.5, 370.5, 2.2, 5.5, 'castelo'], ['stakes', 334, 301.4, Math.PI / 2 + .3, 5.5, 'pena'], ['iron', 499, 455, Math.PI / 4, 5]];
+export const LOOKOUTS = [[17, 262, 153, -Math.PI / 2, 1.2, 70], [212, 222, 172, Math.PI, .6, 224], [348, 538, 321, Math.PI / 2, .5, 150, .24], [170, 428, 272, -Math.PI / 2, .75, 40, .3]]; // and from the royal tower over to Pena, from the second tower over the town. The last number: how steeply the tops of the trees fall away, half as much as they are distant if it is missing
+// The wall of the castle on which one walks, from the keep over the north side to the royal tower: [x, z, height of the way on it]. The land lies to the right of somebody who walks up to the royal tower, the castle to the left.
+export const WALK = [[171, 396, 270], [173, 406, 270], [174, 416, 270], [174, 422, 271], [174, 442, 271], [168, 451, 270], [162, 460, 267], [163, 470, 262], [171, 485, 258], [191, 504, 256], [204, 527, 256], [219, 541, 257], [230, 550, 258], [234, 568, 262], [236, 588, 267], [250, 606, 272], [273, 605, 278], [290, 597, 284], [308, 580, 292], [329, 557, 301], [340, 543, 307]];
+// What stands on it and beside it. walls: only to be seen. towers: at the way near [x, z], half their width along the wall, how far they stand out. gaps: here the inner edge is open, [x, z, half the width]. doors: in the inner face of the wall, [x, z, y, width, height, kind].
+export const FORT = {
+  walls: [[[224, 399, 249], [225, 380, 256], [213, 389, 260], [196, 385, 268], [180, 378, 275]], [[238, 400, 251], [267, 402, 248], [297, 414, 246], [313, 411, 245]]],
+  gate: { x: 231, z: 400, y: 235, half: 8.5, deep: 7, top: 254 },
+  towers: [{ n: 'Torre de menagem', kind: 'keep', x: 170, z: 396, end: -1, half: 7.5, deep: 13, high: 9, off: 0 }, { n: 'second tower', kind: 'tower', x: 174, z: 428, half: 8.5, deep: 16, high: 16, door: 1 }, { n: 'small tower', kind: 'deck', x: 163, z: 471, half: 5.5, deep: 9 }, { n: 'tower with the rail', kind: 'deck', x: 203, z: 525, half: 7.5, deep: 11, rail: 1 }, { n: 'west tower', kind: 'tower', x: 249, z: 605, half: 6.5, deep: 13, high: 11, door: 1 }, { n: 'Torre Real', kind: 'royal', x: 340, z: 543, end: 1, half: 10.5, deep: 21, off: 0 }],
+  gaps: [[173, 405, 4.6], [171, 485, 3.4], [233, 549, 3.6], [335, 549, 4.4]],
+  doors: [[208, 531, 249, 5, 6.4, 'iron']],
+  rooms: [[[182, 396, 270], [181, 404, 270], [187, 408, 270]], [[179, 411, 270], [186, 413, 270]], [[190, 398, 270], [191, 404, 270], [189, 411, 270]]],
+  rocks: [[218, 391, 8.5, 2, .12, .4], [217, 386, 7, 9, -.2, 1.4, .6], [219, 404, 5], [159, 446, 6], [153, 456, 7], [246, 619, 8, 0, .1], [236, 612, 7], [256, 622, 6, 4], [284, 610, 7], [303, 592, 7.5, 0, .2], [322, 574, 7], [342, 561, 8, 0, .1], [354, 561, 9, 1, .15, .6], [366, 552, 8], [368, 540, 7], [362, 526, 7.5, 0, .1], [350, 524, 5], [262, 594, 7, 0, .1], [280, 584, 8, 0, .15], [250, 584, 5.5], [296, 566, 7], [310, 558, 6], [187, 476, 5.5], [181, 477, 4.5], [186, 494, 3.4], [240, 541, 4.4], [230, 532, 3], [320, 540, 6, 0, .1], [288, 510, 6], [281, 482, 5], [262, 494, 5.6], [316, 498, 7]],
+  well: [247, 424], benches: [[209, 508, 0], [204, 499, 1], [240, 484, 1], [214, 477, 0]], flags: [[169, 385, 18, 'today'], [166, 428, 14, 'cross'], [155, 473, 14, 'shield'], [196, 531, 14, 'green'], [292, 603, 13, 'shield'], [360, 533, 13, 'cross']],
+};
+// Where streets end: [kind, middle x z, direction, half the width, name of the passage]. The street to the south is being paved. In the forest a fence of chestnut stakes closes the way to Pena at the fork, which is not built yet.
+export const ENDS = [['iron', 7, 101.5, Math.PI / 2, 6, 'saldanha'], ['works', 154, 79.5, Math.PI / 2, 6], ['stakes', 334, 301.4, Math.PI / 2 + .3, 5.5, 'pena'], ['iron', 499, 455, Math.PI / 4, 5]];
 // Houses beside the street: corner x z, size, floor, number of floors. Places from the map, sides that no picture shows are a guess.
 export const HOUSES = [
   { n: 'pink house below the church', x: 22, z: 44, w: 18, d: 16, y: 55, fl: 1 }, { n: 'house below the wall', x: 8, z: 60, w: 15, d: 20, y: 39, fl: 1 }, { n: 'grey house', x: 46, z: 73, w: 15, d: 16, y: 57, fl: 2 },

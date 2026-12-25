@@ -2,12 +2,13 @@
 // Same kind of world as the village and the town: pure code, no DOM. The numbers are in castleplan.js, what was built beside the way is in castleway.js.
 import { M, SOLID } from './materials.js';
 import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
-import { W, H, D, GRID, PADS, ROADS, ROCKS, BOULDERS, ENDS, RING, TOWERS, SHELVES } from './castleplan.js';
+import { W, H, D, GRID, PADS, ROADS, ROCKS, BOULDERS, ENDS, SHELVES } from './castleplan.js';
 import { parapets } from './village.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
 import { buildWay, guard } from './castleway.js';
 import { wood, hem } from './castlewood.js';
+import { fort, ditch } from './castlefort.js';
 import { E } from './castlecolors.js';
 
 const { floor, round, hypot, abs, max, min, ceil, sin, cos, sqrt } = Math, N = W * D, G = 32, GW = W / G + 1, GD = D / G + 1;
@@ -21,6 +22,10 @@ export const PLACES = [
   { n: 'Ferreira de Castro', t: 'A rock with room for a writer and a friend', x: 24, z: 265, r: 18 },
   { n: 'Penedos', t: 'Something very heavy leans over the path', x: 112, z: 246, r: 20 },
   { n: 'Muralha', t: 'Rough stones, and a low passage', x: 254, z: 229, r: 20 },
+  { n: 'Castelo dos Mouros', t: 'Two rings of walls, and one gate', x: 231, z: 398, r: 12 },
+  { n: 'Praça de Armas', t: 'An open square behind the north wall', x: 216, z: 494, r: 20 },
+  { n: 'Alcáçova', t: 'Rooms without a roof', x: 178, z: 406, r: 12 },
+  { n: 'Torre Real', t: 'The highest place of the castle', x: 348, z: 540, r: 12 },
   { n: 'São Pedro de Canaferrim', t: 'No roof for centuries, now a coat of wood', x: 294, z: 366, r: 22 },
 ];
 // The free ground of the plan at a place, as a smooth cloth over the grid. Outside the box its edge goes on.
@@ -58,7 +63,7 @@ export function* generateCastle(open = []) {
   yield [.2, 'Raising the hills'];
   for (const r of ROCKS) { const xs = r.p.map(q => q[0]), zs = r.p.map(q => q[1]); for (let z = max(0, min(...zs)); z <= max(...zs) && z < D; z++) for (let x = max(0, min(...xs)); x <= max(...xs) && x < W; x++) if (inPoly(r.p, x + .5, z + .5) && !lock[I(x, z)]) rocky[I(x, z)] = 1; }
   const deep = new Float32Array(N); for (let z = 1; z < D - 1; z++) for (let x = 1; x < W - 1; x++) { const i = I(x, z); deep[i] = rocky[i] ? min(deep[i - 1], deep[i - W], deep[i - W - 1], deep[i - W + 1]) + 1 : 0; } for (let i = N - 1; i >= 0; i--) if (deep[i]) deep[i] = min(deep[i], deep[i + 1] + 1, deep[i + W] + 1);
-  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const i = I(x, z); if (lock[i]) continue; const f = sstep(2, 16, far[i]); gh[i] += (fbm(x * .05, z * .05, 3) - .5) * 7 * f; if (deep[i]) gh[i] += sstep(0, 5, deep[i]) * f * (2 + abs(fbm(x * .045 + 7, z * .045, 3) - .5) * 26 + (n2(x * .16, z * .16) > .62 ? 2 : 0)); }
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const i = I(x, z); if (lock[i]) continue; gh[i] += ditch(x, z); const f = sstep(2, 16, far[i]); gh[i] += (fbm(x * .05, z * .05, 3) - .5) * 7 * f; if (deep[i]) gh[i] += sstep(0, 5, deep[i]) * f * (2 + abs(fbm(x * .045 + 7, z * .045, 3) - .5) * 26 + (n2(x * .16, z * .16) > .62 ? 2 : 0)); }
 
   // --- 2. earth and granite below ---
   const LAY = []; for (let y = 0; y < H + 40;) { const m = pick([M.BOULDER1, M.BOULDER2, M.BOULDER1, M.BOULDER3]); for (let k = ri(4, 11); k > 0; k--) LAY[y++] = m; }
@@ -77,7 +82,7 @@ export function* generateCastle(open = []) {
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends, taken };
   c.boulder = (x, z, r) => boulder(c, x, z, r); for (const [x, z, r] of BOULDERS) boulder(c, x, z, r);
   for (let k = 0; k < 900; k++) { const x = 14 + R() * (W - 28) | 0, z = 14 + R() * (D - 28) | 0, big = deep[I(x, z)] > 2, s = R(), r = s > .93 ? 5 + R() * 5 : s > .68 ? 3 + R() * 2.4 : 1.4 + R() * 1.4; if (!big && k % 3 || far[I(x, z)] < r * 1.3 + 2.5 || taken[I(x, z)]) continue; boulder(c, x, z, r); }
-  parapets(c); yield [.34, 'Building the way to the castle']; yield* buildWay(c); rim(c); ring(c); late.push(() => { furnish(c); guard(c); hem(c); }); let t = 0; for (const f of late) { f(); if (++t % 4 === 0) yield [.4 + .2 * t / late.length, 'Carving windows and tiles']; }
+  parapets(c); yield [.34, 'Building the way to the castle']; yield* buildWay(c); rim(c); fort(c); late.push(() => { furnish(c); guard(c); hem(c); }); let t = 0; for (const f of late) { f(); if (++t % 4 === 0) yield [.4 + .2 * t / late.length, 'Carving windows and tiles']; }
   // The trees share their small voxels, so nothing may be cut after them: it would show on every tree of the hill.
   near(); yield [.6, 'Planting the hill']; for (let i = 0; i < N; i++) { if (lock[i] === 1 || lock[i] > 3 || deep[i] > 3) taken[i] = 1; }
   const stats = yield* wood(c, .6, .98);
@@ -93,14 +98,6 @@ export function boulder({ I, inb, get, set, gh, lock, taken, h2, n3 }, x0, z0, r
   let low = 1e9; for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) if (hypot(u, v) < r * .8 && inb(x0 + u, z0 + v)) low = min(low, gh[I(x0 + u, z0 + v)]); const y0 = low + b * (1 - deep * 2);
   for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) { const X = x0 + u, Z = z0 + v; if (X < 2 || Z < 2 || X >= W - 2 || Z >= D - 2) continue; const i = I(X, Z); if (lock[i]) continue; if (hypot(u, v) < r + 1) taken[i] = 1;
     for (let w = -q; w <= q; w++) { const Y = round(y0 + w); if (Y < 1 || Y >= H || get(X, Y, Z)) continue; const lx = u * C + v * S, lz = v * C - u * S, ly = w - lx * tilt, e = (abs(lx) / a) ** 2.5 + (abs(ly) / b) ** 2.5 + (abs(lz) / d) ** 2.5 + (n3(X * .3, Y * .3, Z * .3) - .5) * .5; if (e > 1 || cuts.some(([p, s, k, l]) => lx * p + ly * s + lz * k > l)) continue; const up = ly / b; set(X, Y, Z, up > .5 ? n3(X * .4, 2, Z * .4) > .6 ? M.MOSS : M.BOULDER3 : up < 0 && n3(X * .25, Y * .25, Z * .25) > .52 ? M.MOSS : h2(X + Y * 3, Z) > .55 ? M.BOULDER3 : M.BOULDER1); } }
-}
-// The walls of the castle in rough shape, only to be seen from far below until the castle itself is built: a wall along the ridge, a walk on it with teeth to the outside, and square towers. A way that crosses it goes through an opening.
-function ring({ I, get, set, gh, gf, gm, lock, taken, h2 }) {
-  const stone = (x, y, z) => h2(x * 3 + (y >> 1) * 7, z + (y >> 1) * 11) > .5 ? M.STONE2 : h2(x + y, z) > .4 ? M.STONE : M.BOULDER3, up = (x, z, top) => { const i = I(x, z), way = lock[i] > 1 && lock[i] < 7, y0 = way ? round(gh[i]) + 9 : round(gh[i]) - 1; for (let y = y0; y < top; y++) if (!SOLID[get(x, y, z)]) set(x, y, z, stone(x, y, z)); if (way || top <= gh[i]) return; gh[i] = gf[i] = top; gm[i] = M.STONE2; lock[i] = 7; };
-  const clear = (x0, z0, r) => { for (let z = -r; z <= r; z++) for (let x = -r; x <= r; x++) if (hypot(x, z) < r) taken[I(clamp(x0 + x, 0, W - 1), clamp(z0 + z, 0, D - 1))] = 1; }, high = new Map(); let s = 0;
-  for (let k = 0; k < RING.length - 1; k++) { const [a, b, y0] = RING[k], [e, f, y1] = RING[k + 1], l = hypot(e - a, f - b), n = ceil(l * 3), side = (250 - a) * (f - b) - (470 - b) * (e - a) > 0 ? -1 : 1, nx = (f - b) / l * side, nz = -(e - a) / l * side; for (let i = 0; i <= n; i++) { const t = i / n, x = a + (e - a) * t, z = b + (f - b) * t, y = round(y0 + (y1 - y0) * t); s += l / n; if (i % 12 === 0) clear(round(x), round(z), 9); for (let d = -2; d <= 2; d += .4) { const X = floor(x + nx * d), Z = floor(z + nz * d), top = d > .9 ? y + 3 + (s % 5 < 3 ? 2 : 0) : y, j = I(X, Z); if (top > (high.get(j)?.[2] ?? 0)) high.set(j, [X, Z, top]); } } }
-  for (const [x, z, r, h] of TOWERS) { const at = RING.reduce((p, q) => hypot(q[0] - x, q[1] - z) < hypot(p[0] - x, p[1] - z) ? q : p), top = at[2] + h; clear(x, z, r + 9); for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) { const e = max(abs(u), abs(v)) === r, tooth = e && (u + v + 40) % 4 < 2; high.set(I(x + u, z + v), [x + u, z + v, top + (e ? tooth ? 3 : 1 : 0)]); } }
-  for (const [x, z, top] of high.values()) up(x, z, top);
 }
 // The edge of the box: the old wall of the park with moss on it. Nobody gets over it.
 function rim({ I, get, set, gh, lock, n2, h2 }) { const put = (x, z, k) => { const i = I(x, z), y = round(gh[i]); if (lock[i]) return; const h = 5 + (n2(k * .13, 2.2) > .5 ? 1 : 0); for (let v = y; v < y + h; v++) if (!SOLID[get(x, v, z)]) set(x, v, z, v === y + h - 1 ? M.MOSS : h2(x + v, z) > .5 ? M.STONE : M.STONE2); }; for (let x = 4; x < W - 4; x++) for (const z of [4, 5, D - 6, D - 5]) put(x, z, x); for (let z = 4; z < D - 4; z++) for (const x of [4, 5, W - 6, W - 5]) put(x, z, z); }

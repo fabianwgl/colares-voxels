@@ -3,7 +3,7 @@
 import { M, SOLID } from './materials.js';
 import { E } from './castlecolors.js';
 import { KINDS, shapes, copies, fresh } from './forest.js';
-import { ROADS, PADS, STONES, LOOKOUTS } from './castleplan.js';
+import { ROADS, PADS, STONES, LOOKOUTS, WALK } from './castleplan.js';
 import { pedro, PLANES } from './castlepedro.js';
 import { grower, TONES } from './grow.js';
 
@@ -87,7 +87,7 @@ export function stone(c, x0, z0, r, { up = 0, tilt = 0, turn = 0, flat = .72 } =
 // ---------- the strip that has to stay free for the camera ----------
 // From every point of the path a beam rises to where the lens is when somebody walks there, in both directions, and from the path before and behind them as well, because one wants to see where it goes. In a sharp bend the view swings round within a moment, there only the trees nearby count. In cells of 2 x 4 x 2 voxels.
 export function sight(c) {
-  const { W, H, D, curve } = c, w = W >> 1, d = D >> 1, h = H >> 2, mask = new Uint8Array(w * d * h), line = [CLIMB, ...WOOD].flatMap(r => curve(r.p, 1)), n = line.length, SLOPE = Math.tan(.6155), way = k => { const a = line[max(0, k - 4)], b = line[min(n - 1, k + 4)]; return atan2(b[0] - a[0], b[1] - a[1]); };
+  const { W, H, D, curve } = c, w = W >> 1, d = D >> 1, h = H >> 2, mask = new Uint8Array(w * d * h), line = [...[CLIMB, ...WOOD].flatMap(r => curve(r.p, 1)), ...WALK.flatMap(([x, z, y], k) => { const q = WALK[k + 1], n = q ? round(hypot(q[0] - x, q[1] - z)) : 1; return Array.from({ length: n }, (_, i) => q ? [x + (q[0] - x) * i / n, z + (q[1] - z) * i / n, y + (q[2] - y) * i / n] : [x, z, y]); })], n = line.length, SLOPE = Math.tan(.6155), way = k => { const a = line[max(0, k - 4)], b = line[min(n - 1, k + 4)]; return atan2(b[0] - a[0], b[1] - a[1]); };
   const mark = (x, z, y) => { x = floor(x) >> 1; z = floor(z) >> 1; if (x < 0 || z < 0 || x >= w || z >= d) return; const o = (z * w + x) * h; for (let v = max(0, y >> 2); v <= min(h - 1, y + 6 >> 2); v++) mask[o + v] = 1; };
   for (let k = 0; k < n; k++) { const seen = new Map(), [x, z, y] = line[k]; for (let j = -30; j <= 30; j += 3) { const i = k + j; if (i < 0 || i >= n) continue; for (const back of [0, 1]) { if (back ? j < -9 : j > 9) continue; const a = way(i) + back * PI, q = round(a * 9), v = way(min(n - 1, i + 9)) - way(max(0, i - 9)), long = abs(atan2(sin(v), cos(v))) < .55 ? 190 : 46; if (seen.get(q) >= long) continue; seen.set(q, long); const s = sin(q / 9), e = cos(q / 9), wide = abs(j) < 10 ? 5 : 3.4; for (let u = -wide; u <= wide; u += 1.6) for (let t = 0; t < long; t += 1.4) { const m = t < 9 ? min(1, .55 + t * .05) : 1; mark(x - s * t + e * u * m, z - e * t - s * u * m, floor(y + t * SLOPE)); } } } }
   for (const [x, z, y, dir] of LOOKOUTS) for (const a of [-.12, 0, .12]) { const s = sin(dir + a), e = cos(dir + a); for (let u = -5; u <= 5; u += 1.6) for (let t = -6; t < 190; t += 1.4) mark(x - s * t + e * u, z - e * t - s * u, floor(y + max(0, t) * SLOPE)); } // and where somebody stands still and looks out
@@ -123,7 +123,7 @@ export function* wood(c, a, b) {
   const put = ({ q }, X, Y, Z, all) => { for (const [x, y, z, n, m] of q) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 < 1 || z1 < 1 || y1 < 0 || x1 >= W - 1 || z1 >= D - 1 || y1 >= H - 1) continue; const i = z1 * W + x1, o = i * H + y1; if (!all && n && m !== M.TRUNK && !view.free(x1, y1, z1)) { stats.cut++; continue; } if (walk[i] && (all ? y1 > gh[i] + 1 : y1 < gh[i] + 12) || SOLID[vox[o]] || !n && vox[o]) continue; const k = fine.at(x1, y1, z1, true); if (fine.blk[k] && fine.blk[k] !== none) continue; fine.blk[k] = n || none; if (n) { stats.cells++; if (m) vox[o] = m; } } };
   const share = (s, X, Y, Z) => { let n = 0; for (const [x, y, z] of s.probe) { const x1 = X + x, y1 = Y + y, z1 = Z + z; if (x1 > 0 && z1 > 0 && x1 < W && z1 < D && y1 < H && !view.free(x1, y1, z1)) n++; } return n / s.probe.length; };
   // the highest a tree may be so that it does not close a view
-  const limit = (x, z) => { let y = 1e9; for (const [X, Z, Y, dir, half, reach] of LOOKOUTS) { const d = hypot(x - X, z - Z), e = atan2(x - X, z - Z) - dir; if (d < reach && abs(atan2(sin(e), cos(e))) < half) y = min(y, Y + 5 - d * .5); } return y; };
+  const limit = (x, z) => { let y = 1e9; if (x > 130 && z > 370) for (const [X, Z, Y] of WALK) { const d = hypot(x - X, z - Z); if (d < 26) y = min(y, Y + 1); } for (const [X, Z, Y, dir, half, reach, fall = .5] of LOOKOUTS) { const d = hypot(x - X, z - Z), e = atan2(x - X, z - Z) - dir; if (d < reach && abs(atan2(sin(e), cos(e))) < half) y = min(y, Y + 5 - d * fall); } return y; };
   // plane trees at São Pedro, with patches of pale bark
   const plane = (sd, h) => copies(fine, (g, dot) => grower((X, Y, Z, m, k) => { const p = n2(X * .3 + Z * .3, Y * .11 + sd); dot(X, Y, Z, m === M.TRUNK ? BARK(p) : m, k); }).crown([2, -1, 2], h * 4, 28, 611 + sd * 7, { lean: 14, fork: .42, limbs: 3, trunk: 2.7, pad: 1.8, fill: 1.1, rise: 1.1, under: .12, flat: .7, spot: 0, tones: TONES.fresh }), M.BUSH2).map(q => trim(fine, q, 9)).map(q => ({ q, probe: q.filter((e, i) => e[3] && i % 5 === 0), top: max(...q.map(e => e[1])) }));
   for (const [k, [x, z, h]] of PLANES.entries()) { const l = plane(k, h).map(s => [share(s, floor(x), gh[I(floor(x), floor(z))], floor(z)), s]).sort((p, q) => p[0] - q[0])[0]; stats.planes = [...stats.planes || [], +l[0].toFixed(3)]; put(l[1], floor(x), gh[I(floor(x), floor(z))], floor(z)); for (let v = -6; v <= 6; v++) for (let u = -6; u <= 6; u++) taken[I(floor(x) + u, floor(z) + v)] = 1; }
@@ -147,5 +147,5 @@ function chamfer(f, W, D) { const N = W * D; for (let i = 0; i < N; i++) { const
 export function hem({ W, D, I, lock, gh, props, inb }) {
   const way = i => lock[i] > 0 && lock[i] < 4;
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i]) continue; let y = -1; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const j = I(x + a, z + b); if (way(j)) y = max(y, gh[j]); } if (y < 0) continue; y = max(gh[i], y - 1); props.push({ t: 'lamp', x, y, z });
-    let top = 0; for (let b = -9; b <= 9; b++) for (let a = -9; a <= 9; a++) if (inb(x + a, z + b) && way(I(x + a, z + b))) top = max(top, gh[I(x + a, z + b)]); if (top + 6 > y + 9) props.push({ t: 'lamp', x, y: y + 9, z }); } // a second one where somebody could jump down from a higher bend
+    let top = 0; for (let b = -15; b <= 15; b++) for (let a = -15; a <= 15; a++) if (inb(x + a, z + b) && way(I(x + a, z + b))) top = max(top, gh[I(x + a, z + b)]); if (top + 5 > y + 9) props.push({ t: 'lamp', x, y: y + 9, z }); } // a second one where somebody could jump down from a higher bend
 }

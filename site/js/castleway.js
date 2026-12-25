@@ -155,7 +155,7 @@ function things(c, T, S, ways) {
 // The walls beside the way are as low as the real ones, and from a slope somebody with a run-up could jump on them and leave the way. So posts that nobody sees stand on every wall
 // beside it (stampProps in player.js gives a lamp nine voxels to bump into). They come after everything else was drawn, so no lamp appears.
 export function guard({ I, lock, gh, props }) {
-  for (let z = 44; z < 400; z++) for (let x = 6; x < 360; x++) { const i = I(x, z); if (lock[i] !== 7) continue; let foot = 1e9; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const j = I(x + a, z + b); if (lock[j] > 0 && lock[j] < 4) foot = Math.min(foot, gh[j]); } if (gh[i] < foot + 14) props.push({ t: 'lamp', x, y: gh[i], z }); }
+  for (let z = 44; z < 634; z++) for (let x = 6; x < 380; x++) { const i = I(x, z); if (lock[i] !== 7) continue; let foot = -99; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const j = I(x + a, z + b); if (lock[j] > 0 && lock[j] < 4) foot = Math.max(foot, gh[j]); } if (gh[i] < foot + 14) props.push({ t: 'lamp', x, y: gh[i], z }); }
 }
 // A gate of old green boards between two pillars with points, under a little roof of tiles. Behind it stands the grey house.
 function greenGate(c, T, S) {
