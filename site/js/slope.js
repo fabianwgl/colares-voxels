@@ -76,5 +76,5 @@ export function* raise({ plan, name, seed, places, inside, tunnel, says, build, 
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i] || bank[i]) continue; const o = i * H + gh[i]; if (vox[o] || fine.has(x, gh[i], z)) continue; const r = h3(x, 1, z); if (r < .05) vox[o] = r < .025 ? M.TUFT : M.BUSH2; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places, lock, roads: ROADS.filter(r => r.kind !== 'bridge'), ends, name, leafy: 1, caves: plan.CAVES, stats };
+  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places, lock, roads: ROADS.filter(r => r.kind !== 'bridge'), ends, name, leafy: 1, caves: plan.CAVES, flags: c.flags || [], stats };
 }

@@ -9,6 +9,7 @@ const HERE = {
   sintra: { water: [[361, 88, 240, 34, .5, 1900], [258, 116, 556, 26, .35, 2100], [214, 92, 226, 30, .3, 1700]] },
   estefania: {},
   castle: { wind: [130, 320, 1], flags: 'castle' },
+  pena: { wind: [70, 185, .8], flags: 'pena' },
   regaleira: { wind: [60, 170, .35], water: [[353, 102, 416, 62, 1, 900], [317.6, 89, 333.6, 30, .4, 1900], [343, 135, 498, 30, .4, 2000], [254, 44, 242, 24, .2, 1500]] },
 };
 // How deep below the ground: in a well it grows on the way down, in a tunnel only where rock is overhead.

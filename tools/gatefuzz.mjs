@@ -1,9 +1,9 @@
-// Without a browser: random runners and jumpers at the three ends of the streets (site/js/atlas.js). node tools/gatefuzz.mjs [walkers]
+// Without a browser: random runners and jumpers at the three ends of the streets (site/js/atlas.js). node tools/gatefuzz.mjs [walkers] [places, such as castle,pena]
 // Closed: does anybody get past the line of a gate, at any place beside it? Open: who walks straight out beside the middle of the street and ends at the invisible edge of the box without getting into the next place?
 import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site', 'js'), { PLACES, PASSAGES, exits, past } = await import(dir + '/atlas.js'), { Player, stampProps } = await import(dir + '/player.js'), ALL = Object.keys(PASSAGES), N = +(process.argv[2] || 400);
 const build = (n, open) => { const g = PLACES[n].make({ open }); let r; while (!(r = g.next()).done); stampProps(r.value); return r.value; }; let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (const n of ['sintra', 'hill']) for (const shut of n === 'sintra' ? [1, 0] : [0]) {
+for (const n of process.argv[3]?.split(',') || ['sintra', 'hill']) for (const shut of n !== 'hill' ? [1, 0] : [0]) {
   const w = build(n, shut ? [] : ALL);
   for (const e of exits(n, ALL)) {
     const [u, v] = e.out, pos = q => { const a = q.p[0] - e.x, b = q.p[2] - e.z; return [a * u + b * v, a * v - b * u, q.p[1] - e.from[1]]; };

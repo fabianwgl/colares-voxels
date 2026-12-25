@@ -105,21 +105,25 @@ export function boulder({ I, inb, get, set, gh, lock, taken, h2, n3 }, x0, z0, r
 function rim({ I, get, set, gh, lock, n2, h2 }) { const put = (x, z, k) => { const i = I(x, z), y = round(gh[i]); if (lock[i]) return; const h = 5 + (n2(k * .13, 2.2) > .5 ? 1 : 0); for (let v = y; v < y + h; v++) if (!SOLID[get(x, v, z)]) set(x, v, z, v === y + h - 1 ? M.MOSS : h2(x + v, z) > .5 ? M.STONE : M.STONE2); }; for (let x = 4; x < W - 4; x++) for (const z of [4, 5, D - 6, D - 5]) put(x, z, x); for (let z = 4; z < D - 4; z++) for (const x of [4, 5, W - 6, W - 5]) put(x, z, z); }
 
 // The land around the box: the old town and the plain to the north (low x), the new parts of Sintra to the east (low z), the ridge with Pena to the south, and the Serra falling to the sea in the west.
-export function hills(x, z) {
-  const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 256, z - 320);
-  return max(18, 24 + roll * (.25 + .9 * sstep(300, 1500, out)) + 150 * g(560, 560, 420, 520) + 250 * g(960, 670, 260, 300) + 120 * g(1100, 200, 420, 420) + 120 * g(500, 1100, 420, 520));
-}
-export const woods = (x, z) => max(.1 + .6 * sstep(-120, 260, x) * sstep(-300, 100, z) * (.6 + .4 * n2(x * .006, z * .006)), .62 * sstep(-170, -70, x) * sstep(110, 210, z)); // the forest goes on below the first bend, down to the town
-// Right behind the castle, to the south and the east, the wood stands as close as inside the box, crown beside crown, with old leaves and ferns below. In front of the first bend it stays as it is, because one looks out over the town there.
-hills.wooded = (x, z) => max(sstep(430, 520, z), sstep(330, 470, x) * sstep(-60, 80, z)) * sstep(1500, 1000, hypot(x - 256, z - 320)) * .96;
-hills.grove = function* (x0, z0, x1, z1) {
+export const floorOn = hills => (x, z, r, steep) => hills.wooded(x, z) < .5 ? 0 : steep > 3.2 && n2(x * .06 + 8, z * .06) > .5 ? (r > .6 ? M.BOULDER3 : r > .25 ? M.BOULDER1 : M.BOULDER2) : r > .8 ? M.BUSH2 : r > .55 ? M.BUSH1 : r > .3 ? M.LEAFLO : M.EARTH; // what lies below that wood
+// A close wood around a box of W x D: big trees crown beside crown, bushes on the very edge.
+export const groveOn = (hills, W, D) => function* (x0, z0, x1, z1) {
   const S = 11; for (let k = Math.floor(z0 / S); k <= z1 / S; k++) for (let i = Math.floor(x0 / S); i <= x1 / S; i++) {
     const r = h2(i * 5 + 11, k * 3), x = (i + .15 + .7 * h2(i, k * 7 + 1)) * S, z = (k + .15 + .7 * h2(i * 9 + 4, k)) * S; if (x < x0 || z < z0 || x >= x1 || z >= z1 || h2(k, i + 77) > hills.wooded(x, z)) continue;
     const out = max(-x, x - W, -z, z - D), t = (r * 977 | 0) % 4; if (out < 13) { if (r < .7) yield ['bush' + (r * 700 | 0) % 3, x, z, 4.5, 6, 1 + r * .5, t]; continue; }
     const kind = r > .95 ? 'gum0' : r > .86 ? 'pine' + (r * 700 | 0) % 3 : r > .81 ? 'spire0' : 'wood' + (r * 50 | 0) % 3; yield [kind, x, z, { w: 8.5, s: 5, g: 6, p: 11 }[kind[0]] * .9, { w: 17, s: 30, g: 28, p: 21 }[kind[0]], .78 + h2(i, k + 5) * .45, t];
   }
 };
-hills.floor = (x, z, r, steep) => hills.wooded(x, z) < .5 ? 0 : steep > 3.2 && n2(x * .06 + 8, z * .06) > .5 ? (r > .6 ? M.BOULDER3 : r > .25 ? M.BOULDER1 : M.BOULDER2) : r > .8 ? M.BUSH2 : r > .55 ? M.BUSH1 : r > .3 ? M.LEAFLO : M.EARTH;
+export function hills(x, z) {
+  const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 256, z - 320);
+  return max(18, 24 + roll * (.25 + .9 * sstep(300, 1500, out)) + 150 * g(560, 560, 420, 520) + 222 * g(975, 675, 260, 300) + 120 * g(1100, 200, 420, 420) + 120 * g(500, 1100, 420, 520));
+}
+const bare = (x, z) => sstep(84, 108, hypot(x - PENA.x, z - PENA.z)); // no trees where the palace on the next hill stands
+export const woods = (x, z) => bare(x, z) * max(.1 + .6 * sstep(-120, 260, x) * sstep(-300, 100, z) * (.6 + .4 * n2(x * .006, z * .006)), .62 * sstep(-170, -70, x) * sstep(110, 210, z)); // the forest goes on below the first bend, down to the town
+// Right behind the castle, to the south and the east, the wood stands as close as inside the box, crown beside crown, with old leaves and ferns below. In front of the first bend it stays as it is, because one looks out over the town there.
+hills.wooded = (x, z) => max(sstep(430, 520, z), sstep(330, 470, x) * sstep(-60, 80, z)) * sstep(1500, 1000, hypot(x - 256, z - 320)) * .96 * bare(x, z);
+hills.grove = groveOn(hills, W, D);
+hills.floor = floorOn(hills);
 // More houses in the far land: the old town at the foot of the hill, villages in the plain behind it, the new town in the valley to the east, and none in the woods of the ridge.
 hills.reach = (W, D) => [-576, -512, W + 256, D + 256]; // from the first bend one looks west over the town and the plain, so the small cubes go farther there (land.js)
 hills.sharp = (x, z) => hills.wooded(x, z) > .5 ? 96 : 260; // how far from the box a tree is still drawn in small cubes: behind the castle the wood is so dense that its trees become coarser sooner
