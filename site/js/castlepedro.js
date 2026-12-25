@@ -3,7 +3,7 @@
 import { M } from './materials.js';
 import { E } from './castlecolors.js';
 
-const { abs, max, min, hypot, floor, round, atan2, sqrt, PI } = Math;
+const { abs, max, min, hypot, floor, round, atan2, PI } = Math;
 const X0 = 270, X1 = 292, Z0 = 345, Z1 = 366, Y = 219, L = (X1 - X0) * 4, D = (Z1 - Z0) * 4, DOOR = 28, SILL = 8, SPRING = 34; // body in world voxels; the rest in small ones: middle of the door, its floor above the yard, where the arch begins
 const line = p => u => { let k = 0; while (k < p.length - 2 && u > p[k + 1][0]) k++; const [a, y] = p[k], [b, z] = p[k + 1]; return y + (z - y) * max(0, min(1, (u - a) / (b - a))); };
 // How high the old wall still stands on every side, u from the left as somebody sees it who stands in front.

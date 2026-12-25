@@ -12,7 +12,7 @@ const STEPS = 'steps to the first bend', QUIET = 'quiet stretch', BACK = 'steps 
 
 // ---------- what stands beside the path ----------
 export function woodWay(c, T, S, side) {
-  const { I, gh, gf, gm, lock, set, late, h2, n2, fine: f } = c, low = (p, k, o = {}) => S.wall(p, { out: k, h: t => 2.9 + sin(t * .37) * .25, w: 2.3, style: 'mossy', soft: 1.4, ...o }), r = Object.fromEntries(WOOD.map(q => [q.n, q.r + 1.25]));
+  const { I, gh, gf, gm, lock, set, late, h2, fine: f } = c, low = (p, k, o = {}) => S.wall(p, { out: k, h: t => 2.9 + sin(t * .37) * .25, w: 2.3, style: 'mossy', soft: 1.4, ...o }), r = Object.fromEntries(WOOD.map(q => [q.n, q.r + 1.25]));
   // edges of the steps: single low blocks of granite, between them small fitted stones
   for (const q of WOOD) if (q.kind === 'stairs') { const rock = q.top === 'STONE'; for (const [x, z] of cells(c, q)) { const i = I(x, z), g = gh[i], edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const j = I(x + a, z + b); return lock[j] === 3 && gh[j] < g; }); gm[i] = rock ? edge ? M.BOULHI : M.BOULDER3 : edge ? M.CAP : gm[i]; set(x, g - 1, z, gm[i]); } }
 
@@ -31,6 +31,8 @@ export function woodWay(c, T, S, side) {
 
   // --- rocks, from the size of a house to the size of a loaf ---
   for (const [x, z, r0, up = 0, tilt = 0, turn = 0, flat = .72] of STONES) stone(c, x, z, r0, { up, tilt, turn, flat });
+
+  seat(c);
 
   // --- two thin green lamps, as they stand along this path: at the second gate and at the church ---
   for (const [x, z] of [[246, 234], [304, 372]]) { const y = gh[I(x, z)], X = x * 4 + 1, Z = z * 4 + 1, Y = y * 4; c.lamps.push([x + .5, y + 10.6, z + .5]); c.props.push({ t: 'lamp', x, y, z }); late.push(() => { f.box(X - 1, Y - 2, Z - 1, X + 3, Y + 5, Z + 3, M.SHUTG); f.box(X, Y + 5, Z, X + 2, Y + 38, Z + 2, M.SHUTG); f.box(X - 1, Y + 38, Z - 1, X + 3, Y + 39, Z + 3, M.SHUTG); f.box(X - 1, Y + 39, Z - 1, X + 3, Y + 44, Z + 3, M.LAMP); for (const a of [-1, 2]) for (const b of [-1, 2]) f.box(X + a, Y + 39, Z + b, X + a + 1, Y + 44, Z + b + 1, M.SHUTG); f.box(X - 2, Y + 44, Z - 2, X + 4, Y + 45, Z + 4, M.SHUTG); f.box(X - 1, Y + 45, Z - 1, X + 3, Y + 46, Z + 3, M.SHUTG); f.box(X, Y + 46, Z, X + 2, Y + 48, Z + 2, M.SHUTG); }); }
@@ -53,9 +55,20 @@ function gate(c, S) {
     if (v < 0 && abs(dz) < R + 1) return M.STONE2; if (abs(dz) < R && v >= 0 && v < spring + sqrt(max(0, R * R - dz * dz)) * 1.1) return 0; if (Y > up) return 0; if (Y > up - 2) return h2(X, Z) > .45 ? M.MOSS : M.EARTH;
     const ang = atan2(max(0, v - spring), dz), far = hypot(dz, max(0, v - spring) / 1.1) - R; if (a < 1 && far > 0 && far < 6 && v < spring + R + 8) { const w = v < spring ? floor(v / 6) : floor(ang * 5.2) + 40, e = v < spring ? v % 6 < 1 : (ang * 5.2) % 1 < .12; return e ? 0 : [E.CAST3, E.CAST1, E.CAST2][w % 3]; }
     if (a < 1 && dz > 34 && n2(Z * .22, Y * .02) + h2(Z, Y) * .2 > .62) return h2(Z, Y) > .5 ? M.MOSS : E.MOSSHI; // moss runs down the smoother part on the uphill side
-    const m = S.STYLE.wild(a < b ? Z : X + 90, Y, up, 31); return m || (a < 1 || b < 1 ? 0 : M.MORTAR);
+    const q = n2(X * .09 + Z * .09, Y * .07 + 4) * .8 + h2(X + Z, Y) * .2, m = q > .6 ? E.CAST2 : q > .55 ? E.CAST4 : S.STYLE.field(a < b ? Z : X + 90, Y, up, 31); return m || (a < 1 || b < 1 ? 0 : M.MORTAR);
   }, M.STONE2);
   for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { const i = I(x, z); if (abs(z + .5 - MID / 4) < 2.95) continue; gh[i] = gf[i] = top; gm[i] = M.EARTH; }
+}
+
+// The seat of the writer Ferreira de Castro at the first bend, after a photo: a round rock with an armchair for two cut into it, a crack through the middle, yellow moss, white spots, and four lines of letters on the back.
+function seat({ I, gh, gf, gm, lock, taken, set, late, fine: f, n2, n3, h2 }) {
+  const x0 = 35, z0 = 256, Y = 153, U = 36, V = 25, D = 34, what = (u, v, w) => {
+    const du = u + .5 - U / 2, in1 = abs(du) < 11, back = 19 - (v - 9) * .16, e = (abs(du) / 18) ** 2.4 + (max(0, v - 5) / 19) ** 2.4 + (abs(w + .5 - D / 2) / 17) ** 2.4 + (n3(u * .16, v * .16, w * .16) - .5) * .28; if (e > 1 || in1 && (v > 8 && w < back || w < 3)) return 0;
+    if (in1 && w < 19 && abs(u - 17 - (v < 8 ? (8 - v) * .3 : 0)) < .8 && (v === 8 || w < 5)) return 0; if (in1 && v < 9 && w < 19) return v === 8 || w < 4 ? n2(u * .2 + v, w * .3 + v * .2) > .66 ? E.WETMOSS : h2(u, w + v) > .8 ? E.CAST4 : E.CAST1 : M.BOULDER1;
+    if (in1 && w < back + 1 && v > 10) { const l = { 21: [10, 17], 18: [9, 27], 15: [20, 25], 13: [20, 25] }[v]; if (l && u >= l[0] && u < l[1] && h2(u, v) > .25) return M.BOULDER2; }
+    const m = n3(u * .13 + 7, v * .13, w * .13), k = h2(u * 3 + w, v * 5); return m > .7 && k > .3 ? E.CASTHI : m > .38 ? k > .6 ? E.MOSSHI : k > .52 ? M.LEAFGO : E.WETMOSS : k > .7 ? E.CAST2 : E.CAST1; };
+  for (let z = z0; z < z0 + U / 4; z++) for (let x = x0; x < x0 + 9; x++) { const i = I(x, z); if (lock[i] === 2 || lock[i] === 3) continue; for (let y = Y; y < Y + 12; y++) set(x, y, z, 0); for (let y = Y - 5; y < Y; y++) set(x, y, z, M.BOULDER2); gh[i] = gf[i] = Y; gm[i] = M.EARTH; set(x, Y - 1, z, M.EARTH); lock[i] = 7; taken[i] = 1; let n = 0; for (let v = V; v >= 0 && !n; v--) if (what((z - z0) * 4 + 2, v, (x - x0) * 4 + 2)) n = v + 1; if (n) gh[i] = gf[i] = Y + round(n / 4); }
+  late.push(() => { for (let z = 0; z < U; z++) for (let v = 0; v < V; v++) for (let w = 0; w < D; w++) { const m = what(z, v, w); if (m && lock[I(x0 + (w >> 2), z0 + (z >> 2))] === 7) f.set(x0 * 4 + w, Y * 4 + v, z0 * 4 + z, m); } for (let z = z0; z < z0 + U / 4; z++) for (let x = x0; x < x0 + 9; x++) for (let y = Y; y < Y + 7; y++) { let n = 0; for (let q = 0; q < 64; q++) if (f.get(x * 4 + (q & 3), y * 4 + (q >> 2 & 3), z * 4 + (q >> 4))) n++; if (n > 30) set(x, y, z, M.BOULDER1); } });
 }
 
 // One rock: a loaf or a wedge of granite, flat below, with straight breaks, a pale dry top and moss on its ledges and in the shade. It may lean, and lie above the ground on others: `up` lifts its middle.
@@ -73,7 +86,7 @@ export function sight(c) {
   const { W, H, D, curve } = c, w = W >> 1, d = D >> 1, h = H >> 2, mask = new Uint8Array(w * d * h), line = [CLIMB, ...WOOD].flatMap(r => curve(r.p, 1)), n = line.length, SLOPE = Math.tan(.6155), way = k => { const a = line[max(0, k - 4)], b = line[min(n - 1, k + 4)]; return atan2(b[0] - a[0], b[1] - a[1]); };
   const mark = (x, z, y) => { x = floor(x) >> 1; z = floor(z) >> 1; if (x < 0 || z < 0 || x >= w || z >= d) return; const o = (z * w + x) * h; for (let v = max(0, y >> 2); v <= min(h - 1, y + 6 >> 2); v++) mask[o + v] = 1; };
   for (let k = 0; k < n; k++) { const seen = new Map(), [x, z, y] = line[k]; for (let j = -30; j <= 30; j += 3) { const i = k + j; if (i < 0 || i >= n) continue; for (const back of [0, 1]) { if (back ? j < -9 : j > 9) continue; const a = way(i) + back * PI, q = round(a * 9), v = way(min(n - 1, i + 9)) - way(max(0, i - 9)), long = abs(atan2(sin(v), cos(v))) < .55 ? 190 : 46; if (seen.get(q) >= long) continue; seen.set(q, long); const s = sin(q / 9), e = cos(q / 9), wide = abs(j) < 10 ? 5 : 3.4; for (let u = -wide; u <= wide; u += 1.6) for (let t = 0; t < long; t += 1.4) { const m = t < 9 ? min(1, .55 + t * .05) : 1; mark(x - s * t + e * u * m, z - e * t - s * u * m, floor(y + t * SLOPE)); } } } }
-  for (const [x, z, y, dir, half] of LOOKOUTS) for (const a of [-.12, 0, .12]) { const s = sin(dir + a), e = cos(dir + a); for (let u = -5; u <= 5; u += 1.6) for (let t = -6; t < 190; t += 1.4) mark(x - s * t + e * u, z - e * t - s * u, floor(y + max(0, t) * SLOPE)); } // and where somebody stands still and looks out
+  for (const [x, z, y, dir] of LOOKOUTS) for (const a of [-.12, 0, .12]) { const s = sin(dir + a), e = cos(dir + a); for (let u = -5; u <= 5; u += 1.6) for (let t = -6; t < 190; t += 1.4) mark(x - s * t + e * u, z - e * t - s * u, floor(y + max(0, t) * SLOPE)); } // and where somebody stands still and looks out
   return { free: (x, y, z) => !mask[((z >> 1) * w + (x >> 1)) * h + (y >> 2)], mask };
 }
 

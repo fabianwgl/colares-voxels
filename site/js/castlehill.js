@@ -17,7 +17,7 @@ export const PLACES = [
   { n: 'Rampa do Castelo', t: 'Steep, and paved with small stones', x: 108, z: 98, r: 18 },
   { n: 'São Miguel', t: 'Once a church, now a very high wall', x: 86, z: 146, r: 18 },
   { n: 'Caminho de Santa Maria', t: 'From here on, only trees', x: 60, z: 174, r: 16 },
-  { n: 'Ferreira de Castro', t: 'A writer asked to rest here, beside the path', x: 24, z: 265, r: 18 },
+  { n: 'Ferreira de Castro', t: 'A rock with room for a writer and a friend', x: 24, z: 265, r: 18 },
   { n: 'Penedos', t: 'Something very heavy leans over the path', x: 112, z: 246, r: 20 },
   { n: 'Muralha', t: 'Rough stones, and a low passage', x: 254, z: 229, r: 20 },
   { n: 'São Pedro de Canaferrim', t: 'No roof for centuries, now a coat of wood', x: 294, z: 366, r: 22 },
