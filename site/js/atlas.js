@@ -19,6 +19,9 @@ import { dye as estDye } from './estefaniacolors.js';
 import { generateSeteais, hills as setHills, woods as setWoods } from './seteaishill.js';
 import * as set from './seteaisplan.js';
 import { dye as setDye } from './seteaiscolors.js';
+import { generateMonserrate, hills as monHills, woods as monWoods } from './monserratehill.js';
+import * as mon from './monserrateplan.js';
+import { dye as monDye } from './monserratecolors.js';
 import { townModels } from './sintramodels.js';
 import { penaFar } from './penafar.js';
 import { oldPalace } from './oldpalace.js';
@@ -39,6 +42,7 @@ export const PLACES = {
   regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, open: true, dye: regDye, fill: 5 },
   pena: { n: 'Palácio da Pena', t: 'Serra de Sintra, Portugal', size: size(pena), make: ({ open }) => generatePena(open), hills: penaHills, woods: penaWoods, at: pena.ARRIVAL, card: pena.CARD, open: true, dye: penaDye, fill: 5, sea: true },
   seteais: { n: 'Seteais', t: 'Sintra, Portugal', size: size(set), make: ({ open }) => generateSeteais(open), hills: setHills, woods: setWoods, at: set.ARRIVAL, card: set.CARD, open: true, dye: setDye, fill: 2, sea: .7, models: add => { townModels(add); penaFar(add); } },
+  monserrate: { n: 'Parque de Monserrate', t: 'Sintra, Portugal', size: size(mon), make: ({ open }) => generateMonserrate(open), hills: monHills, woods: monWoods, at: mon.ARRIVAL, card: mon.CARD, dye: monDye, fill: 5, sea: .7 },
 };
 export const START = 'estefania'; // where the chapter begins, at the `at` of that place
 
@@ -50,6 +54,7 @@ export const PASSAGES = {
   pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'regaleira', ...reg.PEDROSO }], // Rua Consiglieri Pedroso, to Regaleira
   pena: [{ in: 'castle', gate: castle.ENDS.find(e => e[5] === 'pena').slice(1, 5), at: castle.PENA }, { in: 'pena', ...pena.CASTLE }], // the forest path from the castle to Pena
   seteais: [{ in: 'regaleira', ...reg.SETEAIS }, { in: 'seteais', ...set.REGALEIRA }], // Rua Barbosa du Bocage, from Regaleira to Seteais
+  monserrate: [{ in: 'seteais', ...set.MONSERRATE }, { in: 'monserrate', ...mon.SETEAIS }], // the same road, from Seteais to the gate of the park of Monserrate
 };
 // The passages somebody may use: a developer all of them, everybody else those between two places that are open.
 export const passable = dev => Object.keys(PASSAGES).filter(k => dev || PASSAGES[k].every(e => PLACES[e.in].open));
