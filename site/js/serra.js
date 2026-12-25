@@ -68,9 +68,9 @@ export function* grove(x0, z0, x1, z1) {
   const S = 9.4; for (let k = floor(z0 / S); k <= z1 / S; k++) for (let i = floor(x0 / S); i <= x1 / S; i++) {
     const r = h2(i * 5 + 11, k * 3), x = (i + .15 + .7 * h2(i, k * 7 + 1)) * S, z = (k + .15 + .7 * h2(i * 9 + 4, k)) * S; if (x < x0 || z < z0 || x >= x1 || z >= z1) continue; if (h2(k, i + 77) > wooded(x, z)) continue;
     const b = bald(x, z), type = n2(x * .013 + 31, z * .013), t = (r * 977 | 0) % 4; if (b < 11 || inRing(x, z) && r > .3) continue;
-    if (b < 30 || r < .1) { yield ['bush' + (r * 700 | 0) % 3, x, z, 4.5, 6, 1 + r, t]; continue; } // low growth below the walls, so that they stay free
+    if (b < 19 || r < .06) { yield ['bush' + (r * 700 | 0) % 3, x, z, 4.5, 6, 1 + r, t]; continue; } // low growth below the walls, so that they stay free
     const kind = type > .6 ? (r > .95 ? 'gum0' : r > .5 ? 'wood1' : r > .3 ? 'wood2' : 'spire' + (r * 90 | 0) % 2) : type > .42 ? (r > .9 ? 'spire1' : r > .78 ? 'pine' + (r * 700 | 0) % 3 : 'wood' + (r * 70 | 0) % 3) : r > .94 ? 'gum0' : r > .86 ? 'pine1' : r > .8 ? 'spire0' : 'wood' + (r * 50 | 0) % 3;
-    yield [kind, x, z, { w: 8.5, s: 5, g: 6, p: 11 }[kind[0]] * .9, { w: 17, s: 30, g: 28, p: 21 }[kind[0]], .78 + h2(i, k + 5) * .45, t];
+    yield [kind, x, z, { w: 8.5, s: 5, g: 6, p: 11 }[kind[0]] * .9, { w: 17, s: 30, g: 28, p: 21 }[kind[0]], .78 + h2(i, k + 5) * .45 - (b < 34 ? .24 : 0), t];
   }
 }
 // What lies on the ground between the trees: moss, ferns and old leaves, and granite where it is too steep for them (`steep`: how many of its own steps the ground falls).
