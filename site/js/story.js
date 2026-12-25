@@ -23,7 +23,7 @@ export class Story {
   get all() { return [...this.g.actors.folk, ...this.trip.riders.l, ...this.trip.street.l]; }
   person(i) { return this.g.actors.folk[i] || this.trip.person(i - FOLK.length); }
   restart() { this.purse?.clear(); this.slot = null; this.step = 0; this.seen = false; this.known.clear(); this.heard.clear(); for (const f of this.all) { f.met = false; f.saying = null; } this.g.actors.tram.keep = false; this.lay(); this.goal(); this.keep(); }
-  unknown() { const l = [...this.heard].filter(k => !this.known.has(k)); return l[random() * l.length | 0]; }
+  unknown() { const { folk } = this.g.actors, near = new Set((this.g.ride ? this.all.filter(f => !folk.includes(f)) : folk).flatMap(f => PEOPLE[f.i].teaches)), l = [...this.heard].filter(k => !this.known.has(k) && near.has(k)); /* only what somebody here can explain */ return l[random() * l.length | 0]; }
   learned() { const l = [...this.known]; return l[random() * l.length | 0]; }
 
   // ---------- text with words that open up as they are learned ----------

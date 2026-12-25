@@ -36,7 +36,7 @@ for (let i = 0; i < 64; i++) { const p = [i & 3, i >> 2 & 3, i >> 4].map(v => (v
 // Setts and slabs for the streets that run on outside a place (land.js), with the same stones as inside: the material of a small voxel, 0 for a joint. Only after `detail`, which draws the tables.
 export const sett = (m, X, Z) => { const slab = m === M.PAVE, t = COB && (slab ? FLAG : COB)[(Z & 127) * 128 + (X & 127)], q = slab ? t * 5 & 15 : t * 7 & 15; return !COB ? m : !t ? 0 : slab ? (q < 8 ? M.PAVE : q < 11 ? M.COBBLEB : q < 14 ? M.STONEF : M.CAP) : m === M.COBBLED ? (q < 9 ? M.COBBLED : M.COBBLEG) : q < 7 ? M.COBBLE : q < 11 ? M.COBBLEW : q < 14 ? M.COBBLEG : M.COBBLEB; };
 export function* detail(world, fine, pack) {
-  tables(); const { W, H, D, SEA, vox, gh, gf, lock, warp, seaOk, rail } = world, N = W * D, DX = H, DZ = W * H, s = new Uint8Array(64), O = new Float32Array(27), S = new Uint8Array(64 * 6);
+  tables(); const { W, H, D, SEA, vox, gh, gf, lock, warp, seaOk, rail, dash } = world, N = W * D, DX = H, DZ = W * H, s = new Uint8Array(64), O = new Float32Array(27), S = new Uint8Array(64 * 6);
   const nz = (X, Y, Z) => NZ[X & 63 | (Y & 63) << 6 | (Z & 63) << 12], hs = (X, Y, Z) => HS[X & 63 | (Y & 63) << 6 | (Z & 63) << 12];
   const taken = (x, y, z) => { const k = fine.at(x, y, z); return k >= 0 && fine.blk[k] !== 0; };
   const store = (x, y, z, a, off, air) => { const p = pack.add(a, off); if (p < 0 && air) return; const k = fine.at(x, y, z, true); if (k >= 0) fine.blk[k] = p < 0 ? GONE : -1 - p; };
@@ -74,6 +74,7 @@ export function* detail(world, fine, pack) {
           case 9: { off = 1; if ((X + Z) % 11 === 0) { off = 0; m0 = M.JOINT; } else if (r < 40) m0 = M.CAP; break; }
           case 10: { if ((X & 1) + (Z & 1) === 0 && r < 60) off = -1; break; }
         }
+        if (k === 8 && dash?.has(Z * 8192 + X)) { off = 0; m0 = M.LINE; } // the white dashes of the roads
         if (rail && rail[i] >> a + c * 4 & 1) { off = 0; m0 = M.RAIL; }
         let t = Math.round(hb * 4 + off) - Y0; if (t < 1) t = 1; if (t > 19) t = 19; topH[c * 4 + a] = t; if (t < low) low = t; if (t > high) high = t;
         for (let b = 0; b < t; b++) S[(b >> 2) * 64 + a + ((b & 3) << 2) + (c << 4)] = b === t - 1 || (k === 1 && b === t - 2 && r > 90) ? m0 : b < 4 ? under : b >= t - 2 && k > 3 ? (off < 0 ? m0 : m) : soil;

@@ -140,7 +140,7 @@ export class TownStory extends Story {
   settles(f) { const P = this.purse, q = this.trip.q, n = TOWNFOLK[f.i - FIRST]?.name; return !!this.trip.told && (n === SELLER ? q.box === 1 || !this.paid && (P.train < 2 || P.cents >= TRAIN) : n === QUESTS.box.who ? !q.box : n === QUESTS.view.who ? !q.view : n === QUESTS.water.who && (!q.water || q.water === 2)); }
   talk(f) { this.over = this.call = null; this.S.halt?.(); this.who = f; this.quiet = 0; this.S.busy = true; if (this.owing && f.name === SELLER) { this.bill = true; f.saying = LINES.waits; this.sayKey = ''; this.speech(f); this.goal(); } if (f.i === FIRST && !this.trip.told) { f.saying = f.say[0]; f.point = 6.4; this.trip.told = true; this.sayKey = ''; this.speech(f); this.goal(); this.keep(); } this.menu(); }
   says(f, line, then) { f.saying = line; f.met = true; this.sayKey = ''; this.speech(f); if (then !== false) this.menu(); }
-  gain(k) { const T = this.trip; T.q[k] = 9; if (!T.kept.includes(k)) T.kept.push(k); toast(QUESTS[k].keep, 'It goes into your notebook', 4200); if (this.snd.ctx && this.snd.on) this.snd.chime(5); this.keep(); }
+  gain(k) { const T = this.trip; T.q[k] = 9; if (!T.kept.includes(k)) T.kept.push(k); toast(QUESTS[k].keep, 'Yours to keep. Your notebook lists it.', 4200); if (this.snd.ctx && this.snd.on) this.snd.chime(5); this.keep(); }
   // The two empties that come with a favour, once.
   earn(k) { const ok = OPEN && !!this.purse?.gift(gifts(k), QUESTS[k].gives); if (ok) this.clink(); return ok; }
   // Sr. Abel names the price, and takes the money or shows the way to the machine.

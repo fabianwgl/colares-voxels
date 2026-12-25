@@ -37,7 +37,7 @@ const PADS = [
   { p: box4(240, 353, 278, 370), y: 55, top: 'COBBLE', side: 'WHITE' }, { p: box4(236, 369, 294, 386), y: 46, top: 'PAVE', side: 'STONE' },
   { p: box4(297, 332, 322, 356), y: 56, top: 'COBBLE', side: 'WHITE' }, { p: [[330, 380], [394, 380], [394, 408], [350, 406], [334, 396]], y: 56, top: 'LAWN', side: 'STONE' },
   { p: DECK, y: 38, top: 'PAVE', side: 'STONEF', n: 'deck' },
-  { p: box4(358, 126, 412, 184), y: 116, top: 'CALC', side: 'WHITE' }, { p: box4(456, 358, 506, 392), y: 86, top: 'COBBLE', side: 'WHITE' }, { p: [[468, 351], [480, 353], [480, 358], [468, 358]], y: 86, top: 'COBBLE', side: 'WHITE' }, /* up to the rails, no ditch at the stop */
+  { p: box4(358, 126, 412, 184), y: 116, top: 'COBBLE', side: 'WHITE' }, { p: box4(456, 358, 506, 392), y: 86, top: 'COBBLE', side: 'WHITE' }, { p: [[468, 351], [480, 353], [480, 358], [468, 358]], y: 86, top: 'COBBLE', side: 'WHITE' }, /* up to the rails, no ditch at the stop */
   { p: box4(398, 298, 444, 328), y: 81, top: 'COBBLE', side: 'STONE' }, { p: [[208, 617], [246, 613], [262, 622], [252, 640], [206, 640]], y: 93, top: 'PATH', side: 'ROCK2' },
 ];
 // Streets: centre line [x, z, y], half width, top, side, soft shoulders.
@@ -121,11 +121,12 @@ export function* generate() {
   // terraces
   for (const p of PADS) { const xs = p.p.map(q => q[0]), zs = p.p.map(q => q[1]); for (let z = Math.min(...zs); z <= Math.max(...zs); z++) for (let x = Math.min(...xs); x <= Math.max(...xs); x++) if (inb(x, z) && inPoly(p.p, x + .5, z + .5)) { const i = I(x, z); gh[i] = p.y; gm[i] = M[p.top]; gs[i] = M[p.side]; lock[i] = 1; } }
   // streets
-  const rd = new Float32Array(N), ry = new Float32Array(N);
+  const rd = new Float32Array(N), ry = new Float32Array(N), dash = new Set(); // white dashes in small voxels (detail.js), in whole ones they are zigzags wherever a road is not straight along the grid
   for (const r of ROADS) {
-    const pts = curve(r.p), reach = r.r + (r.soft ? 9 : .5), hit = []; let s = 0, px = pts[0][0], pz = pts[0][1]; const along = new Map();
-    for (const q of pts) { s += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; for (let z = Math.floor(q[1] - reach); z <= q[1] + reach; z++) for (let x = Math.floor(q[0] - reach); x <= q[0] + reach; x++) { if (!inb(x, z)) continue; const d = Math.hypot(x + .5 - q[0], z + .5 - q[1]); if (d > reach) continue; const i = I(x, z); if (rd[i] === 0) { rd[i] = 1e3; hit.push(i); } if (d < rd[i]) { rd[i] = d; ry[i] = q[2]; along.set(i, s); } } }
-    for (const i of hit) { const d = rd[i], y = Math.round(ry[i]); rd[i] = 0; if (d <= r.r) { gh[i] = y; gf[i] = r.top === 'STEP' ? y : ry[i]; let m = M[r.top]; if (r.line && d < .75 && (along.get(i) % 9) < 4.5) m = M.LINE; else if (r.n === 'main road' && i % W > 447 && d < 2.9) m = M.COBBLE; /* setts around the tram rails */ else if (d > r.r - 1) m = r.top === 'ASPHALT' ? M.CURB : r.top === 'COBBLE' ? M.COBBLED : m; else if (r.top === 'STEP' && d > r.r - 1) m = M.CAP; gm[i] = m; gs[i] = M[r.side]; lock[i] = r.top === 'STEP' ? 3 : 2; } else if (r.soft && !lock[i] && sd[i] < -3) { const k = (d - r.r) * 1.15; gh[i] = clamp(gh[i], y - k, y + k); } }
+    const pts = curve(r.p), reach = r.r + (r.soft ? 9 : .5), hit = [];
+    for (const q of pts) { for (let z = Math.floor(q[1] - reach); z <= q[1] + reach; z++) for (let x = Math.floor(q[0] - reach); x <= q[0] + reach; x++) { if (!inb(x, z)) continue; const d = Math.hypot(x + .5 - q[0], z + .5 - q[1]); if (d > reach) continue; const i = I(x, z); if (rd[i] === 0) { rd[i] = 1e3; hit.push(i); } if (d < rd[i]) { rd[i] = d; ry[i] = q[2]; } } }
+    if (r.line) { let s = 0; for (let k = 1; k < pts.length; k++) { const [ax, az] = pts[k - 1], [bx, bz] = pts[k], l = Math.hypot(bx - ax, bz - az) || 1; for (let t = 0; t < l; t += .12, s += .12) if (s % 9 < 4.5) for (const o of [-.17, 0, .17]) dash.add(Math.floor((az + (bz - az) * t / l + (bx - ax) / l * o) * 4) * 8192 + Math.floor((ax + (bx - ax) * t / l - (bz - az) / l * o) * 4)); } }
+    for (const i of hit) { const d = rd[i], y = Math.round(ry[i]); rd[i] = 0; if (d <= r.r) { gh[i] = y; gf[i] = r.top === 'STEP' ? y : ry[i]; let m = M[r.top]; if (r.n === 'main road' && i % W > 447 && d < 2.9) m = M.COBBLE; /* setts around the tram rails */ else if (d > r.r - 1) m = r.top === 'ASPHALT' ? M.CURB : r.top === 'COBBLE' ? M.COBBLED : m; else if (r.top === 'STEP' && d > r.r - 1) m = M.CAP; gm[i] = m; gs[i] = M[r.side]; lock[i] = r.top === 'STEP' ? 3 : 2; } else if (r.soft && !lock[i] && sd[i] < -3) { const k = (d - r.r) * 1.15; gh[i] = clamp(gh[i], y - k, y + k); } }
   }
   yield [.16, 'Laying the streets'];
 
@@ -186,7 +187,7 @@ export function* generate() {
   yield [.56, 'Filling the tidal pool'];
 
   const fine = new Fine(W, H, D, vox), late = [];
-  const ctx = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, edge, polyEach, PROM, TIDE, DECK, ROADS };
+  const ctx = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, edge, polyEach, PROM, TIDE, DECK, ROADS, dash };
   yield* buildStage(ctx);
   return finish(ctx);
 }
@@ -213,5 +214,5 @@ function finish(c) {
   // ocean = columns reached from the west edge without crossing anything above sea level
   const q = new Int32Array(N); let a = 0, b = 0; for (let z = 0; z < D; z++) { const i = z * W; if (top[i] <= SEA) { seaOk[i] = 1; q[b++] = i; } }
   while (a < b) { const i = q[a++], x = i % W, z = (i / W) | 0; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, z > 0 ? i - W : -1, z < D - 1 ? i + W : -1]) if (j >= 0 && !seaOk[j] && top[j] <= SEA + 2 && c.lock[j] !== 4) { seaOk[j] = 1; if (top[j] <= SEA) q[b++] = j; } }
-  return install({ W, H, D, SEA, vox, top, seaOk, coastDist: sd, props: c.props, lamps: c.lamps, houses: c.houses, spots: TILES.map(([x, z, y]) => ({ x: x + .5, y: y || top[z * W + x], z: z + .5 })), gh: c.gh, gf: c.gf, gm: c.gm, fine: c.fine, warp: c.warp, places: PLACES, lock: c.lock });
+  return install({ W, H, D, SEA, vox, top, seaOk, coastDist: sd, props: c.props, lamps: c.lamps, houses: c.houses, spots: TILES.map(([x, z, y]) => ({ x: x + .5, y: y || top[z * W + x], z: z + .5 })), gh: c.gh, gf: c.gf, gm: c.gm, fine: c.fine, warp: c.warp, dash: c.dash, places: PLACES, lock: c.lock });
 }

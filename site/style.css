@@ -71,7 +71,7 @@ body:not(.play) #hud, body:not(.play) #jump, body:not(.play) #stick { opacity: 0
 #place.on { opacity: 1; transform: translate(-50%, 0); }
 body:has(#talk:not([hidden])) #place, body:has(#till:not([hidden])) #place { opacity: 0; transition-duration: .15s; }
 #place strong { display: block; font: 400 clamp(30px, 6vmin, 50px)/1.1 "Yeseva One", Georgia, serif; }
-#place span { font-weight: 600; }
+#place span { font-weight: 600; text-shadow: 0 0 2px rgba(8, 26, 60, .95), 0 0 5px rgba(8, 26, 60, .85), 0 1px 12px rgba(8, 26, 60, .8), 0 2px 26px rgba(8, 26, 60, .7); } /* small letters over foam, sand and white walls */
 #found { position: absolute; left: 50%; top: calc(72px + var(--t)); transform: translate(-50%, -16px) scale(.94); display: grid; justify-items: center; gap: 8px; padding: 12px 12px 10px; background: var(--glaze); border-radius: 8px; box-shadow: 0 12px 40px rgba(8, 26, 60, .4); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
 #found.on { opacity: 1; transform: translate(-50%, 0); }
 #found .panel { width: min(232px, 52vw, 44vh); }
