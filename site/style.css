@@ -171,7 +171,7 @@ body.touch #stick.on { opacity: 1; }
 .map button { position: absolute; transform: translate(-50%, -50%); padding: 8px 4px; }
 .map button span { display: block; padding: 3px 9px; border-radius: 4px; background: rgba(248, 246, 240, .94); color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.25; white-space: nowrap; box-shadow: 0 1px 5px rgba(8, 26, 60, .35); }
 .places { display: none; }
-.map button:hover span { background: var(--cobalt); color: #fff; }
+.map button.plain, .places button.plain { cursor: default; } .map button:not(.plain):hover span { background: var(--cobalt); color: #fff; }
 .map i { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; }
 .map .area { width: 13%; aspect-ratio: 1; background: rgba(255, 205, 70, .26); border: 2px dashed #ffe28a; box-shadow: 0 0 0 1.5px rgba(16, 38, 84, .6), inset 0 0 0 1.5px rgba(16, 38, 84, .35); }
 .map .got { width: 12px; height: 12px; border-radius: 2px; background: var(--cobalt); border: 2px solid #fff; }
