@@ -8,6 +8,7 @@ import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
 import { buildWay, guard } from './castleway.js';
 import { wood, hem } from './castlewood.js';
+import { E } from './castlecolors.js';
 
 const { floor, round, hypot, abs, max, min, ceil, sin, cos, sqrt } = Math, N = W * D, G = 32, GW = W / G + 1, GD = D / G + 1;
 // Names shown when you walk in. They never say what the name means.
@@ -64,7 +65,7 @@ export function* generateCastle(open = []) {
   for (let z = 0; z < D; z++) {
     for (let x = 0; x < W; x++) {
       const i = I(x, z), o = i * H, g = clamp(round(gh[i]), 2, H - 2), wall = lock[i], lay = y => LAY[clamp(round(y + warp[i]) + 10, 0, LAY.length - 1)];
-      if (!wall) { gf[i] = gh[i]; const steep = x < W - 1 && z < D - 1 ? max(abs(gh[i + 1] - gh[i]), abs(gh[i + W] - gh[i])) : 0, b = n2(x * .21, z * .21) + (h2(x * 5, z * 3) - .5) * .3, a = n2(x * .06 + 9, z * .06) + (b - .5) * .45; gm[i] = deep[i] > 1 ? (b > .66 ? M.MOSS : lay(g)) : steep > 1.3 ? (b > .5 ? M.ICE1 : lay(g)) : b > .74 ? M.ICE1 : a > .7 ? M.GRASS : M.EARTH; }
+      if (!wall) { gf[i] = gh[i]; const steep = x < W - 1 && z < D - 1 ? max(abs(gh[i + 1] - gh[i]), abs(gh[i + W] - gh[i])) : 0, b = n2(x * .21, z * .21) + (h2(x * 5, z * 3) - .5) * .3, a = n2(x * .06 + 9, z * .06) + (b - .5) * .45; gm[i] = deep[i] > 1 ? (b > .66 ? h2(x, z * 7) > .35 ? E.WETMOSS : M.MOSS : lay(g)) : steep > 1.3 ? (b > .5 ? M.ICE1 : lay(g)) : b > .74 ? M.ICE1 : a > .7 ? M.GRASS : M.EARTH; }
       gh[i] = g; vox.fill(M.BOULDER2, o, o + max(0, g - 40)); for (let y = max(0, g - 40); y < g; y++) vox[o + y] = lay(y);
       if (wall) { if (gs[i] !== M.EARTH) for (let y = max(0, g - 24); y < g - 1; y++) vox[o + y] = n2(x * .3 + y * .2, z * .3) > .7 ? M.STONE : gs[i]; } else if (g > 3 && !deep[i]) vox[o + g - 2] = vox[o + g - 3] = M.EARTH; vox[o + g - 1] = gm[i];
     }
