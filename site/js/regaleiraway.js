@@ -3,7 +3,10 @@ import { M, SOLID } from './materials.js';
 import { mason } from './castlewall.js';
 import { garden } from './regaleirawall.js';
 import { green } from './regaleiragreen.js';
-import { WALL, GATES, WELL, BLOCKS } from './regaleiraplan.js';
+import { palace, chapel } from './regaleirahouse.js';
+import { pieces } from './regaleiragarden.js';
+import { shaft, lamps, lake, banks, roofed } from './regaleiragrotto.js';
+import { WALL, GATES, WELL, descent } from './regaleiraplan.js';
 
 const { floor, round, hypot, abs, max, min, ceil, sin, cos, atan2, PI } = Math, TAU = 2 * PI;
 export function* buildGarden(c) {
@@ -25,13 +28,15 @@ export function* buildGarden(c) {
   // the path over the gate, on an arch where the drive runs below
   {
     for (const [i, [y, d, X, Z]] of deck) { const t = round(y); if (gh[i] >= t - 1) continue; const free = lock[i] === 2 || lock[i] === 1; for (let v = free ? t - 3 : gh[i]; v < t; v++) set(X, v, Z, v === t - 1 ? M.PAVE : stone(X, v, Z)); for (let v = t; v < t + 8; v++) set(X, v, Z, 0); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = I(X + a, Z + b); if (!deck.has(j) && gh[j] < t - 3) for (let v = t - 3; v < t + 3; v++) set(X + a, v, Z + b, stone(X + a, v, Z + b)); if (!deck.has(j) && gh[j] < t - 3) for (const y of [t + 3, t + 10]) c.posts.push([X + a, y, Z + b]); } if (!free) { gh[i] = gf[i] = t; gm[i] = M.PAVE; lock[i] = 2; } } }
-  well(c); tunnel(c); yield [.38, 'Digging the well'];
+  well(c); tunnel(c); lake(c); c.late.push(() => shaft(c), () => lamps(c), () => banks(c)); yield [.38, 'Digging the well'];
 
-  // --- the buildings of the next cards as simple blocks ---
-  const block = (x, z, y0, y1, m) => { const i = I(x, z); for (let y = min(y0, gh[i]); y < y1; y++) set(x, y, z, M[m]); gh[i] = gf[i] = max(gh[i], y1); gm[i] = M[m]; lock[i] = 7; };
-  for (const b of BLOCKS) { if (b.p) { c.over(b.p, (i, x, z) => block(x, z, b.y[0], b.y[1], b.m)); continue; } const [x, z, r] = b.at; for (let v = -ceil(r); v <= r; v++) for (let u = -ceil(r); u <= r; u++) { const d = hypot(u, v); if (d <= r) block(floor(x + u), floor(z + v), b.y[0], b.tip ? round(b.y[1] + (b.tip - b.y[1]) * (1 - d / r)) : b.y[1], b.m); } }
-  c.roofs = new Set(); for (const b of BLOCKS) if (b.p) c.over(b.p, i => c.roofs.add(i));
-  solid([[62.5, 353], [66.5, 353], [66.5, 358], [64, 359]], 7, .9); rim(c); ends(c);
+  // --- the buildings ---
+  c.roofs = new Set();
+  for (const [f, y] of [[palace, 53], [chapel, 70]]) { yield [.39, 'Carving stones']; const P = f(c); P.stamp((i, x, z, top, low) => { if (low > gh[i] + 6) return; const low1 = top < y + 7; gh[i] = gf[i] = max(gh[i], top); gm[i] = M.STEP; lock[i] = low1 ? 2 : 7; if (!low1) c.roofs.add(i); }); } // what is low is a terrace or a step, and one may walk there
+  yield* pieces(c);
+  // where the narrow way meets the round terrace: an opening in its low wall, and the wall goes on outside
+  c.box(56, 53, 352, 64, 57, 353, 0); for (let x = 56; x < 67; x++) { const z = x < 62 ? 350 : 349; c.box(x, 50, z, x + 1, 56, z + 1, M.STONE2); c.set(x, 56, z, M.CAP); if (x < 63) c.box(x, 50, z + 1, x + 1, 53, 352, M.STEP); } c.box(66, 50, 350, 68, 56, 351, M.STONE2); c.box(69, 40, 352, 74, 56, 356, M.STONE2); c.box(69, 56, 352, 74, 57, 356, M.CAP); // and a buttress fills a hole nobody would get out of
+  rim(c); ends(c);
   // a tree beside a closing wall would be a ladder
   for (let i = 0; i < taken.length; i++) if (lock[i] === 7) { const x = i % c.W, z = i / c.W | 0; let edge = 0; for (const [a, b] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (inb(x + a, z + b) && !inside[I(x + a, z + b)]) edge = 1; if (edge) for (let v = -9; v <= 9; v++) for (let u = -9; u <= 9; u++) if (inb(x + u, z + v) && hypot(u, v) < 9.5) taken[I(x + u, z + v)] = 1; }
   for (const i of c.roofs) for (let v = -5; v <= 5; v++) for (let u = -5; u <= 5; u++) taken[i + u + v * c.W] = 1;
@@ -41,14 +46,15 @@ export function* buildGarden(c) {
 
 // The well: a round shaft, a walk that winds down around it three times behind a low wall with pillars, and a ring of rocks around its mouth with one way in.
 function well(c) {
-  const { I, set, gh, gf, gm, lock, stone } = c, w = WELL, R = ceil(w.r2 + 2), drop = (w.y1 - w.y0) / w.turns, walk = (a, k) => w.y1 - round(((a - w.a + TAU * 9) % TAU + TAU * k) / TAU * drop);
+  const { I, set, gh, gf, gm, lock, stone } = c, w = WELL, R = ceil(w.r2 + 2), drop = (w.y1 - w.y0) / w.turns, walk = (a, k) => round(descent(((a - w.a + TAU * 9) % TAU) / TAU + k));
   for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) {
     const x = w.x + u, z = w.z + v, i = I(x, z), d = hypot(u, v), a = atan2(v, u); if (d > w.r2 + 1.2) continue; const t = ((a - w.a + TAU * 9) % TAU);
     for (let y = w.y0; y < w.y1 + 14; y++) set(x, y, z, 0); set(x, w.y0 - 1, z, M.STEP); lock[i] = 4; gh[i] = w.y0; gm[i] = M.STEP;
     if (d <= w.r0) { gh[i] = gf[i] = w.y0; continue; }
     if (d > w.r2) { const way = t < .42 || t > TAU - .12; for (let y = w.y0; y < w.y1 + (way ? 0 : 3); y++) set(x, y, z, stone(x, y, z)); gh[i] = gf[i] = w.y1 + (way ? 0 : 3); gm[i] = M.STONE2; continue; }
     const pillar = d < w.r1 && abs((t + .2) % (TAU / 8) - .2) < .075;
-    for (let k = 0; k < w.turns; k++) { const y = walk(a, k), e = d < w.r1; for (let q = max(w.y0, y - 2); q < y; q++) set(x, q, z, q === y - 1 ? M.STEP : M.STONE2); if (e && y > w.y0 + 1) for (let q = y; q < y + (k || t > .3 ? 3 : 3); q++) set(x, q, z, M.STONE); if (pillar) for (let q = y; q < y + drop && q < w.y1 + 3; q++) set(x, q, z, M.STONE); }
+    for (let k = 0; k < w.turns; k++) { const y = walk(a, k), e = d < w.r1; for (let q = max(w.y0, y - 2); q < y; q++) set(x, q, z, q === y - 1 ? M.STEP : M.STONE2); if (e && y > w.y0 + 1) for (let q = y; q < y + (k || t > .3 ? 3 : 3); q++) set(x, q, z, M.STONE); if (pillar && roofed(t, k)) for (let q = y; q < y + drop && q < w.y1 + 3; q++) set(x, q, z, M.STONE); if (e && !k && roofed(t, 0)) for (let q = w.y1; q < w.y1 + 3; q++) set(x, q, z, M.STONE); }
+    if (d < w.r1 && t >= PI) for (let y = w.y0; y < walk(a, w.turns - 1) - 2; y++) set(x, y, z, M.STONE); // below the lowest turn it is too low to walk
     if (d >= w.r1 && t > TAU - .1) for (let y = w.y0 + 14; y < w.y1 + 3; y++) if ((y - w.y0) % drop >= drop - 4 || y >= w.y1) set(x, y, z, M.STONE); // the end of the first turn passes below the way in
     gh[i] = gf[i] = walk(a, 0);
   }

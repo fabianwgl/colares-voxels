@@ -15,6 +15,8 @@ export const WORDS = {
   // in Sintra
   'estação': ['a estação', 'station'], carris: ['os carris', 'rails'], 'pôr do sol': ['o pôr do sol', 'sunset'], sino: ['o sino', 'bell'], 'relógio': ['o relógio', 'clock'], 'palácio': ['o palácio', 'palace'], travesseiro: ['o travesseiro', 'almond pastry', 'A warm puff pastry from Sintra, filled with almond cream. The word also means a long pillow.'], doce: ['doce', 'sweet'], arco: ['o arco', 'arch'], depressa: ['depressa', 'quickly'], porta: ['a porta', 'door'], escadas: ['as escadas', 'stairs'],
   azul: ['azul', 'blue'], amarelo: ['amarelo', 'yellow', 'A thing that is “o” is “amarelo”, a thing that is “a” is “amarela”.'], esquerda: ['à esquerda', 'to the left'], direita: ['à direita', 'to the right'], garrafa: ['a garrafa', 'bottle'], sede: ['a sede', 'thirst', 'People say “tenho sede”: I have thirst.'], miradouro: ['o miradouro', 'viewpoint'], 'chaminé': ['a chaminé', 'chimney'], cais: ['o cais', 'platform'], bilheteira: ['a bilheteira', 'ticket office'], lugar: ['o lugar', 'seat, place'],
+  // at Quinta da Regaleira
+  'portão': ['o portão', 'gate'], torre: ['a torre', 'tower'], 'poço': ['o poço', 'well', 'A deep hole with water at the bottom. This one is dry, and has stairs.'], escuro: ['escuro', 'dark'], lago: ['o lago', 'lake'], 'saída': ['a saída', 'way out'],
 };
 
 // {Boa tarde|boa tarde} turns into "Bom dia" or "Boa noite" when it is time, see `now`; those two are not taught. A line may be a pair: by day, and at night.
@@ -92,6 +94,9 @@ export const TOWNFOLK = [
   { name: 'Dona Júlia', id: 'graca', x: 185, z: 70, y: 69, yaw: 1.5, teaches: ['lugar', 'boa viagem'], say: ['O {comboio} já está no {cais}. Já tem {bilhete}?', 'Escolha um bom {lugar}! Vê-se a serra toda.'], last: ['{Depressa|depressa}! Vou fechar as {portas|porta}.'] },
   { name: 'Dona Vera', id: 'teresa', road: 'Volta do Duche (lower arm)', side: 3.6, y: 65, teaches: ['máquina', 'fonte'], say: ['{Boa tarde|boa tarde}! Venho sempre aqui, ver o {palácio}.', 'Daqui vê-se tão bem o {castelo}!'], late: ['Vou andando. Quero ver o {pôr do sol} de lá de baixo.'] },
   { name: 'Miguel', id: 'rui', road: 'Rua da Fonte da Pipa', y: 113, teaches: ['estação', 'água'], say: ['Subo ao {castelo} todos os dias. É um bom treino!', 'Na {fonte}, aqui ao lado, encho a {garrafa}.'], late: ['Mais uma volta, e {depressa}, antes do {pôr do sol}!'] },
+  { name: 'Sr. Elias', id: 'horacio', in: 'regaleira', x: 95, z: 344, y: 34, yaw: 2.5, teaches: ['portão', 'torre'], say: ['O {poço} fica lá em cima, no meio das árvores.', 'Siga o caminho até ao {lago}, e depois é sempre a subir.', 'Do terraço do {palácio} vê-se o {castelo}, lá no alto.'] },
+  { name: 'Clara', id: 'bia', in: 'regaleira', x: 377, z: 499, y: 147, yaw: 2.2, teaches: ['poço', 'escuro'], say: ['Lá em baixo há uma {saída} para o {lago}. Já fui lá!', 'O meu pai ficou no {portão}. Tem medo!', 'Conta os {degraus} todos, até lá abaixo!'] },
+  { name: 'Nuno', id: 'vasco', in: 'regaleira', x: 333, z: 398, y: 102, yaw: -2.4, teaches: ['lago', 'saída'], say: ['Andei às voltas no {escuro} e vim dar aqui!', 'O {poço} é uma {torre} ao contrário: desce em vez de subir.', '{Cuidado|cuidado} com as pedras, se passar para o outro lado.'] },
 ];
 export const PEOPLE = [...FOLK, ...RIDERS, ...STREET, ...TOWNFOLK]; // everybody has one number, in the village, on the tram, along the line and in Sintra
 
