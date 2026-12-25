@@ -1,7 +1,7 @@
 // More parts of `passplay` (ONLY=out): what comes along from one place into the next, and what must not. OUT=clock,last,gold,first,keys,ends,wall picks them. Not a step of its own.
 export default async o => {
   const { js, cmd, zz, shot, say, site, check, key, tap, till, setup, up, here, put, ready, town, arrive, errs, NAMES } = o, OUT = (process.env.OUT || 'clock,gold').split(','), phone = process.env.PHONE ? '&phone' : '';
-  const NEXT = { station: 'estefania', saldanha: 'castle', pedroso: 'hill' }, open = async (q, s) => { if (s) await js(`localStorage.setItem('colares-voxels-1', ${JSON.stringify(JSON.stringify(s))}); Storage.prototype.setItem = () => {}`); await cmd('Page.navigate', { url: site + q + phone }); await up(); };
+  const NEXT = { station: 'estefania', saldanha: 'castle', pedroso: 'regaleira' }, open = async (q, s) => { if (s) await js(`localStorage.setItem('colares-voxels-1', ${JSON.stringify(JSON.stringify(s))}); Storage.prototype.setItem = () => {}`); await cmd('Page.navigate', { url: site + q + phone }); await up(); };
   // over the line of the gate with the key W, from 22 voxels before it
   const walk = async (n, rest = 500) => { const was = (await here()).n; await put(n, 22); if (!phone) await ready(); await zz(200); await key('down', 'KeyW'); const t = await arrive(was, 30000); await zz(rest); await key('up', 'KeyW'); return t; };
   const clock = () => js('return { u: +colares.town.u.toFixed(4), warned: colares.town.warned, end: colares.town.end, whistles: window.__wh }'), count = () => js("window.__wh = 0; let P = colares.town; while (!Object.hasOwn(P, 'whistle')) P = Object.getPrototypeOf(P); if (!P.old) { P.old = P.whistle; P.whistle = function () { window.__wh++; P.old.call(this); }; }");

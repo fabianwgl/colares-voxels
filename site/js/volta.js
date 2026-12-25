@@ -18,6 +18,12 @@ export const SPOTS = {
       { k: 'can', x: 434.5, y: 64, z: 429.5, r: 2.6 }, { k: 'large', x: 253.5, y: 79, z: 326.5, r: 0, up: 1 }, { k: 'soft', x: 306.5, y: 79, z: 326.5, r: -.5 }, { k: 'can', x: 418.5, y: 81, z: 326.5, r: 0, up: 1 }, { k: 'small', x: 462.5, y: 86, z: 386.5, r: -1 },
     ],
   },
+  sintra: { // at the square of the old town, between its lamp and a brown door. That a machine stands there is a wish of the game: the real ones are in and beside supermarkets
+    machine: { x: 170, y: 92, z: 411.75, r: -PI / 2 },
+    empties: [
+      { k: 'small', x: 155.5, y: 88, z: 510.5, r: 0, up: 1 }, { k: 'can', x: 122.5, y: 92, z: 423.5, r: .9 }, { k: 'soft', x: 240.5, y: 88, z: 350.5, r: -.6 }, { k: 'large', x: 350.5, y: 86, z: 236.5, r: 0, up: 1 }, { k: 'can', x: 103.5, y: 60, z: 152.5, r: 0, up: 1 }, { k: 'small', x: 122.5, y: 67, z: 79.5, r: 1.9 },
+    ],
+  },
 };
 // What the machine adds to a world: the thing itself, and a little light in front of its screen after dark.
 export function install(world, at = SPOTS.azenhas.machine) { if (!OPEN) return world; const [x, , z] = ahead(at, 2.6); world.props.push({ t: 'model', n: 'volta', ...at }); world.lamps.push([x - .5, at.y + 3.6, z - .5, 1.2]); return world; }

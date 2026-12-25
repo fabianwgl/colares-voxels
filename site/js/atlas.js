@@ -9,6 +9,9 @@ import { dye as castleDye } from './castlecolors.js';
 import * as hill from './hill.js';
 import { generateEstefania, hills as estHills, woods as estWoods } from './estefania.js';
 import * as est from './estefaniaplan.js';
+import { generateRegaleira, hills as regHills, woods as regWoods } from './regaleirahill.js';
+import * as reg from './regaleiraplan.js';
+import { dye as regDye } from './regaleiracolors.js';
 import { dye as estDye } from './estefaniacolors.js';
 import { estefaniaModels } from './estefaniamarks.js';
 
@@ -22,6 +25,7 @@ export const PLACES = {
   estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, clock: true, dye: estDye, models: estefaniaModels },
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
   castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, dye: castleDye, fill: 5 },
+  regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, dye: regDye, fill: 5 },
 };
 export const START = 'sintra'; // where the chapter begins, at the `at` of that place
 
@@ -30,7 +34,7 @@ const town = (name, ...at) => ({ in: 'sintra', gate: ENDS.find(e => e[5] === nam
 export const PASSAGES = {
   station: [town('station', 128.5, 67, 24, 0), { in: 'estefania', far: 130, ...est.STATION }], // the street in front of the railway station, to Estefânia
   saldanha: [town('saldanha', 488, 125, 212, -.9), { in: 'castle', ...castle.SALDANHA }], // Rua Marechal Saldanha, uphill to the castle
-  pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'hill', ...hill.ENDS.side }], // Rua Consiglieri Pedroso, to Regaleira
+  pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'regaleira', ...reg.PEDROSO }], // Rua Consiglieri Pedroso, to Regaleira
 };
 // The passages somebody may use: a developer all of them, everybody else those between two places that are open.
 export const passable = dev => Object.keys(PASSAGES).filter(k => dev || PASSAGES[k].every(e => PLACES[e.in].open));
