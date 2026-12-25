@@ -19,22 +19,22 @@ export const SPOTS = {
     ],
   },
   sintra: { // at the square of the old town, between its lamp and a brown door. That a machine stands there is a wish of the game: the real ones are in and beside supermarkets
-    machine: { x: 170, y: 92, z: 411.75, r: -PI / 2 },
+    machine: { x: 170, y: 92, z: 411.75, r: -PI / 2 }, fare: { x: 139, y: 67, z: 75.5, r: -PI / 2 }, // the board with the price of the train stands beside Sr. Abel, in front of the station
     empties: [
       { k: 'small', x: 155.5, y: 88, z: 510.5, r: 0, up: 1 }, { k: 'can', x: 122.5, y: 92, z: 423.5, r: .9 }, { k: 'soft', x: 240.5, y: 88, z: 350.5, r: -.6 }, { k: 'large', x: 350.5, y: 86, z: 236.5, r: 0, up: 1 }, { k: 'can', x: 103.5, y: 60, z: 152.5, r: 0, up: 1 }, { k: 'small', x: 122.5, y: 67, z: 79.5, r: 1.9 },
     ],
   },
 };
-// What the machine adds to a world: the thing itself, and a little light in front of its screen after dark.
-export function install(world, at = SPOTS.azenhas.machine) { if (!OPEN) return world; const [x, , z] = ahead(at, 2.6); world.props.push({ t: 'model', n: 'volta', ...at }); world.lamps.push([x - .5, at.y + 3.6, z - .5, 1.2]); return world; }
+// What a place gets: the machine, a little light in front of its screen after dark, and the board with the price where no other sign carries it.
+export function install(world, place = 'azenhas') { if (!OPEN) return world; const { machine: at, fare } = SPOTS[place], [x, , z] = ahead(at, 2.6); world.props.push({ t: 'model', n: 'volta', ...at }); if (fare) world.props.push({ t: 'model', n: 'lisboa', ...fare }); world.lamps.push([x - .5, at.y + 3.6, z - .5, 1.2]); return world; }
 const ahead = (m, d) => [m.x + sin(m.r) * d, m.y, m.z + cos(m.r) * d];
 // Where one stands to use it, as [x, y, z, yaw], and whether somebody at p is close enough and in front.
 export const stand = m => [...ahead(m, 4.2), m.r + PI];
 export const before = (m, p) => { const dx = p[0] - m.x, dz = p[2] - m.z, side = dx * cos(m.r) - dz * sin(m.r), out = dx * sin(m.r) + dz * cos(m.r); return abs(side) < 3 && out > 2 && out < 7 && abs(p[1] - m.y) < 3; };
 // The middle of its round opening, where the empties go in.
 export const mouth = m => [m.x + .23 * cos(m.r) + 2.3 * sin(m.r), m.y + 4.64, m.z - .23 * sin(m.r) + 2.3 * cos(m.r)];
-// The machine is a model without voxels, so stampProps in player.js asks here which cells of the grid it fills. Two of depth and three of width: the round shoulders of the walker keep clear of the rest.
-export function body(m, put) { const X = floor(m.x), Z = floor(m.z); for (let x = X - 3; x <= X + 3; x++) for (let z = Z - 3; z <= Z + 3; z++) { const a = (x + .5 - m.x) * cos(m.r) - (z + .5 - m.z) * sin(m.r), b = (x + .5 - m.x) * sin(m.r) + (z + .5 - m.z) * cos(m.r); if (a > -1.7 && a < 1.7 && b > 0 && b < 2.3) for (let y = 0; y < 6; y++) put(x, m.y + y, z); } }
+// Machine and board are models without voxels, so stampProps in player.js asks here which cells of the grid they fill. Two of depth and three of width for the machine: the round shoulders of the walker keep clear of the rest.
+export function body(m, put) { const big = m.n !== 'lisboa', [half, from, to, high] = big ? [1.7, 0, 2.3, 6] : [2.4, -.6, .6, 4], X = floor(m.x), Z = floor(m.z); for (let x = X - 3; x <= X + 3; x++) for (let z = Z - 3; z <= Z + 3; z++) { const a = (x + .5 - m.x) * cos(m.r) - (z + .5 - m.z) * sin(m.r), b = (x + .5 - m.x) * sin(m.r) + (z + .5 - m.z) * cos(m.r); if (a > -half && a < half && b > from && b < to) for (let y = 0; y < high; y++) put(x, m.y + y, z); } }
 
 // ---------- models ----------
 const art = (rows, put, ink) => rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (ink[r[i]]) put(i, rows.length - 1 - j, ink[r[i]]); });
@@ -80,10 +80,17 @@ const KINDS = {
 const high = k => KINDS[k].slice(2).reduce((n, r) => n + r[0], 0);
 // What the board under PARAGEM says: where the tram goes, and what that costs.
 const PRICE = ['#####.....###...###......###', '#........#...#.#...#....#...', '#........#..##.#..##...####.', '####.....#.#.#.#.#.#....#...', '....#....##..#.##..#...####.', '#...#..#.#...#.#...#....#...', '.###...#..###...###......###', '......#.....................'];
+const LISBOA = ['.###.', '#...#', '....#', '..##.', '....#', '#...#', '.###.', '.....'].map((r, i) => r + PRICE[i].slice(5));
 function board(add) { // hangs between the posts of the sign, whose 53 dots of width and whose place it takes over (tram.js)
   const W = 53, D = 5, T = 'SINTRA'; add('fare', [W, 84, D], [W / 2, 0, D / 2], .125, set => {
     for (let y = 0; y < 26; y++) for (let x = 6; x < W - 6; x++) { const e = min(x - 6, W - 7 - x, y, 25 - y); for (let z = 0; z < D; z++) set(x, 33 + y, z, e < 1 ? M.STONEF : e < 2 ? M.AZB : M.AZW); } for (const x of [12, W - 14]) for (const z of [2]) for (let y = 59; y < 61; y++) { set(x, y, z, M.IRON); set(x + 1, y, z, M.IRON); }
     let w = 0; words(T, x => { w = max(w, x + 1); }); const a = floor((W - w) / 2), b = floor((W - PRICE[0].length) / 2), both = (x, y, m) => { set(x, y, D - 1, m); set(W - 1 - x, y, 0, m); }; words(T, (x, y) => both(a + x, 48 + y, M.AZB)); art(PRICE, (x, y, m) => both(b + x, 36 + y, m), { '#': M.IRON });
+  });
+  // The same for the train, on two feet on the pavement: LISBOA, 3,00 €.
+  const w = 45, d = 9; add('lisboa', [w, 37, d], [w / 2, 0, d / 2], .125, (set, get, box) => {
+    for (const x of [3, w - 6]) { box(x, 0, 0, x + 3, 1, d, M.IRON); box(x, 1, 3, x + 3, 8, 6, M.IRON); }
+    box(0, 8, 3, w, 37, 6, M.STONEF); for (const z of [6, 2]) for (let y = 9; y < 36; y++) for (let x = 1; x < w - 1; x++) set(x, y, z, min(x - 1, w - 2 - x, y - 9, 35 - y) < 1 ? M.AZB : M.AZW);
+    let t = 0; words('LISBOA', x => { t = max(t, x + 1); }); const a = floor((w - t) / 2), b = floor((w - LISBOA[0].length) / 2), both = (x, y, m) => { set(x, y, 6, m); set(w - 1 - x, y, 2, m); }; words('LISBOA', (x, y) => both(a + x, 25 + y, M.AZB)); art(LISBOA, (x, y, m) => both(b + x, 12 + y, m), { '#': M.IRON });
   });
 }
 export function voltaModels(add) {
