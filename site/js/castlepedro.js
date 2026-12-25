@@ -35,7 +35,7 @@ export function pedro(c, T, S) {
   });
   // four steps up to the door, for the eye half as high as for the foot
   for (let z = Z1; z < Z1 + 5; z++) for (let x = 273; x < 282; x++) { const i = I(x, z), up = z < Z1 + 3 ? 2 : 1; for (let y = Y - 1; y < Y + up; y++) set(x, y, z, M.STONE2); gh[i] = gf[i] = Y + up; gm[i] = M.STONE2; lock[i] = 3; }
-  late.push(() => S.carve(273, Y, Z1, 282, Y + 2, Z1 + 5, (X, V, Z) => { const v = V - Y * 4, z = Z - Z1 * 4, t = z < 8 ? 8 : 6 - floor((z - 8) / 4) * 2; return v < t ? n2(X * .13, Z * .4) > .74 ? M.MOSS : (X + (z >> 2) * 17) % 13 === 0 ? E.CAST4 : [E.CAST2, E.CAST1, E.CAST4][floor(h2((X + (z >> 2) * 17) / 13 | 0, z >> 2) * 3)] : v < t && 0; }, M.STONE2, true));
+  late.push(() => S.carve(273, Y, Z1, 282, Y + 2, Z1 + 5, (X, V, Z) => { const v = V - Y * 4, z = Z - Z1 * 4, t = z < 8 ? 8 : 6 - floor((z - 8) / 4) * 2; return v < t ? n2(X * .13, Z * .4) > .74 ? M.MOSS : (X + (z >> 2) * 17) % 13 === 0 ? E.CAST4 : [E.CAST2, E.CAST1, E.CAST4][floor(h2((X + (z >> 2) * 17) / 13 | 0, z >> 2) * 3)] : 0; }, M.STONE2, true));
   tomb(c, S);
 }
 

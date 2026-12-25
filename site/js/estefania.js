@@ -90,7 +90,7 @@ function surfaces({ I, gm, lock }) {
   put(396, 122, 402, 235, 'COBBLE'); line(395, 122, 235, 'CURB'); put(357, 218, 363, 219, 'CURB'); put(357, 230, 380, 231, 'CURB');
   // the square of the theatre: bands of pale stone cross its cobbles
   for (let z = 196; z < 224; z++) for (let x = 197; x < 296; x++) if (gm[I(x, z)] === M.COBBLE && lock[I(x, z)] === 1) { const a = (x + z * 1.6) % 26, b = (x - z * 1.6 + 520) % 26; if (a < 1.3 || b < 1.3 || z === 223) gm[I(x, z)] = M.CALC; }
-  put(276, 132, 277, 196, 'CURB'); put(289, 134, 290, 219, 'CURB'); for (let z = 170; z < 182; z++) for (const x of [364, 366, 368, 370, 372, 374, 384, 386, 388, 390, 392, 394]) if (x !== 394) put(x, z, x + 1, z + 1, 'LINE');
+  put(276, 132, 277, 196, 'CURB'); put(289, 134, 290, 219, 'CURB'); for (let z = 170; z < 182; z++) for (const x of [364, 366, 368, 370, 372, 374, 384, 386, 388, 390, 392]) put(x, z, x + 1, z + 1, 'LINE');
   // the square: an oval island, a pavement in front of the houses
   for (let z = 56; z < 104; z++) for (let x = 364; x < 394; x++) { const d = hypot((x + .5 - 379) / 11, (z + .5 - 80) / 22); if (d < 1) gm[I(x, z)] = d > .9 ? M.CURB : M.COBBLE; }
   for (const [a, b] of [[28, 50], [60, 108]]) { put(397, a, 402, b, 'COBBLE'); line(396, a, b, 'CURB'); }

@@ -90,6 +90,7 @@ export const MATS = list.map((m, i) => { M[m[0]] = i; return { name: m[0], hex: 
 const lin = c => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
 export const hexLin = h => [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16) / 255));
 MATS.forEach(m => m.rgb = hexLin(m.hex));
+if (MATS.length > 255) throw new Error('too many materials: a voxel has one byte, and 255 is the invisible one of stampProps'); // 245 are in use
 // Lookup tables used in tight loops
 export const SOLID = new Uint8Array(256), WATERY = new Uint8Array(256);
 MATS.forEach((m, i) => { SOLID[i] = m.kind === 's' ? 1 : 0; WATERY[i] = m.pat === P.WATER ? 1 : 0; });

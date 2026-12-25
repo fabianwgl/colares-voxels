@@ -24,7 +24,7 @@ function tower(c, x, z, y) {
   // the ledge of the platform, not over the stair
   const free = w => { const s = turn(a0 - w) / span; return s > 1.06 || s < .3; }; for (let h = top - 8; h < top; h++) turned(0, 0, h, h + 1, () => 22 + (h - top + 8) * .6, (a, y1, b, d, w) => d < 21 || !free(w) ? S.get(a, y1, b) : h < top - 4 && floor(turn(w) * 5) % 2 ? S.get(a, y1, b) : rub(w * 22, y1));
   for (let b = -28; b < 28; b++) for (let a = -28; a < 28; a++) { const d = hypot(a + .5, b + .5), w = atan2(b + .5, a + .5), f = free(w), r = f ? 26.4 : 22, s = turn(a0 - w) / span; if (d > r || d < r - 3 || s > .84 && s < 1.06) continue; for (let h = top; h < top + 13; h++) if (tooth(w, r, h, top + 7)) set(a, h, b, rub(w * r, h)); }
-  turned(0, 0, top - 1, top, () => 21, (a, h, b) => c.h2(a >> 2, b >> 2) > .5 ? R.GRAN3 : R.GRAN3);
+  turned(0, 0, top - 1, top, () => 21, () => R.GRAN3);
   // the thin upper part, away from where the stair comes up
   const ax = 5, az = -2; turned(ax, az, top, 106, () => 10.4, (a, h, b, d, w) => { const front = abs(turn(w - 2.6 + PI) - PI); return front < .36 && h < top + 22 - front * 12 ? E.DARK : abs(turn(w + .4 + PI) - PI) < .2 && h > 88 && h < 98 ? E.DARK : rub(w * 10 + 50, h); }); turned(ax, az, 102, 107, q => 10.4 + q * 3, (a, h, b, d, w) => rub(w * 12, h)); turned(ax, az, 107, 118, () => 13.4, (a, h, b, d, w) => d > 10.5 && tooth(w, 13, h, 112) ? rub(w * 13, h) : 0);
   // slits, a door to the cave below, and a coat of arms
@@ -41,7 +41,7 @@ function guardians(c, x, z, y) {
       let m = 0; const arch = e < 18 ? sqrt(1 - (e / 18) ** 2) * 22 + 12 : 0, side = abs(e - 36), door = side < 5 ? 24 - side * side * .3 : 0;
       if (h < 52) { if (d >= r0 && d < r1) m = d < r1 - 3 && (h > 10 && h < arch || h >= 0 && h < door) ? 0 : rub(w * 56, h); if (!m && d >= r1 - 4 && d < r1) m = E.DARK; if (d >= r0 && d < r0 + 2 && h > 10 && h < arch && arch - h < 5 && floor((atan2(h - 12, u) + 9) * 4.6) % 2) m = R.CLEAN; if (d >= r0 - 2 && d < r0 + 2 && e < 23 && h > 10 && (h >= arch) && hypot(u / 1.0, (h - 12) * .86) < 23) m = T.carved(a, h, b); if (d >= r0 - 1 && d < r0 + 1 && side < 8 && h >= max(0, door) && h < 28 - side * side * .22) m = T.carved(a, h, b); if (d < r0 && d >= r0 - 5 && h < 9 && e > 9) m = h > 6 ? R.CLEAN2 : rub(w * 48, h); }
       else if (d >= r0 - 2 && d < r1 + 2) m = h < 57 ? d >= r0 || floor(w * 9) % 2 ? rub(w * 56, h) : 0 : (d < r0 + 1 || d > r1 - 1) && tooth(w, 56, h, 61) ? rub(w * 56, h) : 0;
-      if (h > 46 && h < 52 && d < r0 && d >= r0 - 2 - (h - 47) * .0 && floor(w * 16) % 2) m = R.GRAN3; if (m) set(a, h, b, m);
+      if (h > 46 && h < 52 && d < r0 && d >= r0 - 2 && floor(w * 16) % 2) m = R.GRAN3; if (m) set(a, h, b, m);
     }
   }
   // the fountain: two creatures of the sea hold a shell above a basin

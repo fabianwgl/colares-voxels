@@ -17,7 +17,7 @@ export function* buildGarden(c) {
   c.solid = solid; c.stone = stone;
 
   // low walls on the edge of the paths, on the side of the valley
-  for (const [x, z, y] of c.rails) { const i = I(x, z), t = round(y) + 2; if (lock[i] || gh[i] >= t) continue; let by = 0; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) { const j = I(x + u, z + v); if (lock[j] > 0 && lock[j] < 4 && abs(gh[j] - y) > 3 && gh[j] < y) by = 1; } if (by && h2(x, z) > 2) continue; for (let v = min(gh[i], t - 1); v < t; v++) set(x, v, z, stone(x, v, z)); gh[i] = gf[i] = t; gm[i] = M.MOSS; lock[i] = 7; }
+  for (const [x, z, y] of c.rails) { const i = I(x, z), t = round(y) + 2; if (lock[i] || gh[i] >= t) continue; for (let v = min(gh[i], t - 1); v < t; v++) set(x, v, z, stone(x, v, z)); gh[i] = gf[i] = t; gm[i] = M.MOSS; lock[i] = 7; }
 
   // --- the road: garden wall on the left, a low wall to the valley on the right, and high walls of other gardens before one gets to Regaleira ---
   const at = (d, a, b) => road.filter(q => q[1] >= a && q[1] <= b).map(([x, z, y, nx, nz]) => [x + nx * d, z + nz * d, y]), gate = ([x, z, r, half]) => (X, Z) => { const u = X + .5 - x, v = Z + .5 - z; return abs(u * cos(r) + v * sin(r)) < half && abs(v * cos(r) - u * sin(r)) < 6; }, main = gate(GATES.main), pal = gate(GATES.palace), st = gate(GATES.stables), door = (X, Z) => main(X, Z) || pal(X, Z) || st(X, Z);
@@ -53,7 +53,7 @@ function well(c) {
     if (d <= w.r0) { gh[i] = gf[i] = w.y0; continue; }
     if (d > w.r2) { const way = t < .42 || t > TAU - .12; for (let y = w.y0; y < w.y1 + (way ? 0 : 3); y++) set(x, y, z, stone(x, y, z)); gh[i] = gf[i] = w.y1 + (way ? 0 : 3); gm[i] = M.STONE2; continue; }
     const pillar = d < w.r1 && abs((t + .2) % (TAU / 8) - .2) < .075;
-    for (let k = 0; k < w.turns; k++) { const y = walk(a, k), e = d < w.r1; for (let q = max(w.y0, y - 2); q < y; q++) set(x, q, z, q === y - 1 ? M.STEP : M.STONE2); if (e && y > w.y0 + 1) for (let q = y; q < y + (k || t > .3 ? 3 : 3); q++) set(x, q, z, M.STONE); if (pillar && roofed(t, k)) for (let q = y; q < y + drop && q < w.y1 + 3; q++) set(x, q, z, M.STONE); if (e && !k && roofed(t, 0)) for (let q = w.y1; q < w.y1 + 3; q++) set(x, q, z, M.STONE); }
+    for (let k = 0; k < w.turns; k++) { const y = walk(a, k), e = d < w.r1; for (let q = max(w.y0, y - 2); q < y; q++) set(x, q, z, q === y - 1 ? M.STEP : M.STONE2); if (e && y > w.y0 + 1) for (let q = y; q < y + 3; q++) set(x, q, z, M.STONE); if (pillar && roofed(t, k)) for (let q = y; q < y + drop && q < w.y1 + 3; q++) set(x, q, z, M.STONE); if (e && !k && roofed(t, 0)) for (let q = w.y1; q < w.y1 + 3; q++) set(x, q, z, M.STONE); }
     if (d < w.r1 && t >= PI) for (let y = w.y0; y < walk(a, w.turns - 1) - 2; y++) set(x, y, z, M.STONE); // below the lowest turn it is too low to walk
     if (d >= w.r1 && t > TAU - .1) for (let y = w.y0 + 14; y < w.y1 + 3; y++) if ((y - w.y0) % drop >= drop - 4 || y >= w.y1) set(x, y, z, M.STONE); // the end of the first turn passes below the way in
     gh[i] = gf[i] = walk(a, 0);

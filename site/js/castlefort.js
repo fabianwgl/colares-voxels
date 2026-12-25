@@ -58,10 +58,10 @@ export function fort(c) {
     if (t.rail) along(walk, -IN - EDGE, -IN, (X, Z, i) => { if (abs(i - near(t.x, t.z)) < half * 4) put(X, Z, i % 3 ? y * 4 + 22 + h2(i, 3) * 3 : y * 4 + 2, i % 3 ? POLE : FACE, i); });
   }
   // ---------- the gate: a block in the wall, as tall as three men, with a round arch ----------
-  { const g = FORT.gate, f = { x: g.x, z: g.z - g.deep / 2, nx: 0, nz: 1 }; block(f, g.half, g.deep, (X, Z, a, b) => { const l = b < g.deep - 1.9 && b > 1.9; put(X, Z, l ? g.top * 4 : g.top * 4 + 4 + (b <= 1.9 ? tooth(a * 4 + 2, min(b, 1.9 - b) * 4) : 0) - (abs(b - .6) < .13 ? 0 : 0), FACE, uOf(a, b, g.half, g.deep)); }); cut(f, -3, 3, -1, g.deep + 1, g.y, g.y + 9, { arch: 3 }); }
+  { const g = FORT.gate, f = { x: g.x, z: g.z - g.deep / 2, nx: 0, nz: 1 }; block(f, g.half, g.deep, (X, Z, a, b) => { const l = b < g.deep - 1.9 && b > 1.9; put(X, Z, l ? g.top * 4 : g.top * 4 + 4 + (b <= 1.9 ? tooth(a * 4 + 2, min(b, 1.9 - b) * 4) : 0), FACE, uOf(a, b, g.half, g.deep)); }); cut(f, -3, 3, -1, g.deep + 1, g.y, g.y + 9, { arch: 3 }); }
   // ---------- the rooms: walls that somebody has taken half away ----------
   for (const [k, p] of FORT.rooms.entries()) { const l = line(p); along(l, -.9, .9, (X, Z, i) => put(X, Z, (l[i][2] + 4.6 + (n2(i * .055, k * 3) - .4) * 7) * 4 + floor(h2(i >> 2, k) * 4), RUIN, i)); }
-  for (const [x, z, y, w, h, m] of FORT.doors) { const f = frame(x, z, { off: -IN - EDGE }); f.nx *= 1; cut(f, -w / 2, w / 2, 0, .6, y, y + h, { arch: w / 2, m }); }
+  for (const [x, z, y, w, h, m] of FORT.doors) { const f = frame(x, z, { off: -IN - EDGE }); cut(f, -w / 2, w / 2, 0, .6, y, y + h, { arch: w / 2, m }); }
 
   // ---------- from the map of heights to voxels ----------
   const GRAIN = [E.CAST1, E.CAST3, E.CAST2, E.CAST4, E.CAST1, STONES], JOINT = E.CAST4, dark = M.EYE;
@@ -79,7 +79,7 @@ export function fort(c) {
   const low = (x, z) => least.get(z * 4096 + x) ?? round(gh[I(x, z)]) * 4;
   const face = (X, Y, Z, k, foot) => {
     const o = HOLE[k] ? holes[HOLE[k]] : 0, above = Y + 1 >= T[k], nx = bare(X - 1, Y, Z) || bare(X + 1, Y, Z), nz = bare(X, Y, Z - 1) || bare(X, Y, Z + 1); if (K[k] === POLE && Y > T[k] - 27) return h2(U[k], 1) > .5 ? M.TRUNK : E.YARD;
-    if (!above && !nx && !nz) return JOINT; const kind = K[k], u = kind === RUIN || U[k] < 400 && kind === FACE || true ? U[k] : nx ? Z : X, moss = n2(X * .06 + Z * .05, Y * .05 + 7) + max(0, 1 - (Y - foot) / 26) * .34 + h2(X + Z * 3, Y) * .1; void o;
+    if (!above && !nx && !nz) return JOINT; const kind = K[k], u = U[k], moss = n2(X * .06 + Z * .05, Y * .05 + 7) + max(0, 1 - (Y - foot) / 26) * .34 + h2(X + Z * 3, Y) * .1; void o;
     if (kind === FLOOR && !above) return JOINT; if (moss > (above ? .86 : .93)) return h2(X * 3 + Z, Y) > .4 ? M.MOSS : E.MOSSHI; const s = stones(u, Y, kind); if (!s) return above || !(nx || nz) ? JOINT : 0; const r = h2(X * 7 + Z, Y * 3); return r > .93 ? E.CASTHI : r < .014 ? M.LEAFGO : above && r > .7 ? E.CAST3 : GRAIN[floor(s * 6)];
   };
   const cell = new Uint8Array(64); let cutCells = 0;
@@ -90,7 +90,7 @@ export function fort(c) {
       if (base === undefined && y < g) continue; if (base !== undefined && fl === 16 && y >= base) { set(x, y, z, 0); continue; }
       if (y * 4 + 4 <= around && !holed) { set(x, y, z, STONES); topmost = y + 1; continue; }
       if (base !== undefined && y === base - 1 && fl > 8) { set(x, y, z, STONES); topmost = y + 1; continue; }
-      let full = 0; for (let q = 0; q < 64; q++) { const X = x * 4 + (q & 3), Y = y * 4 + (q >> 2 & 3), Z = z * 4 + (q >> 4), k = j(X, Z); let m = 0; if (K[k] && Y < T[k]) { const o = gone(k, Y); if (o && o.m) { const deep = !gone(j(X, Z), Y) ? 0 : 1; m = deep && o.m === 'door' ? (U[k] % 5 ? [E.CAST4, E.CAST2, M.BOULDER2][floor(h2(U[k] / 5 | 0, 7) * 3)] : dark) : o.m === 'dark' ? dark : ((X + Z) % 4 && (Y % 5) ? dark : M.IRON); } else if (!o) m = face(X, Y, Z, k, g * 4); } cell[q] = m; if (m) full++; }
+      let full = 0; for (let q = 0; q < 64; q++) { const X = x * 4 + (q & 3), Y = y * 4 + (q >> 2 & 3), Z = z * 4 + (q >> 4), k = j(X, Z); let m = 0; if (K[k] && Y < T[k]) { const o = gone(k, Y); if (o && o.m) { m = o.m === 'door' ? (U[k] % 5 ? [E.CAST4, E.CAST2, M.BOULDER2][floor(h2(U[k] / 5 | 0, 7) * 3)] : dark) : o.m === 'dark' ? dark : ((X + Z) % 4 && (Y % 5) ? dark : M.IRON); } else if (!o) m = face(X, Y, Z, k, g * 4); } cell[q] = m; if (m) full++; }
       if (!full) { if (y >= g) set(x, y, z, 0); continue; } set(x, y, z, full > 30 ? STONES : 0); if (full > 30) topmost = y + 1; const o = fine.open(x, y, z, true); fine.cell.set(cell, o); cutCells++;
     }
     if (passage) { continue; }

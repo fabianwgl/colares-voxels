@@ -65,7 +65,7 @@ function chapel(c, S) {
   P.stamp((i, x, z, top, bottom) => { if (bottom > y + 5) return; gh[i] = gf[i] = top; gm[i] = Q.RUIN1; lock[i] = 7; });
   for (let z = 252; z < 304; z++) for (let x = 246; x < 306; x++) taken[I(x, z)] = 1;
   // the fig tree at the left corner of the front: it stands on the wall, and its roots run down like candle wax
-  late.push(() => { const X0 = 256 * 4 + 6, Z0 = 288 * 4 + 6, set = (x, Y, z, m) => { if (!f.at4?.(x, Y, z)) f.set(round(x), round(Y), round(z), m); };
+  late.push(() => { const X0 = 256 * 4 + 6, Z0 = 288 * 4 + 6, set = (x, Y, z, m) => f.set(round(x), round(Y), round(z), m); // the roots also grow into the wall
     for (let k = 0; k < 46; k++) { const a = h2(k, 21) * TAU, r0 = 2 + h2(k, 22) * 7, r1 = r0 + 3 + h2(k, 23) * 12, top = y * 4 + 62 + h2(k, 24) * 26, w = .8 + h2(k, 25) * 1.7; for (let t = 0; t <= 1; t += .008) { const Y = top + (y * 4 - top) * t, r = r0 + (r1 - r0) * t * t, b = a + sin(t * 5 + k) * .22, x = X0 + cos(b) * r * 1.2, z = Z0 + sin(b) * r + (cos(b) > .5 ? 2 : 0), R = w * (.8 + t * .7); for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (hypot(u, v) < R) set(x + u, Y, z + v, h2(k, round(Y) >> 3) > .6 ? Q.ROOT2 : Q.ROOT1); } }
     S.g.crown([X0, y * 4 + 60, Z0], 15 * 4, 12 * 4, 977, { lean: 8, fork: .4, limbs: 6, trunk: 7, pad: 2.3, fill: 1.35, rise: .7, under: .3, flat: .66, spot: .02, spotM: M.LEAFGO, tones: TONES.green }); S.done(M.BUSH1); });
   for (let b = -3; b <= 4; b++) for (let a = -5; a <= 3; a++) { const i = I(257 + a, 289 + b); if (hypot(a, b) < 4.6 && lock[i] !== 7) { lock[i] = 7; gh[i] = gf[i] = y + 14; } }
