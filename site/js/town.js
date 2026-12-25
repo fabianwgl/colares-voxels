@@ -56,7 +56,7 @@ export class Town {
   get train() { return this.g.actors.train; }
   bye() {} quit() {} ask() {}
   day() { this.S.day = this.u < LATE ? 1 : 2; this.S.k = 1; }
-  sky() { const s = this.S.mode === 'title' && this.u < .02 ? light(.45) : light(this.u), k = PLACES[this.place].fill; return { ...s, coast: +!!PLACES[this.place].sea, eve: evening(this.u), fill: s.fill * (k || 1) }; }
+  sky() { const s = this.S.mode === 'title' && this.u < .02 ? light(.45) : light(this.u), k = PLACES[this.place].fill; return { ...s, coast: PLACES[this.place].sea ? 1 + (PLACES[this.place].sea % 1) : 0, eve: evening(this.u), fill: s.fill * (k || 1) }; }
   // The shops close: awnings roll up, racks go inside, one shop after the other. Only what has moved is written again.
   shops() { const l = this.g.moves; if (!l) return; this.hands ??= new Batch(this.g.cat); for (const q of l) { const k = out(q.p.eve, this.u); if (k === (q.k ?? 1)) continue; q.k = k; this.hands.clear(); this.hands.put(q.n, mk(...place(q.p, this.u))); this.g.shift(q.i, this.hands.build().data.subarray(0, 16)); } }
   // Everything back to the arrival, except what the player has learned and done for others.
