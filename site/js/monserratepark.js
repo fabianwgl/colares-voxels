@@ -5,7 +5,7 @@ import { TONES } from './grow.js';
 import { mason } from './castlewall.js';
 import { boulder } from './castlehill.js';
 import { slant } from './slant.js';
-import { copies, fresh } from './forest.js';
+import { copies } from './forest.js';
 import { kit } from './sintrakit.js';
 import { rim, ends } from './regaleiraway.js';
 import { palace } from './monserratepalace.js';
@@ -82,9 +82,7 @@ function indian(c) {
 function plants(c, S, T) {
   const { W, H, D, I, inb, gh, gm, lock, taken, late, fine, vox, h2, n2, set, get } = c;
   // the lawn is one green, and nothing grows on it
-  // It falls evenly: every blade is a small voxel, as many of them one step higher as the slope asks for, so that one sees grass and not a stair. The cells share 48 shapes.
-  const blade = Array.from({ length: 48 }, (_, n) => { const q = fresh(fine), f = floor(n / 3) / 16; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const t = min(4, floor(f * 4 + h2(a * 7 + n * 13, b * 5 + n))); for (let v = 0; v < 4; v++) fine.cell[(q - 1) * 64 + a + v * 4 + b * 16] = v < t ? M.LAWN : 0; } return q; });
-  for (let i = 0; i < W * D; i++) if (gm[i] === M.LAWN && lock[i] === 2) { taken[i] = 1; const x = i % W, z = i / W | 0, y = gh[i], f = c.gf[i] - y, n = floor((f < 0 ? f + 1 : f) * 16) * 3 + floor(h2(x * 3, z * 7) * 3); if (f > .03) fine.blk[fine.at(x, y, z, true)] = blade[n]; else if (f < -.03) fine.blk[fine.at(x, y - 1, z, true)] = blade[n]; }
+  for (let i = 0; i < W * D; i++) if (gm[i] === M.LAWN && lock[i] === 2) taken[i] = 1; // detail.js draws its even slope
   const clear = (x, z, r) => { for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (inb(floor(x) + u, floor(z) + v) && hypot(u, v) <= r) taken[I(floor(x) + u, floor(z) + v)] = 1; };
   // the Mexican garden, the ponds and the terrace stay open to the sky; no tree before the palace as one sees it from the pond
   for (let z = 352; z < 392; z++) for (let x = 84; x < 172; x++) taken[I(x, z)] = 1; for (let z = 268; z < 340; z++) for (let x = 178; x < 236; x++) taken[I(x, z)] = 1; for (let z = 68; z < 150; z++) for (let x = 28; x < 232; x++) taken[I(x, z)] = 1; for (let z = 268; z < 322; z++) for (let x = 246; x < 310; x++) taken[I(x, z)] = 1;
@@ -108,7 +106,7 @@ function plants(c, S, T) {
     for (let z = 232; z < 334; z += 3) for (let x = 284; x < 440; x += 3) { const X = x + h2(x, z * 3) * 3, Z = z + h2(z, x * 3) * 3; if (near(X, Z) > 22 || h2(x, z + 5) < .45) continue; const p = free(X, Z, 0); if (p) put(some(LOW, x, z), ...p, 2); }
     // the Mexican garden: a dry slope between two paths
     const DRY = [agave(51, 11), agave(52, 14), agave(53, 13, 9), pear(54), pear(55), pole(56), pole(57), yucca(58, 4), yucca(59, 6)]; for (let z = 340; z < 402; z += 6) for (let x = 78; x < 184; x += 6) { const X = x + h2(x, z) * 5, Z = z + h2(z, x) * 5, p = free(X, Z, 1); if (!p || h2(x * 7, z) < .28 || z < 352 && x > 150) continue; put(some(DRY, x, z), ...p, 6); clear(...p, 5); }
-    for (let z = 350; z < 392; z++) for (let x = 80; x < 176; x++) { const i = I(x, z); if (lock[i] || c.bank[i]) continue; const r = n2(x * .1, z * .1); gm[i] = r > .6 ? M.EARTH : r > .45 ? M.GRASS : M.PATH; set(x, gh[i] - 1, z, gm[i]); }
+    for (let z = 350; z < 392; z++) for (let x = 80; x < 176; x++) { const i = I(x, z); if (lock[i] || c.bank[i]) continue; const r = n2(x * .1, z * .1); gm[i] = r > .6 ? M.EARTH : r > .45 ? M.GRASS : M.SAND; set(x, gh[i] - 1, z, gm[i]); }
     const PALMS = [palm(61, 22), palm(62, 28), palm(63, 17)]; for (const [k, [x, z]] of [[110, 360], [126, 366], [142, 360], [96, 376], [160, 354], [134, 374], [76, 340], [230, 96], [232, 126], [30, 84]].entries()) { const p = free(x, z, 1) || free(x + 3, z + 2, 1) || free(x - 3, z - 3, 0); if (p) { put(PALMS[k % 3][k & 3], ...p, 9); clear(...p, 6); } }
     // rhododendrons in flower and reeds at the pond, dark big trees around the lawn
     for (const [k, [x, z]] of [[186, 268], [234, 296], [232, 318], [186, 300], [206, 262], [184, 330], [226, 272]].entries()) { const p = free(x, z, 1); if (p) S.shrub(p[0], gh[I(...p)] + 1, p[1], 2.6 + h2(k, 3) * 1.4, k % 2 ? [M.BUSH1, M.BUSH1, Q.MAUVE, M.BUSH2] : [M.BUSH3, Q.BLOOM, M.LEAFHI, M.BUSH2]); }
