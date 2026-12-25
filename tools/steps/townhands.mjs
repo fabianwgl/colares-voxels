@@ -1,5 +1,5 @@
 // The favours of Sintra and the way onto the train, first with a gamepad only, then with fingers only, on a phone. The player is put near people, everything else is walked, turned, pressed and picked by hand.
-export const query = '?sintra';
+export const query = '?dev&estefania'; // where the tram ends
 export const minutes = 9;
 export const inject = () => { window.PAD = { id: 'Xbox test pad', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => window.NOPAD ? [] : [window.PAD]; };
 export default async ({ js, cmd, zz, shot, say, size }) => {
