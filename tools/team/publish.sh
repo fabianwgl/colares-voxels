@@ -3,7 +3,7 @@
 # Use: publish.sh <main folder> <scratch folder> <turn.sh> [browser step ...]   Run it in the background, it takes about 5 to 15 minutes.
 # It also starts the game as a normal player gets it, without the test link ("player").
 # "faces360" stands for ridefaces at phone size. Nothing may be committed on main while it runs.
-R=$1; S=$2; TURN=$3; shift 3; [ $# -gt 0 ] || set -- mission chapter townhands ridefaces popin people ridereload ridetalk faces360 sound
+R=$1; S=$2; TURN=$3; shift 3; [ $# -gt 0 ] || set -- mission chapter townhands ridefaces popin people ridereload ridetalk faces360 sound guards
 cd "$R" || exit 1; [ "$(git branch --show-current)" = main ] || { echo "NOT pushed: wrong branch"; exit 1; }
 # The copies of earlier releases go, their logs stay: 26 of them once filled the disk.
 for d in "$S"/s[0-9]*[0-9]; do [ -f "$d/exit.txt" ] && [ ! -L "$d" ] || continue; for x in v p; do [ -d "$d/$x/site" ] && [ ! -L "$d/$x" ] && rm -rf "$d/$x"; done; done
