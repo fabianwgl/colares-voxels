@@ -27,7 +27,7 @@ export function shaft(c) {
         else if (y >= over) m = rub(u, Y);
         else { const floorMid = k < w.turns ? walk(mid, k) : w.y0, topMid = k > 0 ? walk(mid, k - 1) - 1.6 : w.y1 + 3, r = half - 2, spring = (topMid - floorMid) * 4 - r - 3, g = Y - floorMid * 4; // one arch for each bay, all upright
           if (topMid - floorMid < 5.5) m = rub(u, Y); else if (g > spring) { const l = sqrt(max(0, r * r - e * e)); m = abs(e) > r || g - spring > l ? g - spring < l + 1.6 && abs(e) < r + 1.6 ? R.OLD1 : rub(u, Y) : 0; } else if (half - abs(e) < (g > spring - 3 || g < parapet * 4 + 2 ? 2.4 : 1.3)) m = R.STONE3; }
-        if (m && !inner) f.set(x, Y, z, m); else if (m) f.set(x, Y, z, m); }
+        if (m) f.set(x, Y, z, m); }
       continue; }
     if (cd > w.r2 && cd <= w.r2 + 1.2) { // the outer wall: rough stones, and 23 niches that follow the walk
       const u = t * w.r2 * 4; for (let Y = w.y0 * 4; Y < (w.y1 + 3) * 4; Y++) { const y = Y / 4; if (way && y >= w.y1 - 1 || !c.get(cx, Y >> 2, cz)) continue; let m = rub(u + 40, Y);

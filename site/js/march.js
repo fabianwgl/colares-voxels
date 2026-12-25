@@ -190,7 +190,7 @@ export const SHADE = LIT + ALBEDO + MU + FULL + /* wgsl */`
   }
   var s: Surf; s.m = m; s.n = n; s.p = p; s.ao = alb.a; s.alb = alb.rgb * alb.rgb; s.amb = light; s.dyn = 1.0;
   let B = mats[m * 2u + 1u]; let pat = u32(B.x + 0.5); var emi = vec3f(0.0);
-  if (pat == 8u && B.z > 0.5) { let wnd = h1(vec3i(floor(p - n * 0.02)) / 9); emi = vec3f(1.0, 0.62, 0.26) * windowOn(wnd, p) * (0.7 + 1.5 * wnd) * select(0.0, 1.0, wnd > 0.18); } if (pat == 12u) { emi = vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0 * lampOn(p.z); }
+  if (pat == 8u && B.z > 0.5) { let wnd = h1(vec3i(floor(p - n * 0.02)) / 9); emi = vec3f(1.0, 0.62, 0.26) * windowOn(wnd, p) * (0.7 + 1.5 * wnd) * select(0.0, 1.0, wnd > 0.18); } if (pat == 12u) { emi = vec3f(1.0, 0.74, 0.42) * max(f.gnd.w * lampOn(p.z), B.w * 0.45) * 9.0; } // as in shaders.js: with B.w it burns all day, below the ground
   return vec4f(haze(litBy(s, sh) + emi, p), 1.0);
 }
 `;

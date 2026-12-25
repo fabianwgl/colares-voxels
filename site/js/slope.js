@@ -66,7 +66,7 @@ export function* raise({ plan, name, seed, places, inside, tunnel, says, build, 
 
   // --- 3. everything that was built, and the trees ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [], ends = ENDS.filter(e => !open.includes(e[5]));
-  const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, over, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends, taken, garden, bank, wet, lines, rails, axis };
+  const c = { name, fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, over, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct, cu, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends, taken, garden, bank, wet, lines, rails, axis };
   parapets(c); yield [.34, says[2]]; yield* build(c); late.push(() => { furnish(c); guard(c); }); let t = 0; for (const f of late) { f(); if (++t % 4 === 0) yield [.4 + .2 * t / late.length, says[3]]; }
   // The trees share their small voxels, so nothing may be cut after them: it would show on every tree of the garden.
   near(); yield [.6, says[4]]; for (let i = 0; i < N; i++) { if (lock[i] === 1 || lock[i] > 3) taken[i] = 1; far[i] += 2.6; } // the forest counts from the middle of a way

@@ -1,4 +1,4 @@
-# Publishes the site folder to GitHub Pages after every push to main.
+# Publishes the site folder to GitHub Pages after every push to main. The actions are named by their commit, so nobody can swap what runs here.
 name: Pages
 on:
   push:
@@ -12,25 +12,34 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  # The checks that need no browser, about a minute. If one fails, the old version stays online.
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: for t in names money ticket pads pacecheck passages; do echo "== $t"; node tools/$t.mjs || exit 1; done
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # The version is the hash of the site folder, so only changes to the game show the update bar.
       - run: node tools/stamp.mjs site "$(git rev-parse --short=12 HEAD:site)"
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: site
       # GitHub sometimes does not find the upload yet, so the second try waits a little.
       - id: first
         continue-on-error: true
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
       - if: steps.first.outcome == 'failure'
         run: sleep 20
       - id: second
         if: steps.first.outcome == 'failure'
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

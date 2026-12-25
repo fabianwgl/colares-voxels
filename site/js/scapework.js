@@ -23,8 +23,8 @@ export function* landscape(job) {
   const levels = small ? SMALL : LEVELS, sv = survey(way), out = new Map(), size = {}, house = new Set(); yield null;
   const put = (name, far, o) => { let l = out.get(name); if (!l) out.set(name, l = []); l.push([far, o]); };
   for (const [name, far, o] of wayside(small)) { put(name, far, o); size[name] ||= [o.size[0] * o.s / 2, o.size[2] * o.s / 2, Math.hypot(...o.size) * o.s * .55, o.size[1] * o.s]; }
-  for (const o of minis()) { size[o.name] = [o.size[0] * o.s / 2, o.size[2] * o.s / 2, Math.hypot(...o.size) * o.s * .55, o.size[1] * o.s]; house.add(o.name); }
-  const big = new Map(minis().map(o => [o.name, o])), at = places(sv, size, small); yield { t: 'places', bin: BIN, stride: STRIDE, ...at };
+  const houses = minis(); for (const o of houses) { size[o.name] = [o.size[0] * o.s / 2, o.size[2] * o.s / 2, Math.hypot(...o.size) * o.s * .55, o.size[1] * o.s]; house.add(o.name); }
+  const big = new Map(houses.map(o => [o.name, o])), at = places(sv, size, small); yield { t: 'places', bin: BIN, stride: STRIDE, ...at };
   // what is needed first
   const tiles = plan(sv, levels), sort = (from, rest) => { const need = new Float64Array(at.names.length).fill(1e9); for (let b = 0; b + 1 < at.start.length; b++) for (let k = at.start[b]; k < at.start[b + 1]; k++) { const s = b * BIN - from, d = s < -BACK ? 5e4 - s : Math.abs(s); if (d < need[at.m[k]]) need[at.m[k]] = d; }
   for (const j of rest) { if (!j.tile) { j.at = need[j.i] - 400; continue; } const s = j.tile.s - from; j.at = (s < -500 ? 5e4 - s : Math.max(0, s)) + j.tile.l; } return rest.sort((a, b) => b.at - a.at); };

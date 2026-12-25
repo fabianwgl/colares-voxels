@@ -88,7 +88,7 @@ export class Pad {
     else if (mode === 'title' || mode === 'film') { if (hit(A) || hit(MENU) || (mode === 'film' && hit(B))) key('Enter'); }
     else if (mode === 'card') { if (hit(A) || hit(B) || hit(UP)) key('Escape'); }
     else if (mode !== 'play' && mode !== 'ride') { /* nothing to press */ }
-    else if (talk) { const l = $('talk').querySelectorAll('button'); if (hit(DOWN)) this.sel = (this.sel + 1) % l.length; if (hit(UP)) this.sel = (this.sel + l.length - 1) % l.length; if (hit(A)) l[this.sel]?.click(); else if (hit(B) || hit(X)) key('Escape'); else if (hit(VIEW) && mode === 'ride') key('KeyK'); }
+    else if (talk) { const l = $('talk').querySelectorAll('button'), n = l.length || 1; if (hit(DOWN)) this.sel = (this.sel + 1) % n; if (hit(UP)) this.sel = (this.sel + n - 1) % n; if (hit(A)) l[this.sel]?.click(); else if (hit(B) || hit(X)) key('Escape'); else if (hit(VIEW) && mode === 'ride') key('KeyK'); }
     else { used = false; for (const [i, c] of [[X, 'KeyF'], [Y, 'KeyZ'], [LB, 'KeyB'], [VIEW, mode === 'ride' ? 'KeyK' : 'KeyM'], [UP, 'KeyC'], [DOWN, 'KeyT']]) if (hit(i)) { key(c); break; } if (hit(RB)) this.do.tiles(); if (hit(MENU)) this.do.help(); if (down[LEFT]) this.input.zoom *= Math.exp(-1.3 * dt); if (down[RIGHT]) this.input.zoom *= Math.exp(1.3 * dt); }
     if (used && down[A]) this.input.pad.a = true; this.was = down;
   }

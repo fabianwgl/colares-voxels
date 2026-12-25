@@ -52,7 +52,7 @@ export class TownActors extends Actors {
     for (const [x, y, z, r] of [[60, 150, 340, 40], [150, 128, 480, 34], [230, 140, 430, 46], [110, 100, 160, 40]]) this.gulls.push({ x, y, z, r, a: R() * 6, s: (15 + R() * 6) / r * (R() < .5 ? 1 : -1), f: R() * 9 });
     this.cats = new Cats(world, R, (x, z, y) => this.floor(x, z, y), this.small ? 5 : 9); this.tram = { ...AWAY }; this.train = new Train(world); this.sign = null; this.empties = new Empties(world, SPOTS.sintra.empties);
     for (let k = 0; k < 9000 && this.fly.length < (this.small ? 6 : 14); k++) { const x = 60 + R() * 440 | 0, z = 20 + R() * 610 | 0, i = z * W + x, y = top[i], m = world.vox[i * H + y]; if (m && !SOLID[m]) this.fly.push({ x, y: y + 1.5, z, r: R() * 9, c: [[1, .95, .8], [1, .62, .25], [.62, .8, 1]][this.fly.length % 3] }); }
-    for (let k = 0; k < 4000 && this.glow.length < (this.small ? 12 : 30); k++) { const x = 90 + R() * 240 | 0, z = 226 + R() * 90 | 0, i = z * W + x; if (world.lock[i]) continue; this.glow.push({ x, y: world.gh[i] + 2 + R() * 4, z, r: R() * 9 }); } this.sky();
+    this.sky(); // no fireflies: they need the dark, and the last train leaves at sunset
   }
   newTram() {}
   // Somebody goes away through a passage. The world may be used once more, so the train takes its invisible voxels along.

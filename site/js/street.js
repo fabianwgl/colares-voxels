@@ -65,7 +65,7 @@ export class Street {
       p.hy = damp(p.hy, clamp(wrap(to - p.yaw), -1.1, 1.1) * (close ? 1 : 0), 6, me ? real : dt); p.wave = max(0, p.wave - (me ? real * .8 : dt)); p.bye = max(0, p.bye - real); if (p.bye <= 0 && !me) { p.saying = null; p.late = 0; }
       // close enough to call out, on the side the player looks to?
       const seen = off < .95 || sign(sin(car.look)) === sign(p.side) && abs(sin(car.look)) > .45 && off < 1.5;
-      const ok = me || !p.gone && abs(p.side) < CHAT.side && p.along < (tram.v < 2 ? CHAT.halt : CHAT.from) && p.along > (tram.v < 2 ? -CHAT.halt : CHAT.until) && seen; if (ok) { if (!p.hi) { p.hi = 1; p.wave = 2.4; const pool = night ? p.tonight : p.lines; p.turns = ((p.turns ?? floor(this.t * 7)) + 1) % pool.length; p.say = [pool[p.turns]]; ev.push(['hello', FOLK[p.i % 5].id]); } const d = me ? -1 : abs(p.along) + off * 6; if (d < bd) { bd = d; best = p; } } else if (p.along > 80) p.hi = p.gone = 0;
+      const ok = me || !p.gone && abs(p.side) < CHAT.side && p.along < (tram.v < 2 ? CHAT.halt : CHAT.from) && p.along > (tram.v < 2 ? -CHAT.halt : CHAT.until) && seen; if (ok) { if (!p.hi) { p.hi = 1; p.wave = 2.4; const pool = night ? p.tonight : p.lines; p.turns = ((p.turns ?? floor(this.t * 7)) + 1) % pool.length; p.say = [pool[p.turns]]; ev.push(['hello', p.id]); } const d = me ? -1 : abs(p.along) + off * 6; if (d < bd) { bd = d; best = p; } } else if (p.along > 80) p.hi = p.gone = 0;
     }
     this.near = best;
   }

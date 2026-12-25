@@ -31,7 +31,7 @@ function block(vox, SX, SH, x0, x1, y0, y1, z0, z1, dir, out, water) {
             if (water) r = m | 0xff << 8 | 1 << 16;
             else {
               const a = vox[q - du] && !WATERY[vox[q - du]] ? 1 : 0, b = vox[q + du] && !WATERY[vox[q + du]] ? 1 : 0, c = vox[q - dv] && !WATERY[vox[q - dv]] ? 1 : 0, d = vox[q + dv] && !WATERY[vox[q + dv]] ? 1 : 0;
-              const e00 = vox[q - du - dv] ? 4 : 0, e10 = vox[q + du - dv] ? 4 : 0, e01 = vox[q - du + dv] ? 4 : 0, e11 = vox[q + du + dv] ? 4 : 0;
+              const k0 = vox[q - du - dv], k1 = vox[q + du - dv], k2 = vox[q - du + dv], k3 = vox[q + du + dv], e00 = k0 && !WATERY[k0] ? 4 : 0, e10 = k1 && !WATERY[k1] ? 4 : 0, e01 = k2 && !WATERY[k2] ? 4 : 0, e11 = k3 && !WATERY[k3] ? 4 : 0; // water casts no shade, not across a corner either
               r = m | (AO[a | c << 1 | e00] | AO[b | c << 1 | e10] << 2 | AO[a | d << 1 | e01] << 4 | AO[b | d << 1 | e11] << 6) << 8 | 1 << 16;
             }
             any = true;

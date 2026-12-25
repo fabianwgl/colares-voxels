@@ -1,0 +1,22 @@
+// Small things that must not go wrong when two of them meet: the twelfth tile while something is open, a key while the picture is white, the locked mouse in front of a sheet, the bell of the tram, and a ride whose landscape never arrives.
+export const query = '?dev', minutes = 3;
+export default async ({ js, cmd, zz, shot, say }) => {
+  const bad = [], want = (t, ok, more = '') => { say(ok ? 'ok   ' : 'WRONG', t, more); if (!ok) bad.push(t); }, open = () => js("return document.getElementById('sheet').hidden ? '' : document.getElementById('sheetTitle').textContent"), key = async code => { for (const type of ['keyDown', 'keyUp']) await cmd('Input.dispatchKeyEvent', { type, code, key: code.slice(-1).toLowerCase(), windowsVirtualKeyCode: code.charCodeAt(3) }); };
+  await js("colares.story.seen = true; document.getElementById('go').click(); colares.g.cam.fly = null; await new Promise(r => setTimeout(r, 700))");
+  // the twelfth tile, then the map at once
+  await js("const A = colares.g.actors, l = A.tiles.slice(1); for (const t of l) t.got = true; const t = A.tiles[0]; colares.move(t.x, t.y, t.z, 0); await new Promise(r => setTimeout(r, 400)); colares.act.map()"); want('all twelve tiles are found', await js('return colares.g.actors.tiles.every(t => t.got)'));
+  await zz(4200); want('the open map stays', await open() === 'Map', await open()); await js("document.getElementById('shut').click()"); await zz(1300); want('then comes the panel', await open() === 'The panel is whole', await open()); await shot('panel'); await js("document.getElementById('shut').click()");
+  // to a place on the map: while the picture is white, no key opens anything
+  await js("colares.travel(colares.world.places[1])"); await key('KeyB'); await zz(60); want('no notebook while the picture is white', !await open(), await open()); await zz(900); await key('KeyB'); await zz(200); want('and afterwards it opens', !!await open(), await open());
+  await js("document.getElementById('shut').click()"); await zz(200);
+  // the locked mouse
+  for (const type of ['mousePressed', 'mouseReleased']) await cmd('Input.dispatchMouseEvent', { type, x: 640, y: 300, button: 'left', clickCount: 1 }); await key('KeyL'); await zz(500); const held = () => js('return !!document.pointerLockElement');
+  if (await held()) { await key('KeyB'); await zz(400); want('the mouse is free in front of the notebook', !await held()); await js("document.getElementById('shut').click()"); await zz(1600); want('and locked again afterwards', await held()); await js('document.exitPointerLock()'); await zz(200); } else say('      this browser does not lock the mouse, not tested');
+  // somebody stands on the rails while the tram comes
+  const rings = await js(`window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 100)); const T = colares.g.actors.tram, k = T.k, l = []; T.st = 'in'; T.dir = -1; T.s = k.stop + 70; T.v = 14; T.near = 1; T.held = 0; const q = k.pos(k.stop + 30), pl = { p: [q[0], q[1], q[2]], move() {} }; for (let i = 0; i < 240; i++) { const ev = []; T.update(1 / 60, pl, ev); if (ev.some(e => e[0] === 'ding')) l.push(i); } return l;`); want('the tram rings at somebody on the rails', rings.length > 1, `after ${rings.map(i => (i / 60).toFixed(1)).join(', ')} s`);
+  // the landscape of the ride: only its list arrives, nothing that can be drawn
+  await cmd('Page.reload'); for (let i = 0; i < 100; i++) { await zz(400); if (await js('return !!window.colares && colares.S.frames > 2').catch(() => 0)) break; }
+  await js("document.getElementById('go').click(); await new Promise(r => setTimeout(r, 300)); colares.story.seen = true; const L = colares.land, pump = L.pump.bind(L); L.pump = n => { if (L.gen) return; const l = L.wait.splice(0); for (const m of l) if (m.t === 'places') { L.wait.push(m); pump(n); } L.wait.length = 0; }; colares.story.step = 7; colares.S.kept = 60; colares.go()");
+  for (let i = 0; i < 60 && !await js('return !!colares.land.at'); i++) await zz(300); await js('colares.ride.t = 26'); await zz(1500); want('the ride begins without a landscape and nothing breaks', await js("return colares.ride.phase === 'in' && !!colares.land.at && !colares.land.tiles.length && ![...document.querySelectorAll('body *')].some(e => /Something broke/.test(e.textContent) && e.offsetWidth)"), await js("return colares.ride.phase + ', ' + colares.S.mode")); await shot('ride');
+  if (bad.length) throw new Error('guards step failed: ' + bad.join(', '));
+};

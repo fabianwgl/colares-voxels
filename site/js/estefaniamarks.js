@@ -9,7 +9,7 @@ import { oldPalace } from './oldpalace.js';
 import { MARKS, ROADS } from './estefaniaplan.js';
 
 const { abs, max, min, floor, round, sqrt, hypot, sin, cos, PI } = Math;
-const TILES = [M.TILE1, M.TILE3, M.TILE1, M.STTILE ?? M.TILE2, M.TILE3, M.TILE1, M.TILE2, M.TILE3];
+const TILES = [M.TILE1, M.TILE3, M.TILE1, M.TILE2, M.TILE3, M.TILE1, M.TILE2, M.TILE3];
 
 // A small roof of tiles in small voxels over x0..x1, z0..z1 (world voxels, may be fractions), its eave at y. `wall` names the sides where it leans on a house and does not slope. Its lowest row is glazed green.
 export function lid(c, x0, z0, x1, z1, y, slope, edge = E.TGREEN, wall = '', horns = 1) {

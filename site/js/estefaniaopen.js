@@ -35,7 +35,7 @@ function wing(c, T, x, z, to) { const y = c.topOf(x, z); for (let v = 0; v < 8; 
 function tub(c, T, x, z, w = 3, m = M.WOOD, s = 2) { const y = c.topOf(x, z), f = c.fine; c.box(x, y, z, x + w, y + 3, z + w, m); T.late(() => { f.wipe(x, y, z, x + w, y + 3, z + w); for (const g of 'snew') { const F = T.wall(g, x, y, z, x + w, z + w); for (let v = 1; v < 10; v++) F.box(0, v, 0, F.L, v + 1, 1, v % 3 === 0 ? M.WOODD : m); for (const u of [0, F.L - 1]) F.box(u, 0, 0, u + 1, 11, 1, M.WOODD); } f.box(x * 4 + 1, y * 4 + 1, z * 4 + 1, (x + w) * 4 - 1, y * 4 + 9, (z + w) * 4 - 1, M.EARTH); }); c.beds.push([x + (w >> 1), z + (w >> 1), y + 2.4, s, 1]); }
 function pot(c, x, z, k) { c.props.push({ t: 'pot', x, y: c.topOf(x, z), z, k }); }
 const bench = (c, x, z, r) => c.props.push({ t: 'bench', x, y: c.topOf(x, z), z, r });
-function cafe(c, x, z, v, col) { const y = c.topOf(x, z); c.props.push({ t: 'table', x, y, z, k: v }, { t: 'parasol', x, y, z, c: col }); }
+function cafe(c, x, z, v, col) { const y = c.topOf(x, z); c.props.push({ t: 'table', x, y, z, r: v }, { t: 'parasol', x, y, z, c: col }); }
 
 function street(c, T) {
   for (const [k, z] of [262, 296, 330, 364, 398].entries()) wing(c, T, k & 1 ? 399 : 385, z, k & 1 ? -1 : 1);

@@ -52,7 +52,7 @@ export function* plantTown(c) {
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z), lo = round(gh[i]); if (lock[i] === 3) continue; let hi = 0, ox = 0, oz = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const h = gh[I(x + a, z + b)]; if (h > hi) { hi = h; ox = a; oz = b; } } if (hi < lo + 4) continue; const T = min(H - 1, round(hi) + 3), len = 2 + n2(x * .2, z * .2) * 11, curtain = n2(x * .11 + 7, z * .11) > .6;
     for (let y = lo; y < T; y++) { if (!OLD[get(x + ox, y, z + oz)] || get(x, y, z)) continue; const n = n3(x * .16, y * .16, z * .16); if (n > .6 || y < lo + 2 && n > .45) set(x + ox, y, z + oz, M.MOSS); const drape = curtain && y > hi - len && n > .3; if (drape || h3(x, y, z) > .975) set(x, y, z, leaf[h3(z, y, x) * 4 | 0]); } }
   // --- the edge of the map: a wall, and a hedge behind it ---
-  const rim = (x, z, k) => { const i = I(x, z), y = round(gh[i]); if (lock[i]) return; const h = 4 + (n2(k * .13, 2.2) > .5 ? 1 : 0); for (let v = y; v < y + h; v++) if (!SOLID[get(x, v, z)] || get(x, v, z)) set(x, v, z, h2(x + v, z) > .5 ? M.STONE : M.STONE2); };
+  const rim = (x, z, k) => { const i = I(x, z), y = round(gh[i]); if (lock[i]) return; const h = 4 + (n2(k * .13, 2.2) > .5 ? 1 : 0); for (let v = y; v < y + h; v++) set(x, v, z, h2(x + v, z) > .5 ? M.STONE : M.STONE2); };
   for (let x = 4; x < W - 4; x++) for (const z of [4, 5, D - 6, D - 5]) rim(x, z, x); for (let z = 4; z < D - 4; z++) for (const x of [4, 5, W - 6, W - 5]) rim(x, z, z);
   for (let k = 8; k < max(W, D); k += 4) for (const [x, z] of [[k, 2], [k, D - 3], [2, k], [W - 3, k]]) { if (!inb(x, z) || lock[I(x, z)]) continue; shrub(x, gh[I(x, z)] + 3.6, z, 2.4 + h2(k, x) * 1.4, k % 5 ? TONES.green : TONES.olive, {}); }
 }

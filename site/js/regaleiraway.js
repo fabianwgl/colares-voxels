@@ -17,7 +17,7 @@ export function* buildGarden(c) {
   c.solid = solid; c.stone = stone;
 
   // low walls on the edge of the paths, on the side of the valley
-  for (const [x, z, y] of c.rails) { const i = I(x, z), t = round(y) + 2; if (lock[i] || gh[i] >= t) continue; let by = 0; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) { const j = I(x + u, z + v); if (lock[j] > 0 && lock[j] < 4 && abs(gh[j] - y) > 3 && gh[j] < y) by = 1; } if (by && h2(x, z) > 2) continue; for (let v = min(gh[i], t - 1); v < t; v++) set(x, v, z, stone(x, v, z)); gh[i] = gf[i] = t; gm[i] = M.MOSS; lock[i] = 7; }
+  for (const [x, z, y] of c.rails) { const i = I(x, z), t = round(y) + 2; if (lock[i] || gh[i] >= t) continue; for (let v = min(gh[i], t - 1); v < t; v++) set(x, v, z, stone(x, v, z)); gh[i] = gf[i] = t; gm[i] = M.MOSS; lock[i] = 7; }
 
   // --- the road: garden wall on the left, a low wall to the valley on the right, and high walls of other gardens before one gets to Regaleira ---
   const at = (d, a, b) => road.filter(q => q[1] >= a && q[1] <= b).map(([x, z, y, nx, nz]) => [x + nx * d, z + nz * d, y]), gate = ([x, z, r, half]) => (X, Z) => { const u = X + .5 - x, v = Z + .5 - z; return abs(u * cos(r) + v * sin(r)) < half && abs(v * cos(r) - u * sin(r)) < 6; }, main = gate(GATES.main), pal = gate(GATES.palace), st = gate(GATES.stables), door = (X, Z) => main(X, Z) || pal(X, Z) || st(X, Z);
@@ -53,7 +53,7 @@ function well(c) {
     if (d <= w.r0) { gh[i] = gf[i] = w.y0; continue; }
     if (d > w.r2) { const way = t < .42 || t > TAU - .12; for (let y = w.y0; y < w.y1 + (way ? 0 : 3); y++) set(x, y, z, stone(x, y, z)); gh[i] = gf[i] = w.y1 + (way ? 0 : 3); gm[i] = M.STONE2; continue; }
     const pillar = d < w.r1 && abs((t + .2) % (TAU / 8) - .2) < .075;
-    for (let k = 0; k < w.turns; k++) { const y = walk(a, k), e = d < w.r1; for (let q = max(w.y0, y - 2); q < y; q++) set(x, q, z, q === y - 1 ? M.STEP : M.STONE2); if (e && y > w.y0 + 1) for (let q = y; q < y + (k || t > .3 ? 3 : 3); q++) set(x, q, z, M.STONE); if (pillar && roofed(t, k)) for (let q = y; q < y + drop && q < w.y1 + 3; q++) set(x, q, z, M.STONE); if (e && !k && roofed(t, 0)) for (let q = w.y1; q < w.y1 + 3; q++) set(x, q, z, M.STONE); }
+    for (let k = 0; k < w.turns; k++) { const y = walk(a, k), e = d < w.r1; for (let q = max(w.y0, y - 2); q < y; q++) set(x, q, z, q === y - 1 ? M.STEP : M.STONE2); if (e && y > w.y0 + 1) for (let q = y; q < y + 3; q++) set(x, q, z, M.STONE); if (pillar && roofed(t, k)) for (let q = y; q < y + drop && q < w.y1 + 3; q++) set(x, q, z, M.STONE); if (e && !k && roofed(t, 0)) for (let q = w.y1; q < w.y1 + 3; q++) set(x, q, z, M.STONE); }
     if (d < w.r1 && t >= PI) for (let y = w.y0; y < walk(a, w.turns - 1) - 2; y++) set(x, y, z, M.STONE); // below the lowest turn it is too low to walk
     if (d >= w.r1 && t > TAU - .1) for (let y = w.y0 + 14; y < w.y1 + 3; y++) if ((y - w.y0) % drop >= drop - 4 || y >= w.y1) set(x, y, z, M.STONE); // the end of the first turn passes below the way in
     gh[i] = gf[i] = walk(a, 0);
@@ -85,7 +85,10 @@ export function ends(c) {
 
 // A run-up downhill leads over a wall of six voxels. Where the highest ground beside a closing wall is less than 14 voxels below its top, posts that nobody sees stand on it
 // (stampProps in player.js gives a lamp nine voxels to bump into). Where the garden rises steeply behind the wall, they stand higher. They come after everything else was drawn, so no lamp appears.
-export function guard({ I, inb, lock, gh, props, garden, W, D, lines, posts, roofs, level }) {
+// Where a run-up led out of the garden, found with tools/jumps.mjs: [x0, z0, x1, z1] are low walls, with a height at the end anything else that nobody may stand on.
+const LEAPS = { regaleira: [[250, 212, 260, 215], [62, 349, 67, 350, 57], [130, 483, 133, 487, 69]] }; // the wall above the lake, the corner of the terrace before the palace, the boulder beside the long house
+export function guard({ I, inb, lock, gh, props, garden, W, D, lines, posts, roofs, level, name }) {
+  for (const [x0, z0, x1, z1, y] of LEAPS[name] || []) for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (y || lock[I(x, z)] === 7) for (const up of [0, 9]) props.push({ t: 'lamp', x, y: (y || gh[I(x, z)]) + up, z }); // two on top of each other, so that nobody lands on them either
   // the same on the edges of flat roofs, where the hill behind a house is nearly as high as its roof
   for (const i of roofs) { const x = i % W, z = i / W | 0; if ([1, -1, W, -W].every(d => roofs.has(i + d))) continue; let foot = 0; for (let b = -16; b <= 16; b++) for (let a = -16; a <= 16; a++) { const j = I(x + a, z + b); if (hypot(a, b) < 17 && inb(x + a, z + b) && lock[j] !== 7) foot = max(foot, gh[j]); } for (let y = gh[i]; y < foot + 14; y += 9) props.push({ t: 'lamp', x, y, z }); }
   for (const [x, y, z] of posts) props.push({ t: 'lamp', x, y, z });

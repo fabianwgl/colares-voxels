@@ -13,7 +13,9 @@ pub=$(git remote get-url origin 2>/dev/null | sed -E 's#^.*[:/]([A-Za-z0-9-]+)/[
 hide() { if [ -z "$pub" ] || printf '%s' "$1" | grep -qiF -- "$pub"; then cat; else LC_ALL=C sed "s/$pub/ /Ig"; fi; }
 
 # 1. Names, addresses and folders of this machine, in new text and in commit messages
-words=$( { git config --global user.email; git config --global user.name; echo "$HOME"; id -un; id -F 2>/dev/null; hostname -s; git config --global user.email | sed 's/.*@//'; } | awk 'length > 4' | sort -u)
+# The names and addresses of git are taken from everywhere it keeps them, also from this clone. The noreply address is public, and so is the domain of a large mail provider.
+mails=$(git config --get-all user.email | grep -v '@users\.noreply\.github\.com$')
+words=$( { echo "$mails"; echo "$mails" | sed 's/.*@//' | grep -viE '^(gmail|googlemail|outlook|hotmail|live|icloud|me|yahoo|gmx|proton|protonmail)\.'; git config --get-all user.name; echo "$HOME"; id -un; id -F 2>/dev/null; hostname -s; } | awk 'length > 4' | grep -vixF -- "${pub:-/}" | sort -u) # the public account itself is no secret
 text=$(git log -p --no-color --format='%B' $range -- . | grep -E '^\+|^[^-@ ]' ; git diff HEAD | grep '^+')
 while IFS= read -r w; do [ -n "$w" ] && printf '%s' "$text" | hide "$w" | grep -iF -- "$w" >/dev/null && no "a private word of this machine is in the changes (${#w} letters, starts with '${w:0:2}')"; done <<< "$words"
 

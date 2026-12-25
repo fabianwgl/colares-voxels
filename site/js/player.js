@@ -9,7 +9,7 @@ SOLID[BLOCK] = 1;
 export function stampProps(world) {
   const { W, H, D, vox } = world, put = (x, y, z) => { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); if (x > 0 && z > 0 && x < W && z < D && y > 0 && y < H) { const i = (z * W + x) * H + y; if (!SOLID[vox[i]]) vox[i] = BLOCK; } };
   const slab = (p, hx, hz, h) => { const a = Math.cos(p.r || 0), b = Math.sin(p.r || 0), R = Math.ceil(Math.hypot(hx, hz)); for (let u = -R; u <= R; u++) for (let v = -R; v <= R; v++) { const lx = u * a - v * b, lz = u * b + v * a; if (Math.abs(lx) <= hx && Math.abs(lz) <= hz) for (let y = 0; y < h; y++) put(p.x + .5 + u, p.y + y, p.z + .5 + v); } };
-  for (const p of world.props) { if (p.t === 'car') slab(p, 3, 6.6, 5); if (p.t === 'table') slab(p, .8, .8, 2); if (p.t === 'bench') slab({ ...p, r: 0 }, 2.6, .5, 1); if (p.t === 'pot') slab(p, .4, .4, 2); if (p.t === 'lamp') slab({ ...p, x: p.x + .01, z: p.z + .01 }, .3, .3, 9); if (p.t === 'boat') slab(p, 2.4, 7, 2); if (p.n === 'volta' || p.n === 'lisboa') body(p, put); }
+  for (const p of world.props) { if (p.t === 'car') slab(p, 3, 6.6, 5); if (p.t === 'table') slab(p, .8, .8, 2); if (p.t === 'bench') slab(p, 2.6, .5, 1); if (p.t === 'pot') slab(p, .4, .4, 2); if (p.t === 'lamp') slab({ ...p, x: p.x + .01, z: p.z + .01 }, .3, .3, 9); if (p.t === 'boat') slab(p, 2.4, 7, 2); if (p.n === 'volta' || p.n === 'lisboa') body(p, put); }
 }
 
 const G = 62, JUMP = 23.4;

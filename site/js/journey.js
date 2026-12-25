@@ -52,7 +52,7 @@ export class Land {
         const share = (Math.sqrt(edge) - Math.sqrt(d2)) / (Math.sqrt(edge) * SOFT); put(lv[q], k, .01 + .004 * share); if (q < lv.length - 1) put(lv[q + 1], k, .02 + .004 * share); // on the way from coarse to fine: the shader gives every voxel to one of the two
       }
     }
-    let n = 0; for (const l of used) n += l.n; const tl = this.tiles.filter(t => { const B = t.box; if (F) return boxIn(F, ...B); const dx = max(B[0] - ex, 0, ex - B[3]), dz = max(B[2] - ez, 0, ez - B[5]); return (less > 1 ? t.c > 1 && t.c < 16 && this.tiles.indexOf(t) % part[1] === part[0] : t.c < 4) && dx * dx + dz * dz < reach * reach; }); n += tl.length; if (n * 16 > to.data.length) to.data = new Float32Array(n * 24); to.groups.length = 0; let at = 0;
+    let n = 0; for (const l of used) n += l.n; const tl = this.tiles.filter((t, i) => { const B = t.box; if (F) return boxIn(F, ...B); const dx = max(B[0] - ex, 0, ex - B[3]), dz = max(B[2] - ez, 0, ez - B[5]); return (less > 1 ? t.c > 1 && t.c < 16 && i % part[1] === part[0] : t.c < 4) && dx * dx + dz * dz < reach * reach; }); n += tl.length; if (n * 16 > to.data.length) to.data = new Float32Array(n * 24); to.groups.length = 0; let at = 0;
     for (const l of used) { to.data.set(l.d.subarray(0, l.n * 16), at * 16); to.groups.push({ model: l.model, first: at, count: l.n }); at += l.n; l.n = 0; } for (const t of tl) t.d = (t.box[0] + t.box[3]) / 2 - ex, t.d = t.d * t.d + ((t.box[2] + t.box[5]) / 2 - ez) ** 2; tl.sort((a, b) => a.d - b.d);
     for (const t of tl) { to.data.set([t.c, 0, 0, t.x - org[0], 0, t.c, 0, t.y - org[1], 0, 0, t.c, t.z - org[2], t.x / t.c, t.y / t.c, t.z / t.c, -t.c], at * 16); to.groups.push({ model: t.model, first: at++, count: 1 }); } to.count = at; return to;
   }

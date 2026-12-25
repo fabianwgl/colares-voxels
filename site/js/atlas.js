@@ -60,6 +60,8 @@ export const PASSAGES = {
 export const passable = dev => Object.keys(PASSAGES).filter(k => dev || PASSAGES[k].every(e => PLACES[e.in].open));
 // The ways out of a place: { name, x, z, half, out: the direction that leads out, to: the next place, at: where one stands there }.
 export const exits = (n, names) => names.flatMap(name => { const p = PASSAGES[name], i = p.findIndex(e => e.in === n); if (i < 0) return []; const [x, z, r, half] = p[i].gate, [W, , D] = PLACES[n].size, s = (z - D / 2) * cos(r) - (x - W / 2) * sin(r) > 0 ? 1 : -1; return [{ name, x, z, half, out: [-sin(r) * s, cos(r) * s], from: p[i].at, far: p[i].far, to: p[1 - i].in, at: p[1 - i].at }]; });
+// The way out of place `n` that begins the shortest way on foot to `goal`, or undefined.
+export function toward(n, goal, names) { const seen = new Set([n]); let l = exits(n, names).map(e => [e, e.to]); while (l.length) { const hit = l.find(q => q[1] === goal); if (hit) return hit[0]; const next = []; for (const [e, to] of l) { if (seen.has(to)) continue; seen.add(to); for (const q of exits(to, names)) next.push([e, q.to]); } l = next; } }
 // How far somebody is past the line of a gate, seen from inside: negative before it. 99 beside the street.
 export const past = (e, x, z) => { const a = x - e.x, b = z - e.z, [u, v] = e.out; return Math.abs(a * v - b * u) > e.half + 1 ? 99 : a * u + b * v; };
 // Where a saved game goes on, as [place, position]. A save without a name is from the time when there was only the old town. Whoever may not enter the place any more, or whose place is gone, stands where a street leads there, or at the start.
