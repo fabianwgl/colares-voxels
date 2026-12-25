@@ -1,5 +1,5 @@
 // Three euros for the train from Sintra: refused at the doors, the words, Sr. Abel, the empties, the favours, the machine, the ticket, older saved games. Plays it with the stick and the buttons and reloads the page at every stage.
-// PART=look,sold,gifts,miss,old,hud picks parts. --touch --size 390x844 --dpr 2 for a phone. The money by chance and in every order: tools/ticket.mjs.
+// PART=look,refused,sold,gifts,miss,old,hud picks parts (refused is the first part of sold). --touch --size 390x844 --dpr 2 for a phone. The money by chance and in every order: tools/ticket.mjs.
 import { HELP, inject as coarse } from './money.mjs';
 export const query = '?dev', minutes = 14, inject = coarse;
 const MORE = `${HELP}; const F = n => C.g.actors.folk.findIndex(f => f.name === n); window.who = n => meet(F(n)); window.day = async u => { C.town.u = u; await run(20); }; window.beside = async (x, y, z, yaw = 0, n = 50) => { await at(x, y, z, yaw, n); };
