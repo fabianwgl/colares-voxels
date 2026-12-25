@@ -19,4 +19,4 @@ export const NEW = [['PALOCH', 'GALOCH', '#cf9433', .04, P.LIME], ['GRAN1', 'HON
 export const K = Object.fromEntries(NEW.map(([n, id]) => [n, M[id]]));
 const BASE = MATS.map(m => ({ ...m })); // a place may change more than these, so each one begins with the table of the village
 // Fill the shared table with these colours. Called where Sintra is built, and once more in the page when it comes on the screen.
-export function dye() { MATS.forEach((m, i) => Object.assign(m, BASE[i])); for (const [k, hex] of Object.entries(DYES)) { const m = MATS[M[k]]; m.hex = hex; m.rgb = hexLin(hex); } for (const [, id, hex, jit, pat] of NEW) Object.assign(MATS[M[id]], { hex, rgb: hexLin(hex), jit, pat, gloss: .04 }); }
+export function dye() { MATS.forEach((m, i) => Object.assign(m, { day: 0, foot: '' }, BASE[i])); for (const [k, hex] of Object.entries(DYES)) { const m = MATS[M[k]]; m.hex = hex; m.rgb = hexLin(hex); } for (const [, id, hex, jit, pat] of NEW) Object.assign(MATS[M[id]], { hex, rgb: hexLin(hex), jit, pat, gloss: .04 }); }

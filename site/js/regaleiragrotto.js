@@ -30,7 +30,7 @@ export function shaft(c) {
         if (m && !inner) f.set(x, Y, z, m); else if (m) f.set(x, Y, z, m); }
       continue; }
     if (cd > w.r2 && cd <= w.r2 + 1.2) { // the outer wall: rough stones, and 23 niches that follow the walk
-      const u = t * w.r2 * 4; for (let Y = w.y0 * 4; Y < (w.y1 + 3) * 4; Y++) { const y = Y / 4; if (way && y >= w.y1 - 1) continue; let m = rub(u + 40, Y);
+      const u = t * w.r2 * 4; for (let Y = w.y0 * 4; Y < (w.y1 + 3) * 4; Y++) { const y = Y / 4; if (way && y >= w.y1 - 1 || !c.get(cx, Y >> 2, cz)) continue; let m = rub(u + 40, Y);
         for (let i = 1; i < 24; i++) { const s = i / 23.4 * w.turns * TAU, a = s % TAU, g = (y - walk(a, floor(s / TAU))) * 4 - 6, e = abs(turn(t - a + PI) - PI) * w.r2 * 4; if (e > 7 || g < -1 || g > 27) continue; const top = 17 + sqrt(max(0, 25 - e * e)); if (e < 5 && g >= 0 && g < top) { m = d < w.r2 + .75 ? 0 : E.DARK; break; } if (e < 6.4 && g < top + 1.6) m = R.OLD2; }
         f.set(x, Y, z, m); }
       continue; }
@@ -42,7 +42,7 @@ export function shaft(c) {
 // Small lamps on the ground along the wall of the tunnel, now on the left, now on the right
 export function lamps(c) {
   const line = c.curve(TUNNEL, 1); let at = 7, side = 1; for (let i = 0; i < line.length - 1; i++) { if (i < at) continue; const [x, z] = line[i], [a, b] = line[i + 1], l = hypot(a - x, b - z) || 1; at += 13; side = -side;
-    for (let r = 3.6; r > 2; r -= .2) { const X = x - (b - z) / l * r * side, Z = z + (a - x) / l * r * side, j = c.I(floor(X), floor(Z)); if (c.get(floor(X), w.y0, floor(Z)) || !c.get(floor(X), w.y0 - 1, floor(Z))) continue; const u = floor(X * 4), v = floor(Z * 4), y = w.y0 * 4; c.fine.box(u - 1, y, v - 1, u + 2, y + 1, v + 2, M.IRON); c.fine.box(u, y + 1, v, u + 1, y + 3, v + 1, R.BULB); c.fine.box(u - 1, y + 3, v - 1, u + 2, y + 4, v + 2, M.IRON); c.lamps.push([floor(X), w.y0 + 1.5, floor(Z), -.34]); break; } }
+    for (let r = 3.6; r > 2; r -= .2) { const X = x - (b - z) / l * r * side, Z = z + (a - x) / l * r * side, j = c.I(floor(X), floor(Z)); if (c.get(floor(X), w.y0, floor(Z)) || !c.get(floor(X), w.y0 - 1, floor(Z))) continue; const u = floor(X * 4), v = floor(Z * 4), y = w.y0 * 4; c.fine.box(u - 1, y, v - 1, u + 2, y + 1, v + 2, M.IRON); c.fine.box(u - 1, y + 1, v - 1, u + 2, y + 4, v + 2, R.BULB); c.fine.box(u - 1, y + 4, v - 1, u + 2, y + 5, v + 2, M.IRON); c.lamps.push([floor(X), w.y0 + 1.5, floor(Z), -1.3]); break; } }
 }
 
 // ---------- the lake ----------

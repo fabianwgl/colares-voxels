@@ -54,6 +54,7 @@ function well(c) {
     if (d > w.r2) { const way = t < .42 || t > TAU - .12; for (let y = w.y0; y < w.y1 + (way ? 0 : 3); y++) set(x, y, z, stone(x, y, z)); gh[i] = gf[i] = w.y1 + (way ? 0 : 3); gm[i] = M.STONE2; continue; }
     const pillar = d < w.r1 && abs((t + .2) % (TAU / 8) - .2) < .075;
     for (let k = 0; k < w.turns; k++) { const y = walk(a, k), e = d < w.r1; for (let q = max(w.y0, y - 2); q < y; q++) set(x, q, z, q === y - 1 ? M.STEP : M.STONE2); if (e && y > w.y0 + 1) for (let q = y; q < y + (k || t > .3 ? 3 : 3); q++) set(x, q, z, M.STONE); if (pillar && roofed(t, k)) for (let q = y; q < y + drop && q < w.y1 + 3; q++) set(x, q, z, M.STONE); if (e && !k && roofed(t, 0)) for (let q = w.y1; q < w.y1 + 3; q++) set(x, q, z, M.STONE); }
+    if (d < w.r1 && t >= PI) for (let y = w.y0; y < walk(a, w.turns - 1) - 2; y++) set(x, y, z, M.STONE); // below the lowest turn it is too low to walk
     if (d >= w.r1 && t > TAU - .1) for (let y = w.y0 + 14; y < w.y1 + 3; y++) if ((y - w.y0) % drop >= drop - 4 || y >= w.y1) set(x, y, z, M.STONE); // the end of the first turn passes below the way in
     gh[i] = gf[i] = walk(a, 0);
   }

@@ -14,6 +14,7 @@ export class OutActors extends TownActors {
 }
 export class Outside extends Town {
   things() { return this.carried(); }
+  hum() { return 0; } // no train far from the station
 }
 export class OutStory extends TownStory {
   get thoughts() { return super.thoughts.slice(-2); } // only those that speak of words, not of the old town
