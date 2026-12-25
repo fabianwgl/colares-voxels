@@ -32,6 +32,9 @@ export function woodWay(c, T, S, side) {
   // --- rocks, from the size of a house to the size of a loaf ---
   for (const [x, z, r0, up = 0, tilt = 0, turn = 0, flat = .72] of STONES) stone(c, x, z, r0, { up, tilt, turn, flat });
 
+  // --- two thin green lamps, as they stand along this path: at the second gate and at the church ---
+  for (const [x, z] of [[246, 234], [304, 372]]) { const y = gh[I(x, z)], X = x * 4 + 1, Z = z * 4 + 1, Y = y * 4; c.lamps.push([x + .5, y + 10.6, z + .5]); c.props.push({ t: 'lamp', x, y, z }); late.push(() => { f.box(X - 1, Y - 2, Z - 1, X + 3, Y + 5, Z + 3, M.SHUTG); f.box(X, Y + 5, Z, X + 2, Y + 38, Z + 2, M.SHUTG); f.box(X - 1, Y + 38, Z - 1, X + 3, Y + 39, Z + 3, M.SHUTG); f.box(X - 1, Y + 39, Z - 1, X + 3, Y + 44, Z + 3, M.LAMP); for (const a of [-1, 2]) for (const b of [-1, 2]) f.box(X + a, Y + 39, Z + b, X + a + 1, Y + 44, Z + b + 1, M.SHUTG); f.box(X - 2, Y + 44, Z - 2, X + 4, Y + 45, Z + 4, M.SHUTG); f.box(X - 1, Y + 45, Z - 1, X + 3, Y + 46, Z + 3, M.SHUTG); f.box(X, Y + 46, Z, X + 2, Y + 48, Z + 2, M.SHUTG); }); }
+
   // --- the first bend: a long bench of stone, and a rock that somebody made a seat of ---
   late.push(() => {
     const slab = (x0, z0, x1, z1, y, m) => { const Y = y * 4; f.box(x0, Y + 4, z0, x1, Y + 6, z1, m); for (let k = 0; k < 40; k++) { const X = x0 + floor(h2(k, x0) * (x1 - x0)), Z = z0 + floor(h2(k, z0) * (z1 - z0)); f.box(X, Y + 5, Z, X + 1, Y + 6, Z + 1, k % 3 ? E.LICHO : M.MOSS); } };
