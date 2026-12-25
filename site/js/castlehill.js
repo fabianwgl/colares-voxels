@@ -112,4 +112,5 @@ export function hills(x, z) {
 }
 export const woods = (x, z) => max(.1 + .6 * sstep(-120, 260, x) * sstep(-300, 100, z) * (.6 + .4 * n2(x * .006, z * .006)), .62 * sstep(-170, -70, x) * sstep(110, 210, z)); // the forest goes on below the first bend, down to the town
 // More houses in the far land: the old town at the foot of the hill, villages in the plain behind it, the new town in the valley to the east, and none in the woods of the ridge.
+hills.reach = (W, D) => [-576, -512, W + 576, D + 512]; // from the first bend one looks west over the town and the plain, so the small cubes go farther there (land.js)
 hills.homes = (x, z) => woods(x, z) > .5 && x > -120 ? -2 : .42 * sstep(420, 160, hypot(x + 190, z - 60)) + .4 * sstep(420, 150, hypot(x + 60, z + 520)) + .3 * sstep(-140, -200, x) * sstep(-1500, -900, x);
