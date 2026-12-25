@@ -16,7 +16,7 @@ export const PLACES = [
   { n: 'Palácio da Pena', t: 'Red and yellow above the trees', x: 440, z: 415, r: 22 },
   { n: 'Terraço do Tritão', t: 'Before a man with a tail', x: 290, z: 456, r: 16 },
   { n: 'Pátio dos Arcos', t: 'Arches with nothing but sky', x: 268, z: 512, r: 18 },
-  { n: 'Terraço da Rainha', t: 'The sun used to fire this cannon', x: 252, z: 420, r: 13 },
+  { n: 'Terraço da Rainha', t: 'The sun used to fire this cannon', x: 250, z: 420, r: 9 },
 ];
 
 const paint = (r, d, s, k) => d < 6.4 ? M.ASPHALT : d < 7.2 ? M.CURB : M.STONE2;
@@ -26,12 +26,13 @@ export const generatePena = open => raise({ plan, name: 'pena', seed: 18421854, 
 // The land around the box: the ridge with the castle to the north (low x), beyond it the plain to the sea, the high park with its rocks to the south, the forest falling to the east (low z) and to the west.
 export function hills(x, z) {
   const roll = (fbm(x * .0023 + 51, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 256, z - 320);
-  return max(26, 30 + roll * (.25 + .8 * sstep(300, 1500, out)) + 120 * g(330, 420, 300, 330) + 150 * g(900, 420, 420, 420) + 88 * g(-314, 337, 150, 170));
+  return max(26, 30 + roll * (.25 + .8 * sstep(300, 1500, out)) + 120 * g(330, 420, 300, 330) + 150 * g(900, 420, 420, 420) + 80 * g(-314, 337, 160, 180));
 }
 // The park goes on around the box: close wood on the hill itself, thinner towards the plain.
+hills.reach = (W, D) => [-512, -256, W + 256, D + 256]; // towards the castle the small cubes go farther
 hills.wooded = (x, z) => sstep(620, 380, hypot(x - 300, z - 340)) * .96;
 hills.grove = groveOn(hills, W, D);
 hills.floor = floorOn(hills);
 hills.sharp = (x, z) => hills.wooded(x, z) > .5 ? 96 : 260;
 hills.homes = (x, z) => (hypot(max(0, -x, x - W), max(0, -z, z - D)) < 420 ? -1 : 0);
-export const woods = (x, z) => .3 + .5 * sstep(1300, 300, hypot(x - 256, z - 320)) * (.7 + .3 * n2(x * .006, z * .006));
+export const woods = (x, z) => sstep(104, 78, hypot(x + 314, z - 337)) * -2 + (.3 + .5 * sstep(1300, 300, hypot(x - 256, z - 320)) * (.7 + .3 * n2(x * .006, z * .006))); // no trees where the castle stands

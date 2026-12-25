@@ -23,10 +23,11 @@ export function* buildHill(c) {
   // rocks of granite: below the walls of the palace, and beside the drive
   const free = (x, z, r) => { for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (inb(x + u, z + v) && lock[I(x + u, z + v)]) return false; return true; };
   for (let k = 0; k < 900; k++) { const x = 14 + floor(h2(k, 1) * (W - 28)), z = 14 + floor(h2(k, 2) * (D - 28)), d = c.inPoly(ROCK, x, z), r = (d ? 3.4 : 2.4) + h2(k, 3) * (d ? 4.5 : 3); if (!d && h2(k, 4) > .22 || !free(x, z, ceil(r * 1.15) + 1) || taken[I(x, z)]) continue; boulder(c, x, z, r, .36); }
-  c.props.push({ t: 'model', n: 'castle', x: -314, y: 58, z: 337, s: .9, out: 1 }); // the Moorish castle on its ridge, as the old town has it
+  c.props.push({ t: 'model', n: 'castle', x: -314, y: 74, z: 337, s: .9, out: 1 }); // the Moorish castle on its ridge, as the old town has it
   rim(c); ends(c);
   // no trees right before the walls of the palace, and only few on the side where the drive comes, so that one sees it
   for (let z = 370; z < 560; z++) for (let x = 140; x < 470; x++) if (h2(x >> 3, z >> 3) > .45) taken[I(x, z)] = 1; for (let i = 0; i < taken.length; i++) if (lock[i] === 7 || lock[i] === 1) { const x = i % W, z = i / W | 0; if (x > 145 && z > 365) for (let v = -7; v <= 7; v += 2) for (let u = -7; u <= 7; u += 2) if (inb(x + u, z + v)) taken[I(x + u, z + v)] = 1; }
+  for (const [k, [x, z]] of drive.q.entries()) if (k % 3 === 0) for (let b = -13; b <= 13; b++) for (let a = -13; a <= 13; a++) if (inb(x + a | 0, z + b | 0) && hypot(a, b) < (h2(k >> 5, 3) > .35 ? 13 : 8)) taken[I(x + a | 0, z + b | 0)] = 1; // the crowns leave the sky over the drive open
   for (let z = 250; z < 400; z++) for (let x = 228 - (z - 250) * .3 | 0; x < 316 + (z - 250) * .5; x++) taken[I(x, z)] = 1; // the postcard view from the drive up to the palace
   for (let z = 198; z < 400; z++) for (let m = 405 - (z - 200) * .27, r = 11 + (z - 200) * .17, x = m - r | 0; x < m + r; x++) taken[I(x, z)] = 1; // and the first sight of it, from the bend
 }

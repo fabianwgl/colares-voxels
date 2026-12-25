@@ -18,6 +18,8 @@ import { dye as penaDye } from './penacolors.js';
 import { dye as estDye } from './estefaniacolors.js';
 import { townModels } from './sintramodels.js';
 import { penaFar } from './penafar.js';
+import { oldPalace } from './oldpalace.js';
+import { M } from './materials.js';
 import { estefaniaModels } from './estefaniamarks.js';
 
 const { sin, cos } = Math, size = p => [p.W, p.H, p.D];
@@ -30,7 +32,7 @@ export const PLACES = {
   sintra: { n: 'Sintra', t: 'Vila Velha, Portugal', size: size(plan), make: ({ open }) => generateSintra(null, open), hills, woods, at: plan.ARRIVAL, card: plan.CARD, open: true, clock: true },
   estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, open: true, clock: true, dye: estDye, models: estefaniaModels },
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
-  castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, open: true, dye: castleDye, fill: 5, sea: true, models: add => { townModels(add); penaFar(add); } },
+  castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, open: true, dye: castleDye, fill: 5, sea: true, models: add => { townModels(add); penaFar(add); oldPalace(add, M.WHITE, M.CLOTHW); } },
   regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, open: true, dye: regDye, fill: 5 },
   pena: { n: 'Palácio da Pena', t: 'Serra de Sintra, Portugal', size: size(pena), make: ({ open }) => generatePena(open), hills: penaHills, woods: penaWoods, at: pena.ARRIVAL, card: pena.CARD, open: true, dye: penaDye, fill: 5, sea: true },
 };

@@ -90,7 +90,7 @@ export function* generateCastle(open = []) {
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i] || deep[i] > 1) continue; const o = i * H + gh[i]; if (vox[o] || fine.has(x, gh[i], z)) continue; const r = h3(x, 1, z); if (r < .05) vox[o] = r < .025 ? M.TUFT : M.BUSH2; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  props.push({ t: 'model', ...PENA, out: 1 }); // the palace on the next hill
+  props.push({ t: 'model', ...PENA, out: 1 }, { t: 'model', n: 'palaceFar', x: TOWN[0], y: hills(...TOWN) + 13, z: TOWN[1], r: 1.3, out: 1 }, ...[[4, -3], [8, 15]].map(([a, b]) => ({ t: 'model', n: 'coneFar', x: TOWN[0] + a, y: hills(...TOWN) + 24, z: TOWN[1] + b, r: .2, out: 1 }))); // the palace on the next hill, and the one of the old town deep below
   return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, roads: ROADS, ends, name: 'castle', leafy: 1, flags: c.flags || [], stats };
 }
 
@@ -116,15 +116,15 @@ export const groveOn = (hills, W, D) => function* (x0, z0, x1, z1) {
 };
 export function hills(x, z) {
   const roll = (fbm(x * .0023 + 11, z * .0023, 4) - .5) * 60, g = (a, b, s, t) => Math.exp(-(((x - a) / s) ** 2 + ((z - b) / t) ** 2)), out = hypot(x - 256, z - 320);
-  return max(18, 24 + roll * (.25 + .9 * sstep(300, 1500, out)) + 150 * g(560, 560, 420, 520) + 222 * g(975, 675, 260, 300) + 120 * g(1100, 200, 420, 420) + 120 * g(500, 1100, 420, 520));
+  return max(26, 27 + roll * (.25 + .9 * sstep(300, 1500, out)) + 150 * g(560, 560, 420, 520) + 222 * g(975, 675, 260, 300) + 120 * g(1100, 200, 420, 420) + 120 * g(500, 1100, 420, 520));
 }
-const bare = (x, z) => sstep(84, 108, hypot(x - PENA.x, z - PENA.z)); // no trees where the palace on the next hill stands
+const TOWN = [-300, 350], bare = (x, z) => sstep(84, 108, hypot(x - PENA.x, z - PENA.z)) * sstep(44, 60, hypot(x - TOWN[0], z - TOWN[1])); // no trees where the two palaces stand
 export const woods = (x, z) => bare(x, z) * max(.1 + .6 * sstep(-120, 260, x) * sstep(-300, 100, z) * (.6 + .4 * n2(x * .006, z * .006)), .62 * sstep(-170, -70, x) * sstep(110, 210, z)); // the forest goes on below the first bend, down to the town
 // Right behind the castle, to the south and the east, the wood stands as close as inside the box, crown beside crown, with old leaves and ferns below. In front of the first bend it stays as it is, because one looks out over the town there.
 hills.wooded = (x, z) => max(sstep(430, 520, z), sstep(330, 470, x) * sstep(-60, 80, z)) * sstep(1500, 1000, hypot(x - 256, z - 320)) * .96 * bare(x, z);
 hills.grove = groveOn(hills, W, D);
 hills.floor = floorOn(hills);
 // More houses in the far land: the old town at the foot of the hill, villages in the plain behind it, the new town in the valley to the east, and none in the woods of the ridge.
-hills.reach = (W, D) => [-576, -512, W + 256, D + 256]; // from the first bend one looks west over the town and the plain, so the small cubes go farther there (land.js)
+hills.reach = (W, D) => [-576, -512, W + 576, D + 320]; // to the palace of Pena on the next hill, and from the first bend one looks west over the town and the plain, so the small cubes go farther there (land.js)
 hills.sharp = (x, z) => hills.wooded(x, z) > .5 ? 96 : 260; // how far from the box a tree is still drawn in small cubes: behind the castle the wood is so dense that its trees become coarser sooner
-hills.homes = (x, z) => woods(x, z) > .5 && x > -120 ? -2 : .42 * sstep(420, 160, hypot(x + 190, z - 60)) + .4 * sstep(420, 150, hypot(x + 60, z + 520)) + .3 * sstep(-140, -200, x) * sstep(-1500, -900, x);
+hills.homes = (x, z) => woods(x, z) > .5 && x > -120 || hypot(x - TOWN[0], z - TOWN[1]) < 52 ? -2 : .4 * sstep(300, 90, hypot(x - TOWN[0], z - TOWN[1])) + .42 * sstep(420, 160, hypot(x + 190, z - 60)) + .4 * sstep(420, 150, hypot(x + 60, z + 520)) + .3 * sstep(-140, -200, x) * sstep(-1500, -900, x);
