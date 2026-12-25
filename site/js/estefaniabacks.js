@@ -4,7 +4,7 @@ import { M } from './materials.js';
 import { E } from './estefaniacolors.js';
 import { seeded, windowAt, balcony, drain, antenna, lantern } from './facade.js';
 
-const { abs, max, min, floor, round, hypot, sin, PI } = Math, OPPOSITE = { n: 's', s: 'n', e: 'w', w: 'e' };
+const { max, min, floor, round, hypot } = Math, OPPOSITE = { n: 's', s: 'n', e: 'w', w: 'e' };
 const CLOTH = [M.CLOTHR, M.CLOTHW, M.CLOTHB, M.CLOTHY, M.CLOTHW, M.TEAL, M.CLOTHW, M.ROSE], TILES = [M.TILE1, M.TILE2, M.TILE1, M.TILE3, M.TILE2, M.TILE4, M.TILE1, M.TILE5];
 
 // ---------- small things on a wall. F is the wall, u runs along it, v goes up, all in small voxels ----------
@@ -13,7 +13,8 @@ function washing(F, a, b, V, R, k = -5) { for (const u of [a, b - 1]) F.box(u, V
 function hang(put, a, b, V, R) { put(a, V, b, V + 1, M.MULLION); for (let u = a + 2; u < b - 4;) { const w = min(b - 2 - u, 3 + floor(R() * 6)), h = 6 + floor(R() * 7), m = CLOTH[floor(R() * 8)]; if (R() < .18) { u += w; continue; } if (w > 5 && R() < .5) { put(u, V - 4, u + w, V, m); put(u + 1, V - h, u + w - 1, V - 4, m); } else put(u, V - h, u + w, V, m); u += w + 1 + floor(R() * 2); } }
 function cooler(F, u, v, k = -1) { F.box(u, v, k - 5, u + 11, v + 8, k, M.MULLION); for (let a = 0; a < 7; a++) for (let b = 0; b < 7; b++) { const d = hypot(a - 3, b - 3); if (d < 3.6) F.dot(u + 1 + a, v + b, k - 5, d > 2.7 || a === 3 || b === 3 ? M.ZINC : M.SLATE); } for (const a of [1, 9]) F.box(u + a, v - 1, k - 5, u + a + 1, v, 0, M.IRON); F.box(u + 10, v + 8, -1, u + 11, v + 14, 0, M.CURTAIN); }
 function dish(F, u, v) { F.box(u, v, -3, u + 1, v + 1, 0, M.IRON); for (let a = -4; a < 5; a++) for (let b = -4; b < 5; b++) { const d = hypot(a, b); if (d < 4.4) F.dot(u + a, v + b, d > 2.6 ? -5 : -4, M.WHITE); } F.box(u, v - 3, -8, u + 1, v - 2, -4, M.ZINC); }
-function cable(F, a, b, v, R, n = 1) { const w = 26 + R() * 18; for (let q = 0; q < n; q++) for (let u = a; u < b; u++) F.dot(u, v + q - round(1.6 * abs(sin((u - a) / w * PI + q * .3))), -1, M.IRON); }
+// One thin grey cable from a to b, fixed about every ten voxels, hanging down by one small voxel in between. Black, or two beside each other, it looked like a crack in the wall.
+function cable(F, a, b, v, r) { const n = max(1, round((b - a) / (34 + r * 12))), w = (b - a) / n; for (let u = a; u < b; u++) { const t = (u - a) % w / w; F.dot(u, v - (t > .22 && t < .78 ? 1 : 0), -1, M.JOINT); } }
 // Where the paint has come off, u and v are the middle.
 function patch(c, F, U, V, r, m, wall) { for (let v = -r; v <= r; v++) for (let u = floor(-r * 1.5); u <= r * 1.5; u++) { const d = hypot(u / 1.5, v) / r + (c.n2((U + u) * .16 + 7, (V + v) * .16 + F.L) - .5) * 1.1; if (d < .72 && U + u >= 0 && U + u < F.L && F.at(U + u, V + v, 0) === wall) F.dot(U + u, V + v, 0, m); } }
 // A veranda of glass that somebody built onto the wall, as at every second kitchen in Portugal.
@@ -54,7 +55,7 @@ export function backs(c, T, h, o, s0, R) {
       if (far && R() < (back ? .4 : .3)) { const u = m + (R() < .5 ? -24 : 13); if (take(u, v + 14, u + 11, v + 30, 2)) cooler(G, u, v + 16); }
     }
     if (open(L >> 1) && take(8, V - 20, 20, V - 8, 2)) dish(G, 14, V - 15);
-    if (fl > 1) for (let a = 0, u = 0; u <= L; u++) { const ok = u < L && air(u, 34, -1) && !used.some(q => u >= q[0] && u < q[2] && 36 > q[1] && 31 < q[3]); if (!ok) { if (u - a > 9) cable(G, a, u, 34, R, back ? 2 : 1); a = u + 1; } }
+    if (fl > 1) for (let a = 0, u = 0; u <= L; u++) { const ok = u < L && air(u, 34, -1) && !used.some(q => u >= q[0] && u < q[2] && 36 > q[1] && 31 < q[3]); if (!ok) { if (u - a > 9) { const r = R(); if (u - a > 30) cable(G, a, u, 34, r); } a = u + 1; } }
   }
 }
 // A front on Rua Gomes de Amorim: a door with its number, a window behind bars, shutters above, white pillars with joints at the corners, a white pipe, and the cables of the whole street along the band between the floors.
@@ -66,13 +67,13 @@ function street(c, F, h, o, s, V, R) {
     if (a === (o.door ^ 1)) { const q = u * 4; F.box(q - 3, 0, -1, q + 15, 34, 1, E.GRAN2); F.box(q, 1, -1, q + 12, 31, 0, 0); F.box(q, 1, 0, q + 12, 31, 2, 0); F.box(q, 1, 2, q + 12, 31, 3, shut); F.box(q + 1, 24, 2, q + 11, 30, 3, M.GLASSLIT); for (const v of [4, 14]) F.box(q + 2, v, 1, q + 10, v + 8, 2, shut); for (const v of [11, 13]) F.box(q + 3, v, 1, q + 9, v + 1, 2, M.ZINC); F.dot(q + 10, 12, 1, M.BRASS); F.box(q - 9, 25, -1, q - 5, 28, 0, M.AZB); F.box(q - 8, 26, -2, q - 6, 27, -1, M.AZW); lantern(F, q + 19, 24); }
     else { windowAt(F, s, { u, v: 3, w: 3, h: 5, lit: 1, closed: a === 0 && R() < .5 }); if (R() < .6) for (let q = 0; q < 12; q += 3) F.box(u * 4 + q, 12, -1, u * 4 + q + 1, 32, 0, M.IRON); }
   }
-  F.box(L - 9, 2, -2, L - 7, V - 4, 0, M.MULLION); for (let v = 10; v < V - 8; v += 15) F.box(L - 10, v, -2, L - 6, v + 1, 0, M.CAP); cable(F, 0, L, 38, R, 2); cable(F, 0, L, 34, R); { const u = round(S) - 5; F.box(u, 0, -5, u + 10, 17, 0, E.PLASTG); F.box(u - 1, 17, -6, u + 11, 18, 0, M.CAP); F.box(u + 5, 1, -6, u + 6, 16, -5, M.ZINC); }
+  F.box(L - 9, 2, -2, L - 7, V - 4, 0, M.MULLION); for (let v = 10; v < V - 8; v += 15) F.box(L - 10, v, -2, L - 6, v + 1, 0, M.CAP); cable(F, 0, L - 10, 36, R()); cable(F, L - 6, L, 36, R()); { const u = round(S) - 5; F.box(u, 0, -5, u + 10, 17, 0, E.PLASTG); F.box(u - 1, 17, -6, u + 11, 18, 0, M.CAP); F.box(u + 5, 1, -6, u + 6, 16, -5, M.ZINC); }
 }
 // The blank end of the row: cracks that somebody has filled, a window that is walled up, rust and cables.
 function blind(c, T, F, s, V, R, air) {
   const L = F.L; if (!air(L >> 1, V >> 1, -1)) return; for (let n = 0; n < 5; n++) { let u = 8 + R() * (L - 16), v = 4 + R() * 12; const t = v + 16 + R() * 26; for (; v < t; v++) { u += (R() - .5) * 1.6; F.dot(round(max(1, min(L - 2, u))), floor(v), 0, n & 1 ? E.STUCCO : E.STUCCOD); } }
   { const u = floor(L * .62), v = 56; F.box(u - 1, v - 1, -1, u + 13, v + 21, 0, E.GRAN2); F.box(u, v, -1, u + 12, v + 20, 0, 0); F.box(u, v, 0, u + 12, v + 20, 1, 0); F.box(u, v, 1, u + 12, v + 20, 2, E.STUCCOD); F.box(u - 2, v - 2, -2, u + 14, v - 1, 0, M.CAP); } // walled up
-  T.streaks(F, E.STUCCOD, 26, V * .35, V - 4, 11); for (let v = 0; v < V; v++) for (const [u, k] of [[0, 1], [L - 1, -1]]) { const w = floor(c.n2(v * .09, u + 3) * 7 - 2); for (let a = 0; a < w; a++) F.dot(u + a * k, v, 0, E.STUCCOD); } F.box(0, 26, -1, L, 27, 0, M.CAP); cable(F, 0, L, 47, R); for (let a = 0; a < 22; a++) F.dot(round(L - 9 + 3 * Math.cos(a / 3.5)), round(41 + 3 * sin(a / 3.5)), -1, M.IRON);
+  T.streaks(F, E.STUCCOD, 26, V * .35, V - 4, 11); for (let v = 0; v < V; v++) for (const [u, k] of [[0, 1], [L - 1, -1]]) { const w = floor(c.n2(v * .09, u + 3) * 7 - 2); for (let a = 0; a < w; a++) F.dot(u + a * k, v, 0, E.STUCCOD); } F.box(0, 26, -1, L, 27, 0, M.CAP); cable(F, 0, L, 47, R());
 }
 
 // ---------- flat roofs ----------
