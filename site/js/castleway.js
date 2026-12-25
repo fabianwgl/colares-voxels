@@ -7,6 +7,7 @@ import { house } from './village.js';
 import { kit } from './sintrakit.js';
 import { mason } from './castlewall.js';
 import { church } from './castlechurch.js';
+import { woodWay } from './castlewood.js';
 import { ROADS, HOUSES } from './castleplan.js';
 
 const { abs, max, min, hypot, floor, round, sin, cos, sqrt, atan2, PI } = Math;
@@ -63,7 +64,7 @@ export function* buildWay(c) {
   });
   // the loose stones in front of the gate, and on the steep earth
   for (const [x, z, r] of [[90, 153.5, 3.6], [89.6, 157.6, 4], [88, 165, 2.2], [60, 184, 3], [48, 184.6, 2.4], [31, 193, 3.4], [40, 204, 3], [62, 206, 3.4], [75, 125, 2]]) c.boulder(x, z, r);
-  yield [.39, 'Building the way to the castle']; ends(c, T, S);
+  yield [.39, 'Building the way to the castle']; woodWay(c, T, S, side); ends(c, T, S);
 
   // --- where no tree of the forest may stand: the gardens, and the view over the roofs to the plain ---
   for (let z = 5; z < 100; z++) for (let x = 5; x < 47; x++) taken[I(x, z)] = 1; for (let z = 5; z < 64; z++) for (let x = 86; x < 124; x++) taken[I(x, z)] = 1; for (let z = 90; z < 130; z++) for (let x = 68; x < 150; x++) if (h2(x >> 3, z >> 3) > .4) taken[I(x, z)] = 1;
@@ -114,6 +115,8 @@ function ends(c, T, S) {
         for (let s = -half; s <= half; s += .25) { const u = round((s + half) * 4), g = foot(s); if (u % 24 < 2) p(s, g, M.WOODD, 2, 21); for (const v0 of [6, 14]) for (let v = 0; v < 5; v++) p(s, g + v0 + v, (u + v >> 2) & 1 ? M.CLOTHR : M.CLOTHW); }
         for (let k = 0; k < 150; k++) { const a = h2(k, 1) * 6.283, d = sqrt(h2(k, 2)) * 3.4, X = floor((x + 7 + cos(a) * d) * 4), Z = floor((z - 1.4 + sin(a) * d * .8) * 4), Y = c.topOf(X >> 2, Z >> 2) * 4 + floor(max(0, 1 - d / 3.4) * 7 * h2(k, 3)); f.box(X, Y, Z, X + 2, Y + 2, Z + 2, [M.COBBLE, M.COBBLEW, M.COBBLEG][k % 3]); }
         for (let a = -12; a <= 12; a++) for (let b = -10; b <= 10; b++) { const h = round(6 * (1 - hypot(a / 12, b / 10)) + h2(a + 40, b + 40) * 1.4); if (h > 0) { const X = floor((x + 6) * 4) + a, Z = floor((z + 3) * 4) + b, Y = c.topOf(X >> 2, Z >> 2) * 4; f.box(X, Y, Z, X + 1, Y + h, Z + 1, M.PATHHI); } }
+      } else if (kind === 'stakes') { // split chestnut stakes on two wires, as they stand around every place in the forest that is being worked on
+        for (let s = -half; s <= half; s += .25) { const u = round((s + half) * 4), g = foot(s); if (u % 3 < 2) { const l = 17 + floor(h2(u, 3) * 4); for (let v = 0; v < l; v += 4) p(s, g + v, h2(u, v) > .6 ? M.WOOD : M.WOODD, 1, min(4, l - v)); } for (const v of [5, 13]) p(s, g + v, E.GRAN3); }
       } else { // the tree: a trunk with ivy from bank to bank, its broken branches, and a tape in red and white
         const Y = y * 4, A = [x * 4 - ux * (half + 3) * 4, z * 4 - uz * (half + 3) * 4], B = [x * 4 + ux * (half + 3) * 4, z * 4 + uz * (half + 3) * 4], P = t => [A[0] + (B[0] - A[0]) * t, Y + 9 + t * 7, A[1] + (B[1] - A[1]) * t]; S.g.limb(P(0), P(1), 5.6, 4.4, 1.5, M.TRUNK); for (let k = 0; k < 9; k++) { const t = .12 + k * .1, q = P(t), a = h2(k, 5) * 6.283, l = 8 + h2(k, 6) * 12; S.g.limb(q, [q[0] + cos(a) * l, q[1] + 3 + h2(k, 7) * 12, q[2] + sin(a) * l], 1.7, .6, 1); }
         for (let k = 0; k < 14; k++) { const q = P(.06 + k * .068); S.g.pad(q[0] + (h2(k, 1) - .5) * 5, q[1] + 3 + h2(k, 2) * 4, q[2] + (h2(k, 3) - .5) * 5, 5 + h2(k, 4) * 3, 4, k % 3 ? TONES.green : TONES.olive); } S.done(M.BUSH2, M.BUSH2);
@@ -152,7 +155,7 @@ function things(c, T, S, ways) {
 // The walls beside the way are as low as the real ones, and from a slope somebody with a run-up could jump on them and leave the way. So posts that nobody sees stand on every wall
 // beside it (stampProps in player.js gives a lamp nine voxels to bump into). They come after everything else was drawn, so no lamp appears.
 export function guard({ I, lock, gh, props }) {
-  for (let z = 44; z < 216; z++) for (let x = 6; x < 162; x++) { const i = I(x, z); if (lock[i] !== 7) continue; let foot = 1e9; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const j = I(x + a, z + b); if (lock[j] > 0 && lock[j] < 4) foot = Math.min(foot, gh[j]); } if (gh[i] < foot + 14) props.push({ t: 'lamp', x, y: gh[i], z }); }
+  for (let z = 44; z < 400; z++) for (let x = 6; x < 360; x++) { const i = I(x, z); if (lock[i] !== 7) continue; let foot = 1e9; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const j = I(x + a, z + b); if (lock[j] > 0 && lock[j] < 4) foot = Math.min(foot, gh[j]); } if (gh[i] < foot + 14) props.push({ t: 'lamp', x, y: gh[i], z }); }
 }
 // A gate of old green boards between two pillars with points, under a little roof of tiles. Behind it stands the grey house.
 function greenGate(c, T, S) {

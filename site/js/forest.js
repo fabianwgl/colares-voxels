@@ -4,20 +4,24 @@ import { M, SOLID } from './materials.js';
 import { grower, TONES } from './grow.js';
 
 const { round } = Math;
-const KINDS = [ // foot to the crown and radius of the crown, in world voxels
+export const KINDS = [ // foot to the crown and radius of the crown, in world voxels
   ['oak', 13, 7, TONES.green, M.BUSH1], ['oak', 17, 8, TONES.olive, M.BUSH3], ['oak', 10, 6, TONES.fresh, M.BUSH2], ['oak', 20, 7.5, TONES.green, M.BUSH1], ['pine', 24, 8, 0, M.UMBRELLA], ['pine', 28, 7, 0, M.UMBRELLA], ['cedar', 12, 6.5, TONES.pine, M.NORFOLK], ['cedar', 16, 7, TONES.pine, M.NORFOLK], ['oak', 6, 4.6, TONES.green, M.BUSH2], ['shrub', 0, 3, TONES.green, M.BUSH2], ['shrub', 0, 2.2, TONES.fresh, M.BUSH2], ['shrub', 0, 3.6, TONES.olive, M.BUSH1],
 ];
 // Room for one more cut voxel in the store. Returns its number.
-const fresh = f => { const r = ++f.n; if (r * 64 > f.cell.length) { const n = new Uint8Array(f.cell.length * 2); n.set(f.cell); f.cell = n; } return r; };
-// One kind of tree in four directions: [x, y, z, number in the store or 0 for air beside a leaf, material of the whole voxel or 0]
-function shapes(f, [kind, h, r, tones, leaf], sd) {
+export const fresh = f => { const r = ++f.n; if (r * 64 > f.cell.length) { const n = new Uint8Array(f.cell.length * 2); n.set(f.cell); f.cell = n; } return r; };
+// Anything that `draw` makes with a grower around the foot [2, 0, 2], in four directions: [x, y, z, number in the store or 0 for air beside a leaf, material of the whole voxel or 0]. `draw` has to do the same every time.
+export function copies(f, draw, leaf) {
   return [0, 1, 2, 3].map(turn => {
-    const cells = new Map(), g = grower((X, Y, Z, m, wood) => { X = round(X); Y = round(Y); Z = round(Z); for (let k = 0; k < turn; k++) [X, Z] = [Z, -X - 1]; const k = `${X >> 2},${Y >> 2},${Z >> 2}`; let e = cells.get(k); if (!e) cells.set(k, e = { d: new Uint8Array(64), n: 0, w: 0 }); const i = (X & 3) + ((Y & 3) << 2) + ((Z & 3) << 4); if (!e.d[i]) { e.n++; if (wood) e.w++; } e.d[i] = m; });
-    if (kind === 'pine') g.pine([2, -1, 2], h * 4, r * 4, sd); else if (kind === 'shrub') g.shrub(2, r * 1.2, 2, r * 4, r * 3, r * 4, sd, tones, {}); else g.crown([2, -1, 2], h * 4, r * 4, sd, { lean: 7, fork: .6, limbs: 3, trunk: kind === 'cedar' ? 3 : 2.6, pad: 2.1, fill: 1.35, rise: kind === 'cedar' ? 1.3 : .95, under: .4, flat: kind === 'cedar' ? .5 : .74, spot: 0, tones });
+    const cells = new Map(), put = (X, Y, Z, m, wood) => { X = round(X); Y = round(Y); Z = round(Z); for (let k = 0; k < turn; k++) [X, Z] = [Z, -X - 1]; const k = `${X >> 2},${Y >> 2},${Z >> 2}`; let e = cells.get(k); if (!e) cells.set(k, e = { d: new Uint8Array(64), n: 0, w: 0 }); const i = (X & 3) + ((Y & 3) << 2) + ((Z & 3) << 4); if (!e.d[i]) { e.n++; if (wood) e.w++; } e.d[i] = m; };
+    draw(grower(put), put);
     const out = [], air = new Set(); for (const [k, e] of cells) { const [x, y, z] = k.split(',').map(Number), n = fresh(f); f.cell.set(e.d, (n - 1) * 64); out.push([x, y, z, n, e.w > 9 ? M.TRUNK : e.n > 7 ? leaf : 0]); for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const q = `${x + a},${y + b},${z + c}`; if (!cells.has(q)) air.add(q); } }
     for (const q of air) out.push([...q.split(',').map(Number), 0, 0]); return out;
   });
 }
+// One kind of tree. `more` changes what grower.crown gets.
+export const shapes = (f, [kind, h, r, tones, leaf, more], sd) => copies(f, g => {
+  if (kind === 'pine') g.pine([2, -1, 2], h * 4, r * 4, sd); else if (kind === 'shrub') g.shrub(2, r * 1.2, 2, r * 4, r * 3, r * 4, sd, tones, {}); else g.crown([2, -1, 2], h * 4, r * 4, sd, { lean: 7, fork: .6, limbs: 3, trunk: kind === 'cedar' ? 3 : 2.6, pad: 2.1, fill: 1.35, rise: kind === 'cedar' ? 1.3 : .95, under: .4, flat: kind === 'cedar' ? .5 : .74, spot: 0, tones, ...more });
+}, leaf);
 export function* forest({ W, H, D, vox, gh, far, taken, fine, h2, n2, share = 1 }, a = 0, b = 1) {
   const kinds = [], none = fresh(fine); for (const [k, s] of KINDS.entries()) { kinds.push(shapes(fine, s, 4001 + k * 77)); yield [a + (b - a) * .3 * k / KINDS.length, 'Planting the hill']; }
   const own = fine.n; let trees = 0, cells = 0;
