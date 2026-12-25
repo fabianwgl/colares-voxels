@@ -64,9 +64,9 @@ export function* generateRegaleira(open = []) {
   for (let z = 0; z < D; z++) {
     for (let x = 0; x < W; x++) {
       const i = I(x, z), o = i * H, g = clamp(round(gh[i]), 2, H - 2), wall = lock[i], lay = y => LAY[clamp(round(y + warp[i]) + 10, 0, LAY.length - 1)];
-      if (!wall) { gf[i] = gh[i]; const steep = x < W - 1 && z < D - 1 ? max(abs(gh[i + 1] - gh[i]), abs(gh[i + W] - gh[i])) : 0, a = n2(x * .06 + 9, z * .06), b = n2(x * .21, z * .21); gm[i] = bank[i] ? (b > .5 ? M.MOSS : M.STONE2) : steep > 1.3 ? (b > .5 ? M.ICE1 : lay(g)) : b > .7 ? M.ICE1 : a > .62 ? M.GRASS : M.EARTH; }
+      if (!wall) { gf[i] = gh[i]; const steep = x < W - 1 && z < D - 1 ? max(abs(gh[i + 1] - gh[i]), abs(gh[i + W] - gh[i])) : 0, a = n2(x * .06 + 9, z * .06), b = n2(x * .21, z * .21); gm[i] = bank[i] ? (b > .5 && h2(x * 3, z * 5) > .4 ? M.MOSS : M.STONE2) : steep > 1.3 ? (b > .5 ? M.ICE1 : lay(g)) : b > .7 ? M.ICE1 : a > .62 ? M.GRASS : M.EARTH; }
       gh[i] = g; vox.fill(M.BOULDER2, o, o + max(0, g - 40)); for (let y = max(0, g - 40); y < g; y++) vox[o + y] = lay(y);
-      if (wall || bank[i]) { const s = bank[i] ? M.STONE2 : gs[i]; for (let y = max(0, g - 24); y < g - 1; y++) { const q = n2(x * .3 + y * .2, z * .3); vox[o + y] = q > .7 ? M.STONE : bank[i] && q < .42 ? M.MOSS : s; } } else if (g > 3) vox[o + g - 2] = vox[o + g - 3] = M.EARTH; vox[o + g - 1] = gm[i]; if (wet[i]) vox.fill(M.WPOOL, o + g, o + g + wet[i]);
+      if (wall || bank[i]) { const s = bank[i] ? M.STONE2 : gs[i]; for (let y = max(0, g - 24); y < g - 1; y++) { const q = n2(x * .3 + y * .2, z * .3); vox[o + y] = q > .7 ? M.STONE : bank[i] && q < .46 && h2(x * 5 + y * 3, z * 7 + y) > .55 ? M.MOSS : s; } } else if (g > 3) vox[o + g - 2] = vox[o + g - 3] = M.EARTH; vox[o + g - 1] = gm[i]; if (wet[i]) vox.fill(M.WPOOL, o + g, o + g + wet[i]);
     }
     if (z % 160 === 159) yield [.2 + .1 * z / D, 'Stacking the granite'];
   }

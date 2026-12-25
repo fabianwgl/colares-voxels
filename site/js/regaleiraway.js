@@ -8,7 +8,7 @@ import { WALL, GATES, WELL, BLOCKS } from './regaleiraplan.js';
 const { floor, round, hypot, abs, max, min, ceil, sin, cos, atan2, PI } = Math, TAU = 2 * PI;
 export function* buildGarden(c) {
   const { I, inb, gh, gf, gm, lock, set, h2, n2, lines, taken, garden: inside } = c, S = mason(c), road = lines[0].q; c.S = S; c.posts = []; // posts: where else an invisible one has to stand
-  const stone = (x, y, z) => n2(x * .3 + y * .2, z * .3) > .62 ? M.MOSS : h2(x * 3 + (y >> 1) * 7, z + (y >> 1) * 11) > .5 ? M.STONE2 : M.STONE;
+  const stone = (x, y, z) => n2(x * .3 + y * .2, z * .3) > .55 && h2(x * 5 + y * 3, z * 7 + y) > .5 ? M.MOSS : h2(x * 3 + (y >> 1) * 7, z + (y >> 1) * 11) > .5 ? M.STONE2 : M.STONE;
   // A wall of whole voxels along a line of points [x, z], `up` above the highest ground beside it.
   const solid = (p, up, w = 1, skip = () => false) => { const high = new Map(); for (let k = 0; k < p.length - 1; k++) { const [a, b] = p[k], [e, f] = p[k + 1], l = hypot(e - a, f - b), n = ceil(l * 3); for (let i = 0; i <= n; i++) { const x = a + (e - a) * i / n, z = b + (f - b) * i / n; let g = 0; for (let v = -4; v <= 4; v += 2) for (let u = -4; u <= 4; u += 2) { const X = floor(x + u), Z = floor(z + v); if (inb(X, Z) && lock[I(X, Z)] !== 7) g = max(g, gh[I(X, Z)]); } for (let v = -w; v <= w; v += .5) for (let u = -w; u <= w; u += .5) { const X = floor(x + u), Z = floor(z + v); if (hypot(u, v) > w || !inb(X, Z) || skip(X, Z)) continue; const j = I(X, Z); high.set(j, max(high.get(j) || 0, g + up)); } } } for (const [i, t] of high) { const x = i % c.W, z = i / c.W | 0; if (lock[i] === 7) continue; for (let y = gh[i]; y < t; y++) set(x, y, z, stone(x, y, z)); gh[i] = gf[i] = t; gm[i] = M.MOSS; lock[i] = 7; } };
   c.solid = solid; c.stone = stone;
