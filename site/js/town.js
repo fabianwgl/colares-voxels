@@ -2,7 +2,9 @@
 import { WORDS, TOWNFOLK, QUESTS, TOWN_THOUGHTS, LINES, BUY } from './words.js';
 import { $, sheet, shut, toast, sure } from './ui.js';
 import { Story, WAYS } from './story.js';
-import { TIMES, mixTime } from './stage.js';
+import { TIMES, mixTime, Batch } from './stage.js';
+import { mk } from './matrix.js';
+import { evening, out, place, lantern } from './evening.js';
 import { FIRST, TRACK } from './townfolk.js';
 import { PLACES, START } from './atlas.js';
 import { OPEN, TRAIN, euros } from './purse.js';
@@ -53,7 +55,9 @@ export class Town {
   get train() { return this.g.actors.train; }
   bye() {} quit() {} ask() {}
   day() { this.S.day = this.u < LATE ? 1 : 2; this.S.k = 1; }
-  sky() { const s = this.S.mode === 'title' && this.u < .02 ? light(.45) : light(this.u), k = PLACES[this.place].fill; return k ? { ...s, fill: s.fill * k } : s; }
+  sky() { const s = this.S.mode === 'title' && this.u < .02 ? light(.45) : light(this.u), k = PLACES[this.place].fill; return { ...s, eve: evening(this.u), fill: s.fill * (k || 1) }; }
+  // The shops close: awnings roll up, racks go inside, one shop after the other. Only what has moved is written again.
+  shops() { const l = this.g.moves; if (!l) return; this.hands ??= new Batch(this.g.cat); for (const q of l) { const k = out(q.p.eve, this.u); if (k === (q.k ?? 1)) continue; q.k = k; this.hands.clear(); this.hands.put(q.n, mk(...place(q.p, this.u))); this.g.shift(q.i, this.hands.build().data.subarray(0, 16)); } }
   // Everything back to the arrival, except what the player has learned and done for others.
   again() { this.u = this.stage = 0; this.shown = this.warned = false; /* only now: a moment earlier the last page would open once more */ this.face = undefined; this.end = ''; this.heat = this.look = this.fk = 0; this.fill = -1; this.t = 0; this.g.actors.late(0); this.train.reset(); for (const k in this.q) if (!this.kept.includes(k)) delete this.q[k]; this.day(); if (this.place !== START) { this.visit(START); return; } this.story.lay(); this.move(...PLACES[START].at); this.mode('play'); this.cam.close(3); this.story.goalKey = null; this.story.goal(); this.keep(); setTimeout(() => this.veil.style.opacity = 0, 200); }
   white(f) { this.veil.style.opacity = 1; setTimeout(f, this.calm ? 0 : 320); }
@@ -90,7 +94,7 @@ export class Town {
     if (on && this.clock) { this.u += dt / (this.long || RULES.light); if (this.u >= last) { this.u = last; if (RULES.late === 'leaves') this.miss(); } if (this.q.box === 1) this.heat = max(0, this.heat - dt); }
     if (this.end === 'aboard') { if (this.walker) this.walk(dt); if (!this.path) { this.gaze = min(1, this.gaze + dt / (this.calm ? .01 : 2.4)); if (this.u < 1) { this.u = min(1, this.u + this.early * dt / (this.calm ? 3 : 2 + 4.5 * this.early)); this.S.k = min(this.S.k, .6); /* the walls take on the new light as fast as they can */ } else if (!this.train.go) { this.train.leave(); this.whistle(); for (const f of A.folk) if (f.x > 184 && abs(f.y - 69) < 3 && f.z < 114) f.wave = 6; } else this.away += dt; } }
     if ((this.u < LATE ? 1 : 2) !== this.S.day) this.day(); A.late((this.u > LATE) + (this.u > LAST)); if (this.part !== this.stage) { const n = this.stage = this.part, bell = v => { if (this.snd.ctx && this.snd.on) this.snd.bell(v); }; if (n && !this.end) for (let k = 0; k < (n === 4 ? 8 : 1); k++) setTimeout(() => !this.end && bell(clamp(.16 - hypot(pl.p[0] - 154, pl.p[2] - 480) / 3400, .05, .16)), k * 1700); }
-    if (!this.warned && this.u > 1 + (last - 1) * .6 && !this.end) { this.warned = true; this.whistle(); }
+    this.shops(); if (!this.warned && this.u > 1 + (last - 1) * .6 && !this.end) { this.warned = true; this.whistle(); }
     this.g.first = this.fk > .3 || this.end === 'aboard' || !!this.story?.call?.see; this.g.boarder = this.end === 'aboard' ? this.walker : null; this.g.stage = this.end === 'missed' ? 0 : this.part; this.g.hour = hour(this.u); this.fk = clamp(this.fk + (this.look && !this.end ? dt : -dt) / (this.calm ? .01 : .7), 0, 1); if (this.look && (!live || hypot(pl.p[0] - EASEL[0], pl.p[2] - EASEL[2]) > 12)) this.stop(); if (this.look) { this.cam.hand = 0; if (this.fk >= 1) this.seek(dt); }
     if (this.fill >= 0) this.pour(dt, live); pl.carry = this.q.box === 1 || !!this.story.slot && this.story.purse.bag.length > 0; this.g.things = this.things();
     if (this.end === 'aboard' && !this.shown && this.away > (this.calm ? 3 : 8)) { this.shown = true; this.page('To Lisbon', [`The doors close, and Sintra slips away behind the trees. The tram, the station, the last train: you found the way in Portuguese${this.story.known.size ? `, with ${this.words()} in your notebook` : ''}.`, this.kept.length ? 'And you do not leave with empty hands.' : 'There were people in the old town who could have used some help. Maybe next time.'], 'Back to Azenhas do Mar', () => this.home(), 'Another afternoon in Sintra', () => this.white(() => this.again())); }
@@ -111,7 +115,7 @@ export class Town {
   // ---------- the bottle under the spout: take it away when it is full, not later ----------
   pour(dt, live) { const a = $('act'); this.fill += dt / 3.4; if (!live) { this.fill = -1; return; } a.style.setProperty('--fill', clamp(this.fill, 0, 1).toFixed(3)); if (this.fill > 1.22) { this.fill = -1; toast('Too much', 'It runs over your shoes. Empty it and try again.', 3200); if (this.snd.ctx && this.snd.on) this.snd.event(['splash', .4]); } }
   // What lies around because somebody needs it, and what the player carries.
-  things() { const l = [{ n: 'pEasel', x: EASEL[0], y: EASEL[1], z: EASEL[2], r: 1.2, s: 1 }]; return this.end === 'aboard' || this.story?.call?.see ? l : [...l, ...this.carried()]; }
+  things() { const s = lantern(this.u), l = [...s && this.place === 'sintra' ? this.tables ??= (this.g.actors.w.props.filter(p => p.t === 'table')) : []].map(p => ({ n: 'lantern', x: p.x - .35, y: p.y + 2.75, z: p.z + .1, r: p.x, s })); l.push({ n: 'pEasel', x: EASEL[0], y: EASEL[1], z: EASEL[2], r: 1.2, s: 1 }); return this.end === 'aboard' || this.story?.call?.see ? l : [...l, ...this.carried()]; }
   carried() {
     const l = [], { pl } = this.g, sn = sin(pl.yaw), cs = cos(pl.yaw), s = this.q;
     if (s.box === 1 && !this.look) { const down = !!this.story.slot /* on the ground beside them while both hands are at the machine */, x = pl.p[0] + (down ? -cs * 1.9 : sn * 1.75), z = pl.p[2] + (down ? sn * 1.9 : cs * 1.75), y = pl.vy + (down ? 0 : 2.7 + abs(sin(this.t * 5)) * .1 * min(1, pl.speed / 10)); l.push({ n: 'pastry', x, y, z, r: pl.yaw }); const h = this.heat / WARM; for (let k = 0; k < 5; k++) { const t = (this.t * .5 + k / 5) % 1; if (h > .04) l.push({ n: 'smoke', x: x + sin(t * 5 + k * 2) * .35, y: y + 1.1 + t * 2.8, z: z + cos(t * 4 + k) * .3, r: k + t, s: (.12 + t * .3) * (.35 + .65 * h) * (1 - t * .7) }); } }

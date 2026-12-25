@@ -25,6 +25,9 @@ struct Frame {
 `;
 
 const NOISE = /* wgsl */`
+// The evening in Sintra (evening.js), in the free fourth numbers of f.sea: 1 the share of the windows that are lit, 2 the least light in them, 3 how far the street lamps are lit, 4 to 6 the palace, whose windows come last. In the village all of them are lit at once.
+fn lampOn(z: f32) -> f32 { return clamp((z - f.sea[3].w) / 5.0, 0.0, 1.0); }
+fn windowOn(wnd: f32, p: vec3f) -> f32 { var o = 1.0 - wnd; if (distance(p.xz, vec2f(f.sea[4].w, f.sea[5].w)) < f.sea[6].w) { o = 0.55 + o * 0.33; } return smoothstep(o, o + 0.03, f.sea[1].w) * max(f.gnd.w, f.sea[2].w); }
 fn hu(p: vec3i) -> u32 { var h = bitcast<u32>(p.x) * 374761393u + bitcast<u32>(p.y) * 1440662683u + bitcast<u32>(p.z) * 668265263u; h = (h ^ (h >> 13u)) * 1274126177u; return h ^ (h >> 16u); }
 fn h1(p: vec3i) -> f32 { return f32(hu(p) & 0xffffu) / 65535.0; }
 fn vn(p: vec3f) -> f32 {
@@ -215,8 +218,8 @@ fn shadeWorld(i: VO, px: f32) -> vec4f {
   let keep = 1.0 - smoothstep(0.35, 1.5, px); var s: Surf; s.m = m; s.n = n; s.p = i.wp; s.ao = faceAo(i.q, i.wp);
   s.alb = albedo(m, c, d, keep); s.alb *= 1.0 - edgeLine(p, ax, px) * 0.085;
   let B = mats[m * 2u + 1u]; let pat = u32(B.x + 0.5); var emi = vec3f(0.0);
-  if (pat == 8u && B.z > 0.5) { let wnd = h1(vec3i(c.x / 9, c.y / 9, c.z / 9)); emi = vec3f(1.0, 0.62, 0.26) * f.gnd.w * (0.7 + 1.5 * wnd) * select(0.0, 1.0, wnd > 0.18); }
-  if (pat == 12u) { emi = vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0; }
+  if (pat == 8u && B.z > 0.5) { let wnd = h1(vec3i(c.x / 9, c.y / 9, c.z / 9)); emi = vec3f(1.0, 0.62, 0.26) * windowOn(wnd, p) * (0.7 + 1.5 * wnd) * select(0.0, 1.0, wnd > 0.18); }
+  if (pat == 12u) { emi = vec3f(1.0, 0.74, 0.42) * f.gnd.w * 9.0 * lampOn(p.z); }
   if (c.y < 37 && m == ${'${TILEP}'}u) { let q = p.xz * 0.55 + vec2f(f.cam.w * 0.7, f.cam.w * 0.4); s.alb *= 0.85 + 0.9 * pow(1.0 - abs(vn2(floor(p.xz) * 0.55 + f.cam.w * 0.6) * 2.0 - 1.0), 4.0) + q.x * 0.0; }
   s.amb = unpackGi(giDir(i.wp + n * 2.0, d), n); s.dyn = dynShadow(i.wp, n);
   let L = distance(i.wp, f.cam.xyz); return vec4f(haze(lit(s) + emi, i.wp), 1.0 / L);
@@ -318,7 +321,7 @@ fn solid(v: vec3i) -> bool { let b = v >> vec3u(2u); let k = u32((b.z * f.grid.x
     for (var k = 0u; k < 6u; k++) { sum[k] += L * max(dot(d, AXES[k]), 0.0) * 4.0 / f32(gp.rays); }
   }
   if (f.gnd.w > 0.02) { for (var i = 0u; i < gp.lamps; i++) { let v = lampL[i].xyz - o; let r2 = dot(v, v); if (r2 > 2600.0) { continue; } let r = sqrt(r2); let d = v / max(r, 0.5); let h = trace(o, d, r); if (h.w >= 0.0 && h.w < r - 1.9) { continue; }
-    let e = vec3f(1.0, 0.63, 0.3) * f.gnd.w * lampL[i].w * 34.0 / (r2 + 26.0) * pow(1.0 - r2 / 2600.0, 2.0); for (var k = 0u; k < 6u; k++) { sum[k] += e * (max(dot(d, AXES[k]), 0.0) * 0.85 + 0.12); } } }
+    let e = vec3f(1.0, 0.63, 0.3) * f.gnd.w * lampOn(lampL[i].z) * lampL[i].w * 34.0 / (r2 + 26.0) * pow(1.0 - r2 / 2600.0, 2.0); for (var k = 0u; k < 6u; k++) { sum[k] += e * (max(dot(d, AXES[k]), 0.0) * 0.85 + 0.12); } } }
   for (var k = 0u; k < 6u; k++) { let old = acc[ci * 6u + k]; acc[ci * 6u + k] = vec4f(mix(old.rgb, sum[k], select(gp.blend, 1.0, old.a <= 0.0)), mix(old.a, 1.0, select(gp.blend, 1.0, old.a <= 0.0))); }
 }
 `;

@@ -4,6 +4,8 @@ import { h2, n2 } from './world.js';
 import { words, wide } from './font.js';
 import { K } from './sintracolors.js';
 
+const AWN = [[M.CLOTHW, M.CLOTHR], [M.DGREEN, M.DGREEN], [M.CLOTHW, M.SHUTG], [M.DRED, M.DRED], [M.CLOTHW, M.CLOTHW]], SCARF = [M.CLOTHR, M.CLOTHY, M.CLOTHB, M.TEAL, M.ROSE, M.CLOTHW, M.OCHRE];
+
 const { abs, floor, round, hypot, sin, cos, atan2, PI, min, max } = Math;
 export const CAR = 46, DOORS = [-15, 15]; // length of a carriage and the middle of its doors, in world voxels
 export function townModels(add) {
@@ -26,6 +28,10 @@ export function townModels(add) {
   add('trainCar', [38, 48, L], [19, 0, L / 2], .25, (set, get, box) => body(0, set, box));
   add('trainDoor', [2, 28, 9], [1, 0, 0], .25, (set, get, box) => { box(0, 0, 0, 2, 28, 9, M.GREYL); box(0, 14, 2, 2, 25, 7, M.GLASSLIT); box(0, 11, 0, 2, 13, 9, M.CLOTHR); });
   for (const [n, t] of [['trainTo', 'LISBOA']]) { const w = wide(t); add(n, [w, 10, 1], [w / 2, 0, 0], .1, set => words(t, (x, y) => set(x, y, 0, M.GOLD))); }
+  // in front of the shops: awnings that hang from their upper edge (a: at the square, b: in the lanes), racks with scarves, and a lantern for the tables of the café
+  for (const [i, [c, d]] of AWN.entries()) for (const [n, L, deep] of [['a', 32, 14], ['b', 34, 12]]) add(`awning${i}${n}`, [L, 11, deep], [0, 11, 0], .25, set => { for (let u = 0; u < L; u++) { const m = (u >> 2) & 1 ? c : d; for (let k = 0; k < deep; k++) set(u, 10 - (k >> 1), k, m); for (let y = 10 - (deep >> 1) - ((u & 3) < 3 ? 3 : 2); y <= 10 - (deep >> 1); y++) set(u, y, deep - 1, m); } });
+  for (let i = 0; i < 3; i++) add(`rack${i}`, [10, 24, 1], [0, 0, 0], .25, (set, get, box) => { box(0, 0, 0, 1, 24, 1, M.IRON); box(9, 0, 0, 10, 24, 1, M.IRON); box(0, 23, 0, 10, 24, 1, M.IRON); for (let q = 1; q < 9; q += 2) box(q, 14 - floor(h2(q, i * 7 + 3) * 9), 0, q + 2, 23, 1, SCARF[floor(h2(q * 5 + 1, i + 11) * 7)]); });
+  add('lantern', [6, 11, 6], [3, 0, 3], .1, (set, get, box) => { box(0, 0, 0, 6, 1, 6, M.IRON); box(1, 1, 1, 5, 7, 5, M.LAMP); for (const x of [0, 5]) for (const z of [0, 5]) box(x, 1, z, x + 1, 7, z + 1, M.IRON); box(0, 7, 0, 6, 8, 6, M.IRON); box(2, 8, 2, 4, 9, 4, M.IRON); box(2, 9, 2, 3, 11, 3, M.IRON); box(3, 10, 2, 4, 11, 3, M.IRON); });
   // what the player carries, the hands of the tower clock, and a swift
   add('pastry', [22, 12, 16], [11, 0, 8], .085, (set, get, box) => { box(0, 0, 0, 22, 9, 16, M.CLOTHW); box(0, 8, 0, 22, 10, 16, M.CREAM); box(10, 0, 0, 12, 11, 16, M.CLOTHR); box(0, 0, 7, 22, 11, 9, M.CLOTHR); for (const [x, y] of [[7, 11], [8, 11], [13, 11], [14, 11], [6, 10], [15, 10]]) box(x, y, 6, x + 1, y + 1, 10, M.CLOTHR); });
   for (const [n, m] of [['bottle', M.WTIDE], ['bottle0', M.GLASS]]) add(n, [8, 20, 8], [4, 0, 4], .085, (set, get, box) => { for (let y = 0; y < 19; y++) { const r = y < 13 ? 3.4 : y < 16 ? 2.4 : 1.6; for (let z = 0; z < 8; z++) for (let x = 0; x < 8; x++) if (hypot(x - 3.5, z - 3.5) <= r) set(x, y, z, y > 16 ? M.CLOTHB : y > 11 && n === 'bottle' ? M.GLASS : m); } });
