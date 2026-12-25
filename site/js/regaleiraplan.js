@@ -76,14 +76,15 @@ export const ROADS = [
   { n: 'long bend above the lake', kind: 'path', r: 3.2, top: 'PATH', side: 'STONE2', p: [[336, 391, 102], [346, 383, 104.4], [360, 374, 106.6], [376, 362, 109.4], [390, 349, 112], [404, 335, 114.6], [413, 328, 116], [421, 329, 117.2], [424, 337, 118.4], [420, 352, 120.2], [405, 380, 123.8], [390, 405, 126.4], [379, 424, 128.4], [370, 440, 130.2], [355, 463, 132.2], [343, 480, 133]] },
   { n: 'path to the unfinished well', kind: 'path', r: 2.7, top: 'PATH', side: 'STONE2', p: [[374, 433, 129.4], [380, 434, 131.4], [386, 435, 133]] },
   { n: 'path to the lake with the waterfall', kind: 'path', r: 3, top: 'PATH', side: 'STONE2', p: [[332, 392, 101], [336, 397, 102], [339, 403, 102]] },
+  { n: 'stones in the lake', kind: 'path', r: 1.9, top: 'STONE2', side: 'BOULDER1', p: [[358, 411, 102], [351, 412, 102], [344, 408.5, 102], [338.5, 402, 102]] },
   { n: 'way up to the deep well', kind: 'path', r: 3.2, top: 'PATH', side: 'STONE2', p: [[310, 514, 125], [318, 528, 128], [319, 547, 131], [323, 557, 132.6], [331, 558, 133.8], [337, 549, 135], [341, 533, 136.8], [351, 514, 138], [363, 496, 139.4], [382, 476, 141], [397, 461, 142], [411, 442, 143.2], [421, 426, 144], [428, 422, 144.4], [431, 429, 144.8], [426, 446, 145.4], [419, 466, 146], [410, 483, 147], [402, 495, 147]] },
   { n: 'way to the upper garden', kind: 'path', r: 3.2, top: 'PATH', side: 'STONE2', p: [[376, 526, 147], [364, 531, 147.4], [354, 541, 148.6], [352, 552, 149.8], [360, 561, 151], [380, 553, 152.6], [400, 543, 154], [414, 531, 155.2], [422, 516, 156.2], [429, 513, 157], [429, 524, 157.8], [422, 545, 159.4], [421, 557, 160.4], [430, 564, 161.4], [440, 559, 162.4], [447, 546, 163.4], [451, 524, 164.8], [454, 504, 166], [466, 482, 167.4], [471, 460, 168], [470, 430, 166.6], [463, 408, 163.4], [453, 410, 160.4], [445, 428, 156], [437, 446, 151.4], [428, 460, 147.6], [419, 468, 146]] },
 ];
 // The wall of the garden where no road runs beside it: from the main gate end of the road over the upper garden to the old stables, [x, z].
 export const WALL = [[246, 202], [281, 221], [345, 257], [352, 263], [352, 277], [363, 280], [390, 288], [406, 293], [426, 312], [482, 338], [483, 520], [472, 539], [449, 578], [433, 575], [416, 571], [394, 570], [352, 574], [292, 594], [256, 598], [240, 612], [228, 612], [202, 601], [179, 590], [167, 584], [150, 584], [137, 583]];
 export const GARDEN = [[187, 290], [205, 276], [228, 224], ...WALL, [137, 566], [130, 545], [103, 508], [90, 474], [84, 455], [68, 430], [27, 385], [25, 366], [31, 355], [60, 350], [104, 346], [120, 340]];
-// Gates in the wall: [middle x z, direction of the wall, half the opening].
-export const GATES = { main: [105, 346.5, 2.98, 6.2], stables: [139.4, 573.5, Math.PI / 2, 5], palace: [77.5, 443.5, .95, 3.8] };
+// Gates in the wall: [middle x z, direction of the wall, half the opening, its height].
+export const GATES = { main: [105, 346.8, 3.04, 6.2, 11], stables: [138.6, 573.5, Math.PI / 2, 4.6, 9], palace: [77.5, 443.5, 1.12, 3.8, 9] };
 // The deep well, Poço Iniciático: middle, level of the way in and of the floor, radii of shaft, inner wall and walk, direction where one comes in (radians from x to z). Going down one turns clockwise, seen from above.
 export const WELL = { x: 392, z: 513, y1: 147, y0: 102, r0: 6.5, r1: 7.5, r2: 11.5, a: 245 / 180 * Math.PI, turns: 3 };
 // Tunnel from the floor of the well to the lake with the waterfall: [x, z], all at the level of the floor.
@@ -103,3 +104,6 @@ export const ENDS = [['iron', 297, 7, .15, 9, 'pedroso'], ['iron', 119.6, 633, .
 // Where one comes in from the old town, and the postcard view.
 export const ARRIVAL = [309, 38, 21, 1.1], CARD = { eye: [-40, 150, 300], yaw: -2.2, pitch: -.1 };
 export const PEDROSO = { gate: ENDS[0].slice(1, 5), at: ARRIVAL };
+// Where the camera has to stay close, because there is a roof or a wall all around: the shaft of the well [x, z, radius], and the line of the tunnel with half its width. y0 to y1: from which height to which.
+// `open`: the shaft has a way in at its side, over so many voxels the view changes there. `to`: which way the picture turns near the bottom, so that it looks into the tunnel.
+export const CAVES = [{ well: [WELL.x + .5, WELL.z + .5, WELL.r2 + 5.5], open: 5.5, y0: WELL.y0 + 9, y1: WELL.y1 + 1 }, { line: [...TUNNEL.slice(1), [343, 408], [339, 403]], r: 4, y0: WELL.y0 - 2, y1: WELL.y0 + 5 }, { well: [WELL.x + .5, WELL.z + .5, WELL.r2 + .5], to: 0, y0: WELL.y0 - 2, y1: WELL.y0 + 9 }];

@@ -2,7 +2,7 @@
 // Same kind of world as the hill with the castle: pure code, no DOM. The numbers are in regaleiraplan.js, what was built is in regaleiraway.js.
 import { M, SOLID } from './materials.js';
 import { SEA, heights, rng, h2, h3, n2, n3, fbm, clamp, mix, sstep, curve, inPoly } from './world.js';
-import { W, H, D, GRID, PADS, ROADS, ENDS, WELL, TUNNEL, GARDEN } from './regaleiraplan.js';
+import { W, H, D, GRID, PADS, ROADS, ENDS, WELL, TUNNEL, GARDEN, CAVES } from './regaleiraplan.js';
 import { parapets } from './village.js';
 import { Fine } from './fine.js';
 import { furnish } from './pieces.js';
@@ -41,8 +41,8 @@ export function* generateRegaleira(open = []) {
   const lines = ROADS.map(r => { const q = curve(r.p, .5); return { ...r, q: q.map((p, i) => { const a = q[max(0, i - 1)], b = q[min(q.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [...p, -(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }) }; }); // [x, z, y, direction to the right]
   const rank = { bridge: 0, stairs: 1, path: 2, drive: 3, road: 4 };
   for (const r of [...lines].sort((a, b) => rank[a.kind] - rank[b.kind])) {
-    const best = new Map(), e1 = 1.3; for (const q of r.q) for (let z = floor(q[1] - r.r - e1); z <= q[1] + r.r + e1; z++) for (let x = floor(q[0] - r.r - e1); x <= q[0] + r.r + e1; x++) { if (!inb(x, z)) continue; const d = hypot(x + .5 - q[0], z + .5 - q[1]); if (d > r.r + e1) continue; const i = I(x, z), b = best.get(i); if (!b || d < b[0]) best.set(i, [d, q[2]]); }
-    for (const [i, [d, y]] of best) { const e = r.r - d; if (lock[i] && (e < 0 || lock[i] === 1 && r.kind !== 'path')) continue; wet[i] = 0; gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; if (e < 0) { gm[i] = h2(i % W * 3, i / W | 0) > .45 ? M.GRASS : M[r.top] === M.STEP || r.kind === 'road' ? M.STONE2 : M[r.top]; continue; } gm[i] = r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : e < 1 && r.kind === 'drive' ? M.COBBLED : M[r.top]; }
+    const best = new Map(), e1 = r.kind === 'road' ? 2.6 : 1.3; for (const [k, q] of r.q.entries()) for (let z = floor(q[1] - r.r - e1); z <= q[1] + r.r + e1; z++) for (let x = floor(q[0] - r.r - e1); x <= q[0] + r.r + e1; x++) { if (!inb(x, z)) continue; const d = hypot(x + .5 - q[0], z + .5 - q[1]); if (d > r.r + e1) continue; const i = I(x, z), b = best.get(i); if (!b || d < b[0]) best.set(i, [d, q[2], (x + .5 - q[0]) * q[3] + (z + .5 - q[1]) * q[4], k]); }
+    for (const [i, [d, y, s, k]] of best) { const e = r.r - d; if (lock[i] && (e < 0 || lock[i] === 1 && r.kind !== 'path')) continue; wet[i] = 0; gh[i] = round(y); gf[i] = r.kind === 'stairs' ? round(y) : y; gs[i] = M[r.side]; lock[i] = r.kind === 'stairs' ? 3 : 2; if (e < 0) { gm[i] = h2(i % W * 3, i / W | 0) > .45 ? M.GRASS : M[r.top] === M.STEP || r.kind === 'road' ? M.STONE2 : M[r.top]; continue; } if (r.kind === 'road') { gm[i] = d < 5.2 ? M.ASPHALT : d < 6.2 ? M.CURB : s < 0 && d < 7.2 ? (k >> 2 & 1 ? M.COBBLEW : M.COBBLED) : M.COBBLED; continue; } gm[i] = r.kind === 'stairs' ? (e < 1 ? M.CAP : M.STEP) : e < 1 && r.kind === 'drive' ? M.COBBLED : M[r.top]; }
   }
   // how far every place is from the next way, square or house
   const far = new Float32Array(N), near = () => { for (let i = 0; i < N; i++) far[i] = lock[i] ? 0 : 99; for (let i = 0; i < N; i++) { const x = i % W; if (x) far[i] = min(far[i], far[i - 1] + 1); if (i >= W) far[i] = min(far[i], far[i - W] + 1, x ? far[i - W - 1] + 1.4 : 99, x < W - 1 ? far[i - W + 1] + 1.4 : 99); } for (let i = N - 1; i >= 0; i--) { const x = i % W; if (x < W - 1) far[i] = min(far[i], far[i + 1] + 1); if (i < N - W) far[i] = min(far[i], far[i + W] + 1, x < W - 1 ? far[i + W + 1] + 1.4 : 99, x ? far[i + W - 1] + 1.4 : 99); } }; near();
@@ -83,7 +83,7 @@ export function* generateRegaleira(open = []) {
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i] || bank[i]) continue; const o = i * H + gh[i]; if (vox[o] || fine.has(x, gh[i], z)) continue; const r = h3(x, 1, z); if (r < .05) vox[o] = r < .025 ? M.TUFT : M.BUSH2; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }
-  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, roads: ROADS.filter(r => r.kind !== 'bridge'), ends, name: 'regaleira', leafy: 1, stats };
+  return { W, H, D, SEA, vox, top, seaOk: new Uint8Array(N), coastDist: sd, props, lamps, houses, spots: [], gh, gf, gm, fine, warp, places: PLACES, lock, roads: ROADS.filter(r => r.kind !== 'bridge'), ends, name: 'regaleira', leafy: 1, caves: CAVES, stats };
 }
 
 // The land around the box: the old town to the east (low z), the plain with Colares to the north (low x), the ridge with the castle and Pena to the south, and Seteais to the west.
