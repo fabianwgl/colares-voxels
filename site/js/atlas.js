@@ -12,6 +12,9 @@ import * as est from './estefaniaplan.js';
 import { generateRegaleira, hills as regHills, woods as regWoods } from './regaleirahill.js';
 import * as reg from './regaleiraplan.js';
 import { dye as regDye } from './regaleiracolors.js';
+import { generatePena, hills as penaHills, woods as penaWoods } from './penahill.js';
+import * as pena from './penaplan.js';
+import { dye as penaDye } from './penacolors.js';
 import { dye as estDye } from './estefaniacolors.js';
 import { estefaniaModels } from './estefaniamarks.js';
 
@@ -26,6 +29,7 @@ export const PLACES = {
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
   castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, open: true, dye: castleDye, fill: 5 },
   regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, open: true, dye: regDye, fill: 5 },
+  pena: { n: 'Palácio da Pena', t: 'Serra de Sintra, Portugal', size: size(pena), make: ({ open }) => generatePena(open), hills: penaHills, woods: penaWoods, at: pena.ARRIVAL, card: pena.CARD, dye: penaDye, fill: 5 },
 };
 export const START = 'estefania'; // where the chapter begins, at the `at` of that place
 
@@ -35,6 +39,7 @@ export const PASSAGES = {
   station: [town('station', 128.5, 67, 24, 0), { in: 'estefania', far: 130, ...est.STATION }], // the street in front of the railway station, to Estefânia
   saldanha: [town('saldanha', 488, 125, 212, -.9), { in: 'castle', ...castle.SALDANHA }], // Rua Marechal Saldanha, uphill to the castle
   pedroso: [town('pedroso', 189, 94, 616, 2.7), { in: 'regaleira', ...reg.PEDROSO }], // Rua Consiglieri Pedroso, to Regaleira
+  pena: [{ in: 'castle', gate: castle.ENDS.find(e => e[5] === 'pena').slice(1, 5), at: castle.PENA }, { in: 'pena', ...pena.CASTLE }], // the forest path from the castle to Pena
 };
 // The passages somebody may use: a developer all of them, everybody else those between two places that are open.
 export const passable = dev => Object.keys(PASSAGES).filter(k => dev || PASSAGES[k].every(e => PLACES[e.in].open));

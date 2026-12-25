@@ -108,3 +108,4 @@ export const HOUSES = [
 // Where one comes in from the old town, and the postcard view.
 export const ARRIVAL = [22, 51, 90, 2.4], CARD = { eye: [-60, 150, 40], yaw: -2.5, pitch: -.05 };
 export const SALDANHA = { gate: ENDS[0].slice(1, 5), at: ARRIVAL };
+export const PENA = [317, 205, 296.5, -2.1]; // where one stands who comes from Pena
