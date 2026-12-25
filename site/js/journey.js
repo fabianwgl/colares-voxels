@@ -68,7 +68,8 @@ export class Land {
     if (!this.sunAt || hypot(mid[0] - this.sunAt[0], mid[2] - this.sunAt[2]) > 9 || key !== this.sunKey) { this.sunAt = [...mid]; this.sunKey = key; sun = this.collect(this.sun, mid, null, SUN * 1.25, [0, 0, 0], 1); sun.lo = [mid[0] - SUN, mid[1] - 40, mid[2] - SUN]; sun.hi = [mid[0] + SUN, mid[1] + 34, mid[2] + SUN]; }
     const wide = this.shade(mid, sunDir, sunDir.map(v => v.toFixed(3)).join() + this.state);
     const t = [root[3] - eye[0], root[7] - eye[1], root[11] - eye[2]], car = new Float32Array(12); for (let c = 0; c < 3; c++) { car[c * 4] = root[c]; car[c * 4 + 1] = root[4 + c]; car[c * 4 + 2] = root[8 + c]; car[c * 4 + 3] = -(root[c] * t[0] + root[4 + c] * t[1] + root[8 + c] * t[2]); }
-    const off = hypot(max(-eye[0], 0, eye[0] - W), max(-eye[2], 0, eye[2] - D)); return { rvp, vp, car, data: far.data, count: far.count, groups: far.groups, sun, wide, village: off < 170 ? 2 : off < 1900 && boxIn(F, 0, 14, 0, W, H, D) ? 1 : 0, sea: off < 1300 };
+    // The detailed drawing of the village changes to the simple one only while nobody looks at it, or when it is far away: seen from the window its skyline would change in one moment.
+    const off = hypot(max(-eye[0], 0, eye[0] - W), max(-eye[2], 0, eye[2] - D)), seen = off < 1900 && boxIn(F, 0, 14, 0, W, H, D); if (off < 170) this.fine = true; else if (!seen || off > (this.small ? 620 : 1100)) this.fine = false; return { rvp, vp, car, data: far.data, count: far.count, groups: far.groups, sun, wide, village: this.fine ? 2 : seen ? 1 : 0, sea: off < 1300 };
   }
 }
 
