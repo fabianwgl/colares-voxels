@@ -17,7 +17,7 @@ export function* buildGarden(c) {
 
   // --- the road: garden wall on the left, a low wall to the valley on the right, and high walls of other gardens before one gets to Regaleira ---
   const at = (d, a, b) => road.filter(q => q[1] >= a && q[1] <= b).map(([x, z, y, nx, nz]) => [x + nx * d, z + nz * d, y]), gate = ([x, z, r, half]) => (X, Z) => { const u = X + .5 - x, v = Z + .5 - z; return abs(u * cos(r) + v * sin(r)) < half && abs(v * cos(r) - u * sin(r)) < 6; }, main = gate(GATES.main), pal = gate(GATES.palace), st = gate(GATES.stables), door = (X, Z) => main(X, Z) || pal(X, Z) || st(X, Z);
-  const left = at(-9.6, 199, 572).filter((q, i) => i % 2 === 0), before = at(-9.6, 5, 200).filter((q, i) => i % 2 === 0), right = at(9.4, 4, 636).filter((q, i) => i % 2 === 0), after = at(-9.6, 582, 636).filter((q, i) => i % 2 === 0);
+  const left = at(-9.6, 187, 572).filter((q, i) => i % 2 === 0).map(([x, z, y]) => { let g = 0; for (let v = -5; v <= 5; v++) for (let u = -5; u <= 5; u++) { const j = I(floor(x) + u, floor(z) + v); if (garden[j]) g = max(g, gh[j]); } return [x, z, max(y, g - 8)]; }), before = at(-9.6, 5, 188).filter((q, i) => i % 2 === 0), right = at(9.4, 4, 636).filter((q, i) => i % 2 === 0), after = at(-9.6, 582, 636).filter((q, i) => i % 2 === 0);
   const wall = (p, h, o = {}) => { let run = []; const put = () => { if (run.length > 2) S.wall(run, { h, style: 'low', w: 2, out: -1, ...o }); run = []; }; for (const q of p) if (door(floor(q[0]), floor(q[1]))) put(); else run.push(q); put(); };
   wall(left, 13, { seed: 2 }); wall(before, 9, { seed: 3, style: 'wild' }); wall(after, 9, { seed: 4, style: 'wild' }); wall(right, 4, { out: 1, seed: 5, w: 1.6 });
   solid(WALL, 9, 1.1, door); yield [.36, 'Building the garden'];
@@ -84,9 +84,9 @@ function ends(c) {
 
 // A run-up downhill leads over a wall of six voxels. Where the highest ground beside a closing wall is less than 14 voxels below its top, posts that nobody sees stand on it
 // (stampProps in player.js gives a lamp nine voxels to bump into). They come after everything else was drawn, so no lamp appears.
-export function guard({ I, lock, gh, props, garden, W, D, lines, posts, roofs }) {
+export function guard({ I, inb, lock, gh, props, garden, W, D, lines, posts, roofs }) {
   // the same on the edges of flat roofs, where the hill behind a house is nearly as high as its roof
-  for (const i of roofs) { const x = i % W, z = i / W | 0; if ([1, -1, W, -W].every(d => roofs.has(i + d))) continue; let foot = 0; for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) { const j = I(x + a, z + b); if (lock[j] !== 7) foot = max(foot, gh[j]); } for (let y = gh[i]; y < foot + 14; y += 9) props.push({ t: 'lamp', x, y, z }); }
+  for (const i of roofs) { const x = i % W, z = i / W | 0; if ([1, -1, W, -W].every(d => roofs.has(i + d))) continue; let foot = 0; for (let b = -16; b <= 16; b++) for (let a = -16; a <= 16; a++) { const j = I(x + a, z + b); if (hypot(a, b) < 17 && inb(x + a, z + b) && lock[j] !== 7) foot = max(foot, gh[j]); } for (let y = gh[i]; y < foot + 14; y += 9) props.push({ t: 'lamp', x, y, z }); }
   for (const [x, y, z] of posts) props.push({ t: 'lamp', x, y, z });
   const road = new Uint8Array(W * D); for (const [x, z] of lines[0].q) for (let v = -13; v <= 13; v++) for (let u = -13; u <= 13; u++) { const X = floor(x + u), Z = floor(z + v); if (hypot(u, v) < 13 && X >= 0 && Z >= 0 && X < W && Z < D) road[I(X, Z)] = 1; }
   for (let z = 6; z < D - 6; z++) for (let x = 6; x < W - 6; x++) { const i = I(x, z); if (lock[i] !== 7) continue; let foot = 0, edge = road[i], out = 0; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const j = I(x + a, z + b); if (lock[j] !== 7) foot = max(foot, gh[j]); if (!garden[j]) out = 1; } if ((edge || out) && foot && gh[i] < foot + 14) props.push({ t: 'lamp', x, y: gh[i], z }); }
