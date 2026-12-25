@@ -19,7 +19,7 @@ export function* buildHill(c) {
   for (const k of [1, -1]) { const top = new Map(); for (const [x, z, y, nx, nz] of road.q) for (let d = road.r + .6; d < road.r + 2; d += .4) { const X = floor(x + nx * k * d), Z = floor(z + nz * k * d); if (!inb(X, Z) || near(path.q, X, Z, path.r + 1.4) || near(drive.q, X, Z, drive.r + 1.6) || near(road.q, X + .5, Z + .5, road.r)) continue; const i = I(X, Z); top.set(i, max(top.get(i) || 0, round(y) + 5 + (n2(X * .1, Z * .1) > .55 ? 1 : 0))); }
     for (const [i, t] of top) { const x = i % W, z = i / W | 0; for (let y = min(gh[i], t - 1); y < t; y++) set(x, y, z, y === t - 1 ? M.MOSS : stone(x, y, z)); gh[i] = gf[i] = max(gh[i], t); gm[i] = M.MOSS; lock[i] = 7; } }
   yield [.36, 'Building the park gate']; gate(c, drive);
-  yield [.37, 'Building the palace']; palace(c); yield [.4, 'Building the palace'];
+  c.lamps.push([331, 151, 448.6, -.9]); yield [.37, 'Building the palace']; palace(c); yield [.4, 'Building the palace'];
   // rocks of granite: below the walls of the palace, and beside the drive
   const free = (x, z, r) => { for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (inb(x + u, z + v) && lock[I(x + u, z + v)]) return false; return true; };
   for (let k = 0; k < 900; k++) { const x = 14 + floor(h2(k, 1) * (W - 28)), z = 14 + floor(h2(k, 2) * (D - 28)), d = c.inPoly(ROCK, x, z), r = (d ? 3.4 : 2.4) + h2(k, 3) * (d ? 4.5 : 3); if (!d && h2(k, 4) > .22 || !free(x, z, ceil(r * 1.15) + 1) || taken[I(x, z)]) continue; boulder(c, x, z, r, .36); }
@@ -27,7 +27,7 @@ export function* buildHill(c) {
   rim(c); ends(c);
   // no trees right before the walls of the palace, and only few on the side where the drive comes, so that one sees it
   for (let z = 370; z < 560; z++) for (let x = 140; x < 470; x++) if (h2(x >> 3, z >> 3) > .45) taken[I(x, z)] = 1; for (let i = 0; i < taken.length; i++) if (lock[i] === 7 || lock[i] === 1) { const x = i % W, z = i / W | 0; if (x > 145 && z > 365) for (let v = -7; v <= 7; v += 2) for (let u = -7; u <= 7; u += 2) if (inb(x + u, z + v)) taken[I(x + u, z + v)] = 1; }
-  for (let z = 236; z < 400; z++) for (let x = 236; x < 330; x++) if (h2(x >> 2, z >> 2) > .2) taken[I(x, z)] = 1; // the postcard view, from the bend of the drive up to the palace
+  for (let z = 250; z < 400; z++) for (let x = 228 - (z - 250) * .3 | 0; x < 316 + (z - 250) * .5; x++) taken[I(x, z)] = 1; // the postcard view, from the bend of the drive up to the palace
 }
 const ROCK = [[150, 380], [270, 376], [360, 380], [420, 440], [420, 540], [330, 556], [200, 530], [140, 450]];
 
