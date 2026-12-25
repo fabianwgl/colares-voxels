@@ -10,13 +10,13 @@ import { guard } from './regaleiraway.js';
 const { W, D } = plan, { hypot, max, exp } = Math;
 // Names shown when you walk in. They never say what the name means.
 export const PLACES = [
-  { n: 'Parque de Monserrate', t: 'Plants from every part of the world', x: 512, z: 230, r: 22 },
-  { n: 'Arco de Vathek', t: 'Huge stones above the way', x: 432, z: 250, r: 14 },
-  { n: 'Vale dos Fetos', t: 'Green light and steep steps', x: 340, z: 285, r: 26 },
-  { n: 'Capela', t: 'Roots as thick as a person', x: 277, z: 290, r: 20 },
-  { n: 'Lagos', t: 'Still water below the lawn', x: 212, z: 330, r: 24 },
+  { n: 'Parque de Monserrate', t: 'A green world of its own', x: 512, z: 230, r: 22 },
+  { n: 'Arco de Vathek', t: 'As if giants had played here', x: 432, z: 250, r: 14 },
+  { n: 'Vale dos Fetos', t: 'Green light, and ever deeper', x: 340, z: 285, r: 26 },
+  { n: 'Capela', t: 'It was built broken', x: 277, z: 290, r: 20 },
+  { n: 'Lagos', t: 'Quiet, with lilies', x: 212, z: 330, r: 24 },
   { n: 'Jardim do México', t: 'Dry ground and thorns', x: 130, z: 372, r: 30 },
-  { n: 'Palácio de Monserrate', t: 'Three domes above the green', x: 130, z: 140, r: 44 },
+  { n: 'Palácio de Monserrate', t: 'A house out of an old tale', x: 130, z: 140, r: 44 },
   { n: 'Arco Indiano', t: 'A small carved frame', x: 274, z: 142, r: 12 },
 ];
 const all = [[6, 6], [W - 6, 6], [W - 6, D - 6], [6, D - 6]];

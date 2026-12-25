@@ -38,7 +38,7 @@ export const ROADS = [
   { n: 'stairs of the terrace, east', kind: 'stairs', over: 1, r: 3.4, top: 'STEP', side: 'STONE2', p: [[142, 136, 60], [142, 141, 60], [142, 147, 57], [142, 154, 56.4]] },
 ];
 // Where the road ends: [kind, middle x z, direction across, half the width, name of the passage].
-export const ENDS = [['iron', 563, 165.4, -.49, 9, 'monserrate'], ['iron', 405.6, 459, .18, 9]];
+export const ENDS = [['iron', 563, 165.4, .51, 9, 'monserrate'], ['iron', 405.6, 459, -.18, 9]];
 export const ARRIVAL = [555, 123, 181, -.5], CARD = { eye: [196, 66, 262], yaw: -2.76, pitch: .02 };
 export const SETEAIS = { gate: ENDS[0].slice(1, 5), at: ARRIVAL };
 export const CAVES = [];

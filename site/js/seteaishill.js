@@ -11,9 +11,9 @@ const { W, D } = plan, { hypot, max, exp, abs } = Math;
 // Names shown when you walk in. They never say what the name means.
 export const PLACES = [
   { n: 'Rua Barbosa du Bocage', t: 'The road to Monserrate', x: 374, z: 34, r: 24 },
-  { n: 'Seteais', t: 'Two white houses and one arch', x: 272, z: 160, r: 52 },
+  { n: 'Seteais', t: 'Two white houses, side by side', x: 272, z: 160, r: 52 },
   { n: 'Arco de Seteais', t: 'A frame around a hill', x: 182, z: 160, r: 14 },
-  { n: 'Penedo da Saudade', t: 'All the land down to the sea', x: 106, z: 160, r: 15 },
+  { n: 'Penedo da Saudade', t: 'As far as the eye goes', x: 106, z: 160, r: 15 },
   { n: 'Jardim de buxo', t: 'Hedges cut into patterns', x: 78, z: 226, r: 30 },
 ];
 const all = [[6, 6], [W - 6, 6], [W - 6, D - 6], [6, D - 6]];
