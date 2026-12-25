@@ -1,8 +1,8 @@
 // Without a browser: how many steps do the rays of the picture take? The same walk through the three grids as march() in march.js, counted for every place of a list. Shows what makes a place slow before anybody measures it.
 // SITE=<other version>/site node tools/marchcost.mjs castle "name=x,z,yaw,span" ... ; WHY=1 names the materials whose cut cubes the rays pass without a hit.
 import { w, dir, args } from './place.mjs';
-const { refine } = await import(dir + '/fine.js'), { MATS, M } = await import(dir + '/materials.js'), { Player } = await import(dir + '/player.js'), g = refine(w, w.fine); let r; while (!(r = g.next()).done);
-const { bx, by, bz, top, brk, rec, mic, stats } = r.value, { W, H, D } = w, { floor, abs, min, max, hypot, sin, cos, tan } = Math, pop = v => { v -= v >>> 1 & 0x55555555; v = (v & 0x33333333) + (v >>> 2 & 0x33333333); return Math.imul(v + (v >>> 4) & 0x0f0f0f0f, 0x01010101) >>> 24; };
+const { refine } = await import(dir + '/fine.js'), { MATS } = await import(dir + '/materials.js'), { Player } = await import(dir + '/player.js'), g = refine(w, w.fine); let r; while (!(r = g.next()).done);
+const { bx, by, top, brk, rec, mic, stats } = r.value, { W, H, D } = w, { floor, abs, min, max, hypot, sin, cos, tan } = Math, pop = v => { v -= v >>> 1 & 0x55555555; v = (v & 0x33333333) + (v >>> 2 & 0x33333333); return Math.imul(v + (v >>> 4) & 0x0f0f0f0f, 0x01010101) >>> 24; };
 console.log('bricks', stats.bricks, 'cells', stats.cells, 'cut', stats.cut, 'packed', mic.length / 8 | 0);
 let n, why = {}; const recAt = (k, b) => { const one = 1 << (b & 31), hi = b >= 32; return rec[brk[k + 2] + pop(brk[k + (hi ? 1 : 0)] & one - 1) + (hi ? pop(brk[k]) : 0)]; };
 function march(o, d0, far) {

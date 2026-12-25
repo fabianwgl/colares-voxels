@@ -55,8 +55,8 @@ function gate(c, S) {
   const { I, gh, gf, gm, lock, n2, h2 } = c, x0 = 250, x1 = 261, z0 = 219, z1 = 242, top = 189, MID = 229 * 4 + 2, R = 12, spring = 4.6 * 4, F = 174 * 4;
   for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { const i = I(x, z); if (abs(z + .5 - MID / 4) < 2.95) { gh[i] = gf[i] = 174; lock[i] = 2; gm[i] = M.PAVE; c.set(x, 173, z, M.PAVE); continue; } lock[i] = 7; }
   S.carve(x0, 160, z0, x1, top + 1, z1, (X, Y, Z) => {
-    const a = min(X - x0 * 4, x1 * 4 - 1 - X), b = min(Z - z0 * 4, z1 * 4 - 1 - Z), v = Y - F, dz = Z + .5 - MID, up = top * 4 - 3 + round((n2(X * .05, Z * .05) - .5) * 14) - (Z > 940 ? min(20, (Z - 940) * .7) : 0);
-    if (v < 0 && abs(dz) < R + 1) return M.STONE2; if (abs(dz) < R && v >= 0 && v < spring + sqrt(max(0, R * R - dz * dz)) * 1.1) return 0; if (Y > up) return 0; if (Y > up - 2) return h2(X, Z) > .45 ? M.MOSS : M.EARTH;
+    const a = min(X - x0 * 4, x1 * 4 - 1 - X), b = min(Z - z0 * 4, z1 * 4 - 1 - Z), v = Y - F, dz = Z + .5 - MID, up = top * 4 - 3 + round((n2(X * .05, Z * .05) - .5) * 14 + (h2(X * 3, Z * 5) - .5) * 1.9) - (Z > 940 ? min(20, (Z - 940) * .7) : 0);
+    if (v < 0 && abs(dz) < R + 1) return M.STONE2; if (abs(dz) < R && v >= 0 && v < spring + sqrt(max(0, R * R - dz * dz)) * 1.1) return 0; if (Y > up) return 0; if (Y > up - 2) { const g = n2(X * .11, Z * .11 + 7) + (h2(X, Z) - .5) * .6; return g > .56 ? M.GRASS : g > .36 ? E.WETMOSS : g > .24 ? M.TUFTDRY : M.EARTH; }
     const ang = atan2(max(0, v - spring), dz), far = hypot(dz, max(0, v - spring) / 1.1) - R; if (a < 1 && far > 0 && far < 6 && v < spring + R + 8) { const w = v < spring ? floor(v / 6) : floor(ang * 5.2) + 40, e = v < spring ? v % 6 < 1 : (ang * 5.2) % 1 < .12; return e ? 0 : [E.CAST3, E.CAST1, E.CAST2][w % 3]; }
     if (a < 1 && dz > 34 && n2(Z * .22, Y * .02) + h2(Z, Y) * .2 > .62) return h2(Z, Y) > .5 ? M.MOSS : E.MOSSHI; // moss runs down the smoother part on the uphill side
     const q = n2(X * .09 + Z * .09, Y * .07 + 4) * .8 + h2(X + Z, Y) * .2, m = q > .6 ? E.CAST2 : q > .55 ? E.CAST4 : S.STYLE.field(a < b ? Z : X + 90, Y, up, 31); return m || (a < 1 || b < 1 ? 0 : M.MORTAR);
