@@ -101,7 +101,7 @@ export function buildTram(add) {
 // ---------- the car on the line ----------
 const HALF = 13.2, SIDE = 4.5; export const ROWS = [3, 27, 51].map(v => v / 8);
 export class Tram {
-  constructor(track) { this.k = track; this.s = track.far; this.v = 0; this.st = 'away'; this.t = 6; this.dir = -1; this.ding = 0; this.roll = 0; this.keep = false; this.rider = false; this.acc = this.bend = 0; this.pose(); }
+  constructor(track) { this.k = track; this.s = track.far; this.v = 0; this.st = 'away'; this.t = 6; this.dir = -1; this.ding = this.rang = 0; this.roll = 0; this.keep = false; this.rider = false; this.acc = this.bend = 0; this.pose(); }
   // Bring it here soon, and hold it at the stop until someone gets on.
   call() { this.keep = true; if (this.st === 'away') this.t = 0; }
   leave() { this.keep = false; this.st = 'out'; this.dir = 1; this.t = 0; this.ding = 0; this.rang = 0; }
@@ -117,7 +117,7 @@ export class Tram {
     const goal = this.st === 'in' ? k.stop : this.rider ? k.stops[k.stops.length - 1].s : k.far, left = abs(goal - this.s), fast = this.s > k.inside + 60 ? 46 : 24; let top = this.st === 'stop' ? 0 : min(fast, this.st === 'in' ? sqrt(max(0, 2 * 7 * (left - .02))) : 99), brake = 9;
     const q = pl ? k.near(pl.p[0], pl.p[2]) : null, high = pl ? pl.p[1] - this.y : 99, ds = q ? (q.s - this.s) * this.dir : 0; const on = q && !this.rider && this.st !== 'stop' && abs(high) < 9 && abs(q.d) < SIDE - .05 && hypot(q.x - pl.p[0], q.z - pl.p[2]) < 9 && ds > 0 && ds < HALF + 30;
     // Somebody on the rails, not beside them: brake, ring and say so. Whoever stays is led off gently, to the other side if there is no room, and after ten seconds the tram creeps on and pushes.
-    if (on) { const gap = ds - HALF - 3; top = min(top, this.held > 10 ? 5 : sqrt(max(0, 2 * 14 * gap))); brake = 60; if ((this.rang -= dt) < 0 || this.rang === undefined) { this.rang = 1.5; ev.push(['ding', this]); } if (this.v < 1 || this.held > 10) { if (!this.held) { this.held = 0; this.lead = q.d < 0 ? -1 : 1; ev.push(['rails', this]); } this.held += dt; if (this.held > 2.5) { const m = (this.held > 6 ? -4 : 4) * this.lead * dt; pl.move(0, q.nx * m); pl.move(2, q.nz * m); } } } else this.held = 0;
+    if (on) { const gap = ds - HALF - 3; top = min(top, this.held > 10 ? 5 : sqrt(max(0, 2 * 14 * gap))); brake = 60; if ((this.rang -= dt) < 0) { this.rang = 1.5; ev.push(['ding', this]); } if (this.v < 1 || this.held > 10) { if (!this.held) { this.held = 0; this.lead = q.d < 0 ? -1 : 1; ev.push(['rails', this]); } this.held += dt; if (this.held > 2.5) { const m = (this.held > 6 ? -4 : 4) * this.lead * dt; pl.move(0, q.nx * m); pl.move(2, q.nz * m); } } } else this.held = 0;
     this.v = this.v < top ? min(top, this.v + 5 * dt) : max(top, this.v - brake * dt); if (this.st === 'in' && left < 40 && this.v > top) this.v = top; this.s += this.v * this.dir * dt; this.roll += this.v * dt;
     if (this.st === 'in') { if (!this.near && left < 150) { this.near = 1; ev.push(['ding', this]); } if (left < .12) { this.s = k.stop; this.v = 0; this.st = 'stop'; this.t = 16; this.near = 0; ev.push(['ding', this]); } }
     else if (this.st === 'stop') { if (this.t < 14) this.dir = 1; if ((this.t -= dt) < 0 && !this.keep) { this.leave(); ev.push(['ding', this]); } } // the driver walks to the other end

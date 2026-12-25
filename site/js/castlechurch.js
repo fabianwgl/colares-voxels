@@ -93,7 +93,7 @@ function portal(F, c, v0, o, { h2 }) {
       const front = edge ? deep[0] - 2 : v < 8 && a > inner ? d - 2 : d; if (d > 0) F.box(u, v0 + v, 0, u + 1, v0 + v + 1, d, 0); if (front < 0) F.box(u, v0 + v, front, u + 1, v0 + v + 1, 0, edge ? E.LIME3 : joint); F.box(u, v0 + v, max(0, front), u + 1, v0 + v + 1, deep[n - 1] + 4, edge ? (h2(a, v) > .3 ? E.LIME3 : E.LIME2) : top && k === 0 && h2(a, v) > .93 ? E.LIME3 : v < 8 && v % 4 === 3 ? E.LIME2 : joint);
     }
   }
-  if (two) for (const u of [c - 1]) { F.box(u, v0 + 3, deep[n] - 1, u + 2, v0 + door + 1, deep[n] + 2, M.STSTONE || E.STSTONE); F.box(u - 1, v0 + door - 3, deep[n] - 2, u + 3, v0 + door + 1, deep[n] + 2, E.LIME1); F.box(u - 1, v0 + 3, deep[n] - 2, u + 3, v0 + 7, deep[n] + 2, E.LIME1); }
+  if (two) for (const u of [c - 1]) { F.box(u, v0 + 3, deep[n] - 1, u + 2, v0 + door + 1, deep[n] + 2, E.STSTONE); F.box(u - 1, v0 + door - 3, deep[n] - 2, u + 3, v0 + door + 1, deep[n] + 2, E.LIME1); F.box(u - 1, v0 + 3, deep[n] - 2, u + 3, v0 + 7, deep[n] + 2, E.LIME1); }
   // thin round columns in the corners of the layers, with capitals, and a ledge over them
   for (let k = 0; k < cols; k++) for (const s of [-1, 1]) { const a = half[k] - 2, u = s > 0 ? c + a - 1 : c - a - 1, d = deep[k + 1] - 2; F.box(u, v0 + 8, d, u + 2, v0 + spring - 6, d + 2, E.STSTONE); F.box(u - 1, v0 + spring - 7, d - 1, u + 3, v0 + spring - 2, d + 2, E.LIME1); F.box(u - 1, v0 + spring - 5, d - 1, u + 3, v0 + spring - 4, d + 2, E.LIME2); F.box(u - 1, v0 + 6, d - 1, u + 3, v0 + 9, d + 2, E.LIME2); }
   for (let a = inner; a <= wide + 1; a++) { let k = 0; while (k < n && a < half[k]) k++; for (const u of [c + a, c - 1 - a]) F.box(u, v0 + spring - 2, deep[k] - 2, u + 1, v0 + spring, max(1, deep[k]), E.LIME3); }

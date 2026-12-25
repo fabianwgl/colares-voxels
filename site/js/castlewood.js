@@ -98,7 +98,7 @@ export function sight(c) {
 // Tall ones for the forest around the path, as in the photos: a long bare trunk and the crown high above. [kind, foot to crown, radius of the crown, tones, leaf, more]
 const SLIM = { limbs: 3, trunk: 2.1, fork: .8, lean: 16, under: .22 }, HIGH = [
   ['oak', 24, 6.4, TONES.green, M.BUSH1, SLIM], ['oak', 29, 7, TONES.olive, M.BUSH3, SLIM], ['oak', 33, 7.4, TONES.green, M.BUSH1, SLIM], ['oak', 26, 5, TONES.fresh, M.BUSH2, { ...SLIM, lean: 22 }], ['oak', 31, 5.4, TONES.green, M.BUSH1, { ...SLIM, lean: 24 }], ['pine', 32, 7.4, 0, M.UMBRELLA], ['cedar', 25, 5.6, TONES.pine, M.NORFOLK, { ...SLIM, trunk: 2.6 }],
-  ['ivy', 27, 6.2, TONES.green, M.BUSH1, SLIM], ['ivy', 31, 6.6, TONES.olive, M.BUSH3, { ...SLIM, lean: 20 }], ['pale', 35, 5.2, [M.BUSH1, M.NORFOLK, M.BUSH3], M.NORFOLK, { ...SLIM, lean: 18, trunk: 2.3 }],
+  ['ivy', 27, 6.2, TONES.green, M.BUSH1, SLIM], ['ivy', 31, 6.6, TONES.olive, M.BUSH3, { ...SLIM, lean: 20 }], ['pale', 35, 5.2, [M.BUSH1, M.NORFOLK, M.BUSH3, M.LEAFHI], M.NORFOLK, { ...SLIM, lean: 18, trunk: 2.3 }],
 ];
 // Two more looks of a tree: the trunk wrapped in ivy up to the middle, one in four here, and the tall eucalyptus with its pale, peeling bark.
 const BARK = p => p > .7 ? E.CASTHI : p > .5 ? E.CAST3 : p > .36 ? E.CAST1 : E.CAST2;

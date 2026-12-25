@@ -1,5 +1,5 @@
 // A house on any outline: the walls follow a polygon, whatever its angles are, and are drawn in small voxels of 7.5 cm. Who draws a wall sees it unrolled: u from left to right as one stands before it, v upwards, k into the wall, below 0 out of it. All three in small voxels.
-import { M } from './materials.js';
+import { M, SOLID } from './materials.js';
 
 const { floor, ceil, min, max, hypot } = Math, DEEP = 8;
 // poly: [x, z] in big voxels, y0 to y1 the height. face(e, u, v, k, L): the material on the wall that begins at point e, L long; 0 is a hole, undefined leaves what is there (outside) or the heart (inside).
@@ -13,13 +13,13 @@ export function outline(c, poly, y0, y1, face, { out = 4, up = 4, roof = M.STEP,
   const X = poly.map(p => p[0]), Z = poly.map(p => p[1]), m1 = out / 4, top = (y1 - y0) * 4, all = (y1 + up - y0) * 4, col = new Array(16);
   for (let z = floor(min(...Z) - m1); z <= max(...Z) + m1; z++) for (let x = floor(min(...X) - m1); x <= max(...X) + m1; x++) { if (!inb(x, z)) continue; let near = 0, any = 0;
     for (let q = 0; q < 16; q++) { const w = col[q] = where(x + ((q & 3) + .5) / 4, z + ((q >> 2) + .5) / 4); if (w[2] < -out) { col[q] = null; continue; } any = 1; if (w[2] < DEEP) near = 1; } if (!any) continue;
-    let high = 0, low = 0, free = 0; const cell = new Uint8Array(64), i = I(x, z);
-    for (let y = y0; y < y1 + up; y++) { if (y < 0 || y >= H) continue; const v0 = (y - y0) * 4; let cnt = 0, held = 0, one = 1; let pass = -1; if (cut) { pass = cut(x + .5, y + .5, z + .5); for (let q = 0; q < 8 && pass < 0; q++) if (cut(x + (q & 1), y + (q >> 1 & 1), z + (q >> 2)) >= 0) pass = 1; }
+    let high = 0, low = 0; const cell = new Uint8Array(64), i = I(x, z);
+    for (let y = y0; y < y1 + up; y++) { if (y < 0 || y >= H) continue; const v0 = (y - y0) * 4; let cnt = 0, held = 0, sum = 0, one = 1; const old = c.vox[i * H + y], was = fine.has(x, y, z) ? fine.open(x, y, z) : -1, rest = SOLID[old] ? old : 0; /* what was there before: `cnt` counts the house alone, `sum` both */ let pass = -1; if (cut) { pass = cut(x + .5, y + .5, z + .5); for (let q = 0; q < 8 && pass < 0; q++) if (cut(x + (q & 1), y + (q >> 1 & 1), z + (q >> 2)) >= 0) pass = 1; }
       if (!near && pass < 0) { if (y < y1) { c.set(x, y, z, y === y1 - 1 ? (typeof roof === 'function' ? roof(x * 4, z * 4) : roof) : heart); if (!low) low = y || 1; high = y + 1; } continue; }
-      for (let q = 0; q < 16; q++) for (let e = 0; e < 4; e++) { const w = col[q], v = v0 + e, k = (q & 3) + e * 4 + (q >> 2) * 16; let m; if (w) { m = face(w[0], w[1], v, w[2], w[3]); if (m === undefined && w[2] >= 0 && v < top) m = v === top - 1 ? (typeof roof === 'function' ? roof(x * 4 + (q & 3), z * 4 + (q >> 2)) : roof) : heart; if (cut && w[2] > -out && m) { const p = cut(x + ((q & 3) + .5) / 4, y + (e + .5) / 4, z + ((q >> 2) + .5) / 4); if (p >= 0) m = p; } } if (m === undefined) { m = 0; if (w && w[2] < 0 || !w || v >= top) held++; } cell[k] = m; if (m) cnt++; }
-      if (!cnt) { if (held < 64) { c.set(x, y, z, 0); if (y < y0 + 8 || pass === 0) free = 1; const r = fine.has(x, y, z) ? fine.open(x, y, z, true) : -1; if (r >= 0) fine.cell.fill(0, r, r + 64); } continue; }
+      for (let q = 0; q < 16; q++) for (let e = 0; e < 4; e++) { const w = col[q], v = v0 + e, k = (q & 3) + e * 4 + (q >> 2) * 16; let m; if (w) { m = face(w[0], w[1], v, w[2], w[3]); if (m === undefined && w[2] >= 0 && v < top) m = v === top - 1 ? (typeof roof === 'function' ? roof(x * 4 + (q & 3), z * 4 + (q >> 2)) : roof) : heart; if (cut && w[2] > -out && m) { const p = cut(x + ((q & 3) + .5) / 4, y + (e + .5) / 4, z + ((q >> 2) + .5) / 4); if (p >= 0) m = p; } } if (m === undefined) { held++; m = was < 0 ? rest : fine.cell[was + k]; } else if (m) cnt++; cell[k] = m; if (m) sum++; }
+      if (held === 64) continue; if (!sum) { c.set(x, y, z, 0); if (was >= 0) fine.cell.fill(0, was, was + 64); continue; }
       for (let k = 1; k < 64; k++) if (cell[k] !== cell[0]) { one = 0; break; }
-      if (cnt > 26) { c.set(x, y, z, cell[21] || cell[42] || cell.find(m => m)); if (!low) low = y || 1; high = y + 1; } else if (held < 64) c.set(x, y, z, 0);
-      if (one && !fine.has(x, y, z)) continue; const o = fine.open(x, y, z, true); for (let k = 0; k < 64; k++) if (cell[k] || held < 64) fine.cell[o + k] = cell[k]; }
+      if (cnt > 26) { c.set(x, y, z, cell[21] || cell[42] || cell.find(m => m)); if (!low) low = y || 1; high = y + 1; } else c.set(x, y, z, sum > 26 ? rest || cell.find(m => m) : 0);
+      if (one && !fine.has(x, y, z)) continue; const o = fine.open(x, y, z, true); /* may make room, so first */ fine.cell.set(cell, o); }
     if (!high) continue; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (inb(x + u, z + v)) taken[i + u + v * W] = 1; if (low > gh[i] + 6 || cut && cut(x + .5, gh[i] + 2.5, z + .5) === 0) continue; if (walked && high <= y1) { gh[i] = gf[i] = y1; gm[i] = c.get(x, y1 - 1, z); lock[i] = 2; continue; } gh[i] = gf[i] = max(gh[i], high); gm[i] = M.STONE2; lock[i] = 7; if (!walked) c.roofs?.add(i); }
 }

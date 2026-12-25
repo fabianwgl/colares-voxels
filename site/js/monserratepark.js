@@ -115,7 +115,5 @@ function plants(c, S, T) {
     const big = (x, z, h, r, sd, o) => { const p = free(x, z, 2); if (!p) return; S.g.crown([p[0] * 4 + 2, gh[I(...p)] * 4 - 1, p[1] * 4 + 2], h * 4, r * 4, sd, { lean: 8, fork: .5, limbs: 5, trunk: 5, pad: 2.3, fill: 1.4, rise: .8, under: .3, flat: .72, spot: .02, spotM: M.LEAFGO, tones: TONES.green, ...o }); S.done(M.BUSH1); clear(...p, r * .8); };
     big(66, 164, 20, 14, 71, {}); big(204, 176, 18, 13, 72, { tones: TONES.olive }); big(222, 214, 20, 13, 73, {}); big(108, 268, 18, 12, 74, {}); big(238, 158, 16, 11, 75, { tones: TONES.fresh }); big(242, 276, 20, 12, 76, { tones: TONES.olive });
     for (const [x, z, h] of [[214, 246, 62], [102, 232, 54], [246, 196, 58]]) { const p = free(x, z, 1); if (p) { S.g.norfolk([p[0] * 4 + 2, gh[I(...p)] * 4 - 1, p[1] * 4 + 2], h * 4, x * 31 + z, 60); S.done(M.NORFOLK); clear(...p, 6); } }
-    // agaves and flowers along the terrace
-    for (let x = 52; x < 214; x += 9) for (const z of [82, 137]) { const i = I(x, z); if (lock[i] !== 1 || abs(x - 88) < 8 || abs(x - 142) < 8 || x > 92 && x < 137 && z > 130 || x > 102 && x < 126 && z < 90) continue; const s = some([agave(51, 11), LOW[0]], x, z); void s; }
   });
 }

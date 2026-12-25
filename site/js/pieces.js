@@ -62,7 +62,7 @@ export const STILL = new Set(['parasol', 'table', 'lounger', 'bench', 'lamp', 'p
 export function furnish(c) {
   const { fine, gf, lock, I, inb } = c;
   for (const p of c.props) {
-    if (!STILL.has(p.t)) continue; const x = p.x + (Number.isInteger(p.x) ? .5 : 0), z = p.z + (Number.isInteger(p.z) ? .5 : 0), r = p.r || 0, i = I(x | 0, z | 0), soft = lock[i] === 0 || lock[i] === 2, y = soft && abs(gf[i] - p.y) < 1.4 ? gf[i] : p.y;
+    if (!STILL.has(p.t) || p.t === 'lamp' && !p.h) continue; /* a lamp without a height is a post that nobody sees */ const x = p.x + (Number.isInteger(p.x) ? .5 : 0), z = p.z + (Number.isInteger(p.z) ? .5 : 0), r = p.r || 0, i = I(x | 0, z | 0), soft = lock[i] === 0 || lock[i] === 2, y = soft && abs(gf[i] - p.y) < 1.4 ? gf[i] : p.y;
     const m = p.t === 'parasol' ? parasol(p.c || 'THATCH') : p.t === 'table' ? table(r & 1) : p.t === 'lounger' ? lounger() : p.t === 'bench' ? bench() : p.t === 'lamp' ? post(round(p.h * 4)) : p.t === 'pot' ? pot(p.k || 0) : p.t === 'car' ? car(p.c) : p.t === 'boat' ? boat(p.c) : p.t === 'board' ? board(p.c || 'CLOTHR') : p.t === 'towel' ? towel(p.c) : p.t === 'laundry' ? laundry(p.n) : p.t === 'buoy' ? buoy() : p.t === 'crate' ? crate(p.k || 0) : pots();
     stamp(fine, m, x * 4, y * 4 - (p.t === 'boat' ? 2 : 0), z * 4, p.t === 'table' ? (x * 3 + z) % 4 | 0 ? PI / 2 : 0 : p.t === 'parasol' || p.t === 'lamp' || p.t === 'pot' ? 0 : r);
   }

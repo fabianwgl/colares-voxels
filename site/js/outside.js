@@ -3,7 +3,7 @@
 import { TownActors, Rest, AWAY } from './townfolk.js';
 import { Cats } from './cats.js';
 import { Town, TownStory } from './town.js';
-import { exits, passable } from './atlas.js';
+import { toward, passable } from './atlas.js';
 
 export class OutActors extends TownActors {
   settle() {
@@ -19,8 +19,8 @@ export class Outside extends Town {
 export class OutStory extends TownStory {
   get thoughts() { return super.thoughts.slice(-2); } // only those that speak of words, not of the old town
   offer(f) { return f && !this.trip.end ? [`Talk to ${f.name}`, () => this.talk(f)] : ['', null]; }
-  // The golden mark shows the street that leads back to the town and its station.
-  marker() { const e = super.marker() && exits(this.trip.place, passable(true)).find(e => e.to === 'sintra'); return e ? [e.x, e.from[1] + 5, e.z] : null; }
+  // The golden mark shows the street that leads back to the town and its station, also when other places lie on the way.
+  marker() { const e = super.marker() && toward(this.trip.place, 'sintra', passable(true)); return e ? [e.x, e.from[1] + 5, e.z] : null; }
 }
 // Estefânia, where the chapter begins: the tram stands at its last stop.
 class StopActors extends OutActors {
