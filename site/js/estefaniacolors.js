@@ -1,6 +1,6 @@
 // The colours of Estefânia: those of Sintra (sintracolors.js), and on top of them what only this part of the town has. The same numbers get other colours, because the table of materials is nearly full.
 import { M, MATS, PAT, hexLin } from './materials.js';
-import { dye as sintra, K } from './sintracolors.js';
+import { dye as sintra, K, DYES, NEW as OLD } from './sintracolors.js';
 
 const P = PAT;
 // [name in the table, colour, how uneven, pattern]: what it is here
@@ -21,4 +21,6 @@ const NEW = [
 ];
 const FAR = { FARWHITE: [3.2, 2.3, 1.6], FARWALL: [1.6, 1.35, 1.08] }; // it stands against the sun, 120 m away, and blue air lies before it. In the photos it is white all the same, so its colour is brighter than white and a little warm
 export const E = { ...K, ...Object.fromEntries(NEW.map(([n, id]) => [n, M[id]])) };
+// Every number that has another colour here than in the village, as [number, colour, pattern].
+export const DYED = [...new Map([...Object.entries(DYES).map(([k, h]) => [M[k], [h, MATS[M[k]].pat]]), ...OLD.map(([, k, h, , p]) => [M[k], [h, p]]), ...HERE.map(([k, h, , p]) => [M[k], [h, p]]), ...NEW.map(([, k, h, , p]) => [M[k], [h, p]])])].map(([id, q]) => [id, ...q]);
 export function dye() { sintra(); for (const [k, hex, jit, pat] of HERE) Object.assign(MATS[M[k]], { hex, rgb: hexLin(hex), jit, pat }); for (const [n, id, hex, jit, pat] of NEW) Object.assign(MATS[M[id]], { hex, rgb: hexLin(hex), jit, pat, gloss: n.startsWith('TGREEN') ? .25 : .04 }); for (const n in FAR) MATS[E[n]].rgb = FAR[n]; }

@@ -15,7 +15,7 @@ const WEST = 446, AWAY = 560, REACH = 30, WIRE = 18.4;
 // ---------- the line ----------
 // Points one voxel apart from the end of the line at the school to far outside the village: [x, z, rail height].
 export function layTrack(world) {
-  const road = curve(ROADS.find(r => r.n === 'main road').p, 1).filter(p => p[0] >= WEST && p[0] < 498.3).reverse().map(p => [p[0], p[1]]), { p, stops, halts, town } = layLine(STOP, road, curve), ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const road = curve(ROADS.find(r => r.n === 'main road').p, 1).filter(p => p[0] >= WEST && p[0] < 498.3).reverse().map(p => [p[0], p[1]]), { p, stops, town } = layLine(STOP, road, curve), ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   const { W, gf } = world, n = p.length, at = (x, z) => { const X = floor(x - .5), Z = floor(z - .5), u = x - .5 - X, v = z - .5 - Z, g = (a, b) => gf[b * W + a]; return lerp(lerp(g(X, Z), g(X + 1, Z), u), lerp(g(X, Z + 1), g(X + 1, Z + 1), u), v); }, inside = p.findIndex(q => q[0] >= 506);
   // close to the village the rails follow the ground, further out they follow the heights of the line
   const way = [...stops.slice(0, -1), { s: town.from, y: town.y[0] }]; let s = p.map(([x, z], i) => { if (i < inside + 2) return at(x, z); const k = ease(0, 420, i - inside); return lerp(k < 1 ? country(world, x, z, true) : 0, i < town.from ? climb(way, i) : town.y[i - town.from], k); }); s = soften(s, inside, 34, town.from + 12);
@@ -28,7 +28,7 @@ export function layTrack(world) {
   const far = inside + AWAY; // where an empty tram waits out of sight
   const near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < far; i++) { const d = (p[i][0] - x) ** 2 + (p[i][1] - z) ** 2; if (d < b) { b = d; k = i; } } const a = pos(k), c = pos(min(n - 2, k + 1)), dx = c[0] - a[0], dz = c[2] - a[2], l = hypot(dx, dz) || 1; return { s: k, d: ((x - a[0]) * dz - (z - a[2]) * dx) / l, x: a[0], z: a[2], nx: dz / l, nz: -dx / l }; };
   let stop = 0; while (p[stop][0] < STOP[0]) stop++;
-  return { n, p, y: s, far, stops, halts, town: { at: town.at, from: town.from }, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
+  return { n, p, y: s, far, stops, town: { at: town.at, from: town.from }, pos, near, bed, level, stop, inside: p.findIndex(q => q[0] >= 512) };
 }
 
 // Rails, ballast, masts and the overhead wire. `put(name, matrix, outside)` and `wire(a, b)` place them.
@@ -127,7 +127,7 @@ export class Tram {
   }
   // With the player on board: from stop to stop, slower in bends, and it stays at the last one.
   drive(dt, ev) {
-    const k = this.k, l = k.stops, last = l[l.length - 1]; let i = 1; while (i < l.length - 1 && (l[i].s <= this.s + .01 || !l[i].wait)) i++; let next = l[i]; for (const q of k.halts) if (q.s > this.s + .01 && q.s < next.s) next = q; const left = next.s - this.s; this.next = next; this.at = null; for (const q of [...l, ...k.halts]) if (abs(q.s - this.s) < 40) this.at = q;
+    const k = this.k, l = k.stops, last = l[l.length - 1]; let i = 1; while (i < l.length - 1 && (l[i].s <= this.s + .01 || !l[i].wait)) i++; const next = l[i], left = next.s - this.s; this.next = next; this.at = null; for (const q of l) if (abs(q.s - this.s) < 40) this.at = q;
     const v0 = this.v; if (this.t > 0 && this.v === 0) { this.t = this.hold ? max(this.t, .9) : this.t - dt; if (this.t <= 0) ev.push(['ding', this]); } else if (!this.done) {
       const a = k.pos(this.s + 6), b = k.pos(this.s + 20), c = k.pos(this.s + 34), h = atan2(c[0] - b[0], c[2] - b[2]) - atan2(b[0] - a[0], b[2] - a[2]), turn = atan2(sin(h), cos(h)), bend = min(1, abs(turn) / .22), top = min(lerp(PACE.speed, PACE.curve, bend), sqrt(max(0, 2 * PACE.brake * (left - .02)))); this.v = this.v < top ? min(top, this.v + PACE.start * dt) : max(top, this.v - 5 * dt); if (left < 1.2) this.v = max(this.v, .7); this.s = min(next.s, this.s + this.v * dt); this.roll += this.v * dt;
       if (next.s - this.s < .03) { this.s = next.s; this.v = 0; this.t = next.wait; ev.push(['ding', this]); if (next === last) this.done = true; } this.bend = turn / 14;

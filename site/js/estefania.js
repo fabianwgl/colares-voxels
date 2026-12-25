@@ -23,7 +23,8 @@ export const PLACES = [
 ];
 
 // Yields [progress 0-1, label], then returns the world. `open` names the passages that are open (atlas.js): without `station` the street is closed before the railway station.
-export function* generateEstefania(open = []) {
+// `ground` gets the ground before anything stands on it: the tram ride needs it first (towncut.js).
+export function* generateEstefania(open = [], ground) {
   const ends = open.includes('station') ? ENDS : [...ENDS, ['works', ...STATION.gate]];
   const vox = new Uint8Array(W * H * D), N = W * D, R = rng(19040331);
   const gh = new Float32Array(N), gf = new Float32Array(N), gm = new Uint8Array(N), gs = new Uint8Array(N), lock = new Uint8Array(N), sd = new Float32Array(N).fill(-999), warp = new Float32Array(N);
@@ -68,7 +69,7 @@ export function* generateEstefania(open = []) {
   // --- 3. everything that was built or grows ---
   const fine = new Fine(W, H, D, vox), late = [], props = [], lamps = [], houses = [];
   const c = { fine, late, gf, warp, vox, W, H, D, SEA, I, inb, set, get, col, box, topOf, pick, ri, R, gh, gm, gs, lock, sd, ct: new Float32Array(N), cu: new Float32Array(N), road, rail, props, lamps, houses, n2, n3, h2, h3, fbm, clamp, mix, sstep, curve, inPoly, far, near, ROADS, PADS, ends };
-  yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...[[292.5, 958], [307, 961.5]].map(([x, z]) => ({ t: 'model', n: 'coneFar', x, y: 102, z, r: -.26, out: 1 })), ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => { furnish(c); guard(c); });
+  ground?.(c); yield [.4, 'Building the avenue']; yield* buildEstefania(c); near(); props.push({ t: 'model', n: 'castle', x: 706 + OLD[0], y: 300, z: 528 + OLD[1], r: -1.45, out: 1 }, { t: 'model', n: 'palaceFar', x: 309, y: 92, z: 958, r: .25, out: 1 }, ...[[292.5, 958], [307, 961.5]].map(([x, z]) => ({ t: 'model', n: 'coneFar', x, y: 102, z, r: -.26, out: 1 })), ...oldHouses()); yield [.7, 'Planting the plane trees']; yield* plantEstefania(c); late.push(() => { furnish(c); guard(c); });
   let t = 0; for (const f of late) { f(); if (++t % 8 === 0) yield [.8 + .18 * t / late.length, 'Carving windows and tiles']; }
   for (let i = 0; i < N; i++) if (abs(gf[i] - gh[i]) > .51) gf[i] = gh[i];
   const top = heights(N, H); for (let i = 0; i < N; i++) { const o = i * H; let y = H - 1; while (y > 0 && !SOLID[vox[o + y]]) y--; top[i] = y + 1; }

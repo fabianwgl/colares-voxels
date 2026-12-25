@@ -5,8 +5,8 @@ import { M } from './materials.js';
 import { n2, fbm, h2, W, D } from './world.js';
 import { pack } from './mesh.js';
 import { coastX, hills, scarp, LAY } from './land.js';
-import { hills as serra } from './sintra.js';
-import { W as TW, D as TD } from './sintraplan.js';
+import { hills as serra } from './estefania.js';
+import { W as TW, D as TD } from './estefaniaplan.js';
 
 const { floor, round, abs, min, max, hypot, ceil, exp } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
@@ -31,10 +31,10 @@ export const ZONES = [
   { n: 'ribeira', from: [7, -170], g: 'town', rough: 2, L: [[6, -1], [36, -1], [60, 2], [140, 22]], R: [[6, -1], [64, -1], [76, 6], [120, 22], [200, 52]] },
   { n: 'climb', from: [7, 190], g: 'wood', rough: 6, L: [[6, -1], [33, -1], [42, -6], [120, -16]], R: [[6, -1], [7.5, -.6], [9.5, 4], [13, 7], [40, 18], [140, 44]] },
   { n: 'gate', from: [8, 70], g: 'town', rough: 2, L: [[6, -1], [34, -1], [60, 3], [160, 10]], R: [[6, -1], [14, -1], [30, -3], [60, -6], [160, -10]] },
-  { n: 'sintra', from: [9, 0], g: 'wood', rough: 1, L: [[6, -1]], R: [[6, -1]] }, // only the woods around the old town, which has its own ground, see towncut.js
+  { n: 'sintra', from: [9, 0], g: 'wood', rough: 1, L: [[6, -1]], R: [[6, -1]] }, // only the land around Estefânia, which has its own ground, see towncut.js
 ];
 // The road beside the line: middle of its 20 voxels at a distance from the track, from [stop, voxels after it] on. It crosses the rails where the sign changes.
-const ROAD = [[0, 0, -210], [1, -470, -120], [1, -330, -22], [1, -290, -22], [1, -240, 22], [2, 250, 22], [2, 330, -22], [4, -230, -22], [4, -78, -23], [4, -24, 35], [4, 190, 35], [4, 250, 22], [6, -210, 22], [6, -130, -22], [8, 40, -22], [8, 150, -90], [8, 230, -2000]];
+const ROAD = [[0, 0, -210], [1, -470, -120], [1, -330, -22], [1, -290, -22], [1, -240, 22], [2, 250, 22], [2, 330, -22], [4, -230, -22], [4, -78, -23], [4, -24, 35], [4, 190, 35], [4, 250, 22], [6, -210, 22], [6, -130, -22], [8, 40, -22], [8, 200, -22], [8, 270, -20]]; // it becomes the avenue beside the rails of Estefânia
 export const ROADW = 10;
 // Streams under the line: [stop, voxels after it, depth, half width of the water]
 export const STREAMS = [[1, 262, 11, 5], [6, 0, 17, 6]];
@@ -46,7 +46,7 @@ const line2 = (t, a) => { if (a <= t[0][0]) return t[0][1]; for (let k = 1; k < 
 export function survey(way) {
   const { n, x: px, z: pz, y: py, stops, inside, gh } = way, at = ([k, o]) => clamp(round(stops[k].s + o), 0, n - 1), zones = ZONES.map(z => ({ ...z, s: at(z.from) })), roads = ROAD.map(([k, o, c]) => [stops[k].s + o, c]), streams = STREAMS.map(([k, o, deep, w]) => ({ s: at([k, o]), deep, w }));
   zones[0].s = 0; const T = way.town, [tx, ty, tz] = T.at; zones[zones.length - 1].s = T.from;
-  // how far a place is from the old town of Sintra, and the ground there; around it the hills are those of the next chapter
+  // how far a place is from Estefânia, and the ground there; around it the hills are those of the next chapter
   const off = (x, z) => hypot(max(tx - x, 0, x - tx - TW), max(tz - z, 0, z - tz - TD)), old = (x, z) => T.ground().gh[clamp(floor(z - tz), 0, TD - 1) * TW + clamp(floor(x - tx), 0, TW - 1)] + ty;
   // nearest point of the line on a raster of 8 voxels, spread outwards from the line in two sweeps
   const C = 8, X0 = -2400, Z0 = -2400, nx = 1200, nz = 950, idx = new Int32Array(nx * nz).fill(-1), dist = (k, x, z) => (px[k] - x) ** 2 + (pz[k] - z) ** 2;

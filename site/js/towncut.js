@@ -1,10 +1,9 @@
-// The old town of Sintra as the tram ride sees it: the same town that the next chapter plays in, cut into pieces for the renderer of the ride. So the last stop, its houses and trees are exactly where they are afterwards.
-// Everything is measured in the town's own voxels, see sintraplan.js. Runs in a worker.
+// Estefânia as the tram ride sees it: the same place that the next chapter begins in, cut into pieces for the renderer of the ride. So the last stop, its houses and trees are exactly where they are afterwards.
+// Everything is measured in the voxels of that place, see estefaniaplan.js. Runs in a worker.
 import { M, MATS, PAT, SOLID, WATERY, hexLin } from './materials.js';
-import { DYES, NEW } from './sintracolors.js';
-import { generateSintra } from './sintra.js';
-import { W, D, MARKS, HOUSES } from './sintraplan.js';
-import { ENDS } from './sintratown.js';
+import { DYED } from './estefaniacolors.js';
+import { generateEstefania } from './estefania.js';
+import { W, D, MARKS, HOUSES, ENDS } from './estefaniaplan.js';
 import { meshPiece } from './mesh.js';
 
 const BUILT = [...MARKS, ...HOUSES], { floor, round, min, max, hypot, abs, ceil, sin, cos, PI } = Math;
@@ -16,7 +15,7 @@ const NEAR = 24, MID = 100; // up to these distances from the rails there are sm
 export function twin() {
   const lab = ([r, g, b]) => { const l = Math.cbrt(.4122 * r + .5363 * g + .0883 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b); return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s]; };
   const to = Uint8Array.from(MATS, (m, i) => i), all = MATS.map(m => lab(m.rgb)), flat = p => p === PAT.PLAIN || p === PAT.LIME, odd = m => m.glow > 0 || m.pat === PAT.GLASS || m.pat === PAT.GLOW || m.pat === PAT.WATER || m.pat === PAT.CLOUD;
-  for (const [id, hex, pat] of [...Object.entries(DYES).map(([k, h]) => [M[k], h, MATS[M[k]].pat]), ...NEW.map(([, k, h, , p]) => [M[k], h, p])]) { const a = lab(hexLin(hex)); let d = 9; MATS.forEach((m, i) => { if (!i || odd(m) || (m.pat === PAT.LEAF) !== (pat === PAT.LEAF)) return; const b = all[i], e = hypot(a[0] - b[0], (a[1] - b[1]) * 1.6, (a[2] - b[2]) * 1.6) + (m.pat === pat ? 0 : flat(m.pat) && flat(pat) ? .012 : .035); if (e < d) { d = e; to[id] = i; } }); }
+  for (const [id, hex, pat] of DYED) { const a = lab(hexLin(hex)); let d = 9; MATS.forEach((m, i) => { if (!i || odd(m) || (m.pat === PAT.LEAF) !== (pat === PAT.LEAF)) return; const b = all[i], e = hypot(a[0] - b[0], (a[1] - b[1]) * 1.6, (a[2] - b[2]) * 1.6) + (m.pat === pat ? 0 : flat(m.pat) && flat(pat) ? .012 : .035); if (e < d) { d = e; to[id] = i; } }); }
   return to;
 }
 
@@ -32,8 +31,8 @@ export function pieces(rails, W, D, H, small) {
 export class Cut {
   constructor(rails, small) { this.rails = rails; this.small = small; }
   // The ground alone, for the land around the town: { gh, gm, lock }. Most of the work comes later.
-  ground() { if (!this.g) { this.g = generateSintra(c => { this.land = { gh: Float32Array.from(c.gh), gm: c.gm, lock: c.lock }; this.fine = c.fine; }); while (!this.land) this.g.next(); } return this.land; }
-  *build() { this.ground(); const { g, fine } = this, room = (old, n) => { const v = new old.constructor(n); v.set(old); return v; }; fine.cell = room(fine.cell, 64 * ROOM); fine.blk = room(fine.blk, 64 * 32768); this.fine = null; let r; while (!(r = g.next()).done) yield null; this.g = null; const w = this.w = r.value; this.to = twin(); this.n = new Uint16Array(256); this.bed(); this.clock(); yield null; yield* this.look(); w.fine.head = Int32Array.from(w.fine.head); }
+  ground() { if (!this.g) { this.g = generateEstefania([], c => { this.land = { gh: Float32Array.from(c.gh), gm: c.gm, lock: c.lock }; this.fine = c.fine; }); while (!this.land) this.g.next(); } return this.land; }
+  *build() { this.ground(); const { g, fine } = this, room = (old, n) => { const v = new old.constructor(n); v.set(old); return v; }; fine.cell = room(fine.cell, 64 * ROOM); fine.blk = room(fine.blk, 64 * 32768); this.fine = null; let r; while (!(r = g.next()).done) yield null; this.g = null; const w = this.w = r.value; this.to = twin(); this.n = new Uint16Array(256); this.bed(); yield null; yield* this.look(); w.fine.head = Int32Array.from(w.fine.head); }
   // Can somebody stand here? On a street or a square, and in no house.
   open(x, z) { const { lock } = this.ground(); for (const [a, b] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) { const X = floor(x + a), Z = floor(z + b); if (X < 0 || Z < 0 || X >= W || Z >= D || lock[Z * W + X] !== 1 && lock[Z * W + X] !== 2 || BUILT.some(h => X >= h.x && X < h.x + h.w && Z >= h.z && Z < h.z + h.d)) return false; } return true; }
   // The street of the ride is a smooth one, in place of the steps between whole voxels: room for it, and above it for the tram.
@@ -43,10 +42,8 @@ export class Cut {
     const by = (x, z, r) => rails.find(q => hypot(q[0] - x, q[1] - z) < r), away = (x, z, r, y, h) => { for (let Z = floor(z - r); Z <= z + r; Z++) for (let X = floor(x - r); X <= x + r; X++) for (let v = round(y); v < y + h; v++) clear(X, v, Z); };
     for (const [, x, z, turn, half] of ENDS) { const q = by(x, z, half); if (q) for (let s = -half + .5; s <= half - .5; s += .5) for (let v = round(q[2]); v < q[2] + 9; v++) for (const k of [0, 1]) clear(floor(x + cos(turn) * s + sin(turn) * k), v, floor(z + sin(turn) * s + cos(turn) * k)); }
     for (const p of w.props) if ((p.t === 'lamp' || p.t === 'pot') && by(p.x + .5, p.z + .5, 5.4)) away(p.x, p.z, p.t === 'lamp' ? 3 : 2, p.y, (p.h || 7) + 4);
-    for (const [x, z, y] of rails) for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) { const d = hypot(floor(x) + a + .5 - x, floor(z) + b + .5 - z); if (d > 5.4) continue; for (let v = round(y - 1); v < y + (d < 4.6 ? 14 : 3); v++) clear(floor(x) + a, v, floor(z) + b); }
+    for (const [x, z, y] of rails.slice(0, -5)) /* the beam behind their end stays */ for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) { const d = hypot(floor(x) + a + .5 - x, floor(z) + b + .5 - z); if (d > 5.4) continue; for (let v = round(y - 1); v < y + (d < 4.6 ? 14 : 3); v++) clear(floor(x) + a, v, floor(z) + b); }
   }
-  // The hands of the tower clock are models of the next chapter. When the tram comes in, it is five o'clock there.
-  clock() { const { fine } = this.w, put = (x, y, z) => { const a = x >> 2, b = y >> 2, c = z >> 2; if (!fine.has(a, b, c)) fine.open(a, b, c, true); fine.set(x, y, z, M.EYE); }; for (const [turn, long, wide] of [[PI * 5 / 6, 6, 1], [0, 10, 0]]) for (let k = -1; k <= long; k += .5) for (let w = 0; w <= wide; w++) { const u = sin(turn) * k + cos(turn) * w, v = cos(turn) * k - sin(turn) * w, y = floor(486.6 + v); for (const s of [1, -1]) { put(floor(616.5 + u * s), y, 1920 + 18 * s); put(616 + 18 * s, y, floor(1920.5 - u * s)); } } }
   solid(x, y, z) { const { W, H, D, vox, fine } = this.w; return x >= 0 && z >= 0 && x < W && z < D && y >= 0 && y < H && SOLID[vox[(z * W + x) * H + y]] && !fine.has(x, y, z); }
   // What an eye on the tram can see: from every open voxel near the rails back to some places on the line. What nobody sees stays coarse.
   *look() {

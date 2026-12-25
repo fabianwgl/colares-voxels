@@ -26,7 +26,7 @@ import { cast } from './outside.js';
 import { NAME } from './logo.js';
 import { $, TIME_ICON, panel, toast, reading, cutOff, found, sheet, shut, sheetOpen, mapSheet, panelSheet, helpSheet, leaps, leapSheet } from './ui.js';
 
-const OPEN = /[?&](sintra|dev)\b/.test(location.search); // until the town is ready for everybody: ?sintra starts there, ?sintra=ride and ?dev go on there after the tram ride
+const OPEN = /[?&](sintra|dev)\b/.test(location.search); // until the town is ready for everybody: ?sintra starts that chapter at the last tram stop (?dev&sintra in the old town), ?sintra=ride and ?dev go on there after the tram ride
 const DEV = /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.(localhost|local|test)$/.test(location.hostname) || /[?&]dev\b/.test(location.search); // on this machine, or with ?dev in the address
 const DIRECT = /[?&]dev\b/.test(location.search) && Object.keys(PLACES).find(n => n !== 'sintra' && new RegExp(`[?&]${n}\\b`).test(location.search)) || ''; // ?dev&hill opens that place of atlas.js
 const WAYS = passable(DEV); // the passages that are open
@@ -55,7 +55,7 @@ async function boot(kept) {
   if (!ok) { stop(navigator.gpu ? 'WebGPU is there, but it gave no graphics device. Turn on graphics acceleration in the browser settings, then reload.' : 'This village is drawn with WebGPU, and this browser does not have it. Open the page in a current Chrome or Edge, or in Safari 26 on an iPhone, iPad or Mac.'); return; }
   let save = { ...recall(), ...(kept || {}) }; if (AT) { save = placed(save, AT); slot = COPY; tab.set('hold'); } const view = $('view'); stage(0, 'Raising the cliffs'); await paint();
   if (save.town?.on || DIRECT || /[?&]sintra(?!=)\b/.test(location.search)) { // the game was left in Sintra: only the place where it was left is built
-    const [there, at] = DIRECT && save.town?.place !== DIRECT ? [DIRECT, PLACES[DIRECT].at] : berth(save.town, DEV); stage(0, 'Raising the hills'); const d = await makeTown(mobile, (k, t) => stage(k * .8, t), there, { open: WAYS }); let gpu; try { gpu = await createGpu(view, d, { shadow: mobile ? 2048 : 4096, mobile, progress: (k, t) => stage(k, t), onError: m => console.error(m), onLost: () => { keep(); fail('The graphics device stopped. Reload the page and you will carry on where you were.'); } }); } catch (e) { console.error(e); stop(`The graphics device refused the town: ${e.message}`); return; }
+    const open = DIRECT || (DEV && !save.town?.on && !AT ? 'sintra' : ''), [there, at] = open && save.town?.place !== open ? [open, PLACES[open].at] : berth(save.town, DEV); stage(0, 'Raising the hills'); const d = await makeTown(mobile, (k, t) => stage(k * .8, t), there, { open: WAYS }); let gpu; try { gpu = await createGpu(view, d, { shadow: mobile ? 2048 : 4096, mobile, progress: (k, t) => stage(k, t), onError: m => console.error(m), onLost: () => { keep(); fail('The graphics device stopped. Reload the page and you will carry on where you were.'); } }); } catch (e) { console.error(e); stop(`The graphics device refused the town: ${e.message}`); return; }
     start({ world: d.world, models: d, gpu, light: d.light, save, view, there, at }); return; }
   const world = await run(generate(), 0, .5); world.track = layTrack(world); const mesh = await run(meshWorld(world), .5, .64, 'Cutting the voxels'); stage(.66, 'Tracing the light'); await paint();
   const light = bricks(world, mesh), models = buildModels(); for (const c of ['CLOTHB', 'CLOTHR', 'CLOTHY']) models.boat(c); stage(.7, 'Drawing the hills behind'); await paint();
@@ -153,7 +153,7 @@ async function start({ world, models, gpu, light, sea, save, view, there, at }) 
 
   // First light: a few full passes before the curtain opens, then it keeps refining while you play.
   const dawn = async (show = () => {}) => { const POSTCARD = card0(); const t0 = performance.now(), n = gpu.stats.cells, lot = mobile ? 6144 : 24576; const s = sky(); vp = mat.mul(mat.persp(.8, 1, .35), mat.look(POSTCARD.eye, [0, -.18, town ? 1 : -1])); actors.update(.016, { ...g, inp: { m: 0 }, still: true }); const base = { ...s, eye: POSTCARD.eye, vp, w: 64, h: 64, scale: 1, time: 0, ply: pl.p, see: false, dyn: actors.draw(batch, g), relight: 3, giRays: mobile ? 12 : 24 }; cam.eye = POSTCARD.eye; for (let done = 0; done < n * 5 && performance.now() - t0 < (mobile ? 3200 : 2200); done += lot) { gpu.render({ ...base, giCells: lot }); await gpu.dev.queue.onSubmittedWorkDone(); show(Math.min(1, done / (n * 3))); } };
-  // From the last tram stop into Sintra: one world leaves the memory, the other one takes its place. Everything happens under the white.
+  // From the last tram stop into Estefânia, where Sintra begins: one world leaves the memory, the other one takes its place. Everything happens under the white.
   let built = null, busy = false; const build = () => built ??= makeTown(mobile, (k, t) => { if (busy) stage(k * .92, t); }, START, { open: WAYS });
   const cross = async () => {
     if (town || busy) return; busy = true; keep(); snd.start(); const old = save.town; home = { ...state(), ride: 0 }; veil.style.opacity = 1; await new Promise(r => setTimeout(r, calm ? 0 : 320)); ride.quit(); land.stop(); mode('wait'); document.body.classList.add('loading'); veil.style.opacity = 0; S.wait = true;

@@ -22,12 +22,12 @@ export const PLACES = {
   // hills(x, z), woods(x, z): height and trees of the land around the box. at: where one arrives without a passage, [x, y, z, direction]. card: the postcard view.
   // open: good enough for everybody. Without it only ?dev gets there, and every passage that leads there looks closed. clock: the afternoon goes on here. Without it light, train and pastry wait. dye: gives the table of materials the colours of this place, without it those of Sintra. fill: how much more light from the sky reaches the shade than in Sintra, for a place under trees.
   sintra: { n: 'Sintra', t: 'Vila Velha, Portugal', size: size(plan), make: ({ open }) => generateSintra(null, open), hills, woods, at: plan.ARRIVAL, card: plan.CARD, open: true, clock: true },
-  estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, clock: true, dye: estDye, models: estefaniaModels },
+  estefania: { n: 'Estefânia', t: 'Sintra, Portugal', size: size(est), make: ({ open }) => generateEstefania(open), hills: estHills, woods: estWoods, at: est.ARRIVAL, card: est.CARD, open: true, clock: true, dye: estDye, models: estefaniaModels },
   hill: { n: 'Serra de Sintra', t: 'Trial', size: size(hill), make: hill.generateHill, hills: hill.hills, woods: hill.woods, at: hill.FOOT, card: hill.VIEW },
   castle: { n: 'Castelo dos Mouros', t: 'Serra de Sintra, Portugal', size: size(castle), make: ({ open }) => generateCastle(open), hills: castleHills, woods: castleWoods, at: castle.ARRIVAL, card: castle.CARD, dye: castleDye, fill: 5 },
   regaleira: { n: 'Quinta da Regaleira', t: 'Sintra, Portugal', size: size(reg), make: ({ open }) => generateRegaleira(open), hills: regHills, woods: regWoods, at: reg.ARRIVAL, card: reg.CARD, dye: regDye, fill: 5 },
 };
-export const START = 'sintra'; // where the chapter begins, at the `at` of that place
+export const START = 'estefania'; // where the chapter begins, at the `at` of that place
 
 // One street that runs on in another place: both its ends. gate: [middle x, z, direction, half the width] of the line across the street, about 7 voxels before the edge of the box, written like a gate in ENDS. far: how long one sees the street run on outside the box, 340 voxels without it. at: where somebody stands who comes in here, on the street, about 17 voxels from the gate, looking into the place.
 const town = (name, ...at) => ({ in: 'sintra', gate: ENDS.find(e => e[5] === name).slice(1, 5), at });
@@ -44,6 +44,6 @@ export const exits = (n, names) => names.flatMap(name => { const p = PASSAGES[na
 export const past = (e, x, z) => { const a = x - e.x, b = z - e.z, [u, v] = e.out; return Math.abs(a * v - b * u) > e.half + 1 ? 99 : a * u + b * v; };
 // Where a saved game goes on, as [place, position]. A save without a name is from the time when there was only the old town. Whoever may not enter the place any more, or whose place is gone, stands where a street leads there, or at the start.
 export function berth(s, dev) {
-  const n = s?.place || 'sintra', P = PLACES[n], p = s?.pos, fits = P && p?.length === 4 && p.every(Number.isFinite) && P.size.every((v, i) => p[i] >= 0 && p[i] < v);
+  const n = s?.place || (s?.pos ? 'sintra' : START), P = PLACES[n], p = s?.pos, fits = P && p?.length === 4 && p.every(Number.isFinite) && P.size.every((v, i) => p[i] >= 0 && p[i] < v);
   if (P && (dev || P.open)) return [n, fits ? p : P.at]; const e = P && exits(n, Object.keys(PASSAGES)).find(e => PLACES[e.to].open); return e ? [e.to, e.at] : [START, PLACES[START].at];
 }

@@ -1,4 +1,4 @@
-// The plan of Sintra in numbers: the way from the last tram stop to the railway station, and the old town around it. Drawn after OpenStreetMap, a height model and photos.
+// The plan of Sintra in numbers: the old town, and the way from the railway station to it. Drawn after OpenStreetMap, a height model and photos.
 // One world of its own, 0.3 m per voxel. x grows uphill (in reality south-south-east), z grows towards the old town (west-south-west).
 // Ground height y = 92 + (metres above the sea - 216) / 0.6, then smoothed by hand so that every street can be walked.
 
@@ -20,15 +20,15 @@ export const PADS = [
   { n: 'platforms', p: [[142, 10], [232, 10], [232, 112], [142, 112]], y: 67, top: 'PAVE', side: 'STONE2' },
   { n: 'Rio do Porto', p: [[132, 252], [168, 252], [176, 290], [140, 292]], y: 46, top: 'COBBLE', side: 'STONE2' },
 ];
-// Streets: centre line [x, z, y], half width r. The tram runs on those marked `tram`.
+// Streets: centre line [x, z, y], half width r. Those marked `main` are the way from the square to the railway station. The tram ran on them until the 1950s, today it ends in Estefânia (estefaniaplan.js).
 export const ROADS = [
   { n: 'Rua Consiglieri Pedroso', kind: 'road', r: 4.4, top: 'COBBLED', side: 'STONE2', p: [[166, 498, 92], [176, 520, 92], [189, 545, 93], [197, 575, 94], [196, 602, 94], [185, 625, 93], [180, 642, 92]] },
-  { n: 'Praça da República', kind: 'road', r: 5, tram: 1, top: 'COBBLED', side: 'STONE2', p: [[166, 530, 92], [166, 498, 92], [162, 460, 92], [157, 428, 92], [157, 404, 92], [166, 386, 91], [184, 370, 90]] },
-  { n: 'Rua Visconde de Monserrate', kind: 'road', r: 5, tram: 1, top: 'COBBLED', side: 'STONE2', p: [[184, 370, 90], [212, 360, 89], [236, 350, 88]] },
-  { n: 'Volta do Duche (upper arm)', kind: 'road', r: 5.4, tram: 1, top: 'COBBLED', side: 'STONE2', p: [[236, 350, 88], [262, 322, 88], [292, 286, 87], [322, 262, 87], [346, 236, 86], [364, 208, 84], [374, 186, 82]] },
-  { n: 'Volta do Duche (hairpin)', kind: 'road', r: 5.4, tram: 1, top: 'COBBLED', side: 'STONE2', p: [[374, 186, 82], [372, 168, 80], [356, 157, 78], [334, 158, 76]] },
-  { n: 'Volta do Duche (lower arm)', kind: 'road', r: 5.4, tram: 1, top: 'COBBLED', side: 'STONE2', p: [[334, 158, 76], [302, 176, 73], [268, 200, 70], [230, 216, 67], [190, 220, 65], [150, 214, 63], [124, 202, 61], [110, 186, 60]] },
-  { n: 'Largo and Avenida Miguel Bombarda', kind: 'road', r: 5, tram: 1, top: 'COBBLED', side: 'STONE2', p: [[110, 186, 60], [106, 164, 60], [108, 142, 60], [120, 122, 64], [128, 104, 67], [129, 60, 67], [129, 14, 67], [128, -4, 67]] },
+  { n: 'Praça da República', kind: 'road', r: 5, main: 1, top: 'COBBLED', side: 'STONE2', p: [[166, 530, 92], [166, 498, 92], [162, 460, 92], [157, 428, 92], [157, 404, 92], [166, 386, 91], [184, 370, 90]] },
+  { n: 'Rua Visconde de Monserrate', kind: 'road', r: 5, main: 1, top: 'COBBLED', side: 'STONE2', p: [[184, 370, 90], [212, 360, 89], [236, 350, 88]] },
+  { n: 'Volta do Duche (upper arm)', kind: 'road', r: 5.4, main: 1, top: 'COBBLED', side: 'STONE2', p: [[236, 350, 88], [262, 322, 88], [292, 286, 87], [322, 262, 87], [346, 236, 86], [364, 208, 84], [374, 186, 82]] },
+  { n: 'Volta do Duche (hairpin)', kind: 'road', r: 5.4, main: 1, top: 'COBBLED', side: 'STONE2', p: [[374, 186, 82], [372, 168, 80], [356, 157, 78], [334, 158, 76]] },
+  { n: 'Volta do Duche (lower arm)', kind: 'road', r: 5.4, main: 1, top: 'COBBLED', side: 'STONE2', p: [[334, 158, 76], [302, 176, 73], [268, 200, 70], [230, 216, 67], [190, 220, 65], [150, 214, 63], [124, 202, 61], [110, 186, 60]] },
+  { n: 'Largo and Avenida Miguel Bombarda', kind: 'road', r: 5, main: 1, top: 'COBBLED', side: 'STONE2', p: [[110, 186, 60], [106, 164, 60], [108, 142, 60], [120, 122, 64], [128, 104, 67], [129, 60, 67], [129, 14, 67], [128, -4, 67]] },
   { n: 'Rua Alfredo da Costa', kind: 'road', r: 4, top: 'COBBLED', side: 'STONE2', p: [[104, 140, 60], [90, 122, 57], [80, 100, 54], [77, 60, 52], [77, 14, 51], [77, -4, 51]] },
   { n: 'Rua das Padarias', kind: 'lane', r: 2.8, top: 'COBBLE', side: 'STONE2', p: [[180, 438, 92], [205, 440, 94], [226, 444, 97], [233, 462, 102], [238, 480, 107], [241, 491, 109]] },
   { n: 'Escadinhas Félix Nunes', kind: 'stairs', r: 2.4, top: 'STEP', side: 'STONE2', p: [[172, 498, 92], [186, 497, 92], [206, 497, 102], [224, 496, 108], [241, 494, 110]] },
@@ -76,6 +76,6 @@ export const HOUSES = [
   h('chalet 3', 46, 8, 22, 20, 50, 2, 'e', 'B'), h('behind the buffers', 142, 132, 26, 22, 66, 2, 'n', 'A'), h('lane 1', 176, 132, 24, 20, 72, 2, 'n', 'B'), h('João de Deus 1', 248, 62, 22, 22, 91, 2, 'w', 'B'),
   h('João de Deus 2', 248, 32, 22, 22, 91, 2, 'w', 'A'), h('João de Deus 3', 248, 4, 22, 20, 92, 2, 'w', 'B'),
 ];
-// Where the chapter begins and ends: [x, y, z, direction].
-export const TERMINUS = [166, 92, 512], ARRIVAL = [174.5, 92, 513.5, -2.75], STATION = [139, 67, 60], TRAIN = [190, 69, 60];
+// Where one comes in, at the street in front of the railway station, and where the train waits: [x, y, z, direction].
+export const ARRIVAL = [128.5, 67, 24, 0], STATION = [139, 67, 60], TRAIN = [190, 69, 60];
 export const CARD = { eye: [262, 158, 236], yaw: 2.93, pitch: -.24 }; // the picture behind the title: over the valley to the palace
