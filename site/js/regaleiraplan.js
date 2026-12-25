@@ -87,6 +87,8 @@ export const GARDEN = [[187, 290], [205, 276], [228, 224], ...WALL, [137, 566], 
 export const GATES = { main: [105, 346.8, 3.04, 6.2, 11], stables: [138.6, 573.5, Math.PI / 2, 4.6, 9], palace: [77.5, 443.5, 1.12, 3.8, 9] };
 // The deep well, Poço Iniciático: middle, level of the way in and of the floor, radii of shaft, inner wall and walk, direction where one comes in (radians from x to z). Going down one turns clockwise, seen from above.
 export const WELL = { x: 392, z: 513, y1: 147, y0: 102, r0: 6.5, r1: 7.5, r2: 11.5, a: 245 / 180 * Math.PI, turns: 3 };
+// The height of its winding walk, t turns after the way in: nine flights of steps, three in a turn, each after a flat landing.
+export const descent = t => { const q = t * 3, n = Math.floor(q), u = q - n; return WELL.y1 - (n + Math.max(0, u - .3) / .7) / 3 * (WELL.y1 - WELL.y0) / WELL.turns; };
 // Tunnel from the floor of the well to the lake with the waterfall: [x, z], all at the level of the floor.
 export const TUNNEL = [[392, 507], [391.5, 499], [391, 490], [400, 480], [399, 464], [383, 447], [363, 433], [361, 422], [362, 415], [357, 411], [351, 412.5]];
 // Where the road ends: [kind, middle x z, direction, half the width, name of the passage].

@@ -6,7 +6,7 @@ import { green } from './regaleiragreen.js';
 import { palace, chapel } from './regaleirahouse.js';
 import { pieces } from './regaleiragarden.js';
 import { shaft, lamps, lake, banks, roofed } from './regaleiragrotto.js';
-import { WALL, GATES, WELL } from './regaleiraplan.js';
+import { WALL, GATES, WELL, descent } from './regaleiraplan.js';
 
 const { floor, round, hypot, abs, max, min, ceil, sin, cos, atan2, PI } = Math, TAU = 2 * PI;
 export function* buildGarden(c) {
@@ -46,7 +46,7 @@ export function* buildGarden(c) {
 
 // The well: a round shaft, a walk that winds down around it three times behind a low wall with pillars, and a ring of rocks around its mouth with one way in.
 function well(c) {
-  const { I, set, gh, gf, gm, lock, stone } = c, w = WELL, R = ceil(w.r2 + 2), drop = (w.y1 - w.y0) / w.turns, walk = (a, k) => w.y1 - round(((a - w.a + TAU * 9) % TAU + TAU * k) / TAU * drop);
+  const { I, set, gh, gf, gm, lock, stone } = c, w = WELL, R = ceil(w.r2 + 2), drop = (w.y1 - w.y0) / w.turns, walk = (a, k) => round(descent(((a - w.a + TAU * 9) % TAU) / TAU + k));
   for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) {
     const x = w.x + u, z = w.z + v, i = I(x, z), d = hypot(u, v), a = atan2(v, u); if (d > w.r2 + 1.2) continue; const t = ((a - w.a + TAU * 9) % TAU);
     for (let y = w.y0; y < w.y1 + 14; y++) set(x, y, z, 0); set(x, w.y0 - 1, z, M.STEP); lock[i] = 4; gh[i] = w.y0; gm[i] = M.STEP;

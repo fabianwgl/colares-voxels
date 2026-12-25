@@ -1,5 +1,5 @@
 // The chapter in Sintra: the light runs from afternoon to sunset, people help and ask for help, and the last train leaves when the sun is down.
-import { listen } from './air.js';
+import { listen, below } from './air.js';
 import { WORDS, TOWNFOLK, QUESTS, TOWN_THOUGHTS, LINES, BUY } from './words.js';
 import { $, sheet, shut, toast, sure } from './ui.js';
 import { Story, WAYS } from './story.js';
@@ -81,7 +81,7 @@ export class Town {
   whistle() { const s = this.snd; if (s.ctx && s.on) { s.tone(620, .5, .1, 'square'); s.tone(466, .8, .1, 'square', .1); } }
   // What the sound needs to know: the waiting train, and the hour.
   air(ear, dt) {
-    this.hear ??= listen(this.g.world || this.cam.w, this.place); this.deep = clamp((this.deep || 0) + (this.cam.cave(ear) ? dt : -dt) * .9, 0, 1);
+    this.hear ??= listen(this.g.world || this.cam.w, this.place); { const to = below(this.cam.w, ear, this.cam.cave(ear)), d = this.deep || 0; this.deep = d + clamp(to - d, -dt * .9, dt * .9); }
     return { hum: this.hum(ear), hush: this.end ? 1 : this.part / 4, ...this.hear(ear, this.cam.yaw, this.deep, dt) };
   }
   hum(ear) { return this.train.gone ? 0 : clamp(1 - hypot(ear[0] - TRACK.x, ear[2] - clamp(ear[2], 20, 90)) / 60, 0, 1); }

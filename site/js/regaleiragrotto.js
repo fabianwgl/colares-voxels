@@ -3,12 +3,12 @@
 import { M } from './materials.js';
 import { E, R } from './regaleiracolors.js';
 import { rubble } from './regaleiragarden.js';
-import { WELL, TUNNEL, ROADS } from './regaleiraplan.js';
+import { WELL, TUNNEL, ROADS, descent } from './regaleiraplan.js';
 
 const { floor, round, abs, max, min, hypot, cos, sin, sqrt, atan2, PI } = Math, TAU = 2 * PI, turn = a => (a % TAU + TAU) % TAU;
-const w = WELL, DROP = (w.y1 - w.y0) / w.turns, BAY = TAU / 8, HIGH = .45 * TAU; // so far down the first turn has room for arches, too
+const w = WELL, BAY = TAU / 8, HIGH = .45 * TAU; // so far down the first turn has room for arches, too
 export const roofed = (t, k) => k > 0 || t > HIGH;
-const walk = (t, k) => w.y1 - (t / TAU + k) * DROP; // height of the winding walk after k turns and the angle t
+const walk = (t, k) => descent(t / TAU + k); // height of the winding walk after k turns and the angle t
 
 // Everything here is only seen: the big voxels under it were set in regaleiraway.js.
 export function shaft(c) {

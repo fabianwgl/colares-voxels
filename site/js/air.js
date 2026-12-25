@@ -11,6 +11,8 @@ const HERE = {
   castle: { wind: [130, 320, 1], flags: 'castle' },
   regaleira: { wind: [60, 170, .35], water: [[353, 102, 416, 62, 1, 900], [317.6, 89, 333.6, 30, .4, 1900], [343, 135, 498, 30, .4, 2000], [254, 44, 242, 24, .2, 1500]] },
 };
+// How deep below the ground: in a well it grows on the way down, in a tunnel only where rock is overhead.
+export function below({ W, H, vox, caves }, [x, y, z], c) { if (!c) return 0; if (c.well) return clamp((max(...caves.map(q => q.well ? q.y1 : 0)) - y) / 20); const o = ((z | 0) * W + (x | 0)) * H; for (let v = y + 6 | 0; v < min(H, y + 16); v++) if (vox[o + v]) return 1; return 0; }
 export function listen(world, place) {
   const h = HERE[place] || {}, { W, D, H, vox, gh } = world, flags = []; let wait = 0, leaf = 0;
   if (h.flags) for (const p of world.flags || []) flags.push(p);
