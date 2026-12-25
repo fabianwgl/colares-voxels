@@ -129,8 +129,8 @@ export function* buildLand(world, mobile) {
   const { W, D } = world, past = border(world), trees = [], V = [0, 0, W, D], near = [-192, -512, W + 576, D + 512], strips = world.hills ? verge(world) : [[60, -64, 260, 0], [132, D, 332, D + 64]]; let a = []; // where the cliffs of the village run on, the first 64 voxels are as fine as its own
   for (const [x0, z0, x1, z1, c = 1] of strips) { const o = world.hills ? c : 0; a.push(...ring(world, c, x0 - o, z0 - o, (x1 - x0 + 2 * o) / c, (z1 - z0 + 2 * o) / c, [V], true, trees, o > 0)); } // `o`: a seam below the ground of the neighbours, or thin dark lines show where two pieces meet
   yield .1;
-  if (mobile) { a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [V, ...strips], true, trees)); yield .6; a.push(...ring(world, 32, -1024, -2816, 176, 208, [near], false)); }
-  else { a.push(...ring(world, 2, -64, -256, (W + 320) / 2, (D + 512) / 2, [V, ...strips], true, trees)); yield .4; a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [[-64, -256, W + 256, D + 256], ...strips], true, trees)); yield .7; a.push(...ring(world, 16, -1024, -2816, 352, 416, [near], false)); }
+  if (mobile) { a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [V, ...strips], true, trees)); yield .6; a.push(...ring(world, 32, -1024, -2816, 176, 208, [near], false, trees)); }
+  else { a.push(...ring(world, 2, -64, -256, (W + 320) / 2, (D + 512) / 2, [V, ...strips], true, trees)); yield .4; a.push(...ring(world, 4, -192, -512, (W + 768) / 4, (D + 1024) / 4, [[-64, -256, W + 256, D + 256], ...strips], true, trees)); yield .7; a.push(...ring(world, 16, -1024, -2816, 352, 416, [near], false, trees)); }
   // finer models close to the village, plain ones where they are a few pixels tall
   for (const t of trees) { if (t[0].includes('@')) continue; const p = past(t[1], t[3]); t[0] += mobile ? (p < 90 ? '@4' : '@8') : p < 84 ? '@2' : p < 260 ? '@4' : '@8'; } a.trees = trees; a.W = W; a.D = D; return a;
 }
